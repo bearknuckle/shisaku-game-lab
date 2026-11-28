@@ -76,7 +76,7 @@
     <h2>あそびかた</h2>
     <ol>
       <li>どうぶつ<b>7匹ずつ</b>のドッジボール対決（<b>内野4匹・外野3匹</b>でスタート、本家スーパードッジボールと同じ7人制）。自分の番が来たら、投げる役（内野・外野どちらでもOK）と、当てる相手（相手の内野）を選びます。</li>
-      <li>選手は7タイプで、能力値は<b>「投」「キャッチ（キ）」「よける（よ）」</b>の3つ。投げるのが得意なパワー型（投5）から、よけるのが得意な型（よ4）までいます。カードの数値をチェック！</li>
+      <li>選手は7タイプで、能力値は<b>「投」「キャッチ（キ）」「よける（よ）」</b>の3つ。投げるのが得意なパワー型（投5）から、よけるのが得意な型（よ5）までいます。カードの数値をチェック！</li>
       <li>投げる役がサイコロを振って、<b>「投」の数以下</b>が出れば命中しそう！外れたら、ボールは相手チームへ移ります。</li>
       <li>命中しそうな時は、狙われた選手が<b>「キャッチ」か「よける」</b>を選んでサイコロを振ります。<b>キャッチ成功</b>ならセーフで<b>ボールを奪えます</b>（相手の攻撃は終わり）。<b>キャッチ失敗</b>ならアウトで外野へ。</li>
       <li><b>よける成功</b>ならセーフですが、<b>ボールは奪えません</b>。投げたチームがボールを持ったまま<b>続けて投げます</b>。<b>よけ失敗</b>ならアウトで外野へ。キャッチは数値が低めでもボールを奪える分お得、よけるは数値が高めでも一時しのぎ、という違いがあります。</li>
@@ -121,7 +121,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v0.9</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v1.0</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -130,26 +130,26 @@ let S=null;
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 function mkTeams(){
   // 7タイプ（両チーム対称）：投/キャッチ/よける
-  // ライオン型5/1/2, くま型4/2/1, おおかみ型4/2/3, きつね型3/3/2, さる型3/3/3, うさぎ型2/2/4, ねこ型2/4/1
+  // ライオン型5/1/3, くま型4/2/2, おおかみ型4/2/4, きつね型3/3/3, さる型3/3/4, うさぎ型2/2/5, ねこ型2/4/2
   // 初期配置も対称：内野＝ライオン型・おおかみ型・さる型・ねこ型、外野＝くま型・きつね型・うさぎ型
   const teams={
     you:[
-      {name:'ライオン',e:'🦁',atk:5,cat:1,dod:2,zone:'in'},
-      {name:'くま',e:'🐻',atk:4,cat:2,dod:1,zone:'out'},
-      {name:'おおかみ',e:'🐺',atk:4,cat:2,dod:3,zone:'in'},
-      {name:'きつね',e:'🦊',atk:3,cat:3,dod:2,zone:'out'},
-      {name:'さる',e:'🐵',atk:3,cat:3,dod:3,zone:'in'},
-      {name:'うさぎ',e:'🐰',atk:2,cat:2,dod:4,zone:'out'},
-      {name:'ねこ',e:'🐱',atk:2,cat:4,dod:1,zone:'in'}
+      {name:'ライオン',e:'🦁',atk:5,cat:1,dod:3,zone:'in'},
+      {name:'くま',e:'🐻',atk:4,cat:2,dod:2,zone:'out'},
+      {name:'おおかみ',e:'🐺',atk:4,cat:2,dod:4,zone:'in'},
+      {name:'きつね',e:'🦊',atk:3,cat:3,dod:3,zone:'out'},
+      {name:'さる',e:'🐵',atk:3,cat:3,dod:4,zone:'in'},
+      {name:'うさぎ',e:'🐰',atk:2,cat:2,dod:5,zone:'out'},
+      {name:'ねこ',e:'🐱',atk:2,cat:4,dod:2,zone:'in'}
     ],
     cpu:[
-      {name:'とら',e:'🐯',atk:5,cat:1,dod:2,zone:'in'},
-      {name:'ぱんだ',e:'🐼',atk:4,cat:2,dod:1,zone:'out'},
-      {name:'たぬき',e:'🦝',atk:4,cat:2,dod:3,zone:'in'},
-      {name:'いぬ',e:'🐶',atk:3,cat:3,dod:2,zone:'out'},
-      {name:'ぶた',e:'🐷',atk:3,cat:3,dod:3,zone:'in'},
-      {name:'ハムスター',e:'🐹',atk:2,cat:2,dod:4,zone:'out'},
-      {name:'ひよこ',e:'🐥',atk:2,cat:4,dod:1,zone:'in'}
+      {name:'とら',e:'🐯',atk:5,cat:1,dod:3,zone:'in'},
+      {name:'ぱんだ',e:'🐼',atk:4,cat:2,dod:2,zone:'out'},
+      {name:'たぬき',e:'🦝',atk:4,cat:2,dod:4,zone:'in'},
+      {name:'いぬ',e:'🐶',atk:3,cat:3,dod:3,zone:'out'},
+      {name:'ぶた',e:'🐷',atk:3,cat:3,dod:4,zone:'in'},
+      {name:'ハムスター',e:'🐹',atk:2,cat:2,dod:5,zone:'out'},
+      {name:'ひよこ',e:'🐥',atk:2,cat:4,dod:2,zone:'in'}
     ]
   };
   return teams;
