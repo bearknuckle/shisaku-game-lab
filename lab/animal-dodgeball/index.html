@@ -76,14 +76,15 @@
     <h2>あそびかた</h2>
     <ol>
       <li>どうぶつ<b>7匹ずつ</b>のドッジボール対決（<b>内野4匹・外野3匹</b>でスタート、本家スーパードッジボールと同じ7人制）。自分の番が来たら、投げる役（内野・外野どちらでもOK）と、当てる相手（相手の内野）を選びます。</li>
-      <li>選手は7タイプで、能力値は<b>「投」「キャッチ（キ）」「よける（よ）」</b>の3つ。投げるのが得意なパワー型（投5）から、よけるのが得意な型（よ5）までいます。カードの数値をチェック！</li>
+      <li>選手は7タイプで、能力値は<b>「投」「キャッチ（キ）」「よける（よ）」</b>の3つ。投げるのが得意なパワー型（投5）から、よけるのが得意な型（よ4）までいます。カードの数値をチェック！</li>
       <li>投げる役がサイコロを振って、<b>「投」の数以下</b>が出れば命中しそう！外れたら、ボールは相手チームへ移ります。</li>
       <li>命中しそうな時は、狙われた選手が<b>「キャッチ」か「よける」</b>を選んでサイコロを振ります。<b>キャッチ成功</b>ならセーフで<b>ボールを奪えます</b>（相手の攻撃は終わり）。<b>キャッチ失敗</b>ならアウトで外野へ。</li>
       <li><b>よける成功</b>ならセーフですが、<b>ボールは奪えません</b>。投げたチームがボールを持ったまま<b>続けて投げます</b>。<b>よけ失敗</b>ならアウトで外野へ。キャッチは数値が低めでもボールを奪える分お得、よけるは数値が高めでも一時しのぎ、という違いがあります。</li>
       <li>当てれば<b>相手がアウト</b>。外野の選手が当てると、<b>内野に戻れます</b>。</li>
       <li>投げる役は、味方同士の<b>パスで自由に選べます</b>。キャッチした選手がそのまま投げても、パスして別の選手が投げてもOKです（実際のドッジボールと同じ）。</li>
       <li>ボールは、キャッチされても、当たっても、外れても、<b>相手チームが拾って次に投げます</b>（本家スーパードッジボール式）。例外は「よけた」時だけです。</li>
-      <li>相手の<b>内野を0</b>にしたら勝ち。全<b>30投</b>終わったら、内野の残り数が多い方の勝ち。</li>
+      <li>後攻チームは、試合で<b>最初の1投げだけ「投+1」</b>になる<b>後攻ボーナス</b>があります。</li>
+      <li>相手の<b>内野を0</b>にしたら勝ち。全<b>40投</b>終わったら、内野の残り数が多い方の勝ち。</li>
     </ol>
     <p class="sub">実物版のイメージ：選手カード14枚（能力値3つを印刷するだけ・部品は増えません）、サイコロ1個、ボールコマ1個だけで遊べます。ボールコマをパスして、投げる役を自由に選べます。</p>
     <div class="btns">
@@ -120,35 +121,35 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v0.8</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v0.9</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const MAXTHROW=30;
+const MAXTHROW=40;
 let S=null;
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 function mkTeams(){
   // 7タイプ（両チーム対称）：投/キャッチ/よける
-  // ライオン型5/1/3, くま型4/2/2, おおかみ型4/2/4, きつね型3/3/3, さる型3/3/4, うさぎ型2/2/5, ねこ型2/4/2
+  // ライオン型5/1/2, くま型4/2/1, おおかみ型4/2/3, きつね型3/3/2, さる型3/3/3, うさぎ型2/2/4, ねこ型2/4/1
   // 初期配置も対称：内野＝ライオン型・おおかみ型・さる型・ねこ型、外野＝くま型・きつね型・うさぎ型
   const teams={
     you:[
-      {name:'ライオン',e:'🦁',atk:5,cat:1,dod:3,zone:'in'},
-      {name:'くま',e:'🐻',atk:4,cat:2,dod:2,zone:'out'},
-      {name:'おおかみ',e:'🐺',atk:4,cat:2,dod:4,zone:'in'},
-      {name:'きつね',e:'🦊',atk:3,cat:3,dod:3,zone:'out'},
-      {name:'さる',e:'🐵',atk:3,cat:3,dod:4,zone:'in'},
-      {name:'うさぎ',e:'🐰',atk:2,cat:2,dod:5,zone:'out'},
-      {name:'ねこ',e:'🐱',atk:2,cat:4,dod:2,zone:'in'}
+      {name:'ライオン',e:'🦁',atk:5,cat:1,dod:2,zone:'in'},
+      {name:'くま',e:'🐻',atk:4,cat:2,dod:1,zone:'out'},
+      {name:'おおかみ',e:'🐺',atk:4,cat:2,dod:3,zone:'in'},
+      {name:'きつね',e:'🦊',atk:3,cat:3,dod:2,zone:'out'},
+      {name:'さる',e:'🐵',atk:3,cat:3,dod:3,zone:'in'},
+      {name:'うさぎ',e:'🐰',atk:2,cat:2,dod:4,zone:'out'},
+      {name:'ねこ',e:'🐱',atk:2,cat:4,dod:1,zone:'in'}
     ],
     cpu:[
-      {name:'とら',e:'🐯',atk:5,cat:1,dod:3,zone:'in'},
-      {name:'ぱんだ',e:'🐼',atk:4,cat:2,dod:2,zone:'out'},
-      {name:'たぬき',e:'🦝',atk:4,cat:2,dod:4,zone:'in'},
-      {name:'いぬ',e:'🐶',atk:3,cat:3,dod:3,zone:'out'},
-      {name:'ぶた',e:'🐷',atk:3,cat:3,dod:4,zone:'in'},
-      {name:'ハムスター',e:'🐹',atk:2,cat:2,dod:5,zone:'out'},
-      {name:'ひよこ',e:'🐥',atk:2,cat:4,dod:2,zone:'in'}
+      {name:'とら',e:'🐯',atk:5,cat:1,dod:2,zone:'in'},
+      {name:'ぱんだ',e:'🐼',atk:4,cat:2,dod:1,zone:'out'},
+      {name:'たぬき',e:'🦝',atk:4,cat:2,dod:3,zone:'in'},
+      {name:'いぬ',e:'🐶',atk:3,cat:3,dod:2,zone:'out'},
+      {name:'ぶた',e:'🐷',atk:3,cat:3,dod:3,zone:'in'},
+      {name:'ハムスター',e:'🐹',atk:2,cat:2,dod:4,zone:'out'},
+      {name:'ひよこ',e:'🐥',atk:2,cat:4,dod:1,zone:'in'}
     ]
   };
   return teams;
@@ -164,11 +165,14 @@ function checkEnd(){
 function defChoice(a){return a.cat>=a.dod-1?'catch':'dodge'}
 // その選手が実際に守る時の成功値（選ぶ方の数値）
 function defVal(a){return defChoice(a)==='catch'?a.cat:a.dod}
-// 投げの解決（r1=投げの目, mode='catch'|'dodge'|null, r2=守備の目）。状態を更新して結果を返す
+// 投げの解決（r1=投げの目, mode='catch'|'dodge'|null, r2=守備の目, eAtk=実効の投げ値）。
+// 状態を更新して結果を返す。後攻チームの初投げは eAtk が atk+1 になる（後攻ボーナス）
 // keepTurn=true の時だけ、投げたチームがボールを持ったまま続けて投げる（よける成功時）
-function doThrow(att,thr,def,tgt,r1,mode,r2){
+function doThrow(att,thr,def,tgt,r1,mode,r2,eAtk){
   const ev=[];
-  const hit=r1<=thr.atk;
+  const eff=(eAtk!=null?eAtk:thr.atk);
+  if(eff>thr.atk)ev.push(`⭐ 後攻ボーナス！ ${thr.e}${thr.name}の最初の投げは「投+1」（投${thr.atk}→${eff}）`);
+  const hit=r1<=eff;
   if(!hit){ev.push(`${thr.e}${thr.name}の投げたボールは外れた（🎲${r1}）`);return {hit:false,caught:false,dodged:false,keepTurn:false,ev}}
   if(mode==='dodge'){
     if(r2<=tgt.dod){
@@ -191,7 +195,8 @@ function doThrow(att,thr,def,tgt,r1,mode,r2){
   return {hit:true,caught:false,dodged:false,keepTurn:false,ev};
 }
 function startGame(){
-  S={teams:mkTeams(),turn:'you',throws:0,phase:'pick',sel:null,over:false};
+  const first='you';
+  S={teams:mkTeams(),turn:first,second:first==='you'?'cpu':'you',secondFirstDone:false,throws:0,phase:'pick',sel:null,over:false};
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';
   log('試合開始！ まずはあなたの投げから');
@@ -229,11 +234,15 @@ function render(){
 }
 function animateThrow(att,thr,def,tgt){
   S.phase='anim';S.sel=null;render();
+  // 後攻チームの、その試合で最初の1投げだけ「投+1」（後攻ボーナス）
+  const bonus=(att===S.second&&!S.secondFirstDone);
+  if(bonus)S.secondFirstDone=true;
+  const eAtk=thr.atk+(bonus?1:0);
   const r1=1+Math.floor(Math.random()*6);
-  const hit=r1<=thr.atk;
-  $('msg').textContent=`${thr.e}${thr.name}が投げた！ 🎲${r1} → ${hit?'命中しそう！':'外れた！'}`;
+  const hit=r1<=eAtk;
+  $('msg').textContent=`${thr.e}${thr.name}が投げた！ 🎲${r1} → ${hit?'命中しそう！':'外れた！'}${bonus?'（⭐後攻ボーナス：投+1）':''}`;
   setTimeout(()=>{
-    if(!hit){resolveThrow(att,thr,def,tgt,r1,null,null);return}
+    if(!hit){resolveThrow(att,thr,def,tgt,r1,null,null,eAtk);return}
     if(def==='you'){
       // 人間が守備側：キャッチかよけるかをボタンで選ばせる
       S.phase='defense';
@@ -242,15 +251,15 @@ function animateThrow(att,thr,def,tgt){
       $('catchBtn').textContent=`🖐 キャッチ（🎲${tgt.cat}以下で成功）`;
       $('dodgeBtn').textContent=`💨 よける（🎲${tgt.dod}以下で成功）`;
       $('defBtns').classList.remove('hidden');
-      $('catchBtn').onclick=()=>{$('defBtns').classList.add('hidden');resolveDefense(att,thr,def,tgt,r1,'catch')};
-      $('dodgeBtn').onclick=()=>{$('defBtns').classList.add('hidden');resolveDefense(att,thr,def,tgt,r1,'dodge')};
+      $('catchBtn').onclick=()=>{$('defBtns').classList.add('hidden');resolveDefense(att,thr,def,tgt,r1,'catch',eAtk)};
+      $('dodgeBtn').onclick=()=>{$('defBtns').classList.add('hidden');resolveDefense(att,thr,def,tgt,r1,'dodge',eAtk)};
     }else{
       // CPUが守備側：ルールに従って自動で選ぶ
-      setTimeout(()=>resolveDefense(att,thr,def,tgt,r1,defChoice(tgt)),700);
+      setTimeout(()=>resolveDefense(att,thr,def,tgt,r1,defChoice(tgt),eAtk),700);
     }
   },800);
 }
-function resolveDefense(att,thr,def,tgt,r1,mode){
+function resolveDefense(att,thr,def,tgt,r1,mode,eAtk){
   S.phase='anim';
   const r2=1+Math.floor(Math.random()*6);
   const val=mode==='catch'?tgt.cat:tgt.dod;
@@ -258,10 +267,10 @@ function resolveDefense(att,thr,def,tgt,r1,mode){
   $('msg').textContent=mode==='catch'
     ?`${tgt.e}${tgt.name}がキャッチに挑戦！ 🎲${r2} → ${ok?'キャッチ成功！':'キャッチ失敗！'}`
     :`${tgt.e}${tgt.name}がよける！ 🎲${r2} → ${ok?'よけた！':'当たった！'}`;
-  setTimeout(()=>resolveThrow(att,thr,def,tgt,r1,mode,r2),800);
+  setTimeout(()=>resolveThrow(att,thr,def,tgt,r1,mode,r2,eAtk),800);
 }
-function resolveThrow(att,thr,def,tgt,r1,mode,r2){
-  const res=doThrow(att,thr,def,tgt,r1,mode,r2);
+function resolveThrow(att,thr,def,tgt,r1,mode,r2,eAtk){
+  const res=doThrow(att,thr,def,tgt,r1,mode,r2,eAtk);
   res.ev.forEach(log);
   S.throws++;
   const w=checkEnd();
