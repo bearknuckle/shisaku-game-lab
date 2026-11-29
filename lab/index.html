@@ -190,7 +190,7 @@ const GAMES=[
   {
     id:'obentou-dukuri', name:'おべんとうづくり', icon:'🍱', color:'#e85d3d',
     desc:'3×3のおべんとう箱に、おかずカードを1まいずつつめていく。タテ・ヨコ・ナナメで同じ色や同じおかずをそろえると得点。6しゅるい全部そろえばボーナス。9かいめくって、CPUとてんすう勝負。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'こども', added:'2026-11-27', version:'0.3', updated:'2026-11-28', isNew:true
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'こども', added:'2026-11-27', version:'0.4', updated:'2026-11-29', isNew:true
   },
   {
     id:'rikaku-chicken', name:'利確チキンレース', icon:'🐔', color:'#d9822b',
@@ -226,7 +226,7 @@ const GAMES=[
   {
     id:'oyatsu-wakekko', name:'おやつわけっこ', icon:'🍪', color:'#e8743b',
     desc:'ひとりがおやつカード4まいを2つのおさらにわけて、もうひとりがすきなほうをえらぶ。のこったおさらはわけた人のもの。わける番とえらぶ番をこうたいして6かい。★の数に加えて、しゅるいごとにまい数がおおいと「はかせ」で+3点。「どっちをとられてもいいわけ方」を考えるのがカギ。',
-    players:'1人（CPU 1人）', time:'5分', genre:'こども', added:'2026-11-24', version:'0.2', updated:'2026-11-25', isNew:true
+    players:'1人（CPU 1人）', time:'5分', genre:'こども', added:'2026-11-24', version:'0.3', updated:'2026-11-29', isNew:true
   },
   {
     id:'pk-shootout', name:'PKシュート対決', icon:'⚽', color:'#1a6b2e',
@@ -329,7 +329,7 @@ const GAMES=[
   {
     id:'setori-shokunin', name:'セトリ職人', icon:'🎤', color:'#e07b39',
     desc:'ライブのセットリストを組むカードゲーム。取った曲はすぐ1〜8曲目の枠に置き、あとからは動かせない。中盤で一度落とす聴かせどころから、アンコールまで上げきってCPU店長と勝負。',
-    players:'1人（CPU 1人）', time:'5分', genre:'音楽', added:'2026-11-18', version:'0.9', updated:'2026-11-25', isNew:true
+    players:'1人（CPU 1人）', time:'5分', genre:'音楽', added:'2026-11-18', version:'1.0', updated:'2026-11-29', isNew:true
   },
   {
     id:'doubutsu-kabu', name:'せーの株 どうぶつ版', icon:'🦦', color:'#3f8f5a',
@@ -349,6 +349,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-11-29', id:'setori-shokunin', version:'1.0', text:'ふたり対戦モードを追加。プレイヤー2のセトリ枠は画面の向かい側に逆向き表示で、リハーサルも両プレイヤーが操作できます'},
+  {date:'2026-11-29', id:'obentou-dukuri', version:'0.4', text:'ふたり対戦モードを追加。プレイヤー2の箱は画面の向かい側に逆向き表示され、先に選ぶ人もラウンドごとに交代します'},
+  {date:'2026-11-29', id:'oyatsu-wakekko', version:'0.3', text:'ふたり対戦モードを追加。プレイヤー2の番は操作エリアが逆向きになり、向かい合って遊べます'},
   {date:'2026-11-29', id:'animal-dodgeball', version:'1.3', text:'2人対戦モードを追加。プレイヤー2側は180度回転表示で、画面を挟んで向かい合って対戦できます。守備選択ボタンは両チームの中央に表示。協力プレイは実物版のハウスルールとして注記'},
   {date:'2026-11-29', id:'animal-dodgeball', version:'1.2', text:'先攻はサイコロだけのジャンプボールで決める形にしました（出目の大きい方が先攻、同点は振り直し）。後攻ボーナスは廃止'},
   {date:'2026-11-29', id:'animal-dodgeball', version:'1.1', text:'投げが外れた時もボールは相手に渡らず、投げたチームが続けて投げる仕様に変更。ボールが渡るのは当たった時とキャッチされた時だけになりました'},

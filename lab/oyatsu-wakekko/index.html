@@ -70,6 +70,7 @@
   .race div{margin:2px 0}
   .log{font-size:13px;color:var(--sub);max-height:120px;overflow:auto}
   .hidden{display:none}
+  .rot{transform:rotate(180deg)}
   .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:10px}
   .back{text-align:center;margin:14px 0 0;font-size:13px}.back a{color:var(--accent)}
 </style>
@@ -97,22 +98,24 @@
       <li>おやつの<b>しゅるいごと</b>に、まい数がおおいほうが「<b>○○はかせ</b>」で <b>+3点</b>。同じまい数ならどちらももらえません。</li>
     </ul>
     <p class="sub">コツ：じぶんがわけるときは「どっちをとられても、まあいいか」と思えるようにわけよう。</p>
+    <p class="sub">ふたりでたいせん：プレイヤー2が わける・えらぶ をそうさします。プレイヤー2のばんは、がめんが さかさまになって プレイヤー2から読める向きになります。</p>
     <div class="btns">
       <button id="startBtn">あそぶ（CPUとたいせん）</button>
+      <button class="sec" id="duoBtn">ふたりでたいせん</button>
     </div>
   </div>
 
   <!-- ゲーム -->
   <div id="gameView" class="hidden">
     <div class="players">
-      <div class="pbox"><div class="nm"><span>🙂 あなた</span><span class="stars" id="youStars">★0</span></div><div class="tally" id="youTally"></div></div>
-      <div class="pbox"><div class="nm"><span>🐻 くまCPU</span><span class="stars" id="cpuStars">★0</span></div><div class="tally" id="cpuTally"></div></div>
+      <div class="pbox"><div class="nm"><span id="youName">🙂 あなた</span><span class="stars" id="youStars">★0</span></div><div class="tally" id="youTally"></div></div>
+      <div class="pbox"><div class="nm"><span id="cpuName">🐻 くまCPU</span><span class="stars" id="cpuStars">★0</span></div><div class="tally" id="cpuTally"></div></div>
     </div>
     <div class="panel" style="padding:8px 12px">
       <h2 style="margin-bottom:4px">🏆 はかせレース</h2>
       <div class="race" id="race"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="playPanel">
       <p class="msg" id="msg"></p>
       <div class="cards" id="pool"></div>
       <div class="plates">
@@ -141,7 +144,7 @@
   </div>
 
   <div class="foot">紙のカード24まい（4しゅるい×★1・1・2・2・3・3）で、2人でそのままあそべます</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おやつわけっこ v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おやつわけっこ v0.3</p>
 </div>
 <script>
 const KINDS=[
@@ -213,8 +216,14 @@ function cardEl(c,tap){
 }
 function log(t){S.log.unshift(t);$('log').innerHTML=S.log.map(x=>'・'+x).join('<br>');}
 
-function start(){
-  S={deck:newDeck(),you:[],cpu:[],round:0,splitter:Math.random()<.5?'you':'cpu',log:[],cur:[],A:[],B:[],phase:''};
+function nameOf(p){
+  if(S&&S.mode==='duo')return p==='you'?'プレイヤー1':'プレイヤー2';
+  return p==='you'?'あなた':'くまCPU';
+}
+function start(mode){
+  S={mode:mode||'solo',deck:newDeck(),you:[],cpu:[],round:0,splitter:Math.random()<.5?'you':'cpu',log:[],cur:[],A:[],B:[],phase:''};
+  $('youName').textContent=S.mode==='duo'?'🙂 プレイヤー1':'🙂 あなた';
+  $('cpuName').textContent=S.mode==='duo'?'😀 プレイヤー2':'🐻 くまCPU';
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';
   nextRound();
@@ -227,6 +236,8 @@ function nextRound(){
   $('roundTag').textContent=`${S.round} / ${ROUNDS} かいめ`;
   if(S.splitter==='you'){
     S.A=S.cur.slice();S.B=[];S.phase='youSplit';render();
+  }else if(S.mode==='duo'){
+    S.A=S.cur.slice();S.B=[];S.phase='p2Split';render();
   }else{
     S.phase='cpuSplitting';S.A=[];S.B=[];render();
     setTimeout(()=>{const [A,B]=cpuSplit(S.cur);S.A=A;S.B=B;S.phase='youChoose';render();},700);
@@ -244,29 +255,41 @@ function render(){
   const cy2=counts(S.you),cc2=counts(S.cpu);
   $('race').innerHTML=KINDS.map(k=>{
     const y=cy2[k.id],c=cc2[k.id];let st;
-    if(y>c)st='<b style="color:var(--good)">あなたが はかせ！</b>';
-    else if(y<c)st=`くまが はかせ（あと${c-y+1}まい とれば あなた）`;
+    if(y>c)st=`<b style="color:var(--good)">${nameOf('you')}が はかせ！</b>`;
+    else if(y<c)st=`${nameOf('cpu')}が はかせ（あと${c-y+1}まい とれば ${nameOf('you')}）`;
     else if(y===0)st='まだ どちらも なし';
     else st='おなじ まい数（どちらも もらえない）';
-    return `<div>${k.e}${k.n}：あなた ${y}まい ／ くま ${c}まい → ${st}</div>`;
+    return `<div>${k.e}${k.n}：${nameOf('you')} ${y}まい ／ ${nameOf('cpu')} ${c}まい → ${st}</div>`;
   }).join('');
   const pool=$('pool'),ca=$('cardsA'),cb=$('cardsB');pool.innerHTML='';ca.innerHTML='';cb.innerHTML='';
   $('plateA').classList.remove('pick');$('plateB').classList.remove('pick');
   $('plateA').onclick=null;$('plateB').onclick=null;
   const btns=$('actBtns');btns.innerHTML='';$('hint').textContent='';
-  if(S.phase==='youSplit'){
-    $('msg').textContent='あなたが「わける」ばん';
+  // ふたり対戦でプレイヤー2が操作する場面は、操作エリアを180度回転してプレイヤー2の向きにする
+  $('playPanel').classList.toggle('rot',S.mode==='duo'&&(S.phase==='p2Split'||S.phase==='p2Choose'));
+  if(S.phase==='youSplit'||S.phase==='p2Split'){
+    const splitter=S.phase==='youSplit'?'you':'cpu';
+    $('msg').textContent=`${nameOf(splitter)}が「わける」ばん`;
     $('hint').textContent='カードをタップすると、もうひとつのおさらにうつります';
     S.A.forEach(c=>{const e=cardEl(c,true);e.onclick=()=>{move(c,'A');};ca.appendChild(e);});
     S.B.forEach(c=>{const e=cardEl(c,true);e.onclick=()=>{move(c,'B');};cb.appendChild(e);});
     const b=document.createElement('button');b.textContent='これでわける';b.id='splitBtn';
-    b.onclick=()=>{S.phase='cpuChoosing';render();setTimeout(()=>{const pick=cpuChoose(S.A,S.B);resolve('cpu',pick);},800);};
+    if(S.mode==='duo'){
+      b.onclick=()=>{S.phase=splitter==='you'?'p2Choose':'youChoose';render();};
+    }else{
+      b.onclick=()=>{S.phase='cpuChoosing';render();setTimeout(()=>{const pick=cpuChoose(S.A,S.B);resolve('cpu',pick);},800);};
+    }
     btns.appendChild(b);
+  }else if(S.phase==='p2Choose'){
+    $('msg').textContent=`${nameOf('you')}がわけました。${nameOf('cpu')}は すきなおさらをえらんでね`;
+    $('hint').textContent='おさらをタップするとえらべます';
+    S.A.forEach(c=>ca.appendChild(cardEl(c)));S.B.forEach(c=>cb.appendChild(cardEl(c)));
+    ['A','B'].forEach(x=>{const p=$('plate'+x);p.classList.add('pick');p.onclick=()=>resolve('cpu',x);});
   }else if(S.phase==='cpuSplitting'){
     $('msg').textContent='くまCPUが わけています…';
     S.cur.forEach(c=>pool.appendChild(cardEl(c)));
   }else if(S.phase==='youChoose'){
-    $('msg').textContent='くまCPUがわけました。すきなおさらをえらんでね';
+    $('msg').textContent=`${nameOf('cpu')}がわけました。すきなおさらをえらんでね`;
     $('hint').textContent='おさらをタップするとえらべます';
     S.A.forEach(c=>ca.appendChild(cardEl(c)));S.B.forEach(c=>cb.appendChild(cardEl(c)));
     ['A','B'].forEach(x=>{const p=$('plate'+x);p.classList.add('pick');p.onclick=()=>resolve('you',x);});
@@ -295,7 +318,7 @@ function resolve(chooser,pick){
   const mine=pick==='A'?S.A:S.B, rest=pick==='A'?S.B:S.A;
   const other=chooser==='you'?'cpu':'you';
   S[chooser]=S[chooser].concat(mine);S[other]=S[other].concat(rest);
-  const nm={you:'あなた',cpu:'くまCPU'};
+  const nm={you:nameOf('you'),cpu:nameOf('cpu')};
   S.takenA=nm[pick==='A'?chooser:other];S.takenB=nm[pick==='B'?chooser:other];
   log(`${S.round}かいめ：${nm[chooser]}がおさら${pick}（${desc(mine)}）、${nm[other]}は（${desc(rest)}）`);
   $('msg').textContent=`${nm[chooser]}は おさら${pick} をえらびました`;
@@ -307,7 +330,7 @@ function finish(){
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='けっか';
   const cy=counts(S.you),cc=counts(S.cpu);
-  let rows='<tr><th></th><th>🙂 あなた</th><th>🐻 くまCPU</th></tr>';
+  let rows=`<tr><th></th><th>${$('youName').textContent}</th><th>${$('cpuName').textContent}</th></tr>`;
   rows+=`<tr><td>★の数</td><td>${stars(S.you)}</td><td>${stars(S.cpu)}</td></tr>`;
   KINDS.forEach(k=>{
     const y=cy[k.id],c=cc[k.id];
@@ -316,10 +339,11 @@ function finish(){
   const ys=score(S.you,S.cpu),cs=score(S.cpu,S.you);
   rows+=`<tr><th>ごうけい</th><th>${ys}点</th><th>${cs}点</th></tr>`;
   $('resTable').innerHTML=rows;
-  $('winner').textContent=ys>cs?'🎉 あなたのかち！':ys<cs?'🐻 くまCPUのかち！':'🤝 ひきわけ！';
+  $('winner').textContent=ys>cs?`🎉 ${nameOf('you')}のかち！`:ys<cs?`🎉 ${nameOf('cpu')}のかち！`:'🤝 ひきわけ！';
 }
-$('startBtn').onclick=start;
-$('againBtn').onclick=start;
+$('startBtn').onclick=()=>start('solo');
+$('duoBtn').onclick=()=>start('duo');
+$('againBtn').onclick=()=>start(S?S.mode:'solo');
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';};
 </script>
 </body>

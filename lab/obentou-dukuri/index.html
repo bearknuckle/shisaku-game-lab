@@ -31,7 +31,17 @@
   .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
   .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
   .sub{font-size:13px;color:var(--sub)}
-  .boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  #gameView:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #youBoxWrap{grid-column:1;grid-row:1}
+  #cpuBoxWrap{grid-column:2;grid-row:1}
+  #actPanel{grid-column:1/-1;grid-row:2;margin-bottom:0}
+  #logPanel{grid-column:1/-1;grid-row:3;margin-bottom:0}
+  #gameView.duo{grid-template-columns:1fr}
+  #gameView.duo #cpuBoxWrap{grid-column:1;grid-row:1}
+  #gameView.duo #actPanel{grid-column:1;grid-row:2}
+  #gameView.duo #youBoxWrap{grid-column:1;grid-row:3}
+  #gameView.duo #logPanel{grid-column:1;grid-row:4}
+  .rot{transform:rotate(180deg)}
   .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
   .box .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
   .box .nm .sc{color:var(--accent)}
@@ -92,24 +102,24 @@
       <li>箱に<b>6しゅるい全部</b>はいったら <b>+3点</b>。</li>
     </ul>
     <p class="sub">コツ：色をそろえるか、おかずをそろえるか、6しゅるいをねらうか。3まいの中から「この箱にほしい1まい」をえらぼう。</p>
+    <p class="sub">ふたりで あそぶときは、くまCPUのかわりに プレイヤー2が えらびます。プレイヤー2のおべんとう箱は がめんの上に さかさまに ひょうじされるので、がめんをはさんで むかいあって あそべます。ラウンドごとに、さきに えらぶ人が かわります。</p>
     <div class="btns">
       <button id="startBtn">あそぶ（CPUとたいせん）</button>
+      <button class="sec" id="duoBtn">ふたりで あそぶ（2人たいせん）</button>
     </div>
   </div>
 
   <!-- ゲーム -->
   <div id="gameView" class="hidden">
-    <div class="boxes">
-      <div class="box"><div class="nm"><span>🙂 あなた</span><span class="sc" id="youScore">0点</span></div><div class="grid" id="youGrid"></div></div>
-      <div class="box"><div class="nm"><span>🐻 くまCPU</span><span class="sc" id="cpuScore">0点</span></div><div class="grid" id="cpuGrid"></div></div>
-    </div>
-    <div class="panel">
+    <div class="box" id="youBoxWrap"><div class="nm"><span id="youName">🙂 あなた</span><span class="sc" id="youScore">0点</span></div><div class="grid" id="youGrid"></div></div>
+    <div class="box" id="cpuBoxWrap"><div class="nm"><span id="cpuName">🐻 くまCPU</span><span class="sc" id="cpuScore">0点</span></div><div class="grid" id="cpuGrid"></div></div>
+    <div class="panel" id="actPanel">
       <p class="msg" id="msg"></p>
       <div class="cards" id="pool"></div>
       <p class="sub" id="hint" style="text-align:center;margin:8px 0 0"></p>
       <div class="btns" id="actBtns"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="logPanel">
       <h2>きろく</h2>
       <div class="log" id="log"></div>
     </div>
@@ -127,7 +137,7 @@
   </div>
 
   <div class="foot">紙のおかずカード30まい（6しゅるい×5まい）と、おべんとう箱のボード2つで、2人でそのままあそべます</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おべんとうづくり v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おべんとうづくり v0.4</p>
 </div>
 <script>
 const KINDS=[
@@ -188,7 +198,7 @@ function evalPlace(box,card,cell){
   return v;
 }
 function cpuMove(){
-  // のこりのカード2まい × 空きマスでいちばんいい組み合わせ
+  // のこりのカード × 空きマスでいちばんいい組み合わせ
   let best=null;
   S.pool.forEach(card=>{
     S.cpuBox.forEach((x,i)=>{
@@ -200,6 +210,17 @@ function cpuMove(){
   return best;
 }
 
+// プレイヤー表示名と操作可否
+function nameOf(side){
+  if(S.mode==='duo')return side==='you'?'プレイヤー1':'プレイヤー2';
+  return side==='you'?'あなた':'くまCPU';
+}
+function isHuman(side){
+  return S.mode==='duo'||side==='you';
+}
+function boxOf(side){return side==='you'?S.youBox:S.cpuBox;}
+function other(side){return side==='you'?'cpu':'you';}
+
 function cardEl(c,tap){
   const k=KIND[c.k];
   const d=document.createElement('div');d.className='card'+(tap?' tap':'');
@@ -209,13 +230,14 @@ function cardEl(c,tap){
 function log(t){S.log.unshift(t);$('log').innerHTML=S.log.map(x=>'・'+x).join('<br>');}
 
 function renderGrids(){
-  [['youGrid',S.youBox,false],['cpuGrid',S.cpuBox,true]].forEach(([id,box,isCpu])=>{
+  [['youGrid',S.youBox,'you',false],['cpuGrid',S.cpuBox,'cpu',true]].forEach(([id,box,side,isCpu])=>{
     const g=$(id);g.innerHTML='';
+    const active=S.phase==='place'&&S.actor===side&&isHuman(side);
     box.forEach((c,i)=>{
       const d=document.createElement('div');
-      d.className='cell'+(c?' filled':'')+(isCpu?' cpu':'')+((!isCpu&&S.phase==='place'&&!c)?' pick':'');
+      d.className='cell'+(c?' filled':'')+(isCpu?' cpu':'')+((active&&!c)?' pick':'');
       if(c){const k=KIND[c.k];d.innerHTML=`<div>${k.e}</div><div class="cn">${k.n}</div>`;}
-      if(!isCpu&&S.phase==='place'&&!c)d.onclick=()=>placeCard(i);
+      if(active&&!c)d.onclick=()=>placeCard(i);
       g.appendChild(d);
     });
   });
@@ -226,8 +248,11 @@ function render(){
   renderGrids();
   const pool=$('pool');pool.innerHTML='';
   const btns=$('actBtns');btns.innerHTML='';$('hint').textContent='';
+  // 2人対戦では、操作パネルを操作する側の向きにする
+  const panelRot=S.mode==='duo'&&(S.phase==='pick'||S.phase==='place')&&S.actor==='cpu';
+  $('actPanel').classList.toggle('rot',panelRot);
   if(S.phase==='pick'){
-    $('msg').textContent='カードを1まいえらんでね';
+    $('msg').textContent=`${nameOf(S.actor)}のばん：カードを1まいえらんでね`;
     $('hint').textContent='タップすると、そのカードをえらびます';
     S.pool.forEach(c=>{
       const e=cardEl(c,true);
@@ -235,7 +260,7 @@ function render(){
       pool.appendChild(e);
     });
   }else if(S.phase==='place'){
-    $('msg').textContent='おべんとう箱のすきなマスをタップ';
+    $('msg').textContent=`${nameOf(S.actor)}：おべんとう箱のすきなマスをタップ`;
     $('hint').textContent='つめたいマスをえらんでね（ほかのカードをタップすると えらびなおせます）';
     S.pool.forEach(c=>{
       const e=cardEl(c,true);
@@ -252,59 +277,84 @@ function render(){
     b.textContent=S.round>=ROUNDS?'けっかを見る':'つぎへ';b.onclick=nextRound;btns.appendChild(b);
   }
 }
-function placeCard(cell){
-  if(!S.picked||S.youBox[cell])return;
-  S.youBox[cell]=S.picked;
-  const k=KIND[S.picked.k];
-  log(`${S.round}かいめ：あなたは ${k.e}${k.n} を${cell+1}ばんめのマスにつめた`);
-  S.pool=S.pool.filter(c=>c!==S.picked);
-  S.picked=null;
-  S.phase='cpu';
-  render();
-  setTimeout(()=>{
-    const mv=cpuMove();
-    S.cpuBox[mv.cell]=mv.card;
-    const ck=KIND[mv.card.k];
-    log(`${S.round}かいめ：くまCPUは ${ck.e}${ck.n} をつめた（すてたカード：${S.pool.filter(c=>c!==mv.card).map(c=>KIND[c.k].e+KIND[c.k].n).join('、')||'なし'}）`);
-    S.pool=[];
-    $('msg').textContent=`くまCPUは ${ck.e}${ck.n} をつめました`;
+function beginPick(){
+  if(isHuman(S.actor)){
+    S.phase='pick';
+    render();
+  }else{
+    S.phase='cpu';
+    render();
+    setTimeout(()=>{
+      const mv=cpuMove();
+      S.cpuBox[mv.cell]=mv.card;
+      const ck=KIND[mv.card.k];
+      log(`${S.round}かいめ：くまCPUは ${ck.e}${ck.n} をつめた（すてたカード：${S.pool.filter(c=>c!==mv.card).map(c=>KIND[c.k].e+KIND[c.k].n).join('、')||'なし'}）`);
+      S.pool=S.pool.filter(c=>c!==mv.card);
+      afterActorDone();
+    },800);
+  }
+}
+function afterActorDone(){
+  if(S.actor===S.first){
+    S.actor=other(S.first);
+    beginPick();
+  }else{
     S.phase='done';
     render();
-  },800);
+  }
+}
+function placeCard(cell){
+  if(!S.picked||boxOf(S.actor)[cell])return;
+  const box=boxOf(S.actor);
+  box[cell]=S.picked;
+  const k=KIND[S.picked.k];
+  log(`${S.round}かいめ：${nameOf(S.actor)}は ${k.e}${k.n} を${cell+1}ばんめのマスにつめた`);
+  S.pool=S.pool.filter(c=>c!==S.picked);
+  S.picked=null;
+  afterActorDone();
 }
 function nextRound(){
   if(S.round>=ROUNDS)return finish();
   S.round++;
   S.pool=S.deck.splice(0,PER);
   $('roundTag').textContent=`${S.round} / ${ROUNDS} かいめ`;
-  S.phase='pick';
-  render();
+  S.first=(S.mode==='duo'&&S.round%2===0)?'cpu':'you';
+  S.actor=S.first;
+  beginPick();
 }
-function start(){
-  S={deck:newDeck(),youBox:Array(9).fill(null),cpuBox:Array(9).fill(null),round:0,pool:[],picked:null,phase:'pick',log:[]};
+function start(mode){
+  S={mode:mode,deck:newDeck(),youBox:Array(9).fill(null),cpuBox:Array(9).fill(null),round:0,pool:[],picked:null,phase:'pick',first:'you',actor:'you',log:[]};
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  $('gameView').classList.toggle('duo',mode==='duo');
+  $('cpuBoxWrap').classList.toggle('rot',mode==='duo');
+  $('youName').textContent=mode==='duo'?'🙂 プレイヤー1':'🙂 あなた';
+  $('cpuName').textContent=mode==='duo'?'😄 プレイヤー2':'🐻 くまCPU';
   $('log').innerHTML='';
   nextRound();
 }
 function finish(){
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='けっか';
-  const rows=[['','🙂 あなた','🐻 くまCPU']];
   const ly=lineScore(S.youBox),lc=lineScore(S.cpuBox);
   const vy=varietyBonus(S.youBox),vc=varietyBonus(S.cpuBox);
   const mk=(label,ay,ac)=>`<tr><td>${label}</td><td>${ay}点</td><td>${ac}点</td></tr>`;
-  let html='<tr><th></th><th>🙂 あなた</th><th>🐻 くまCPU</th></tr>';
+  let html=`<tr><th></th><th>${S.mode==='duo'?'🙂 プレイヤー1':'🙂 あなた'}</th><th>${S.mode==='duo'?'😄 プレイヤー2':'🐻 くまCPU'}</th></tr>`;
   html+=mk('おなじ色のライン（+3）',ly.color,lc.color);
   html+=mk('おなじおかずのライン（+5）',ly.food,lc.food);
   html+=mk('6しゅるいボーナス（+3）',vy,vc);
   const ys=totalScore(S.youBox),cs=totalScore(S.cpuBox);
   html+=`<tr><th>ごうけい</th><th>${ys}点</th><th>${cs}点</th></tr>`;
   $('resTable').innerHTML=html;
-  $('winner').textContent=ys>cs?'🎉 あなたのかち！ おいしいおべんとう！':ys<cs?'🐻 くまCPUのかち！':'🤝 ひきわけ！';
+  if(S.mode==='duo'){
+    $('winner').textContent=ys>cs?'🎉 プレイヤー1のかち！ おいしいおべんとう！':ys<cs?'🎉 プレイヤー2のかち！ おいしいおべんとう！':'🤝 ひきわけ！';
+  }else{
+    $('winner').textContent=ys>cs?'🎉 あなたのかち！ おいしいおべんとう！':ys<cs?'🐻 くまCPUのかち！':'🤝 ひきわけ！';
+  }
 }
 $('kindsList').innerHTML=KINDS.map(k=>`<span>${k.e}${k.n} <span class="dot" style="background:${k.col}"></span>${k.c}</span>`).join('');
-$('startBtn').onclick=start;
-$('againBtn').onclick=start;
+$('startBtn').onclick=()=>start('solo');
+$('duoBtn').onclick=()=>start('duo');
+$('againBtn').onclick=()=>start(S?S.mode:'solo');
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';};
 </script>
 </body>
