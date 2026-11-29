@@ -173,7 +173,7 @@ const GAMES=[
     id:'animal-dodgeball', name:'アニマルドッジボール', icon:'🏐', color:'#359e57',
     desc:'どうぶつ7匹ずつ（内野4・外野3）のドッジボール対決。投げる役と当てる相手を選んでサイコロで勝負。試合開始はサイコロのジャンプボールで先攻決定。守備はキャッチ／よけるの選択制。画面を挟んで向かい合う2人対戦モードつき、外野から当てれば内野に戻れる。',
     players:'1人（CPU対戦）', time:'5〜10分', genre:'スポーツ',
-    added:'2026-11-28', version:'1.4', updated:'2026-11-29', isNew:true
+    added:'2026-11-28', version:'1.5', updated:'2026-11-29', isNew:true
   },
   {
     id:'haizen-robot', name:'配膳ロボットを誘導せよ', icon:'🤖', color:'#dd7a2e',
@@ -349,6 +349,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-11-29', id:'animal-dodgeball', version:'1.5', text:'各コートの前に「数字は 投／キャッチ／よける の順」という凡例を追加し、数字の意味が盤面ですぐ分かるようにしました'},
   {date:'2026-11-29', id:'animal-dodgeball', version:'1.4', text:'能力値の表記を「5/1/3」のような数字だけに簡素化し、両チームとコート全体がスマホの1画面に収まるレイアウトにしました'},
   {date:'2026-11-29', id:'setori-shokunin', version:'1.0', text:'ふたり対戦モードを追加。プレイヤー2のセトリ枠は画面の向かい側に逆向き表示で、リハーサルも両プレイヤーが操作できます'},
   {date:'2026-11-29', id:'obentou-dukuri', version:'0.4', text:'ふたり対戦モードを追加。プレイヤー2の箱は画面の向かい側に逆向き表示され、先に選ぶ人もラウンドごとに交代します'},
