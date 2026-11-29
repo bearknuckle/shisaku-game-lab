@@ -172,8 +172,8 @@ const GAMES=[
   {
     id:'area-kabu', name:'エリア株バトル', icon:'📈', color:'#2f6fb2',
     desc:'4つの地区の株を売買するゲーム。株を買った地区に増資すると株価が上がり、地区がにぎわうと株主に配当が出る。「買ってから増資」が一番おいしい読み合い。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株',
-    added:'2026-11-29', version:'0.1', updated:'2026-11-29', isNew:true
+    players:'1人（CPU 2〜4人）', time:'5〜10分', genre:'株',
+    added:'2026-11-29', version:'0.2', updated:'2026-11-29', isNew:true
   },
   {
     id:'obake-memory', name:'おばけメモリー', icon:'👻', color:'#7b4bc9',
@@ -361,6 +361,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-11-29', id:'area-kabu', version:'0.2', text:'人数を3〜5人に変更。結果画面から状態そのままで+5ラウンドずつ続けられるようになり、株価の推移表示・増資プレビュー（株価の変化を事前表示）・地区ごとの個性（商店街は配当手厚く、駅前はにぎわいやすく、住宅街は増資効果が大きく、港町は株価が動きやすい）を追加'},
   {date:'2026-11-29', id:'area-kabu', version:'0.1', text:'新しく登場：地区の株を買って増資で育てる、配当つき株バトル'},
   {date:'2026-11-29', id:'onpu-karuta', version:'1.0', text:'スタート画面に「音符の読み方」早見表を追加。このゲームに出てくる音だけを、五線譜とドレミ（CDE切替にも連動）で確認できます'},
   {date:'2026-11-29', id:'obake-memory', version:'0.1', text:'新しく登場。おかしのおそろいをさがすメモリーゲーム。おばけに気をつけて'},
