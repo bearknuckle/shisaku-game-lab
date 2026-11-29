@@ -60,6 +60,7 @@
   .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
   .back{font-size:14px;text-align:center;margin-top:8px}
   .back a{color:var(--accent)}
+  .rot180{transform:rotate(180deg)}
   .rules ol,.rules ul{margin:6px 0;padding-left:22px}
   .rules li{margin-bottom:4px}
 </style>
@@ -85,10 +86,12 @@
       <li>投げる役は、味方同士の<b>パスで自由に選べます</b>。キャッチした選手がそのまま投げても、パスして別の選手が投げてもOKです（実際のドッジボールと同じ）。</li>
       <li>ボールが<b>相手チームへ渡る</b>のは、当たった時（アウト）と、キャッチされた時（成功・失敗どちらも）だけです。<b>外れた時と、よけた時は、投げたチームがボールを持ったまま続けて投げます</b>。</li>
       <li>相手の<b>内野を0</b>にしたら勝ち。全<b>40投</b>終わったら、内野の残り数が多い方の勝ち。</li>
+      <li><b>ふたりで対戦</b>もできます（1台を2人で交互に操作）。プレイヤー2が相手チームを操作して、投げる役・当てる相手・守備の選択（キャッチ/よける）を、自分の番にそのプレイヤーが決めます。プレイヤー2側の表示は<b>180度回転</b>するので、端末を挟んで向かい合って遊べます（操作ボタンも操作する側の向きで出ます）。</li>
     </ol>
-    <p class="sub">実物版のイメージ：選手カード14枚（能力値3つを印刷するだけ・部品は増えません）、サイコロ1個、ボールコマ1個だけで遊べます。ボールコマをパスして、投げる役を自由に選べます。ジャンプボールもサイコロを振るだけです（追加部品なし）。</p>
+    <p class="sub">実物版のイメージ：選手カード14枚（能力値3つを印刷するだけ・部品は増えません）、サイコロ1個、ボールコマ1個だけで遊べます。ボールコマをパスして、投げる役を自由に選べます。ジャンプボールもサイコロを振るだけです（追加部品なし）。ハウスルール（協力プレイ）：同じチームを複数人で分担し、各プレイヤーが担当のどうぶつを持ちます。ボールを持った人の担当が投げ、味方にパスすると受けた人の出番になります（外野から内野へのパスも同じです）。</p>
     <div class="btns">
-      <button id="startBtn">ゲームスタート</button>
+      <button id="startBtn">ひとりで（CPU対戦）</button>
+      <button id="start2Btn" class="sec">ふたりで対戦</button>
     </div>
   </div>
 
@@ -97,12 +100,12 @@
     <div class="panel">
       <p class="msg" id="msg"></p>
       <div class="court cpu" id="cpuCourt"></div>
-      <div class="court" id="youCourt"></div>
-      <p class="sub" id="hint" style="text-align:center"></p>
       <div class="btns hidden" id="defBtns">
         <button id="catchBtn"></button>
         <button id="dodgeBtn" class="sec"></button>
       </div>
+      <div class="court" id="youCourt"></div>
+      <p class="sub" id="hint" style="text-align:center"></p>
     </div>
     <div class="panel">
       <h2>試合ログ</h2>
@@ -121,7 +124,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v1.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v1.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -155,6 +158,24 @@ function mkTeams(){
   return teams;
 }
 function inCount(k){return S.teams[k].filter(a=>a.zone==='in').length}
+// 表示名：ひとりモードは あなた/CPU、ふたり対戦は プレイヤー1/プレイヤー2
+function nameOf(k){return S.mode==='duo'?(k==='you'?'プレイヤー1':'プレイヤー2'):(k==='you'?'あなた':'CPU')}
+// そのチームを人間が操作するか（ふたり対戦では両チームとも人間）
+function isHuman(k){return S.mode==='duo'||k==='you'}
+// 向きの制御：ふたり対戦ではプレイヤー2側コートを常に180度回転し、
+// 操作待ちのプレイヤーがプレイヤー2の間は操作UI（メッセージ・ヒント・守備ボタン）も回転させる
+function orient(){
+  if(!S)return;
+  const duo=S.mode==='duo';
+  $('cpuCourt').classList.toggle('rot180',duo);
+  let actor=null;
+  if(duo){
+    if(S.phase==='pick')actor=S.turn;
+    else if(S.phase==='defense')actor=S.defTeam;
+  }
+  const rot=actor==='cpu';
+  ['msg','hint','defBtns'].forEach(id=>$(id).classList.toggle('rot180',rot));
+}
 function checkEnd(){
   if(inCount('you')===0)return 'cpu';
   if(inCount('cpu')===0)return 'you';
@@ -192,8 +213,8 @@ function doThrow(att,thr,def,tgt,r1,mode,r2){
   if(thr.zone==='out'){thr.zone='in';ev.push(`${thr.e}${thr.name}は内野に復帰！`)}
   return {hit:true,caught:false,dodged:false,keepTurn:false,ev};
 }
-function startGame(){
-  S={teams:mkTeams(),turn:null,throws:0,phase:'jump',sel:null,over:false};
+function startGame(mode){
+  S={teams:mkTeams(),turn:null,throws:0,phase:'jump',sel:null,over:false,defTeam:null,mode:mode==='duo'?'duo':'solo'};
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';
   log('試合開始！ まずはジャンプボールで先攻を決めます');
@@ -204,7 +225,7 @@ function startGame(){
 function jumpRoll(){
   const r1=1+Math.floor(Math.random()*6);
   const r2=1+Math.floor(Math.random()*6);
-  log(`🏐 ジャンプボール：あなた 🎲${r1} ／ CPU 🎲${r2}`);
+  log(`🏐 ジャンプボール：${nameOf('you')} 🎲${r1} ／ ${nameOf('cpu')} 🎲${r2}`);
   if(r1===r2){
     $('msg').textContent=`${r1}対${r2}で同点！ 振り直し`;
     log('同点！ もう一度振り直します');
@@ -213,17 +234,19 @@ function jumpRoll(){
   }
   const win=r1>r2?'you':'cpu';
   S.turn=win;
-  $('msg').textContent=`ジャンプボールは${win==='you'?'あなた':'CPU'}が取った！ ${win==='you'?'あなた':'CPU'}の先攻でスタート`;
-  log(`ジャンプボールは${win==='you'?'あなたのチーム':'CPUチーム'}の勝ち！ 先攻は${win==='you'?'あなた':'CPU'}`);
-  setTimeout(()=>{S.phase='pick';render();if(S.turn==='cpu')setTimeout(cpuMove,900)},1500);
+  $('msg').textContent=`ジャンプボールは${nameOf(win)}が取った！ ${nameOf(win)}の先攻でスタート`;
+  log(`ジャンプボールは${nameOf(win)}のチームの勝ち！ 先攻は${nameOf(win)}`);
+  setTimeout(()=>{S.phase='pick';render();if(!isHuman(S.turn))setTimeout(cpuMove,900)},1500);
 }
 function animalHtml(k,a,i){
-  const mine=S.turn==='you'&&S.phase==='pick';
+  // 番のチームを人間が操作する時だけタップ可能（投げ手＝番のチーム、標的＝相手チームの内野）
+  const canTap=S.phase==='pick'&&isHuman(S.turn);
+  const isTurn=k===S.turn;
   let cls='animal'+(a.zone==='out'?' out':'');
   let attr='';
-  if(mine&&k==='you'){cls+=' tap';attr=` data-thrower="${i}"`}
-  if(mine&&k==='you'&&S.sel===a)cls+=' sel';
-  if(mine&&k==='cpu'&&S.sel&&a.zone==='in'){cls+=' tgt';attr=` data-target="${i}"`}
+  if(canTap&&isTurn){cls+=' tap';attr=` data-thrower="${i}"`}
+  if(canTap&&isTurn&&S.sel===a)cls+=' sel';
+  if(canTap&&!isTurn&&S.sel&&a.zone==='in'){cls+=' tgt';attr=` data-target="${i}"`}
   return `<div class="${cls}"${attr}><div class="em">${a.e}</div><div class="an">${a.name}</div><div class="st">投${a.atk}・キ${a.cat}・よ${a.dod}${a.zone==='out'?'（外野）':''}</div></div>`;
 }
 function courtHtml(k,label){
@@ -238,17 +261,18 @@ function courtHtml(k,label){
 function render(){
   if(!S)return;
   $('roundTag').textContent=S.phase==='jump'?'ジャンプボール':`${S.throws+1}投目 / ${MAXTHROW}`;
-  $('cpuCourt').innerHTML=courtHtml('cpu','🤖 CPUチーム');
-  $('youCourt').innerHTML=courtHtml('you','🧑 あなたのチーム');
+  $('cpuCourt').innerHTML=courtHtml('cpu',S.mode==='duo'?'🔴 プレイヤー2チーム':'🤖 CPUチーム');
+  $('youCourt').innerHTML=courtHtml('you',S.mode==='duo'?'🔵 プレイヤー1チーム':'🧑 あなたのチーム');
   if(S.phase==='jump'){
     $('msg').textContent='ジャンプボール！ サイコロで先攻を決めます';
     $('hint').textContent='';
   }else if(S.phase==='pick'){
-    $('msg').textContent=S.turn==='you'?'あなたの投げです':'CPUの投げです';
-    $('hint').textContent=S.turn==='you'?(S.sel?'当てる相手（CPUの内野）をタップ':'投げる役をタップ（内野・外野どちらでもOK）'):'';
-    document.querySelectorAll('[data-thrower]').forEach(el=>el.onclick=()=>{S.sel=S.teams.you[+el.dataset.thrower];render()});
-    document.querySelectorAll('[data-target]').forEach(el=>el.onclick=()=>{animateThrow('you',S.sel,'cpu',S.teams.cpu[+el.dataset.target])});
+    $('msg').textContent=`${nameOf(S.turn)}の投げです`;
+    $('hint').textContent=isHuman(S.turn)?(S.sel?`当てる相手（${nameOf(S.turn==='you'?'cpu':'you')}の内野）をタップ`:'投げる役をタップ（内野・外野どちらでもOK）'):'';
+    document.querySelectorAll('[data-thrower]').forEach(el=>el.onclick=()=>{S.sel=S.teams[S.turn][+el.dataset.thrower];render()});
+    document.querySelectorAll('[data-target]').forEach(el=>el.onclick=()=>{const def=S.turn==='you'?'cpu':'you';animateThrow(S.turn,S.sel,def,S.teams[def][+el.dataset.target])});
   }else{$('hint').textContent=''}
+  orient();
 }
 function animateThrow(att,thr,def,tgt){
   S.phase='anim';S.sel=null;render();
@@ -257,16 +281,17 @@ function animateThrow(att,thr,def,tgt){
   $('msg').textContent=`${thr.e}${thr.name}が投げた！ 🎲${r1} → ${hit?'命中しそう！':'外れた！'}`;
   setTimeout(()=>{
     if(!hit){resolveThrow(att,thr,def,tgt,r1,null,null);return}
-    if(def==='you'){
+    if(isHuman(def)){
       // 人間が守備側：キャッチかよけるかをボタンで選ばせる
-      S.phase='defense';
+      S.phase='defense';S.defTeam=def;
       $('msg').textContent=`${tgt.e}${tgt.name}が狙われた！ どう守る？`;
-      $('hint').textContent='キャッチ成功でボールを奪える。よけてもボールは相手のまま';
+      $('hint').textContent=(S.mode==='duo'?`${nameOf(def)}が守備を選んでください。`:'')+'キャッチ成功でボールを奪える。よけてもボールは相手のまま';
       $('catchBtn').textContent=`🖐 キャッチ（🎲${tgt.cat}以下で成功）`;
       $('dodgeBtn').textContent=`💨 よける（🎲${tgt.dod}以下で成功）`;
       $('defBtns').classList.remove('hidden');
       $('catchBtn').onclick=()=>{$('defBtns').classList.add('hidden');resolveDefense(att,thr,def,tgt,r1,'catch')};
       $('dodgeBtn').onclick=()=>{$('defBtns').classList.add('hidden');resolveDefense(att,thr,def,tgt,r1,'dodge')};
+      orient();
     }else{
       // CPUが守備側：ルールに従って自動で選ぶ
       setTimeout(()=>resolveDefense(att,thr,def,tgt,r1,defChoice(tgt)),700);
@@ -274,7 +299,7 @@ function animateThrow(att,thr,def,tgt){
   },800);
 }
 function resolveDefense(att,thr,def,tgt,r1,mode){
-  S.phase='anim';
+  S.phase='anim';orient();
   const r2=1+Math.floor(Math.random()*6);
   const val=mode==='catch'?tgt.cat:tgt.dod;
   const ok=r2<=val;
@@ -292,15 +317,15 @@ function resolveThrow(att,thr,def,tgt,r1,mode,r2){
   if(res.keepTurn){
     // よける成功・外れ：ボールは投げたチームのまま、続けて投げる
     log(res.dodged
-      ?`🏐 よけたのでボールは奪えず、${att==='you'?'あなた':'CPU'}が続けて投げます`
-      :`🏐 外れたのでボールは相手に渡らず、${att==='you'?'あなた':'CPU'}が続けて投げます`);
+      ?`🏐 よけたのでボールは奪えず、${nameOf(att)}が続けて投げます`
+      :`🏐 外れたのでボールは相手に渡らず、${nameOf(att)}が続けて投げます`);
     S.phase='pick';render();
-    if(att==='cpu')setTimeout(cpuMove,900);
+    if(!isHuman(att))setTimeout(cpuMove,900);
   }else{
     S.turn=def;
     log('🏐 ボールは相手チームが拾って、次は相手の投げです');
     S.phase='pick';render();
-    if(S.turn==='cpu')setTimeout(cpuMove,900);
+    if(!isHuman(S.turn))setTimeout(cpuMove,900);
   }
 }
 function cpuMove(){
@@ -320,12 +345,13 @@ function finish(w){
   S.over=true;S.phase='over';
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='試合終了';
-  $('winner').textContent=w==='draw'?'引き分け！':w==='you'?'🏆 あなたのチームの勝ち！':'CPUチームの勝ち';
-  const rows=['you','cpu'].map(k=>`<tr><td>${k==='you'?'🧑 あなた':'🤖 CPU'}</td><td>内野 ${inCount(k)}匹</td></tr>`).join('');
+  $('winner').textContent=w==='draw'?'引き分け！':(S.mode==='duo'?`🏆 ${nameOf(w)}チームの勝ち！`:(w==='you'?'🏆 あなたのチームの勝ち！':'CPUチームの勝ち'));
+  const rows=['you','cpu'].map(k=>`<tr><td>${S.mode==='duo'?(k==='you'?'🔵 プレイヤー1':'🔴 プレイヤー2'):(k==='you'?'🧑 あなた':'🤖 CPU')}</td><td>内野 ${inCount(k)}匹</td></tr>`).join('');
   $('resTable').innerHTML='<tr><th>チーム</th><th>結果</th></tr>'+rows;
-  log(w==='draw'?'引き分けで試合終了':(w==='you'?'あなたのチームの勝ち！':'CPUチームの勝ち'));
+  log(w==='draw'?'引き分けで試合終了':(S.mode==='duo'?`${nameOf(w)}チームの勝ち！`:(w==='you'?'あなたのチームの勝ち！':'CPUチームの勝ち')));
 }
-$('startBtn').onclick=startGame;
+$('startBtn').onclick=()=>startGame('solo');
+$('start2Btn').onclick=()=>startGame('duo');
 $('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
 </script>
