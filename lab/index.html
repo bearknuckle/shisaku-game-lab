@@ -293,7 +293,7 @@ const GAMES=[
   {
     id:'draft-kaigi', name:'ドラフト会議', icon:'🎫', color:'#1e3560',
     desc:'試合はなし、ドラフト会議だけを遊ぶ野球カードゲーム。全員が「せーの」で同時に指名し、重なったらくじ引き。外れたら交渉優先権をもらって外れ1位を再指名。選手の裏には大化け・伸び悩みの隠し能力、各球団には秘密の補強ポイントと、スカウト網・資金力・育成力・人気球団の個性。5巡で作った球団の評価点で勝負。',
-    players:'1人（CPU 3球団）', time:'5分', genre:'スポーツ', added:'2026-11-19', version:'0.3', updated:'2026-11-20', isNew:true
+    players:'1人（CPU 3球団）', time:'5分', genre:'スポーツ', added:'2026-11-19', version:'0.4', updated:'2026-11-29', isNew:true
   },
   {
     id:'stadium-keiei', name:'スタジアム経営', icon:'🏟️', color:'#0f3d2e',
@@ -319,7 +319,7 @@ const GAMES=[
   {
     id:'shinko-shiritori', name:'進行しりとり', icon:'🎹', color:'#2f8f5f',
     desc:'場のコードに「自然につながる」コードをつないでいく、しりとり型カードゲーム。はったりとダウトあり。遊びながらコード進行の流れが身につく。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'音楽', added:'2026-11-18', version:'0.7', updated:'2026-11-28', isNew:true
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'音楽', added:'2026-11-18', version:'0.8', updated:'2026-11-29', isNew:true
   },
   {
     id:'onechord', name:'ワンコード', icon:'🎵', color:'#4f8cff',
@@ -344,11 +344,14 @@ const GAMES=[
   {
     id:'uwasa-kabu', name:'ウワサ株', icon:'📈', color:'#d1453b',
     desc:'ニュースのウワサを見て株を売り買い。裏返して答え合わせ。遊びながら株取引のキホンが身につく。',
-    players:'1人（CPU 1〜5人）', time:'5〜10分', genre:'株', added:'2026-11-18', version:'0.9', updated:'2026-11-20', isNew:true
+    players:'1人（CPU 1〜5人）', time:'5〜10分', genre:'株', added:'2026-11-18', version:'1.0', updated:'2026-11-29', isNew:true
   },
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-11-29', id:'uwasa-kabu', version:'1.0', text:'ふたり対戦モード（スマホを回して遊ぶ）を追加。手番ごとに交代画面をはさみ、情報屋の答えは聞いた本人にだけ見えます'},
+  {date:'2026-11-29', id:'shinko-shiritori', version:'0.8', text:'ふたり対戦モード（スマホを回して遊ぶ）を追加。手番ごとに交代画面をはさみ、ダウトの判定も相手プレイヤーが行います'},
+  {date:'2026-11-29', id:'draft-kaigi', version:'0.4', text:'ふたり対戦モード（スマホを回して遊ぶ）を追加。指名は内緒で順番に入力し、全員分そろったら一斉公開します'},
   {date:'2026-11-29', id:'seeno-doubutsu', version:'0.4', text:'ふたり対戦モード（スマホを回して遊ぶ）を追加。交代画面をはさんで順番にカードを選び、全員分そろったら一斉公開します'},
   {date:'2026-11-29', id:'okawari', version:'0.4', text:'ふたり対戦モード（スマホを回して遊ぶ）を追加。カードもタイミングのじゃんけんも内緒で選んで一斉公開します'},
   {date:'2026-11-29', id:'bodoge-ichi', version:'0.4', text:'ふたり対戦モード（スマホを回して遊ぶ）を追加。ひみつのお目当てと行き先は本人だけに見せ、2人そろったら一斉公開します'},

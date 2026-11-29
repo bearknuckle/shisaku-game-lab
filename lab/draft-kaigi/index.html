@@ -95,12 +95,20 @@
     <h1>ドラフト会議<small>野球のゲーム</small></h1>
     <div class="round" id="round"></div>
   </header>
+  <div class="panel" id="modebar">
+    <div style="font-size:13px;color:var(--sub);margin-bottom:6px">遊び方（ゲーム開始前のみ変更できます）</div>
+    <div class="btns" style="margin-top:0">
+      <button class="ghost" id="modeSolo" onclick="setMode('solo')">ひとりで（CPU対戦）</button>
+      <button class="ghost" id="modeDuo" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button>
+    </div>
+  </div>
   <div id="main"></div>
   <div class="panel">
     <details>
       <summary>遊び方</summary>
       <ul>
         <li>あなたとCPU3球団で、5巡かけて選手を5人ずつ指名します。</li>
+        <li>ふたり対戦（回して遊ぶ）では、プレイヤー1・プレイヤー2の2球団だけで対戦します。指名は交代画面をはさんで順番に内緒で選び、全員分そろったら公開します。補強ポイントとスカウトで見た裏面は、自分の番のときだけ見えます。</li>
         <li>毎巡、場に選手が6人並びます。全員が同時に1人を指名します。</li>
         <li>1球団だけが指名した選手は、その球団が獲得します。</li>
         <li>指名が重なったら、重なった数だけくじを引き、当たりの球団が獲得します。外れた球団は残りの選手から、もう一度指名します。</li>
@@ -115,7 +123,7 @@
     </details>
   </div>
   <div class="foot">紙のカードとくじだけで遊べるルールにしています</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ドラフト会議 v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ドラフト会議 v0.4</p>
 </div>
 <script>
 const POSN={P:'投手',C:'捕手',I:'内野',O:'外野'};
@@ -149,6 +157,23 @@ const TRAITS=[
 ];
 const ROUNDS=5, FIELD=6;
 let S;
+let MODE=localStorage.getItem('draft-kaigi-mode')||'solo';
+function setMode(m){
+  if(S&&S.locked) return;
+  if(m===MODE) return;
+  MODE=m; localStorage.setItem('draft-kaigi-mode',m);
+  newGame();
+}
+function renderModeBar(){
+  const solo=document.getElementById('modeSolo'), duo=document.getElementById('modeDuo');
+  if(!solo||!duo) return;
+  const dis=!!(S&&S.locked);
+  solo.disabled=dis; duo.disabled=dis;
+  solo.style.cssText=MODE==='solo'?'background:#f2c14e;color:#1b1b1b':'';
+  duo.style.cssText=MODE==='duo'?'background:#f2c14e;color:#1b1b1b':'';
+}
+function actorIdx(){ return MODE==='duo'?S.turn:0; }
+function knownViewer(){ if(MODE!=='duo') return 0; return S.phase==='pick'?S.turn:-1; }
 
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function stars(n){return '★'.repeat(n);}
@@ -159,13 +184,16 @@ function newGame(){
   const sr=shuffle([1,2,3,4,5]);
   const gl=shuffle(GOALS);
   S={deck:shuffle(DECK.map(c=>c.id)),round:0,field:[],discard:[],
-    players:[
+    players: MODE==='duo'?[
+      {name:'プレイヤー1',human:true,team:[],scout:false,known:new Set(),goal:gl[0],tokens:0},
+      {name:'プレイヤー2',human:true,team:[],scout:false,known:new Set(),goal:gl[1],tokens:0},
+    ]:[
       {name:'あなた',human:true,team:[],scout:false,known:new Set(),goal:gl[0],tokens:0},
       {name:'カモメ球団',team:[],scout:false,known:new Set(),scoutRound:sr[0],goal:gl[1],tokens:0},
       {name:'オオカミ球団',team:[],scout:false,known:new Set(),scoutRound:sr[1],goal:gl[2],tokens:0},
       {name:'ハヤブサ球団',team:[],scout:false,known:new Set(),scoutRound:sr[2],goal:gl[3],tokens:0},
     ],
-    needing:[],phase:'',sel:null,scoutMode:false,usePrio:false,attempt:1,log:[]};
+    needing:[],phase:'',sel:null,scoutMode:false,usePrio:false,attempt:1,log:[],mode:MODE,turn:0,picks:{},locked:false};
   const tr=shuffle(TRAITS), sr2=shuffle([1,2,3,4,5]);
   S.players.forEach((p,i)=>{
     p.trait=tr[i];
@@ -177,7 +205,7 @@ function newGame(){
 }
 
 function startRound(){
-  S.round++; S.field=S.deck.splice(0,FIELD); S.needing=[0,1,2,3]; S.attempt=1; S.log=[];
+  S.round++; S.field=S.deck.splice(0,FIELD); S.needing=S.players.map((_,i)=>i); S.attempt=1; S.log=[];
   S.players.forEach(p=>{
     if(!p.human&&p.scoutLeft>0&&p.scoutRounds.includes(S.round)){
       const cand=shuffle(S.field.filter(id=>!p.known.has(id))).sort((a,b)=>C(b).star-C(a).star)[0];
@@ -189,9 +217,19 @@ function startRound(){
 }
 
 function toPick(){
-  S.sel=null; S.scoutMode=false; S.usePrio=false;
-  S.phase=S.needing.includes(0)?'pick':'cpuOnly';
+  S.sel=null; S.scoutMode=false; S.usePrio=false; S.picks={};
+  if(MODE==='duo'){
+    const hn=S.needing.filter(i=>S.players[i].human);
+    if(hn.length){ S.turn=hn[0]; S.phase='handover'; }
+    else S.phase='cpuOnly';
+  }else{
+    S.phase=S.needing.includes(0)?'pick':'cpuOnly';
+  }
   render();
+}
+function beginTurn(){
+  if(S.phase!=='handover') return;
+  S.phase='pick'; S.sel=null; S.scoutMode=false; S.usePrio=false; render();
 }
 
 function cpuChoose(i){
@@ -218,24 +256,38 @@ function cpuChoose(i){
 
 function tapCard(id){
   if(S.phase!=='pick') return;
-  const me=S.players[0];
+  const me=S.players[actorIdx()];
   if(S.scoutMode){
     me.known.add(id); me.scoutLeft--; me.scout=me.scoutLeft<=0; S.scoutMode=false;
-    S.log.push(`🔍 あなたが「${C(id).name}」をスカウト調査した`);
+    S.log.push(`🔍 ${me.name}が「${C(id).name}」をスカウト調査した`);
     render(); return;
   }
   S.sel=(S.sel===id)?null:id; render();
 }
-function togglePrio(){ if(S.players[0].tokens<1) return; S.usePrio=!S.usePrio; render(); }
-function toggleScout(){ if(S.players[0].scout) return; S.scoutMode=!S.scoutMode; render(); }
+function togglePrio(){ if(S.players[actorIdx()].tokens<1) return; S.usePrio=!S.usePrio; render(); }
+function toggleScout(){ if(S.players[actorIdx()].scout) return; S.scoutMode=!S.scoutMode; render(); }
 
 function submit(){
+  if(MODE==='duo'&&S.phase==='pick'){
+    if(S.sel==null) return;
+    S.locked=true;
+    S.picks[S.turn]={card:S.sel,prio:S.usePrio};
+    const next=S.needing.filter(i=>S.players[i].human&&!(i in S.picks));
+    if(next.length){ S.turn=next[0]; S.sel=null; S.scoutMode=false; S.usePrio=false; S.phase='handover'; render(); return; }
+    const noms={}, prio={};
+    S.needing.forEach(i=>{ noms[i]=S.picks[i].card; prio[i]=S.picks[i].prio; });
+    finishNoms(noms,prio); return;
+  }
   if(S.phase==='pick'&&S.sel==null) return;
+  S.locked=true;
   const noms={}, prio={};
   S.needing.forEach(i=>{
     if(i===0){noms[i]=S.sel;prio[i]=S.usePrio;}
     else{const r=cpuChoose(i);noms[i]=r.card;prio[i]=r.prio;}
   });
+  finishNoms(noms,prio);
+}
+function finishNoms(noms,prio){
   S.prio=prio;
   const by={};
   Object.entries(noms).forEach(([i,c])=>{(by[c]=by[c]||[]).push(+i);});
@@ -281,10 +333,12 @@ function nextLot(){
 function drawLot(t){
   const g=S.lots[S.lotIdx]; if(g.done) return;
   const n=g.ps.length, holders=new Array(n);
-  if(g.ps.includes(0)){
-    holders[t]=0;
+  const humans=g.ps.filter(p=>S.players[p].human);
+  if(humans.length){
+    const drawer=humans[0];
+    holders[t]=drawer;
     const rest=shuffle([...Array(n).keys()].filter(x=>x!==t));
-    g.ps.filter(p=>p!==0).forEach((p,k)=>holders[rest[k]]=p);
+    g.ps.filter(p=>p!==drawer).forEach((p,k)=>holders[rest[k]]=p);
     g.mine=t;
   }else{
     const sh=shuffle([...Array(n).keys()]);
@@ -323,14 +377,14 @@ function score(p){
 
 /* ---------- render ---------- */
 function cardHTML(id,opts={}){
-  const c=C(id), me=S.players[0];
-  const reveal=opts.reveal||me.known.has(id);
+  const c=C(id), kv=knownViewer(), me=kv>=0?S.players[kv]:null;
+  const reveal=opts.reveal||(me?me.known.has(id):false);
   const cls=['card'];
   if(opts.sel) cls.push('sel');
   if(opts.dim) cls.push('dim');
   if(opts.scouting&&!reveal) cls.push('scouting');
   return `<div class="${cls.join(' ')}" ${opts.click?`onclick="tapCard(${id})"`:''}>
-    ${me.known.has(id)&&!opts.reveal?'<span class="eye">🔍</span>':''}
+    ${me&&me.known.has(id)&&!opts.reveal?'<span class="eye">🔍</span>':''}
     <div><span class="pos ${c.pos}">${POSN[c.pos]}</span></div>
     <div class="stars">${stars(c.star)}</div>
     <div class="name">${c.name}</div>
@@ -338,19 +392,19 @@ function cardHTML(id,opts={}){
   </div>`;
 }
 function chipHTML(id,reveal){
-  const c=C(id), known=reveal||S.players[0].known.has(id);
+  const c=C(id), kv=knownViewer(), known=reveal||(kv>=0&&S.players[kv].known.has(id));
   return `<span class="chip"><span class="pos ${c.pos}" style="padding:0 5px;font-size:11px">${POSN[c.pos][0]}</span>${c.name}<span class="s">${stars(c.star)}</span>${known?`<span class="h back ${hidCls(c.hid)}">${c.hid>0?'+':''}${c.hid===0?'±0':c.hid}</span>`:''}</span>`;
 }
 function needHTML(p){
   return `<div class="need">${['P','C','I','O'].map(x=>{const ok=p.team.some(id=>C(id).pos===x);return `<span class="${ok?'ok':''}">${ok?'✔':'・'}${POSN[x]}</span>`;}).join('')}</div>`;
 }
 function teamsHTML(reveal){
-  return `<div class="panel"><h2>各球団の指名選手</h2><div class="teams">${S.players.map(p=>`
+  return `<div class="panel"><h2>各球団の指名選手</h2><div class="teams">${S.players.map((p,pi)=>`
     <div class="team"><div class="hd"><b>${p.name}</b><span class="need">${p.team.length}/${ROUNDS}人 ${p.scoutLeft>0?`・スカウト残り${p.scoutLeft}`:'・スカウト済'}${p.tokens?` ・🎟×${p.tokens}`:''}</span></div>
     <div class="chips">${p.team.map(id=>chipHTML(id,reveal)).join('')||'<span class="need">まだいません</span>'}</div>
     ${needHTML(p)}
     <div class="need">個性：${p.trait.icon}${p.trait.name}（${p.trait.text}）</div>
-    <div class="need">補強ポイント：${(reveal||p.human)?`${p.goal.name}（${p.goal.text}）${p.goal.ok(p.team)?' <span class="ok">✔達成</span>':''}`:'？（伏せてある）'}</div></div>`).join('')}</div></div>`;
+    <div class="need">補強ポイント：${(reveal||pi===knownViewer())?`${p.goal.name}（${p.goal.text}）${p.goal.ok(p.team)?' <span class="ok">✔達成</span>':''}`:'？（伏せてある）'}</div></div>`).join('')}</div></div>`;
 }
 function logHTML(){
   if(!S.log.length) return '';
@@ -360,10 +414,15 @@ function logHTML(){
 function render(){
   const R=document.getElementById('round');
   R.textContent=S.phase==='final'?'結果発表':`第${S.round}巡 / ${ROUNDS}${S.attempt>1?'（外れ指名）':''}`;
-  const me=S.players[0];
+  const me=S.players[actorIdx()];
   let h='';
+  if(S.phase==='handover'){
+    const p=S.players[S.turn];
+    h+=`<div class="panel"><div class="big">📱 ${p.name}に渡してください</div><div class="msg" style="text-align:center">他のプレイヤーは画面を見ないでください。</div><div class="btns" style="justify-content:center"><button class="primary" onclick="beginTurn()">${p.name}です（タップして進む）</button></div></div>`;
+    document.getElementById('main').innerHTML=h; renderModeBar(); return;
+  }
   if(S.phase==='pick'){
-    h+=`<div class="panel goalbox">${me.trait.icon} あなたの球団の個性：<b>${me.trait.name}</b>（${me.trait.text}）<br>🃏 あなたの補強ポイント：<b>${me.goal.name}</b>（${me.goal.text}・達成で＋3）${me.goal.ok(me.team)?' <span style="color:#4caf7a;font-weight:bold">✔達成中</span>':''}</div>`;
+    h+=`<div class="panel goalbox">${me.trait.icon} ${me.name}の球団の個性：<b>${me.trait.name}</b>（${me.trait.text}）<br>🃏 ${me.name}の補強ポイント：<b>${me.goal.name}</b>（${me.goal.text}・達成で＋3）${me.goal.ok(me.team)?' <span style="color:#4caf7a;font-weight:bold">✔達成中</span>':''}</div>`;
     h+=`<div class="panel"><div class="msg">${S.scoutMode?'🔍 裏面を調べたい選手をタップしてください':(S.attempt>1?'くじに外れました。残りの選手から再指名してください。':'指名する選手を1人選んでください。')}</div>
       <div class="grid">${S.field.map(id=>cardHTML(id,{click:true,sel:S.sel===id,scouting:S.scoutMode})).join('')}</div>
       <div class="btns"><button class="primary" onclick="submit()" ${S.sel==null||S.scoutMode?'disabled':''}>この選手を指名する</button>
@@ -380,7 +439,9 @@ function render(){
         return `<div class="nom"><span>${S.players[i].name}</span><span><span class="pos ${cc.pos}">${POSN[cc.pos]}</span> ${cc.name} <span style="color:#f2c14e">${stars(cc.star)}</span>${S.prio[i]?'<span class="dup" style="color:#f2c14e">🎟優先権</span>':''}${dupCount[c]>1?`<span class="dup">重複${dupCount[c]}</span>`:''}</span></div>`;}).join('')}</div>
       <div class="btns"><button class="primary" onclick="proceed()">交渉権の確定へ</button></div></div>`;
   }else if(S.phase==='lottery'){
-    const g=S.lots[S.lotIdx], cc=C(g.card), mineIn=g.ps.includes(0);
+    const g=S.lots[S.lotIdx], cc=C(g.card), humansIn=g.ps.filter(p=>S.players[p].human), mineIn=humansIn.length>0;
+    const winMsg=S.players[g.winner]&&(MODE==='duo'?(S.players[g.winner].human?`🎉 ${S.players[g.winner].name}が交渉権を獲得！`:`${S.players[g.winner].name}が交渉権を獲得`):(g.winner===0?'🎉 あなたが交渉権を獲得！':`${S.players[g.winner].name}が交渉権を獲得`));
+    const tapMsg=MODE==='duo'?`${S.players[humansIn[0]].name}がくじを1枚タップして引いてください`:'くじを1枚タップして引いてください';
     h+=`<div class="panel"><h2>抽選：${cc.name}（${POSN[cc.pos]} ${stars(cc.star)}）</h2>
       <div class="msg">${g.ps.map(p=>S.players[p].name).join('・')}が${S.prio[g.ps[0]]?'交渉優先権どうしで':''}競合。当たりは1枚だけです。外れた球団は交渉優先権を1枚もらえます。</div>
       <div class="tickets">${g.ps.map((_,t)=>{
@@ -388,25 +449,27 @@ function render(){
         const win=t===g.wt;
         return `<div class="ticket open ${win?'win':''} ${g.mine===t?'mine':''}">${win?'交渉権<br>確定':'外れ'}<br><span style="font-size:11px">${S.players[g.holders[t]].name}</span></div>`;
       }).join('')}</div>
-      ${g.done?`<div class="big">${g.winner===0?'🎉 あなたが交渉権を獲得！':`${S.players[g.winner].name}が交渉権を獲得`}</div>`:''}
-      <div class="btns">${!g.done?(mineIn?'<span class="msg">くじを1枚タップして引いてください</span>':'<button class="primary" onclick="drawLot(0)">抽選する</button>'):'<button class="primary" onclick="nextAfterLot()">次へ</button>'}</div></div>`;
+      ${g.done?`<div class="big">${winMsg}</div>`:''}
+      <div class="btns">${!g.done?(mineIn?`<span class="msg">${tapMsg}</span>`:'<button class="primary" onclick="drawLot(0)">抽選する</button>'):'<button class="primary" onclick="nextAfterLot()">次へ</button>'}</div></div>`;
   }else if(S.phase==='roundEnd'){
     h+=`<div class="panel"><div class="msg">第${S.round}巡が終わりました。</div><div class="btns"><button class="primary" onclick="startRound()">第${S.round+1}巡へ</button></div></div>`;
   }else if(S.phase==='final'){
     const rows=S.players.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b.s.total-a.s.total);
     const top=rows[0].s.total;
     const meWin=rows.filter(r=>r.s.total===top).some(r=>r.i===0);
+    const winTitle=MODE==='duo'?(rows.filter(r=>r.s.total===top).length>1?'🤝 引き分け！':`🏆 ${rows[0].p.name}の球団が最高評価！`):(meWin?'🏆 あなたの球団が最高評価！':`${rows[0].p.name}が最高評価`);
     h+=`<div class="panel"><h2>結果発表（隠し能力を公開）</h2>
-      <div class="big">${meWin?'🏆 あなたの球団が最高評価！':`${rows[0].p.name}が最高評価`}</div>
+      <div class="big">${winTitle}</div>
       <table><tr><th></th><th>球団</th><th>★</th><th>隠し</th><th>守備</th><th>補強</th><th>個性</th><th>合計</th></tr>
       ${rows.map((r,k)=>`<tr class="${r.s.total===top?'rank1':''}"><td>${k+1}</td><td class="l">${r.p.name}</td><td>${r.s.st}</td><td>${r.s.h>0?'+':''}${r.s.h}</td><td>${r.s.bonus?'+3':'0'}</td><td>${r.s.goal?'+3':'0'}</td><td>${r.s.trait?'+'+r.s.trait:'0'}</td><td><b>${r.s.total}</b></td></tr>`).join('')}
       </table><div class="btns"><button class="primary" onclick="newGame()">もう一度</button></div></div>`;
     h+=teamsHTML(true);
-    document.getElementById('main').innerHTML=h; return;
+    document.getElementById('main').innerHTML=h; renderModeBar(); return;
   }
   h+=logHTML();
   h+=teamsHTML(false);
   document.getElementById('main').innerHTML=h;
+  renderModeBar();
 }
 newGame();
 </script>

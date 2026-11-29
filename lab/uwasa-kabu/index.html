@@ -143,6 +143,11 @@ body.easy .fullonly{display:none!important}
   <div class="title">ウワサ<span>株</span></div>
   <p class="catch">ウワサを見て、上がりそうな株を買おう。裏返したら答え合わせ！</p>
   <div class="panel">
+    <h3>あそび方</h3>
+    <div class="cnt" id="playSel"></div>
+    <p class="modedesc" id="playDesc"></p>
+  </div>
+  <div class="panel">
     <h3>モード</h3>
     <div class="cnt" id="modeSel"></div>
     <p class="modedesc" id="modeDesc"></p>
@@ -171,7 +176,7 @@ body.easy .fullonly{display:none!important}
     </div>
     <p style="font-size:13px;color:var(--sub);margin-top:8px">最後に持ち株をお金に換えて、いちばん多い人の勝ち。</p>
   </div>
-  <div class="panel">
+  <div class="panel" id="cpuPanel">
     <h3>対戦するCPUの人数</h3>
     <div class="cnt" id="cnt"></div>
     <div class="cpu-intro" id="cpuIntro"></div>
@@ -214,6 +219,16 @@ body.easy .fullonly{display:none!important}
 
   <div class="players" id="players"></div>
   <div class="log" id="log"></div>
+</section>
+
+<!-- HANDOVER -->
+<section id="handover" class="hidden">
+  <div style="text-align:center;padding:48px 0">
+    <div style="font-size:64px">📱</div>
+    <div id="hoTitle" style="font-size:24px;font-weight:800;margin:14px 0 8px"></div>
+    <p style="color:var(--sub);font-size:14px;margin-bottom:26px">ほかの人は画面を見ないでね</p>
+    <button class="big" id="hoBtn"></button>
+  </div>
 </section>
 
 <!-- END -->
@@ -270,7 +285,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function clamp(v){return Math.max(1,Math.min(10,v))}
 function emptySh(){return {game:0,food:0,power:0}}
 // かんたんモードのCPUは出どころを気にしない（どのウワサも7割当たると思っている）
-function expect(card,p){const q=(p&&p.knows)?(card.real?1:0):(!full()&&p&&!p.me)?0.7:card.src.p,e={};COMP.forEach(c=>{e[c.id]=q*(card.t[c.id]||0)+(1-q)*(card.f[c.id]||0)});return e}
+function expect(card,p){const q=(p&&p.knows)?(card.real?1:0):(!full()&&p&&!p.human)?0.7:card.src.p,e={};COMP.forEach(c=>{e[c.id]=q*(card.t[c.id]||0)+(1-q)*(card.f[c.id]||0)});return e}
 function total(p){return p.coins+COMP.reduce((s,c)=>s+p.sh[c.id]*S.prices[c.id],0)}
 
 /* ---------- CPU ---------- */
@@ -353,7 +368,7 @@ function cpuMove(p,ai=p.ai,style=p.name){
   }
   let a=ai(p);
   // かんたんモードのCPUは、ときどき判断をまちがえる（あわてて見送る・なんとなく買う）
-  if(!full()&&!p.me&&Math.random()<EASY_MISS){
+  if(!full()&&!p.human&&Math.random()<EASY_MISS){
     const ids=COMP.map(x=>x.id).filter(id=>p.coins>=bp(id));
     a=Math.random()<0.5||!ids.length?{type:'pass'}:{type:'buy',c:ids[Math.random()*ids.length|0]};
   }
@@ -374,8 +389,16 @@ function setMode(m){mode=m;try{localStorage.setItem('uwasa-mode',m)}catch(e){}re
 let numCpu=3;
 try{const v=+localStorage.getItem('uwasa-cpu');if(v>=1&&v<=5)numCpu=v}catch(e){}
 function setCpu(n){numCpu=n;try{localStorage.setItem('uwasa-cpu',n)}catch(e){}renderSetup()}
+// あそび方：solo＝CPU対戦／duo＝スマホを回して2人対戦（CPUなし）
+let playMode='solo';
+try{const v=localStorage.getItem('uwasa-play');if(v==='solo'||v==='duo')playMode=v}catch(e){}
+function setPlay(m){playMode=m;try{localStorage.setItem('uwasa-play',m)}catch(e){}renderSetup()}
+function duo(){return S?S.play==='duo':playMode==='duo'}
 function renderSetup(){
-  document.getElementById('roundN').textContent=roundsFor(numCpu+1);
+  document.getElementById('roundN').textContent=roundsFor(playMode==='duo'?2:numCpu+1);
+  document.getElementById('playSel').innerHTML=[['solo','ひとりで（CPU対戦）'],['duo','ふたりで対戦（回して遊ぶ）']].map(([m,l])=>`<button class="${m===playMode?'on':''}" onclick="setPlay('${m}')">${l}</button>`).join('');
+  document.getElementById('playDesc').innerHTML=playMode==='duo'?'スマホを回して2人で対戦。手番ごとに交代画面が出ます。<b>情報屋の答えは、聞いた人だけ</b>が見られます':'CPUと対戦する、いつもの遊び方です';
+  document.getElementById('cpuPanel').classList.toggle('hidden',playMode==='duo');
   document.body.classList.toggle('easy',mode==='easy');
   document.getElementById('modeSel').innerHTML=[['easy','かんたん'],['full','ぜんぶ']].map(([m,l])=>`<button class="${m===mode?'on':''}" onclick="setMode('${m}')">${l}</button>`).join('');
   document.getElementById('modeDesc').innerHTML=mode==='easy'?'ウワサとその出どころを見て、1株ずつ売り買い。CPUは出どころを気にせず、ときどきあわてるので、<b>出どころを読めば勝てる</b>。はじめての人はこちら':'売買で値段が動く・手番のかけひき・情報屋・2株まで・最後の一斉売り。<b>慣れてきたらこちら</b>';
@@ -385,24 +408,27 @@ function renderSetup(){
 
 /* ---------- flow ---------- */
 function newGame(){
-  const R=roundsFor(numCpu+1);
+  const R=roundsFor(playMode==='duo'?2:numCpu+1);
   const srcs=shuffle([0,0,1,1,2,2,Math.floor(Math.random()*3)]).slice(0,R).map(i=>SOURCES[i]);
   const deck=shuffle(CARDS.slice()).slice(0,R).map((c,i)=>({...c,src:srcs[i],real:Math.random()<srcs[i].p}));
   S=null;document.body.classList.toggle('easy',mode==='easy');
-  S={mode,qty:1,rounds:R,
+  S={mode,play:playMode,qty:1,rounds:R,
     round:0,deck,card:null,phase:'act',log:[],lastDelta:{},
     prices:{game:START_PRICE,food:START_PRICE,power:START_PRICE},
     hist:{game:[START_PRICE],food:[START_PRICE],power:[START_PRICE]},
     hits:0,bySrc:{paper:[0,0],tv:[0,0],sns:[0,0]},
-    players:[
-      {name:'あなた',icon:'🙂',me:true,coins:START_COINS,sh:emptySh(),spy:SPY_USES,spyUsed:0,knows:false},
+    players:playMode==='duo'?[
+      {name:'プレイヤー1',icon:'🙂',human:true,coins:START_COINS,sh:emptySh(),spy:SPY_USES,spyUsed:0,knows:false},
+      {name:'プレイヤー2',icon:'😎',human:true,coins:START_COINS,sh:emptySh(),spy:SPY_USES,spyUsed:0,knows:false},
+    ]:[
+      {name:'あなた',icon:'🙂',me:true,human:true,coins:START_COINS,sh:emptySh(),spy:SPY_USES,spyUsed:0,knows:false},
       ...CPUS.slice(0,numCpu).map(c=>({name:c.name,icon:c.icon,ai:c.ai,coins:START_COINS,sh:emptySh(),spy:SPY_USES,spyUsed:0,knows:false})),
     ]
   };
   show('game');
   startRound();
 }
-function show(id){['start','game','end'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+function show(id){['start','game','handover','end'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
 
 function startRound(){
   S.round++;
@@ -429,29 +455,42 @@ function startRound(){
 function nextTurn(){
   if(S.turn>=S.order.length){S.phase='reveal';render();return}
   const i=S.order[S.turn];
-  if(i===0){S.phase='act';render();return}
+  const p=S.players[i];
+  if(p.human){
+    if(duo()){
+      // 回して遊ぶ：手番の前に交代画面をはさみ、盤面と情報屋の答えを相手に見せない
+      S.phase='handover';render();
+      document.getElementById('hoTitle').textContent=`${p.icon} ${p.name}に渡してください`;
+      const hb=document.getElementById('hoBtn');
+      hb.textContent=`${p.name}です（タップして進む）`;
+      hb.onclick=()=>{show('game');S.phase='act';render()};
+      show('handover');
+      return;
+    }
+    S.phase='act';render();return;
+  }
   S.phase='cpu';render();
   setTimeout(()=>{
-    const p=S.players[i];
     if(cpuWantsSpy(p)){p.coins-=SPY_COST;p.spy--;p.spyUsed++;p.knows=true;S.log.push(`${p.icon} ${p.name}：🕵️情報屋に聞いた`)}
     const a=cpuMove(p);doAction(p,a.type,a.c,a.n||1);S.turn++;S.phase='wait';render(true);nextTurn();
   },750);
 }
 
+function spyText(){return S.card.real?'🕵️ 情報屋「このウワサは<span style="color:#ffb3ad">本当</span>だよ」':'🕵️ 情報屋「このウワサは<span style="color:#a9cbf3">ウソ</span>だよ」'}
 function useSpy(){
-  const me=S.players[0];
+  const me=S.players[S.order[S.turn]];
   if(!full()||S.phase!=='act'||me.knows||me.spy<=0||me.coins<SPY_COST)return;
   me.coins-=SPY_COST;me.spy--;me.spyUsed++;me.knows=true;
   const el=document.getElementById('spyInfo');
-  el.innerHTML=S.card.real?'🕵️ 情報屋「このウワサは<span style="color:#ffb3ad">本当</span>だよ」':'🕵️ 情報屋「このウワサは<span style="color:#a9cbf3">ウソ</span>だよ」';
+  el.innerHTML=spyText();
   el.classList.remove('hidden');
-  S.log.push(`${me.icon} あなた：🕵️情報屋に聞いた`);
+  S.log.push(`${me.icon} ${me.name}：🕵️情報屋に聞いた`);
   render();
 }
 function setQty(n){S.qty=n;render()}
 function act(type,c,n){
   if(S.phase!=='act')return;
-  const me=S.players[0];n=n||S.qty||1;
+  const me=S.players[S.order[S.turn]];n=n||S.qty||1;
   if(type==='buy'&&me.coins<buyCost(c,n))return;
   if(type==='sell'&&me.sh[c]<n)return;
   doAction(me,type,c,n);
@@ -473,7 +512,7 @@ function movePrice(c,d){
 function doAction(p,type,c,n=1){
   if(type!=='pass'&&n>1){for(let k=0;k<n;k++)doAction(p,type,c,1);return}
   if(type==='buy'){
-    if(p.me&&(S.pop[c]||0)>0)S.lateBuy=true;
+    if(p.human&&(S.pop[c]||0)>0)S.lateBuy=true;
     const nw=movePrice(c,1);p.coins-=nw;p.sh[c]++;S.lastBuy=c;
     S.log.push(`${p.icon} ${p.name}：${CN[c].emo}${CN[c].name}を<b class="up">買った</b>${full()?`（株価${nw}に上がって${nw}コイン）`:`（${nw}コイン）`}`);
   }else if(type==='sell'){
@@ -519,10 +558,11 @@ function showLesson(){
   const popIds=Object.keys(S.pop);
   if(popIds.some(id=>S.pop[id])) tip+=`<br>📊 売り買いで値段が動いた。<b>買う人が多いと上がり、売る人が多いと下がる</b>（需要と供給）。`;
   if(S.lateBuy) tip+='<br>⏰ ほかの人が先に買って値上がりしたあとに買った。<b>出遅れると高くつく</b>。';
-  if(me.knows) tip+='<br>🕵️ 確かな情報で判断できた。<b>確かな情報は数が限られた貴重なもの</b>。使いどころを選ぼう。';
+  if(S.players.some(p=>p.human&&p.knows)) tip+='<br>🕵️ 確かな情報で判断できた。<b>確かな情報は数が限られた貴重なもの</b>。使いどころを選ぼう。';
   if(S.round===3) tip+='<br>💡 1つの会社に集中すると、当たれば大もうけ、外れれば大ゾン。<b>分けて持つ</b>と安定するよ。';
   const sign=diff>0?'+':'';
-  document.getElementById('lesson').innerHTML=`このラウンドのあなたの資産：<b class="${diff>0?'up':diff<0?'down':''}">${sign}${diff}</b><br>${tip}`;
+  const head=duo()?`このラウンド：${S.players.map((p,i)=>{const d=total(p)-S.before[i];return `${p.icon}${p.name} <b class="${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d}</b>`}).join(' ／ ')}`:`このラウンドのあなたの資産：<b class="${diff>0?'up':diff<0?'down':''}">${sign}${diff}</b>`;
+  document.getElementById('lesson').innerHTML=`${head}<br>${tip}`;
   document.getElementById('lesson').classList.remove('hidden');
 }
 
@@ -551,13 +591,18 @@ function finish(){
   const ranked=S.players.map(p=>({p,v:p.final})).sort((a,b)=>b.v-a.v);
   const myRank=ranked.findIndex(r=>r.p.me)+1;
   const n=ranked.length;
-  document.getElementById('endMsg').textContent=myRank===1?'🏆 優勝！おめでとう！':myRank===n?`${n}位…リベンジしよう！`:myRank===2?'🥈 2位！おしい！':myRank===3?'🥉 3位！次はいける！':`${myRank}位！次はいける！`;
-  document.getElementById('rank').innerHTML=ranked.map((r,i)=>`<div class="rk ${r.p.me?'me':''}"><span class="no">${i+1}</span><span class="nm">${r.p.icon} ${r.p.name}</span><span class="v">${r.v}<small style="font-size:12px">コイン</small></span></div>`).join('');
+  if(duo()){
+    const top=ranked[0].v, win=ranked.filter(r=>r.v===top);
+    document.getElementById('endMsg').textContent=win.length>1?'🤝 引き分け！':`🏆 ${win[0].p.name}の勝ち！`;
+  }else{
+    document.getElementById('endMsg').textContent=myRank===1?'🏆 優勝！おめでとう！':myRank===n?`${n}位…リベンジしよう！`:myRank===2?'🥈 2位！おしい！':myRank===3?'🥉 3位！次はいける！':`${myRank}位！次はいける！`;
+  }
+  document.getElementById('rank').innerHTML=ranked.map((r,i)=>`<div class="rk ${duo()?(r.v===ranked[0].v?'me':''):(r.p.me?'me':'')}"><span class="no">${i+1}</span><span class="nm">${r.p.icon} ${r.p.name}</span><span class="v">${r.v}<small style="font-size:12px">コイン</small></span></div>`).join('');
   const me=S.players[0], gain=me.final-START_COINS;
   document.getElementById('endStats').innerHTML=`<h3>ふりかえり</h3><ul>
-    <li>あなたの増えたお金：<b class="${gain>0?'up':gain<0?'down':''}">${gain>0?'+':''}${gain}コイン</b></li>
+    ${duo()?S.players.map(p=>{const g=p.final-START_COINS;return `<li>${p.icon} ${p.name}の増えたお金：<b class="${g>0?'up':g<0?'down':''}">${g>0?'+':''}${g}コイン</b></li>`}).join(''):`<li>あなたの増えたお金：<b class="${gain>0?'up':gain<0?'down':''}">${gain>0?'+':''}${gain}コイン</b></li>`}
     <li>${S.rounds}つのウワサのうち、本当だったのは <b>${S.hits}つ</b>（${SOURCES.filter(x=>S.bySrc[x.id][1]).map(x=>`${x.emo}${x.name} ${S.bySrc[x.id][0]}/${S.bySrc[x.id][1]}`).join('・')}）</li>
-    ${full()?`<li>情報屋を使った回数：<b>${me.spyUsed}回</b>（CPU：${S.players.slice(1).map(p=>p.icon+p.spyUsed).join(' ')}）</li>`:''}
+    ${full()?(duo()?`<li>情報屋を使った回数：${S.players.map(p=>`${p.icon}${p.name} ${p.spyUsed}回`).join('・')}</li>`:`<li>情報屋を使った回数：<b>${me.spyUsed}回</b>（CPU：${S.players.slice(1).map(p=>p.icon+p.spyUsed).join(' ')}）</li>`):''}
     <li>${full()?'一斉に売ったときの株価':'最後の株価'}：${COMP.map(c=>{const l=S.liq[c.id];return full()&&l.sold?`${c.emo}${l.before}→<b class="down">${l.after}</b>（${l.sold}株・1株平均${Math.round(l.avg*10)/10}）`:`${c.emo}${l.before}${full()?'（売りなし）':''}`}).join('　')}</li>
   </ul>
   <p style="font-size:13px;color:var(--sub);margin-top:8px;line-height:1.7">本物の株も、ニュースやウワサで値段が動きます。${full()?'「<b>情報の出どころを確かめる</b>」「買う人が多いと値段は上がる（出遅れると高い）」「みんなが同時に売ると値段は下がる」「確かな情報は貴重」——この4つを覚えておこう。':'「<b>情報の出どころを確かめる</b>」「ウワサは外れることもある」「1社に集中しない」——この3つを覚えておこう。'}</p>
@@ -576,13 +621,13 @@ function spark(id){
 }
 function render(animate){
   document.getElementById('roundDots').innerHTML=Array.from({length:S.rounds},(_,i)=>`<i class="${i+1<S.round?'on':i+1===S.round?'now':''}"></i>`).join('');
-  const me=S.players[0], canAct=S.phase==='act', q=S.qty||1;
+  const vi=(S.phase==='act'||S.phase==='handover')?S.order[S.turn]:0, me=S.players[vi], canAct=S.phase==='act', q=S.qty||1;
   const qe=document.getElementById('qty');qe.classList.toggle('hidden',!canAct||!full());
   qe.innerHTML=[1,2].map(n=>`<button class="${n===q?'on':''}" onclick="setQty(${n})">${n}株ずつ</button>`).join('');
   document.getElementById('market').innerHTML=COMP.map(c=>{
     const p=S.prices[c.id], d=S.lastDelta[c.id]||0;
     return `<div class="co" style="--c:${c.color}">
-      <div class="co-n"><div class="co-name">${c.emo} ${c.name}</div><div class="own">あなたの持ち株 <b>${me.sh[c.id]}</b></div></div>
+      <div class="co-n"><div class="co-name">${c.emo} ${c.name}</div><div class="own">${duo()?me.icon+' '+me.name+'の持ち株':'あなたの持ち株'} <b>${me.sh[c.id]}</b></div></div>
       <div class="co-s">${spark(c.id)}</div>
       <div class="co-p"><span class="price ${animate&&d?'pop':''}" style="display:inline-block">${p}<small>コイン</small></span>${d?`<span class="delta ${d>0?'up':'down'}">${d>0?'▲+':'▼'}${d}</span>`:''}</div>
       <div class="co-b">
@@ -593,19 +638,24 @@ function render(animate){
 
   const phase=document.getElementById('phase'), btn=document.getElementById('mainBtn');
   btn.disabled=false;
-  document.getElementById('order').innerHTML='手番 '+S.order.map((i,k)=>{const p=S.players[i];return `<span class="${k<S.turn?'done':k===S.turn&&(S.phase==='act'||S.phase==='cpu')?'cur':''}">${p.icon}${p.me?'あなた':''}</span>`}).join('<i>→</i>');
+  document.getElementById('order').innerHTML='手番 '+S.order.map((i,k)=>{const p=S.players[i];return `<span class="${k<S.turn?'done':k===S.turn&&(S.phase==='act'||S.phase==='cpu'||S.phase==='handover')?'cur':''}">${p.icon}${duo()?p.name:(p.me?'あなた':'')}</span>`}).join('<i>→</i>');
+  // 情報屋の答えは、聞いた本人の手番のときだけ表示する（ふたり対戦では相手に見せない）
+  const si=document.getElementById('spyInfo');
+  if(S.phase==='act'&&me.knows){si.innerHTML=spyText();si.classList.remove('hidden')}
+  else if(duo()){si.classList.add('hidden');si.innerHTML=''}
   const sb=document.getElementById('spyBtn');
   sb.classList.toggle('hidden',S.phase!=='act'||!full());
   sb.disabled=!(S.phase==='act'&&!me.knows&&me.spy>0&&me.coins>=SPY_COST);
   sb.textContent=me.knows?'🕵️ 情報屋に聞いた':`🕵️ 情報屋に聞く（残り${me.spy}回）`;
-  if(S.phase==='act'){phase.innerHTML=`あなたの番（${S.turn+1}番目）：<b>1回だけ</b> 買う・売る・見送る${full()?'（2株まで）':''}を選ぼう（所持金 ${me.coins}コイン）`;btn.textContent='見送る';btn.onclick=()=>act('pass')}
+  if(S.phase==='act'){phase.innerHTML=`${duo()?me.icon+' '+me.name+'の番':'あなたの番'}（${S.turn+1}番目）：<b>1回だけ</b> 買う・売る・見送る${full()?'（2株まで）':''}を選ぼう（所持金 ${me.coins}コイン）`;btn.textContent='見送る';btn.onclick=()=>act('pass')}
   else if(S.phase==='cpu'||S.phase==='wait'){phase.textContent=(S.phase==='wait'||!S.players[S.order[S.turn]])?'…':`${S.players[S.order[S.turn]].icon} ${S.players[S.order[S.turn]].name}が考え中…`;btn.textContent='…';btn.disabled=true;btn.onclick=null}
   else if(S.phase==='reveal'){phase.textContent='みんな決めた！ウワサの答えは？';btn.textContent='🃏 カードを裏返す';btn.onclick=reveal}
   else {phase.textContent='';btn.textContent=S.round>=S.rounds?'🏆 結果発表':'次のラウンドへ ▶';btn.onclick=next}
 
-  document.getElementById('players').innerHTML=S.players.map(p=>{
+  document.getElementById('players').innerHTML=S.players.map((p,pi)=>{
     const hold=COMP.filter(c=>p.sh[c.id]).map(c=>c.emo+'×'+p.sh[c.id]).join(' ')||'株なし';
-    return `<div class="pl ${p.me?'me':''}"><div class="nm"><span>${p.icon} ${p.name}</span></div><div class="tot">${total(p)}<small style="font-size:11px">コイン分</small></div><div class="detail">現金${p.coins}・${hold}・🕵️${p.spy}</div></div>`;
+    const hl=duo()?((S.phase==='act'||S.phase==='handover')&&S.order[S.turn]===pi):p.me;
+    return `<div class="pl ${hl?'me':''}"><div class="nm"><span>${p.icon} ${p.name}</span></div><div class="tot">${total(p)}<small style="font-size:11px">コイン分</small></div><div class="detail">現金${p.coins}・${hold}・🕵️${p.spy}</div></div>`;
   }).join('');
   document.getElementById('log').innerHTML=S.log.map(l=>`<div>${l}</div>`).join('');
 }
