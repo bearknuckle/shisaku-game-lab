@@ -22,43 +22,43 @@
     --accent:#359e57; --good:#3aa569; --warn:#b4552d; --cpu:#b03a8c;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
-  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-  h1{font-size:22px;margin:0}
-  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
-  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
-  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
-  .sub{font-size:13px;color:var(--sub)}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:640px;margin:0 auto;padding:8px 10px 16px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  h1{font-size:19px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+  .panel h2{font-size:15px;margin:0 0 6px;color:var(--accent)}
+  .msg{font-size:15px;font-weight:bold;margin:0 0 6px;text-align:center;min-height:1.4em}
+  .sub{font-size:12px;color:var(--sub)}
   .hidden{display:none}
-  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:bold;cursor:pointer}
   button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
   button:active{transform:scale(.96)}
   button:disabled{opacity:.45;cursor:default}
-  .court{border:2px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;background:#fbfefb}
+  .court{border:2px solid var(--line);border-radius:12px;padding:5px 6px;margin-bottom:6px;background:#fbfefb}
   .court.cpu{border-color:#e3b7d8}
-  .court .tname{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
-  .zone{font-size:11px;color:var(--sub);margin:6px 0 2px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;min-height:74px}
-  .animal{flex:1 1 62px;max-width:86px;border:2px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;background:#fff;user-select:none}
-  .animal .em{font-size:28px;line-height:1.1}
-  .animal .an{font-size:13px;font-weight:bold}
-  .animal .st{font-size:11px;color:var(--sub)}
+  .court .tname{font-weight:bold;font-size:13px;display:flex;justify-content:space-between}
+  .zone{font-size:10px;color:var(--sub);margin:3px 0 1px}
+  .row{display:flex;gap:5px;flex-wrap:wrap;min-height:48px}
+  .animal{flex:1 1 0;border:2px solid var(--line);border-radius:10px;padding:3px 1px;text-align:center;background:#fff;user-select:none}
+  .animal .em{font-size:20px;line-height:1.05}
+  .animal .an{font-size:11px;font-weight:bold;line-height:1.25}
+  .animal .st{font-size:11px;color:var(--sub);line-height:1.25}
   .animal.out{opacity:.75;background:#f4f4f4}
   .animal.tap{cursor:pointer;border-color:var(--accent)}
   .animal.tap:active{transform:scale(.95)}
   .animal.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(53,158,87,.35)}
   .animal.tgt{cursor:pointer;border-color:var(--warn)}
-  .log{font-size:13px;max-height:160px;overflow:auto}
-  .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
-  table.res{width:100%;border-collapse:collapse;font-size:15px}
-  table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+  .log{font-size:12px;max-height:64px;overflow:auto}
+  .log div{padding:1px 0;border-bottom:1px dashed var(--line)}
+  table.res{width:100%;border-collapse:collapse;font-size:14px}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:4px;text-align:center}
   table.res th:first-child,table.res td:first-child{text-align:left}
-  .big{font-size:19px;font-weight:bold;text-align:center;margin:8px 0}
-  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
-  .back{font-size:14px;text-align:center;margin-top:8px}
+  .big{font-size:18px;font-weight:bold;text-align:center;margin:6px 0}
+  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:10px}
+  .back{font-size:13px;text-align:center;margin-top:6px}
   .back a{color:var(--accent)}
   .rot180{transform:rotate(180deg)}
   .rules ol,.rules ul{margin:6px 0;padding-left:22px}
@@ -78,8 +78,8 @@
     <ol>
       <li>試合の始まりは<b>ジャンプボール</b>！両チームが<b>サイコロを1個ずつ</b>振り、<b>出目の大きい方</b>がボールを取って<b>先攻</b>になります。同点なら両者振り直しです。</li>
       <li>どうぶつ<b>7匹ずつ</b>のドッジボール対決（<b>内野4匹・外野3匹</b>でスタート、本家スーパードッジボールと同じ7人制）。自分の番が来たら、投げる役（内野・外野どちらでもOK）と、当てる相手（相手の内野）を選びます。</li>
-      <li>選手は7タイプで、能力値は<b>「投」「キャッチ（キ）」「よける（よ）」</b>の3つ。投げるのが得意なパワー型（投5）から、よけるのが得意な型（よ5）までいます。カードの数値をチェック！</li>
-      <li>投げる役がサイコロを振って、<b>「投」の数以下</b>が出れば命中しそう！外れてもボールは相手チームへ渡らず、<b>投げたチームが続けて投げます</b>。</li>
+      <li>選手は7タイプで、能力値は3つ。カードの数字は左から<b>投げる力／キャッチ／よける</b>の順です（例：「5/1/3」は投げる力5・キャッチ1・よける3）。投げるのが得意なパワー型（5/1/3）から、よけるのが得意な型（2/2/5）までいます。</li>
+      <li>投げる役がサイコロを振って、<b>投げる力の数以下</b>が出れば命中しそう！外れてもボールは相手チームへ渡らず、<b>投げたチームが続けて投げます</b>。</li>
       <li>命中しそうな時は、狙われた選手が<b>「キャッチ」か「よける」</b>を選んでサイコロを振ります。<b>キャッチ成功</b>ならセーフで<b>ボールを奪えます</b>（相手の攻撃は終わり）。<b>キャッチ失敗</b>ならアウトで外野へ。</li>
       <li><b>よける成功</b>ならセーフですが、<b>ボールは奪えません</b>。投げたチームがボールを持ったまま<b>続けて投げます</b>。<b>よけ失敗</b>ならアウトで外野へ。キャッチは数値が低めでもボールを奪える分お得、よけるは数値が高めでも一時しのぎ、という違いがあります。</li>
       <li>当てれば<b>相手がアウト</b>。外野の選手が当てると、<b>内野に戻れます</b>。</li>
@@ -105,7 +105,7 @@
         <button id="dodgeBtn" class="sec"></button>
       </div>
       <div class="court" id="youCourt"></div>
-      <p class="sub" id="hint" style="text-align:center"></p>
+      <p class="sub" id="hint" style="text-align:center;margin:4px 0 0"></p>
     </div>
     <div class="panel">
       <h2>試合ログ</h2>
@@ -124,7 +124,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v1.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v1.4</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -247,7 +247,7 @@ function animalHtml(k,a,i){
   if(canTap&&isTurn){cls+=' tap';attr=` data-thrower="${i}"`}
   if(canTap&&isTurn&&S.sel===a)cls+=' sel';
   if(canTap&&!isTurn&&S.sel&&a.zone==='in'){cls+=' tgt';attr=` data-target="${i}"`}
-  return `<div class="${cls}"${attr}><div class="em">${a.e}</div><div class="an">${a.name}</div><div class="st">投${a.atk}・キ${a.cat}・よ${a.dod}${a.zone==='out'?'（外野）':''}</div></div>`;
+  return `<div class="${cls}"${attr}><div class="em">${a.e}</div><div class="an">${a.name}</div><div class="st">${a.atk}/${a.cat}/${a.dod}${a.zone==='out'?' 外野':''}</div></div>`;
 }
 function courtHtml(k,label){
   const t=S.teams[k];
@@ -286,8 +286,8 @@ function animateThrow(att,thr,def,tgt){
       S.phase='defense';S.defTeam=def;
       $('msg').textContent=`${tgt.e}${tgt.name}が狙われた！ どう守る？`;
       $('hint').textContent=(S.mode==='duo'?`${nameOf(def)}が守備を選んでください。`:'')+'キャッチ成功でボールを奪える。よけてもボールは相手のまま';
-      $('catchBtn').textContent=`🖐 キャッチ（🎲${tgt.cat}以下で成功）`;
-      $('dodgeBtn').textContent=`💨 よける（🎲${tgt.dod}以下で成功）`;
+      $('catchBtn').textContent=`🖐 キャッチ（${tgt.cat}）`;
+      $('dodgeBtn').textContent=`💨 よける（${tgt.dod}）`;
       $('defBtns').classList.remove('hidden');
       $('catchBtn').onclick=()=>{$('defBtns').classList.add('hidden');resolveDefense(att,thr,def,tgt,r1,'catch')};
       $('dodgeBtn').onclick=()=>{$('defBtns').classList.add('hidden');resolveDefense(att,thr,def,tgt,r1,'dodge')};
