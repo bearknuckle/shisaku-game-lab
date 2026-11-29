@@ -130,7 +130,7 @@
       <div style="text-align:center;margin-bottom:8px">遊び方</div>
       <div class="row seg" id="modeSeg">
         <button data-m="solo" class="on">ひとりで（CPU対戦）</button>
-        <button data-m="duo">ふたりで対戦（回して遊ぶ）</button>
+        <button data-m="duo" style="display:none">ふたりで対戦（回して遊ぶ）</button>
       </div>
       <div style="text-align:center;font-size:12px;color:var(--sub);margin-top:6px" id="modeNote">CPUと対戦します</div>
     </div>
@@ -228,7 +228,9 @@ const CPU_NAMES = ["ゆうき","はると","さくら","りん"];
 const JK = ["✊","✌️","✋"]; // グーはチョキに、チョキはパーに、パーはグーに勝つ
 
 let cpuCount = 2;
-let playMode = localStorage.getItem("okawari-mode")==="duo" ? "duo" : "solo";
+// 多人数プレイは一時的に非表示（検証中のため、保存済みの設定があってもソロに固定）
+let playMode = "solo";
+try{ localStorage.removeItem("okawari-mode"); }catch(e){}
 let G = null;
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r=>setTimeout(r,ms));

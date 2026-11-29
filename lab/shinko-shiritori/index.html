@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>進行しりとり</title>
+<title>コード進行しりとり</title>
 <!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
-<meta property="og:title" content="進行しりとり｜試作ゲームラボ">
-<meta property="og:description" content="場のコードに「自然につながる」コードをつないでいく、しりとり型カードゲーム。はったりとダウトあり。遊びながらコード進行の流れが身につく。">
+<meta property="og:title" content="コード進行しりとり｜試作ゲームラボ">
+<meta property="og:description" content="コード進行の最後のコードから、次のコード進行へつないでいくしりとり型カードゲーム。はったりとダウトあり。遊びながらコード進行の流れが身につく。">
 <meta property="og:url" content="https://game-lab-oj9t.onrender.com/shinko-shiritori/">
 <meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -87,7 +87,7 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
 <div class="wrap">
   <a href="../" style="display:inline-block;color:var(--accent);font-size:14px;text-decoration:none;margin-bottom:4px">← 試作ゲームラボに戻る</a>
   <header>
-    <h1>進行しりとり</h1>
+    <h1>コード進行しりとり</h1>
     <div class="ctrl">
       キー <select id="key"></select>
       <label><input type="checkbox" id="hint" checked> ヒント</label>
@@ -96,11 +96,11 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
   </header>
 
   <div id="setup" class="panel setup">
-    <h2>コードのつながりで遊ぶしりとり</h2>
-    <p>場に出ているコードに「自然につながる」コードを出していき、みんなで4小節の曲を作ります。曲ができた時点で「手札の枚数−チップ」が少ない人の勝ちです。</p>
+    <h2>コード進行をつないでいくしりとり</h2>
+    <p>場のコード進行の最後のコードに「自然につながる」コードを出していき、みんなで4小節の曲を作ります。曲ができた時点で「手札の枚数−チップ」が少ない人の勝ちです。</p>
     <p>相手が出したコードがつながっていないと思ったら「ダウト！」と言えます。</p>
     <div class="row">あそびかた
-      <select id="mode"><option value="solo">ひとりで（CPU対戦）</option><option value="duo">ふたりで対戦（回して遊ぶ）</option></select>
+      <select id="mode"><option value="solo">ひとりで（CPU対戦）</option></select>
     </div>
     <div class="row" id="ncpuRow">対戦相手の数
       <select id="ncpu"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
@@ -152,7 +152,6 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
     <p>4. 場の流れで<b>有名なコード進行</b>が完成すると、完成させた人がチップを2枚もらえます。</p>
     <p>5. <b>終止ボーナス：</b>小節の4枚目に I を置いて締めた人は、チップを1枚もらえます。</p>
     <p>6. <b>1曲完成で終了：</b>4小節（16枚）そろったらゲーム終了。「手札の枚数−チップの数」が点数で、点数がいちばん少ない人の勝ちです（チップ1枚＝手札1枚分）。同点ならチップの多い人の勝ちです。途中で誰かが手札をなくしたら、その時点でゲーム終了。手札をなくした人は上がりボーナスでチップを1枚もらってから点数を比べます。</p>
-    <p style="font-size:13px;color:var(--muted)">※「ふたりで対戦（回して遊ぶ）」では、手番ごとに交代画面をはさんでスマホを渡します。手札は手番のプレイヤーにだけ表示され、ダウトの判定はスマホを受け取った相手プレイヤーが行います。</p>
     <h3 style="font-size:14px">つながり表</h3>
     <table id="relTable"></table>
     <h3 style="font-size:14px">ボーナスになる進行</h3>
@@ -491,7 +490,7 @@ document.getElementById('hint').onchange=()=>{if(S.phase!=='setup')render()};
 document.getElementById('startBtn').onclick=startGame;
 const modeSel=document.getElementById('mode');
 function applyModeUI(){const duo=modeSel.value==='duo';document.getElementById('ncpuRow').classList.toggle('hidden',duo);document.getElementById('duoNote').classList.toggle('hidden',!duo)}
-try{const mv=localStorage.getItem(MODE_KEY);if(mv==='duo'||mv==='solo')modeSel.value=mv}catch(e){}
+try{const mv=localStorage.getItem(MODE_KEY);if(mv==='solo')modeSel.value=mv;modeSel.value='solo'/*多人数モード一時非表示：保存値がduoでもソロ固定*/}catch(e){}
 modeSel.onchange=()=>{try{localStorage.setItem(MODE_KEY,modeSel.value)}catch(e){}applyModeUI()};
 applyModeUI();
 document.getElementById('handoverBtn').onclick=()=>{initAudio();

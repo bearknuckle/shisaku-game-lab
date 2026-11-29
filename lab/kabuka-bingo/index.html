@@ -142,10 +142,9 @@ table.stats th:nth-child(n+2),table.stats td:nth-child(n+2){text-align:center}
     <div class="cnt" id="modeCnt"></div>
     <p style="font-size:13px;color:var(--sub)">クイックは1ラウンドだけの短い勝負です。</p>
   </div>
-  <div class="panel">
+  <div class="panel" style="display:none">
     <h3>対戦相手</h3>
     <div class="cnt" id="playCnt"></div>
-    <p style="font-size:13px;color:var(--sub)">ふたり対戦では、プレイヤー2のボードが画面の向かい側に逆向きで表示されます。市場カードは2人共通です。</p>
   </div>
   <div class="panel" id="cpuPanel">
     <h3>対戦するCPUの人数</h3>
@@ -244,8 +243,8 @@ const CPUS=[
 ];
 const ROUNDS=3, DECK_CO=12, DECK_HAITO=2, DECK_BORAKU=2;
 let numCpu=3, S=null, myTac='focus', p2Tac='focus';
-let playMode=localStorage.getItem('kabuka-bingo-play')||'solo';
-if(playMode!=='duo')playMode='solo';
+let playMode='solo';
+try{localStorage.setItem('kabuka-bingo-play','solo')}catch(e){}
 function setPlay(p){playMode=p;try{localStorage.setItem('kabuka-bingo-play',p)}catch(e){}renderSetup()}
 let mode=localStorage.getItem('kabuka-bingo-mode')||'normal';
 if(mode!=='quick')mode='normal';
@@ -264,7 +263,7 @@ function reachLines(p){return LINES.filter(L=>L.filter(i=>p.board[i].flip).lengt
 function renderSetup(){
   document.getElementById('playCnt').innerHTML=
     `<button class="${playMode==='solo'?'on':''}" onclick="setPlay('solo')">ひとりで（CPU対戦）</button>`+
-    `<button class="${playMode==='duo'?'on':''}" onclick="setPlay('duo')">ふたりで対戦（1画面）</button>`;
+    '';
   document.getElementById('cpuPanel').classList.toggle('hidden',playMode==='duo');
   document.getElementById('modeCnt').innerHTML=
     `<button class="${mode==='normal'?'on':''}" onclick="setMode('normal')">通常（3ラウンド）</button>`+

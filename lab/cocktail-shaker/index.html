@@ -104,7 +104,7 @@
     <p class="sub" style="text-align:center;margin-bottom:0">あそぶ人数をえらんでね（前回の設定を覚えています）</p>
     <div class="btns" style="margin-top:6px">
       <button class="modebtn" data-play="solo">ひとりで（CPU対戦）</button>
-      <button class="modebtn" data-play="duo">ふたりで対戦（回して遊ぶ）</button>
+      <button class="modebtn" data-play="duo" style="display:none">ふたりで対戦（回して遊ぶ）</button>
     </div>
     <p class="sub" style="text-align:center;margin-bottom:0">モードをえらんでね（前回の設定を覚えています）</p>
     <div class="btns" style="margin-top:6px">
@@ -176,7 +176,8 @@ document.querySelectorAll('.modebtn[data-mode]').forEach(b=>{
 paintMode();
 const PLAY_KEY='cocktail-shaker-play';
 let playMode='solo';
-try{const m=localStorage.getItem(PLAY_KEY);if(m==='duo'||m==='solo')playMode=m;}catch(e){}
+// 多人数プレイは一時的に非表示（検証中のため、保存済みの設定があってもソロに固定）
+try{localStorage.removeItem(PLAY_KEY);}catch(e){}
 function paintPlay(){
   document.querySelectorAll('.modebtn[data-play]').forEach(b=>b.classList.toggle('on',b.dataset.play===playMode));
   $('cpuBtns').classList.toggle('hidden',playMode!=='solo');

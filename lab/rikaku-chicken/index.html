@@ -89,9 +89,9 @@
   <div class="panel" style="padding:8px 12px">
     <div class="row">
       <button class="btn" id="modeSolo" onclick="setMode('solo')">ひとりで（CPU対戦）</button>
-      <button class="btn sub" id="modeDuo" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button>
+      <button class="btn sub" id="modeDuo" onclick="setMode('duo')" style="display:none">ふたりで対戦（回して遊ぶ）</button>
     </div>
-    <div class="note" style="margin-top:4px">モードはゲーム開始前だけ変更できます。ふたり対戦は、スマホを渡し合って順番に秘密入力します。</div>
+    <div class="note" style="margin-top:4px">モードはゲーム開始前だけ変更できます。</div>
   </div>
 
   <div class="panel">
@@ -147,7 +147,6 @@
       <li>お金が5円未満になったら、次の会社の前に5円まで補充される（最低1株は買える）。</li>
     </ol>
     <p class="note">相手：🐯トラ（強気）・🦝タヌキ（ふつう）・🐢カメ（慎重）。CPUは順位によって張り方を変える（最下位は大きく、首位は控えめ）。山札の残りの枚数はいつでも見られます。</p>
-    <p class="note">ふたりで対戦（回して遊ぶ）ではCPUは入らず、株を買うときも「持つ／売る」を決めるときも、スマホを渡し合って順番に秘密入力します。全員分がそろったら一斉に公開されます。</p>
     <div class="row"><button class="btn" id="startBtn" onclick="closeRules()">はじめる</button></div>
   </div>
 </div>
@@ -176,8 +175,9 @@ const PLAYERS_DUO=[
   {name:'プレイヤー2',icon:'😎',human:true},
 ];
 let MODE='solo';
-try{MODE=localStorage.getItem('rikaku-mode')||'solo';}catch(e){}
-if(MODE!=='duo')MODE='solo';
+// 多人数プレイは一時的に非表示（検証中のため、保存済みの設定があってもソロに固定）
+MODE='solo';
+try{localStorage.removeItem('rikaku-mode');}catch(e){}
 let G=null;
 
 function setMode(m){

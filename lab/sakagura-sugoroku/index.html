@@ -125,7 +125,7 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
     <div class="lbl" style="margin-top:0">あそびかた</div>
     <div class="opt" id="optMode">
       <button data-v="solo" class="on">ひとりで（CPU対戦）</button>
-      <button data-v="duo">ふたりで対戦（1画面）</button>
+      <button data-v="duo" style="display:none">ふたりで対戦（1画面）</button>
     </div>
     <div id="soloOpts">
     <div class="lbl">対戦相手（CPU）</div>
@@ -146,7 +146,6 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
       <li>出た漢字で銘柄が作れたら獲得！ 得点は 2字＝2点・3字＝4点・4字＝7点。複数の銘柄が作れたら、好きなほうを1つ選べる。</li>
       <li>銘柄は全員で共有する早い者勝ち。誰かが取った銘柄はもう取れない。</li>
       <li>各自6手番ずつで終わり。得点が高い人の勝ち（同点なら、獲得した銘柄が多いほう）。</li>
-      <li>「ふたりで対戦」では、1つの画面を向かい合って使い、交互に手番を操作します。プレイヤー2の番は操作ボタンが逆向きになります。</li>
     </ul>
     <div class="lbl">銘柄図鑑（すべて実在の日本酒です）</div>
     <div class="zukan-prog" id="zukanProg"></div>
@@ -316,9 +315,7 @@ function applyModeUI(){
 (function initMode(){
   let saved = null;
   try{ saved = localStorage.getItem(MODE_KEY); }catch(e){}
-  if(saved === 'duo' || saved === 'solo'){
-    document.querySelectorAll('#optMode button').forEach(b=>b.classList.toggle('on', b.dataset.v === saved));
-  }
+  document.querySelectorAll('#optMode button').forEach(b=>b.classList.toggle('on', b.dataset.v === 'solo'));
   applyModeUI();
 })();
 $('optMode').addEventListener('click', ()=>setTimeout(applyModeUI, 0));

@@ -109,8 +109,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:center}
   <p class="muted">アナログ版で使うもの：施設カード18枚（9種類×2枚）、イベントカード10枚、サイコロ、コイン、値引きチップ、ファン数のトラック。</p>
   <div class="row modes" id="modes"><button type="button" class="sub" data-rounds="9">通常（9試合）</button><button type="button" class="sub" data-rounds="5">短縮モード（5試合）</button></div>
   <p class="muted">短縮モードは5試合で終わるので、サクッと遊びたいときに。</p>
-  <div class="row modes" id="playModes"><button type="button" class="sub" data-play="solo">ひとりで（CPU対戦）</button><button type="button" class="sub" data-play="duo">ふたりで対戦（1画面）</button></div>
-  <p class="muted">ふたりで対戦は、2人で交互に施設を建てて直接対決します。プレイヤー2の情報は画面の向かい側（上部）に逆向きで表示され、操作パネルも手番のプレイヤー側を向きます。</p>
+  <div class="row modes" id="playModes"><button type="button" class="sub" data-play="solo">ひとりで（CPU対戦）</button><button type="button" class="sub" data-play="duo" style="display:none">ふたりで対戦（1画面）</button></div>
   <div class="row"><button id="startBtn">CPU2人と試合開始</button></div>
 </div>
 
@@ -452,7 +451,7 @@ try{const sv=localStorage.getItem("stadium-rounds");if(sv==="5")ROUNDS=5;}catch(
 paintModes();
 function paintPlay(){document.querySelectorAll("#playModes button").forEach(b=>b.classList.toggle("sel",b.dataset.play===PLAY));$("startBtn").textContent=PLAY==="duo"?"2人で試合開始":"CPU2人と試合開始";}
 document.querySelectorAll("#playModes button").forEach(b=>{b.onclick=()=>{PLAY=b.dataset.play;try{localStorage.setItem("stadium-play",PLAY);}catch(e){}paintPlay();};});
-try{const pv=localStorage.getItem("stadium-play");if(pv==="duo")PLAY="duo";}catch(e){}
+try{localStorage.setItem("stadium-play","solo");}catch(e){}
 paintPlay();
 $("startBtn").onclick=newGame;
 $("adBtn").onclick=()=>{if(advertise(curPlayer()))humanDone()};

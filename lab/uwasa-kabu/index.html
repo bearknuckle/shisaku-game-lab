@@ -391,12 +391,12 @@ try{const v=+localStorage.getItem('uwasa-cpu');if(v>=1&&v<=5)numCpu=v}catch(e){}
 function setCpu(n){numCpu=n;try{localStorage.setItem('uwasa-cpu',n)}catch(e){}renderSetup()}
 // あそび方：solo＝CPU対戦／duo＝スマホを回して2人対戦（CPUなし）
 let playMode='solo';
-try{const v=localStorage.getItem('uwasa-play');if(v==='solo'||v==='duo')playMode=v}catch(e){}
+try{const v=localStorage.getItem('uwasa-play');if(v==='solo')playMode=v}catch(e){}/* 多人数モード一時非表示：保存値がduoでもソロ固定 */
 function setPlay(m){playMode=m;try{localStorage.setItem('uwasa-play',m)}catch(e){}renderSetup()}
 function duo(){return S?S.play==='duo':playMode==='duo'}
 function renderSetup(){
   document.getElementById('roundN').textContent=roundsFor(playMode==='duo'?2:numCpu+1);
-  document.getElementById('playSel').innerHTML=[['solo','ひとりで（CPU対戦）'],['duo','ふたりで対戦（回して遊ぶ）']].map(([m,l])=>`<button class="${m===playMode?'on':''}" onclick="setPlay('${m}')">${l}</button>`).join('');
+  document.getElementById('playSel').innerHTML=[['solo','ひとりで（CPU対戦）']].map(([m,l])=>`<button class="${m===playMode?'on':''}" onclick="setPlay('${m}')">${l}</button>`).join('');
   document.getElementById('playDesc').innerHTML=playMode==='duo'?'スマホを回して2人で対戦。手番ごとに交代画面が出ます。<b>情報屋の答えは、聞いた人だけ</b>が見られます':'CPUと対戦する、いつもの遊び方です';
   document.getElementById('cpuPanel').classList.toggle('hidden',playMode==='duo');
   document.body.classList.toggle('easy',mode==='easy');

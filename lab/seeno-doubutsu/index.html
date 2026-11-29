@@ -129,7 +129,7 @@
       <div style="text-align:center;margin-bottom:8px">あそび方</div>
       <div class="row seg" id="modeSeg">
         <button data-m="solo" class="on">ひとりで（CPU対戦）</button>
-        <button data-m="duo">ふたりで対戦（回して遊ぶ）</button>
+        <button data-m="duo" style="display:none">ふたりで対戦（回して遊ぶ）</button>
       </div>
       <div id="duoNote" class="hidden" style="font-size:13px;color:var(--sub);margin-top:8px;text-align:center">スマホを交代で回して、相手に見えないようにどうぶつをえらんでね。全員分がそろったら一斉に公開！</div>
     </div>
@@ -215,7 +215,9 @@ const ROUNDS = 9;
 const CPU_NAMES = ["パンダ先生","カピバラ","ペンギン","コアラ"];
 
 let cpuCount = 2;
-let playMode = localStorage.getItem("seeno-doubutsu-mode")==="duo" ? "duo" : "solo";
+// 多人数プレイは一時的に非表示（検証中のため、保存済みの設定があってもソロに固定）
+let playMode = "solo";
+try{ localStorage.removeItem("seeno-doubutsu-mode"); }catch(e){}
 let G = null;
 const $ = id => document.getElementById(id);
 

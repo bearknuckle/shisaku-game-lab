@@ -132,7 +132,7 @@ h1 span{color:var(--T)}
   <div class="sheet">
     <h2>♪ ワンコード</h2>
     <p>コード進行のルールに沿ってカードを出し合い、手札を先になくした人の勝ち。</p>
-    <div class="row"><span>対戦相手<br><span class="small">ふたりはスマホを回して遊びます</span></span><div class="seg" id="segMode"><button class="btn on" data-v="0">ひとりで</button><button class="btn" data-v="1">ふたりで</button></div></div>
+    <div class="row"><span>対戦相手</span><div class="seg" id="segMode"><button class="btn on" data-v="0">ひとりで</button><button class="btn" data-v="1" style="display:none">ふたりで</button></div></div>
     <div class="row" id="rowCpu"><span>CPUの人数</span><div class="seg" id="segCpu"><button class="btn" data-v="1">1</button><button class="btn on" data-v="2">2</button><button class="btn" data-v="3">3</button></div></div>
     <div class="row" id="rowSpeed"><span>CPUの速さ</span><div class="seg" id="segSpeed"><button class="btn on" data-v="0">ふつう</button><button class="btn" data-v="1">はやい</button></div></div>
     <div class="row"><span>ラウンド<br><span class="small">3回戦は失点の合計で勝負</span></span><div class="seg" id="segRounds"><button class="btn" data-v="1">1回</button><button class="btn on" data-v="3">3回</button></div></div>
@@ -569,6 +569,8 @@ function applyModeUI(){
 $('segMode').querySelectorAll('button').forEach(b=>b.addEventListener('click',applyModeUI));
 try{const s=JSON.parse(localStorage.getItem('onechord-cfg')||'null');if(s){cfg=Object.assign(cfg,s);
   [['segCpu','cpu'],['segAdv','adv'],['segRounds','rounds'],['segSpeed','speed'],['segMode','mode']].forEach(([id,k])=>{const v=cfg[k];$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));});}}catch(e){}
+/* 多人数プレイは一時非表示：保存値があってもソロに固定する */
+cfg.mode=0;$('segMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===0));
 applyModeUI();
 $('bStart').onclick=()=>{try{localStorage.setItem('onechord-cfg',JSON.stringify(cfg));}catch(e){}$('ovStart').classList.add('hide');start();};
 $('bNew').onclick=()=>{clearTimeout(cpuTimer);stopReplay();$('ovStart').classList.remove('hide');};

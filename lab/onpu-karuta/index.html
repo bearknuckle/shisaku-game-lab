@@ -186,9 +186,8 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
   <div class="group"><h2>対戦モード</h2>
     <div class="seg" data-key="play">
       <button data-v="solo">ひとりで（CPU対戦）</button>
-      <button data-v="duo">ふたりで対戦（1画面）</button>
+      <button data-v="duo" style="display:none">ふたりで対戦（1画面）</button>
     </div>
-    <div class="lvnote">ふたりで対戦：スマホを真ん中に置いて向かい合い、それぞれ自分の置き場の札をタップします。プレイヤー2の置き場は画面の上に逆向きに表示されます。</div>
   </div>
   <div class="group" id="cpuGroup"><h2>対戦相手</h2>
     <div class="seg" data-key="cpu">
@@ -217,7 +216,6 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
     ・ちがう札をタップすると<b>お手つき</b>。取り札を1枚返し（持っていなければなし）、その回は休みです。<br>
     ・<b>れんしゅうモード</b>では、札に音名が表示され、まちがえてもお手つきになりません。楽譜がまだ読めなくても始められます。<br>
     ・「ひとりで」は全部の札を取るまで続けて、お手つきの数を数えます。<br>
-    ・<b>ふたりで対戦</b>：それぞれ自分の置き場に同じ札が並びます。出題に対して先に自分の置き場の正解の札をタップした人が、その札を取ります。お手つきはその人だけ（取り札を1枚返して、その回は休み）です。<br>
     ・<b>メロディ取り</b>：番号つきの<b>メロディ読み札</b>（3音は24枚、4音は20枚）を山から1枚めくって読みます。場の札で作れないメロディ札はとばし、作れる札がなくなったら1枚ずつ読みに切りかえます。読み手が3〜4音を続けて出します。その順番どおりに札を取ると、取った札が並んで小さな楽譜になります。全部そろえた人が、その札を全部もらえます（紙で遊ぶときは、取った札を左から順に並べて全員で答え合わせ）。<br>
     ・まちがえた札と取られた札は<b>復習の山</b>によけておき、次のゲームで必ず場に入れます。<br>
     ・場に並べるのは8枚か12枚。残りは<b>山札</b>にして、札を取ったら1枚補充します。山札がなくなったら、場の札を取りきって終わりです。<br>
@@ -300,6 +298,7 @@ const S={mode:'name',melody:'1',levels:['white'],cpu:'2',size:'12',names:'doremi
 try{Object.assign(S,JSON.parse(localStorage.getItem('onpuKarutaSettings')||'{}'))}catch(e){}
 if(!Array.isArray(S.levels)||!S.levels.filter(id=>LV[id]).length) S.levels=['white'];
 S.levels=S.levels.filter(id=>LV[id]);
+S.play='solo'; /* 多人数プレイは一時的に非表示（再検証後に再表示できるようコードは残す） */
 function saveS(){try{localStorage.setItem('onpuKarutaSettings',JSON.stringify(S))}catch(e){}}
 
 const nameOf=c=>(S.names==='cde'?CDE:DOREMI)[c.d%7];

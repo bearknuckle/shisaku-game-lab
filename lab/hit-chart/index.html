@@ -137,7 +137,6 @@
         <li><b>ロングテール</b>：出した曲は次の月から3か月、毎月1ファン入ります。</li>
         <li><b>初ジャンル</b>：そのゲームで初めて出すジャンルの曲なら＋1ファン（取り下げになった曲はなし）。</li>
         <li>曲を出さずに休むと＋1クレジット。毎月はじめにも＋1クレジット。</li>
-        <li><b>ふたりで対戦（回して遊ぶ）</b>：1台のスマホを交代で回します。相手の番になると交代画面が出て、タップした本人だけが自分の手札を見て操作できます。曲は両者そろってから一斉公開です。</li>
         <li>終了時、出したジャンルが4種類で＋2、5種類以上で＋4ファン。ファンが一番多い人の勝ち（同点はクレジットが多い人）。</li>
       </ul>
     </details>
@@ -247,7 +246,8 @@ try { var sv = parseInt(localStorage.getItem("hitchart-cpu"), 10); if (sv >= 1 &
 var trialMode = false;
 try { if (localStorage.getItem("hitchart-trial") === "1") trialMode = true; } catch (e) {}
 var playMode = "solo";
-try { if (localStorage.getItem("hitchart-play") === "duo") playMode = "duo"; } catch (e) {}
+/* 多人数プレイは一時非表示：保存値があってもソロに固定する */
+try { localStorage.setItem("hitchart-play", "solo"); } catch (e) {}
 
 function buildDeck(){
   var d = [], uid = 0;
@@ -691,7 +691,7 @@ function handover(pi, cb){
 $("handoverBtn").onclick = function(){ var cb = handoverCb; handoverCb = null; if (cb) cb(); };
 function renderPlaySeg(){
   $("playSeg").innerHTML = "";
-  [["solo", "ひとりで（CPU対戦）"], ["duo", "ふたりで対戦（回して遊ぶ）"]].forEach(function(pair){
+  [["solo", "ひとりで（CPU対戦）"]].forEach(function(pair){
     var b = document.createElement("button"); b.textContent = pair[1];
     if (pair[0] === playMode) b.className = "on";
     b.onclick = function(){ playMode = pair[0]; try { localStorage.setItem("hitchart-play", playMode); } catch (e) {} renderPlaySeg(); };

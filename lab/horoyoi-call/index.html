@@ -176,7 +176,6 @@ button{font-family:inherit;font-weight:700;border:none;border-radius:12px;cursor
     </ol>
     <p style="font-size:13px;margin:6px 0">コツ：見えている合計に、自分のグラスとおつまみ皿の分（それぞれ平均2〜3くらい）を足して考えよう。ほかの人は<b>あなたのグラスを見てコールしている</b>ので、コールの大きさから自分のグラスを推理できる。</p>
     <p style="font-size:12px;margin:6px 0">紙で遊ぶとき：トランプで代用できます（J＝0を4枚、A〜4を4枚ずつ、5を3枚、10を1枚、Kを1枚＝チェイサー、ジョーカー1枚＝おかわり）。お冷はコインやおはじきで。3〜5人がおすすめ。</p>
-    <p style="font-size:13px;margin:6px 0">📱 ふたりで対戦（回して遊ぶ）：コールの前に、相手だけがあなたのカードを確認する画面をはさみます。自分のカードは自分には見えません。相手のカードは自分の番の画面で見えます。</p>
     <div style="text-align:right"><button class="btn" id="ruleClose">とじる</button></div>
   </div>
 </div>
@@ -193,7 +192,7 @@ const CPU_DEF=[
 ];
 const $=id=>document.getElementById(id);
 const isNum=v=>typeof v==='number';
-let nCpu=3, mode=(localStorage.getItem('horoyoi-mode')==='duo'?'duo':'solo'), P=[], plate=0, cur=0, call=0, caller=-1, myBid=1, phase='idle', starter=0, round=0, timer=null, H=[];
+let nCpu=3, mode='solo'/* 多人数モード一時非表示：保存値によらずソロ固定（再表示時は localStorage 'horoyoi-mode' 参照に戻す） */, P=[], plate=0, cur=0, call=0, caller=-1, myBid=1, phase='idle', starter=0, round=0, timer=null, H=[];
 
 function fullDeck(){const d=[];DECK_DEF.forEach(([v,n])=>{for(let i=0;i<n;i++)d.push(v);});return d;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -440,7 +439,7 @@ function showResult(){
   $('menuBtn').onclick=()=>{r.style.display='none';$('start').style.display='block';};
 }
 // スタート画面
-[['solo','ひとりで（CPU対戦）'],['duo','ふたりで対戦（回して遊ぶ）']].forEach(([m,label])=>{
+[['solo','ひとりで（CPU対戦）']].forEach(([m,label])=>{
   const b=document.createElement('button');b.className='opt'+(mode===m?' on':'');b.textContent=label;b.dataset.m=m;
   b.onclick=()=>{mode=m;localStorage.setItem('horoyoi-mode',m);applyModeUI();};
   $('modeOpts').appendChild(b);

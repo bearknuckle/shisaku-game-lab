@@ -108,9 +108,8 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
     <p>場の曲とBPMが近い曲なら出せます。<b>同じジャンルなら±20</b>、<b>ちがうジャンルなら±10</b>まで。ちがうジャンルにつなぐと「ジャンル越え」でチップがもらえます（2枚で−1点）。<b>キーまで合えば</b>「ハーモニックミックス」でもう1枚。</p>
     <p>場の<b>お題カード</b>（ビルドアップ・ジャンルツアーなど）を最初に達成した人は、そのカードを取って−2点（1ラウンド3枚まで）。</p>
     <p>3ラウンドの合計点（手札の減点−チップ÷2−お題）が一番少ない人の優勝です。</p>
-    <p>ふたりで対戦は、スマホを回して交互に手番をします（手札は交代画面で隠れます）。</p>
     <div class="row">対戦形式
-      <select id="mode"><option value="solo">ひとりで（CPU対戦）</option><option value="duo">ふたりで対戦（スマホを回して遊ぶ）</option></select>
+      <select id="mode"><option value="solo">ひとりで（CPU対戦）</option></select>
     </div>
     <div class="row" id="ncpuRow">対戦相手
       <select id="ncpu"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
@@ -650,7 +649,7 @@ document.addEventListener('click',e=>{
 });
 document.getElementById('hint').onchange=()=>{if(S.phase!=='setup')render()};
 const modeSel=document.getElementById('mode');
-try{const mv=localStorage.getItem('bpm-relay-mode');if(mv==='duo'||mv==='solo')modeSel.value=mv}catch(e){}
+modeSel.value='solo'; try{localStorage.setItem('bpm-relay-mode','solo')}catch(e){}
 function syncModeUI(){const duo=modeSel.value==='duo';document.getElementById('ncpuRow').style.opacity=duo?.4:1;document.getElementById('ncpu').disabled=duo}
 modeSel.onchange=syncModeUI;syncModeUI();
 document.getElementById('passBtn').onclick=()=>{if(passResolve){const r=passResolve;passResolve=null;r()}};

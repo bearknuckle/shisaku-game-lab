@@ -70,7 +70,7 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
 <div class="wrap">
   <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
   <h1>🛤️ みちつなぎ</h1>
-  <p class="sub">タイルを置いて道をつなぐ、5〜10分のタイル配置ゲーム（1人・CPU対戦／2人対戦も可）</p>
+  <p class="sub">タイルを置いて道をつなぐ、5〜10分のタイル配置ゲーム（1人・CPU対戦）</p>
 
   <div class="panel" id="setupPanel">
     <h2>はじめる</h2>
@@ -78,7 +78,6 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
       <label>対戦モード
         <select id="modeSel">
           <option value="solo">ひとりで（CPU対戦）</option>
-          <option value="duo">ふたりで対戦（回して遊ぶ）</option>
         </select>
       </label>
       <label id="cpuWrap">CPUの人数
@@ -96,7 +95,6 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
       <li>道は、行き止まり・T字・十字のタイル（まん中に丸があるタイル）で区切られます。盤の外に向いた道は、盤の端で行き止まり。</li>
       <li>道の両端がふさがって完成したら得点。道の中の<b>自分の色のタイル1枚につき1点</b>、<b>ふさいだ人はさらに+2点</b>。他の人の色のタイルの点はその人に入ります。</li>
       <li>置けるタイルがないときは、手札を山札の下に戻して3枚引き直し、パス。盤がうまるか、タイルがなくなるか、全員が続けてパスしたら終了。いちばん点数の多い人の勝ち。</li>
-      <li>ふたりで対戦では、スマホを回して交互に置きます。手番が替わるたびに交代画面が出て、手札は自分の番のときだけ表示されます。</li>
       <li>実物版のイメージ：タイルカード24枚と、自分の色を示すマーカー、得点チップだけのシンプルな作りです。</li>
     </ul>
   </div>
@@ -515,7 +513,8 @@ function applyMode(){
 el("modeSel").addEventListener("change",applyMode);
 try{
   var savedMode=localStorage.getItem("michi-tsunagi-mode");
-  if(savedMode==="duo"||savedMode==="solo") el("modeSel").value=savedMode;
+  /* 多人数プレイは一時非表示：保存値があってもソロに固定する */
+  if(savedMode==="solo") el("modeSel").value=savedMode;
 }catch(e){}
 applyMode();
 el("handoverBtn").addEventListener("click",function(){

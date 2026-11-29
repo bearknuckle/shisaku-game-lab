@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:bold}
   <div id="setup" class="panel">
     <p style="margin-top:0;font-size:14px">ボドゲの即売会がはじまる。開場から閉場まで6つの時間帯で、ほしい新作を手に入れよう。</p>
     <div class="btns">
-      <label style="font-size:14px">あそび方 <select id="modeSel"><option value="solo">ひとりで（CPU対戦）</option><option value="duo">ふたりで対戦（回して遊ぶ）</option></select></label>
+      <label style="font-size:14px">あそび方 <select id="modeSel"><option value="solo">ひとりで（CPU対戦）</option></select></label>
       <label style="font-size:14px" id="cpuNWrap">CPUの人数 <select id="cpuN"><option>1</option><option>2</option><option selected>3</option></select></label>
       <button id="start">開場する</button>
     </div>
@@ -435,8 +435,9 @@ function render(){
 $('passBtn').onclick=()=>{S.phase='choose';S.choice=null;S.useTk=false;render()};
 (function(){
   try{
-    const saved=localStorage.getItem('bodoge-ichi-mode');
-    if(saved==='duo'||saved==='solo')$('modeSel').value=saved;
+    // 多人数プレイは一時的に非表示（検証中のため、保存済みの設定があってもソロに固定）
+    localStorage.removeItem('bodoge-ichi-mode');
+    $('modeSel').value='solo';
   }catch(e){}
   const upd=()=>{
     $('cpuNWrap').style.display=$('modeSel').value==='duo'?'none':'';

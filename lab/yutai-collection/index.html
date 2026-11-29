@@ -144,7 +144,6 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
   <div class="panel">
     <h3>たいせん相手</h3>
     <div class="cnt" id="playCnt"></div>
-    <p style="font-size:13px;color:var(--sub)">ふたり対戦は1つの画面で交互に手番をします。プレイヤー2のエリアは画面の向かい側（上部）に逆向きで表示され、手番のプレイヤー側に操作エリアが向きます。</p>
   </div>
   <div class="panel" id="cpuPanel">
     <h3>対戦するCPUの人数</h3>
@@ -231,6 +230,7 @@ const FIELD_N=5, KANTEI_N=3, YUTAI_PER=4, PICKS=1;
 let numCpu=3, S=null;
 let playMode='solo';
 try{playMode=localStorage.getItem('yutai-play-mode')||'solo'}catch(e){}
+playMode='solo'; try{localStorage.setItem('yutai-play-mode','solo')}catch(e){} /* 多人数プレイは一時的に非表示（再検証後に再表示できるようコードは残す） */
 function setPlayMode(m){playMode=m;try{localStorage.setItem('yutai-play-mode',m)}catch(e){}renderSetup()}
 let deckMode='normal';
 try{deckMode=localStorage.getItem('yutai-deck-mode')||'normal'}catch(e){}
@@ -258,7 +258,7 @@ function prospect(p){return COMPANIES.filter(c=>canClaim(p,c.id)).length}
 function endSoon(){return S.deck.length+S.field.length<=S.players.length*2}
 
 function renderSetup(){
-  document.getElementById('playCnt').innerHTML=[['solo','ひとりで（CPU対戦）'],['duo','ふたりで対戦（1画面）']].map(([m,label])=>`<button class="${m===playMode?'on':''}" onclick="setPlayMode('${m}')">${label}</button>`).join('');
+  document.getElementById('playCnt').innerHTML=[['solo','ひとりで（CPU対戦）']].map(([m,label])=>`<button class="${m===playMode?'on':''}" onclick="setPlayMode('${m}')">${label}</button>`).join('');
   document.getElementById('cpuPanel').classList.toggle('hidden',playMode==='duo');
   document.getElementById('cnt').innerHTML=[1,2,3].map(n=>`<button class="${n===numCpu?'on':''}" onclick="numCpu=${n};renderSetup()">${n}人</button>`).join('');
   document.getElementById('cpuIntro').innerHTML=`<small style="color:var(--sub)">この4人から${numCpu}人がランダムで登場</small>`+CPUS.map((c,i)=>`<div><span class="av">${c.icon}</span><span><b>${c.name}</b><small>${c.desc}</small></span></div>`).join('');

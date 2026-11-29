@@ -92,13 +92,12 @@
       <li>一番早く届けた人が、料理の点数（2〜4点）を獲得。同じ速さなら全員に点数が入ります。</li>
       <li><b>8品</b>配膳したら終わり。合計点が高い人の勝ち。</li>
       <li>CPUの<b>つよさ</b>（はじめて／ふつう／つよい）が選べます。選んだつよさは次回もそのまま使えます。</li>
-      <li>「ふたりで対戦」では、スマホを回して順番にプログラムを組みます（相手には見えません）。CPUは入りません。</li>
     </ol>
     <p class="sub">実物版のイメージ：6×6マスのボード、コマンドカード、ロボットとお客さんのコマだけで遊べます。</p>
     <p class="sub" style="text-align:center;margin:12px 0 6px">対戦モード</p>
     <div class="lvls" id="modeBox">
       <button class="lvl" data-mode="solo">ひとりで（CPU対戦）</button>
-      <button class="lvl" data-mode="duo">ふたりで対戦（回して遊ぶ）</button>
+      <button class="lvl" data-mode="duo" style="display:none">ふたりで対戦（回して遊ぶ）</button>
     </div>
     <p class="sub" id="modeDesc" style="text-align:center;margin:6px 0 0"></p>
     <div id="soloSetup">
@@ -187,7 +186,8 @@ function renderLevel(){
 const MODE_KEY='haizen-robot-mode';
 const MODE_DESC={solo:'CPUと対戦します。つよさと人数が選べます',duo:'スマホを回して2人で対戦します。プログラムは相手に見えません'};
 let playMode='solo';
-try{const v=localStorage.getItem(MODE_KEY);if(v==='duo')playMode='duo'}catch(e){}
+/* 多人数プレイは一時非表示：保存値があってもソロに固定する */
+try{localStorage.setItem(MODE_KEY,'solo')}catch(e){}
 function renderMode(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===playMode));
   const d=$('modeDesc');if(d)d.textContent=MODE_DESC[playMode];

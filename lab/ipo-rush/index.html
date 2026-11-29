@@ -164,7 +164,6 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
   <div class="panel">
     <h3>あそぶ人数</h3>
     <div class="cnt" id="modeSel"></div>
-    <p style="font-size:13px;color:var(--sub)">ふたりで対戦は、スマホを回して順番にこっそり入力する形式です（CPUは入りません）。申し込みは全員分がそろってから一斉公開されます。</p>
   </div>
   <div class="panel" id="cpuPanel">
     <h3>対戦するCPUの人数（参加するCPUは毎回ランダム）</h3>
@@ -245,7 +244,7 @@ const CPUS=[
 const START=100, ROUNDS=5, MAXBUY=3;
 let numCpu=3, S=null;
 let gameMode='solo';
-try{if(localStorage.getItem('ipo-rush-mode')==='duo')gameMode='duo'}catch(e){}
+gameMode='solo'; try{localStorage.setItem('ipo-rush-mode','solo')}catch(e){}
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
 function show(id){['start','game','end'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id))}
@@ -258,7 +257,7 @@ function setMode(m){
   renderSetup();
 }
 function renderSetup(){
-  document.getElementById('modeSel').innerHTML=[['solo','ひとりで（CPU対戦）'],['duo','ふたりで対戦（回して遊ぶ）']].map(([m,label])=>`<button class="${m===gameMode?'on':''}" onclick="setMode('${m}')">${label}</button>`).join('');
+  document.getElementById('modeSel').innerHTML=[['solo','ひとりで（CPU対戦）']].map(([m,label])=>`<button class="${m===gameMode?'on':''}" onclick="setMode('${m}')">${label}</button>`).join('');
   document.getElementById('cpuPanel').classList.toggle('hidden',gameMode==='duo');
   document.getElementById('cnt').innerHTML=[1,2,3].map(n=>`<button class="${n===numCpu?'on':''}" onclick="numCpu=${n};renderSetup()">${n}人</button>`).join('');
   document.getElementById('cpuIntro').innerHTML=CPUS.map(c=>`<div><span class="av">${c.icon}</span><span><b>${c.name}</b><small>${c.desc}</small></span></div>`).join('');

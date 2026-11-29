@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="カンパイ！｜試作ゲームラボ">
-<meta property="og:description" content="おつまみと味マークが1つでも合うお酒を、誰より早く出して「カンパイ！」。唐揚げにはビール、塩辛には日本酒。早出しで手札を空にしたら勝ち。カンパイ後2秒は続けて出せる「はしご酒」で連鎖も。3ラウンドの合計点で総合優勝。CPU対戦と、1台を囲んでみんなで遊ぶモードあり。">
+<meta property="og:description" content="おつまみと味マークが1つでも合うお酒を、誰より早く出して「カンパイ！」。唐揚げにはビール、塩辛には日本酒。早出しで手札を空にしたら勝ち。カンパイ後2秒は続けて出せる「はしご酒」で連鎖も。3ラウンドの合計点で総合優勝。CPUと対戦できます。">
 <meta property="og:url" content="https://game-lab-oj9t.onrender.com/kanpai/">
 <meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -307,7 +307,7 @@ body.practicemode .explain{display:block}
 
   <div class="handhead"><h2>あなたの手札</h2><span class="c" id="myCount"></span></div>
   <div class="hand" id="hand"></div>
-  <div class="foot"><a href="../" style="color:inherit">← 試作ゲームラボに戻る</a> ・ カンパイ！ v0.8</div>
+  <div class="foot"><a href="../" style="color:inherit">← 試作ゲームラボに戻る</a> ・ カンパイ！ v1.0</div>
 </div>
 
 <!-- ================= PARTY ================= -->
@@ -356,7 +356,7 @@ body.practicemode .explain{display:block}
     <p class="note">ゆっくりでは「とりあえず生」と「はしご酒」の2秒制限がなくなります。はしご酒は「つぎのおつまみへ」ボタンで終わらせます。初めての人におすすめです。</p>
     <div class="statline" id="bestLine" hidden></div>
     <div class="lbl">あそびかた</div>
-    <div class="opt" id="optMode"><button data-v="practice">🔰 れんしゅう</button><button data-v="solo" class="on">🤖 CPUと対戦</button><button data-v="party">🍻 みんなで1台</button></div>
+    <div class="opt" id="optMode"><button data-v="practice">🔰 れんしゅう</button><button data-v="solo" class="on">🤖 CPUと対戦</button></div>
     <div id="practiceOpts" hidden>
       <p class="note">ひとりで、時間を気にせずルールを覚えるモードです。カードを選ぶと、合う・合わないの理由が出ます。まちがえても手札は増えません。</p>
     </div>
@@ -366,7 +366,7 @@ body.practicemode .explain{display:block}
       <div class="lbl">強さ</div>
       <div class="opt" id="optLv"><button data-v="beginner">はじめて（ヒントあり）</button><button data-v="easy">やさしい（ヒントあり）</button><button data-v="normal" class="on">ふつう</button><button data-v="hard">つよい</button></div>
     </div>
-    <div id="partyOpts" hidden>
+    <div id="partyOpts" hidden style="display:none">
       <div class="lbl">人数</div>
       <div class="opt" id="optPn"><button data-v="2" class="on">2人</button><button data-v="3">3人</button><button data-v="4">4人</button></div>
       <p class="note">端末をテーブルの真ん中に置いて、それぞれ自分の側の手札をタップします。向かい側の人の画面は逆さまに表示されます。3〜4人ならタブレットがおすすめです。</p>
@@ -527,7 +527,7 @@ function say(pi,key,prob=1){
 }
 
 /* ---------- match / round ---------- */
-function startMatch(){ M={round:0,total:settings.mode==='practice'?1:settings.rounds,scores:null,final:false}; nextRound(); }
+function startMatch(){ if(settings.mode==='party') settings.mode='solo'; M={round:0,total:settings.mode==='practice'?1:settings.rounds,scores:null,final:false}; nextRound(); }
 function nextRound(){ M.round++; newGame(); }
 
 function newGame(){
@@ -1207,7 +1207,7 @@ function optGroup(id,key,num,cb){
     settings[key]= num ? +b.dataset.v : b.dataset.v; cb && cb();
   });
 }
-optGroup('optMode','mode',false,()=>{ $('soloOpts').hidden = settings.mode!=='solo'; $('partyOpts').hidden = settings.mode!=='party'; $('practiceOpts').hidden = settings.mode!=='practice'; });
+optGroup('optMode','mode',false,()=>{ $('soloOpts').hidden = settings.mode!=='solo'; $('partyOpts').hidden = true; $('practiceOpts').hidden = settings.mode!=='practice'; });
 optGroup('optEvents','events',true); optGroup('optCpu','cpu',true); optGroup('optLv','lv',false); optGroup('optPn','pn',true); optGroup('optRounds','rounds',true);
 optGroup('optSlow','slow',true,()=>{ try{ localStorage.setItem(SLOWKEY, settings.slow?'1':'0'); }catch(e){} });
 try{ if(localStorage.getItem(SLOWKEY)==='1'){ settings.slow=1; $('optSlow').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v==='1')); } }catch(e){}

@@ -105,7 +105,8 @@ const PT={c:'直球',h:'変化球'};
 const hitPct=(v,need)=>{const k=need-v;return k<=1?100:k>=7?0:Math.round((7-k)/6*100);};
 const NAMES=['浅倉','石動','宇佐美','江口','大槻','柏木','桐生','久住','小野寺','榊','篠原','白石','須藤','瀬川','高峰','千早','津田','遠野','長嶺','西園','野々村','橋爪','日向','藤堂','真柴','三雲','村瀬','望月','矢吹','結城'];
 let S=null, uid=0, SPEED=600;
-let MODE=localStorage.getItem('pennant-owners-mode')||'solo';
+let MODE='solo'; /* 多人数プレイは一時非表示：保存値があってもソロに固定する */
+try{localStorage.setItem('pennant-owners-mode','solo');}catch(e){}
 function setMode(m){MODE=m;localStorage.setItem('pennant-owners-mode',m);render();}
 
 const T=i=>S.teams[i];
@@ -257,7 +258,6 @@ function rules(open){
   <li>同点なら延長（読み合いつき）。後攻が逆転したらその場でサヨナラ。</li>
   <li><b>ヒット率</b>：対決中は各打者のヒット率（％）を表示。最終回の読み合いでは、読みが当たった場合の率もあわせて表示。</li>
   <li><b>3試合して2勝した方の優勝</b>。</li>
-  <li><b>ふたり対戦</b>：スマホを回して交互に指名します。最終回の読み合いは、攻撃のプレイヤーが狙いを、守備のプレイヤーが投げる球を、順番にこっそり選んで同時に公開します。</li>
   </ul>
   <p class="mute">アナログ版の内容物：選手カード10枚、直球・変化球カード2枚×2人、サイコロ1個、スコア表。</p>
   </div></details>`;
@@ -269,7 +269,7 @@ function render(){
     $app.innerHTML=`<div class="title"><h1>ペナント・オーナーズ</h1>
     <div class="sub">選手を取り合って、3人で打つ。<br>最終回は「直球か、変化球か」。</div></div>
     <div class="panel"><div class="sec">対戦モード</div>
-    <div class="two"><button class="btn${MODE==='duo'?' blue':''}" onclick="setMode('solo')">ひとりで（CPU対戦）</button><button class="btn${MODE==='solo'?' blue':''}" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button></div>
+    <div class="two"><button class="btn${MODE==='duo'?' blue':''}" onclick="setMode('solo')">ひとりで（CPU対戦）</button><button class="btn${MODE==='solo'?' blue':''}" style="display:none" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button></div>
     <div class="mute" style="margin-top:6px">${MODE==='duo'?'スマホを交互に渡して2人で対戦します。最終回の読み合いは、攻撃→守備の順にこっそり選んで同時に公開します。':'CPUと対戦します。'}</div>
     <button class="btn wide" style="margin-top:12px" onclick="newGame()">ドラフトをはじめる</button></div>${rules(true)}${BACK}`;return;
   }

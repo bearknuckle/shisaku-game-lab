@@ -120,7 +120,7 @@
       <button class="primary" id="resumeBtn" style="background:var(--buy);border-color:var(--buy)">つづきから</button>
       <p class="hint" style="text-align:center;margin:6px 0 0">新しく始めると、保存したデータは上書きされます。</p>
     </div>
-    <div class="panel">
+    <div class="panel" style="display:none">
       <h2>対戦相手</h2>
       <div class="modes">
         <button id="modeSoloBtn">ひとりで<small>CPU 3人と対戦</small></button>
@@ -547,7 +547,7 @@ $('handBtn').onclick=()=>{$('handover').classList.add('hidden');$('game').classL
 /* ---------- 対戦相手の選択（タイトル画面のみ） ---------- */
 const MODE_KEY='seeno-kabu-mode';
 let playMode='solo';
-try{playMode=localStorage.getItem(MODE_KEY)==='duo'?'duo':'solo'}catch(e){}
+playMode='solo'; try{localStorage.setItem(MODE_KEY,'solo')}catch(e){}
 function setMode(m){
   playMode=m;
   try{localStorage.setItem(MODE_KEY,m)}catch(e){}
@@ -566,7 +566,7 @@ function save(phase){
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({phase,S:{...S,pick:null,act:null},at:Date.now()}))}catch(e){}
 }
 function loadSave(){
-  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return d&&d.S&&d.S.players?d:null}catch(e){return null}
+  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return d&&d.S&&d.S.players&&!d.S.duo?d:null}catch(e){return null}
 }
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function showResume(){

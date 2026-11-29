@@ -162,7 +162,7 @@
         <li><b>置き方：</b>取った曲はすぐに1〜8曲目の空いている枠に置きます。<b>置いた曲は動かせません。</b>8曲目はアンコールです。CPU店長のセトリは表向きで見えています。</li>
         <li><b>CPU店長の強さ：</b>最初の1枚を取る前に「はじめて」「ふつう」から選べます。</li>
         <li><b>モード：</b>最初の画面で「通常（1公演）」「ツアー（3公演）」を選べます。ツアーは公演を3回くり返し（公演ごとに新しいドラフトから）、<b>3公演の累計点</b>で勝敗を決めます。</li>
-        <li><b>対戦相手：</b>最初の画面で「ひとりで（CPU対戦）」「みんなで対戦（回して遊ぶ）」を選べます。みんなで対戦は2〜6人で、CPUは入りません。ドラフトは取る順番がラウンドごとにずれていき、自分の番が来たら交代画面をはさんでスマホを受け取り、場の（人数+1）枚（6人のときは6枚）から1枚取って自分の枠に置きます（最後に残った1枚は捨て札）。他の人のセトリは自分の番では見えません。リハーサルも1人ずつ順番に行い、最後に全員の順位が出ます。</li>
+        <li><b>対戦相手：</b>CPU店長と対戦します。場の3枚から1枚取って自分の枠に置き、CPU店長も同じように取っていきます（最後に残った1枚は捨て札）。</li>
         <li><b>公演カード：</b>最初の画面で「あり／なし」を選べます。「あり」のときは公演の開始時に1枚引き、その公演だけ得点条件が少し変わります（あなたとCPU店長に同じ条件。ツアーでは公演ごとに引き直し）。例：「アンコールの夜」アンコール+8点、「バラードの夜」聴かせどころがバラード+5点、「ノンストップ・ライブ」失速ペナルティなし、など全6種。</li>
         <li><b>リハーサル：</b>8曲そろったら、自分のセトリの2曲を<b>1回だけ</b>入れ替えられます（入れ替えずに開演してもOK）。</li>
         <li><b>得点の目安：</b>ドラフトで曲を選ぶと、各空き枠に最終得点の目安（残りを標準的な流れで埋めた場合）が出て、一番高い枠に★が付きます。リハーサルでは、1曲目を選ぶと入れ替え候補ごとに点数が何点変わるか出ます。</li>
@@ -201,11 +201,11 @@
       <button type="button" data-card="on">あり</button>
       <button type="button" data-card="off">なし</button>
     </div>
-    <div class="levelrow" id="play-row">対戦相手：
+    <div class="levelrow" id="play-row" style="display:none">対戦相手：
       <button type="button" data-play="solo">ひとりで（CPU対戦）</button>
       <button type="button" data-play="multi">みんなで対戦（回して遊ぶ）</button>
     </div>
-    <div class="levelrow hidden" id="count-row">人数：
+    <div class="levelrow hidden" id="count-row" style="display:none">人数：
       <button type="button" data-count="2">2人</button>
       <button type="button" data-count="3">3人</button>
       <button type="button" data-count="4">4人</button>
@@ -506,7 +506,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#card-row button"), func
   b.addEventListener("click", function(){ setCard(b.getAttribute("data-card") === "on"); });
 });
 var playMode = "solo"; // "solo"=ひとりで（CPU対戦） / "multi"=みんなで対戦（回して遊ぶ）
-try { var sp = localStorage.getItem("setori-play"); if (sp === "multi" || sp === "duo") playMode = "multi"; else if (sp === "solo") playMode = "solo"; } catch (e) {}
+try { localStorage.setItem("setori-play", "solo"); } catch (e) {} /* 多人数プレイは一時的に非表示（再検証後に再表示できるようコードは残す） */
 function setPlay(pm){
   playMode = pm;
   try { localStorage.setItem("setori-play", pm); } catch (e) {}

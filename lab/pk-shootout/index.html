@@ -77,9 +77,9 @@
     <h2>対戦モード</h2>
     <div class="btns" style="margin-top:0">
       <button class="ghost" id="modeSolo" onclick="setMode('solo')">ひとりで（CPU対戦）</button>
-      <button class="ghost" id="modeDuo" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button>
+      <button class="ghost" id="modeDuo" style="display:none" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button>
     </div>
-    <div class="sub">モードを変えると対戦は最初からになります。ふたり対戦は、スマホを渡し合って相手に見えないようにコースを選びます。</div>
+    <div class="sub">モードを変えると対戦は最初からになります。</div>
   </div>
   <div id="main"></div>
   <div class="panel">
@@ -87,7 +87,6 @@
       <summary>遊び方</summary>
       <ul>
         <li>あなたとCPUで、PKを5本ずつ蹴り合います。先攻はあなたです。</li>
-        <li>「ふたりで対戦（回して遊ぶ）」では、プレイヤー1とプレイヤー2がスマホを渡し合い、キッカーとGKが相手に見えないようにコースを選んでから一斉に公開します。先攻はプレイヤー1です。</li>
         <li>キッカーは「蹴るコース」6か所（左上・真ん中・右上・左下・真ん中下・右下）から1つ選びます。GKも同時に「飛ぶコース」を1つ選びます。</li>
         <li>GKが同じコースに飛べばセーブ、違うコースならゴールです。</li>
         <li>キックの種類は2つ：🎯コース重視は枠を外さない代わりに、同じコースに飛ばれると必ず止められます。⚡パワーシュートは15%の確率で枠を外しますが、同じコースに飛ばれても半分の確率でGKの手を弾いてゴールになります。</li>
@@ -116,8 +115,8 @@ const CPU_NAMES=['タイガー','イーグル','シャーク'];
 const CPU_FAVS=[['BR','BR','TR'],['TL','BL','TL'],['TC','BR','TC']]; // 各CPUのよく狙うコース（3回分）
 let S;
 let MODE='solo';
-try{ MODE=localStorage.getItem('pk-shootout-mode')||'solo'; }catch(e){}
-if(MODE!=='duo') MODE='solo';
+MODE='solo';
+try{ localStorage.setItem('pk-shootout-mode','solo'); }catch(e){}
 function setMode(m){
   MODE=m;
   try{ localStorage.setItem('pk-shootout-mode', m); }catch(e){}

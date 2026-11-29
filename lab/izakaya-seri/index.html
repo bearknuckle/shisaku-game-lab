@@ -135,12 +135,12 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
       ・途中のラウンド（通常は4ラウンド目、短縮は2ラウンド目）は<b>ハッピーアワー</b>で落札額が半額、最終ラウンドは点数が<b>2倍</b>。<br>
       ・最初はみんな<b>20コイン</b>持ち。全ラウンド終わって一番点が高い人の勝ち。同点なら残りコインが多い人の勝ち。
     </div>
-    <h2 style="margin-top:14px">🎮 対戦相手</h2>
-    <div class="seg" id="playsel">
+    <h2 style="margin-top:14px;display:none">🎮 対戦相手</h2>
+    <div class="seg" id="playsel" style="display:none">
       <button data-m="solo" class="sel">ひとりで（CPU対戦）</button>
       <button data-m="duo">ふたりで対戦（回して遊ぶ）</button>
     </div>
-    <p class="note hidden" id="duoNote">ふたり対戦：スマホを回して、プレイヤー1→プレイヤー2の順に<b>内緒で</b>入札します。全員分がそろったら一斉に公開します。CPUは入りません。</p>
+    <p class="note hidden" id="duoNote" style="display:none">ふたり対戦：スマホを回して、プレイヤー1→プレイヤー2の順に<b>内緒で</b>入札します。全員分がそろったら一斉に公開します。CPUは入りません。</p>
     <div id="cpuBlock">
     <h2 style="margin-top:14px">👥 CPUの人数</h2>
     <div class="seg" id="cpusel">
@@ -235,7 +235,7 @@ document.querySelectorAll('#modesel button').forEach(b=>{
 });
 let players=[], deck=[], round=0, selBid=null, cpuCount=2, phase='setup', carry=[];
 let playMode='solo', bidderIdx=0, bidsArr=[];
-try{ playMode=localStorage.getItem('izakaya-play')||'solo'; if(playMode!=='duo'&&playMode!=='solo') playMode='solo'; }catch(e){}
+playMode='solo'; try{ localStorage.setItem('izakaya-play','solo'); }catch(e){}
 function applyPlayMode(){
   document.querySelectorAll('#playsel button').forEach(x=>x.classList.toggle('sel',x.dataset.m===playMode));
   $('cpuBlock').classList.toggle('hidden',playMode==='duo');
