@@ -137,6 +137,7 @@
   .turnbadge{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--ink2);margin-bottom:8px}
   .rot180{transform:rotate(180deg)}
   #p2-zone{margin:0 0 14px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel2)}
+  #mr-score-table .scoretable, #mr-tour-table .scoretable{font-size:12px}
   @media (max-width:380px){ .cards{grid-template-columns:repeat(3,1fr);gap:6px} .card .ttl{font-size:12.5px} }
 </style>
 </head>
@@ -161,7 +162,7 @@
         <li><b>置き方：</b>取った曲はすぐに1〜8曲目の空いている枠に置きます。<b>置いた曲は動かせません。</b>8曲目はアンコールです。CPU店長のセトリは表向きで見えています。</li>
         <li><b>CPU店長の強さ：</b>最初の1枚を取る前に「はじめて」「ふつう」から選べます。</li>
         <li><b>モード：</b>最初の画面で「通常（1公演）」「ツアー（3公演）」を選べます。ツアーは公演を3回くり返し（公演ごとに新しいドラフトから）、<b>3公演の累計点</b>で勝敗を決めます。</li>
-        <li><b>対戦相手：</b>最初の画面で「ひとりで（CPU対戦）」「ふたりで対戦（1画面）」を選べます。ふたり対戦では、プレイヤー2がもう1人の職人としてドラフトとリハーサルを操作します。セトリ枠は画面の上下に分かれ、プレイヤー2側は逆向きに表示されるので、端末を挟んで向かい合って遊べます。</li>
+        <li><b>対戦相手：</b>最初の画面で「ひとりで（CPU対戦）」「みんなで対戦（回して遊ぶ）」を選べます。みんなで対戦は2〜6人で、CPUは入りません。ドラフトは取る順番がラウンドごとにずれていき、自分の番が来たら交代画面をはさんでスマホを受け取り、場の（人数+1）枚（6人のときは6枚）から1枚取って自分の枠に置きます（最後に残った1枚は捨て札）。他の人のセトリは自分の番では見えません。リハーサルも1人ずつ順番に行い、最後に全員の順位が出ます。</li>
         <li><b>公演カード：</b>最初の画面で「あり／なし」を選べます。「あり」のときは公演の開始時に1枚引き、その公演だけ得点条件が少し変わります（あなたとCPU店長に同じ条件。ツアーでは公演ごとに引き直し）。例：「アンコールの夜」アンコール+8点、「バラードの夜」聴かせどころがバラード+5点、「ノンストップ・ライブ」失速ペナルティなし、など全6種。</li>
         <li><b>リハーサル：</b>8曲そろったら、自分のセトリの2曲を<b>1回だけ</b>入れ替えられます（入れ替えずに開演してもOK）。</li>
         <li><b>得点の目安：</b>ドラフトで曲を選ぶと、各空き枠に最終得点の目安（残りを標準的な流れで埋めた場合）が出て、一番高い枠に★が付きます。リハーサルでは、1曲目を選ぶと入れ替え候補ごとに点数が何点変わるか出ます。</li>
@@ -202,7 +203,14 @@
     </div>
     <div class="levelrow" id="play-row">対戦相手：
       <button type="button" data-play="solo">ひとりで（CPU対戦）</button>
-      <button type="button" data-play="duo">ふたりで対戦（1画面）</button>
+      <button type="button" data-play="multi">みんなで対戦（回して遊ぶ）</button>
+    </div>
+    <div class="levelrow hidden" id="count-row">人数：
+      <button type="button" data-count="2">2人</button>
+      <button type="button" data-count="3">3人</button>
+      <button type="button" data-count="4">4人</button>
+      <button type="button" data-count="5">5人</button>
+      <button type="button" data-count="6">6人</button>
     </div>
     <div id="p2-zone" class="hidden rot180">
       <p class="muted" style="margin:0 0 6px">プレイヤー2のセトリ（<span id="p2-placed-count">0</span> / 8曲）</p>
@@ -291,6 +299,50 @@
 
     <div class="btnrow">
       <button class="btn primary" id="btn-again" type="button">もう一度遊ぶ</button>
+    </div>
+  </section>
+
+  <!-- みんなで対戦：交代画面 -->
+  <section id="phase-handover" class="panel hidden" style="text-align:center;padding:34px 14px">
+    <p style="font-size:40px;margin:0">📱</p>
+    <p id="handover-text" style="font-size:20px;font-weight:800;margin:10px 0 4px">プレイヤー1に渡してください</p>
+    <p class="muted" style="margin:0 0 6px">他のプレイヤーは画面を見ないでください</p>
+    <div class="btnrow">
+      <button class="btn primary" id="btn-handover" type="button">プレイヤー1です（タップして進む）</button>
+    </div>
+  </section>
+
+  <!-- みんなで対戦：結果 -->
+  <section id="phase-result-multi" class="hidden">
+    <div class="panel verdict">
+      <div class="muted" id="mr-verdict-head">ライブ終了！</div>
+      <div class="big" id="mr-verdict-text">—</div>
+      <div class="muted" id="mr-verdict-sub"></div>
+    </div>
+
+    <div class="panel">
+      <h2>順位</h2>
+      <table class="scoretable">
+        <thead><tr><th>順位</th><th style="text-align:left">プレイヤー</th><th>合計</th></tr></thead>
+        <tbody id="mr-rank-body"></tbody>
+      </table>
+    </div>
+
+    <div class="panel hidden" id="mr-tour-panel">
+      <h2>ツアー結果（公演ごとの内訳）</h2>
+      <div id="mr-tour-table"></div>
+    </div>
+
+    <div class="panel">
+      <h2>スコア内訳</h2>
+      <p class="muted hidden" id="mr-show-card" style="margin:0 0 6px"></p>
+      <div id="mr-score-table"></div>
+    </div>
+
+    <div id="mr-players"></div>
+
+    <div class="btnrow">
+      <button class="btn primary" id="btn-again-multi" type="button">もう一度遊ぶ</button>
     </div>
   </section>
 </div>
@@ -453,8 +505,8 @@ function setCard(on){
 Array.prototype.forEach.call(document.querySelectorAll("#card-row button"), function(b){
   b.addEventListener("click", function(){ setCard(b.getAttribute("data-card") === "on"); });
 });
-var playMode = "solo"; // "solo"=ひとりで（CPU対戦） / "duo"=ふたりで対戦（1画面）
-try { var sp = localStorage.getItem("setori-play"); if (sp === "solo" || sp === "duo") playMode = sp; } catch (e) {}
+var playMode = "solo"; // "solo"=ひとりで（CPU対戦） / "multi"=みんなで対戦（回して遊ぶ）
+try { var sp = localStorage.getItem("setori-play"); if (sp === "multi" || sp === "duo") playMode = "multi"; else if (sp === "solo") playMode = "solo"; } catch (e) {}
 function setPlay(pm){
   playMode = pm;
   try { localStorage.setItem("setori-play", pm); } catch (e) {}
@@ -463,8 +515,18 @@ function setPlay(pm){
 Array.prototype.forEach.call(document.querySelectorAll("#play-row button"), function(b){
   b.addEventListener("click", function(){ setPlay(b.getAttribute("data-play")); });
 });
-function nameYou(){ return playMode === "duo" ? "プレイヤー1" : "あなた"; }
-function nameCpu(){ return playMode === "duo" ? "プレイヤー2" : "CPU店長"; }
+var playerCount = 2; // みんなで対戦の人数（2〜6人）
+try { var scn = parseInt(localStorage.getItem("setori-count"), 10); if (scn >= 2 && scn <= 6) playerCount = scn; } catch (e) {}
+function setCount(n){
+  playerCount = n;
+  try { localStorage.setItem("setori-count", String(n)); } catch (e) {}
+  newGame(); // 人数を変えたら最初から（公演開始前にだけ選べる）
+}
+Array.prototype.forEach.call(document.querySelectorAll("#count-row button"), function(b){
+  b.addEventListener("click", function(){ setCount(parseInt(b.getAttribute("data-count"), 10)); });
+});
+function nameYou(){ return playMode === "solo" ? "あなた" : "プレイヤー1"; }
+function nameCpu(){ return playMode === "solo" ? "CPU店長" : "プレイヤー2"; }
 function nameOf(side){ return side === "you" ? nameYou() : nameCpu(); }
 function applyLabels(){
   Array.prototype.forEach.call(document.querySelectorAll(".lbl-you"), function(el){ el.textContent = nameYou(); });
@@ -486,7 +548,8 @@ function renderShowCard(id){
 function newGame(){
   state = {
     leg: 1,          // ツアー：今が第何公演か（通常モードでは常に1）
-    tourResults: []  // ツアー：公演ごとの {player, cpu}
+    tourResults: [], // ツアー：公演ごとの結果（ひとり用 {player, cpu} ／ みんな用 {scores[]}）
+    mpStarted: false // みんなで対戦：最初の配置が終わったか（設定行の表示判定）
   };
   startShow();
 }
@@ -512,7 +575,9 @@ function startShow(){
   state.pickPhase = "first"; // そのラウンドの1人目か2人目か
   document.getElementById("cpu-msg").innerHTML = "";
   applyLabels();
+  if (playMode !== "multi") document.querySelector("#phase-tour-mid thead").innerHTML = TOURMID_THEAD;
   showPhase(1);
+  if (playMode === "multi"){ mpInitShow(); return; }
   startRound();
 }
 function showPhase(n){
@@ -521,7 +586,9 @@ function showPhase(n){
   document.getElementById("phase-draft").classList.toggle("hidden", n !== 1);
   document.getElementById("phase-rehearsal").classList.toggle("hidden", n !== 2);
   document.getElementById("phase-tour-mid").classList.toggle("hidden", n !== 4);
-  document.getElementById("phase-result").classList.toggle("hidden", n !== 3);
+  document.getElementById("phase-result").classList.toggle("hidden", n !== 3 || playMode === "multi");
+  document.getElementById("phase-result-multi").classList.toggle("hidden", n !== 3 || playMode !== "multi");
+  document.getElementById("phase-handover").classList.add("hidden");
 }
 function emptyCount(slots){ return slots.filter(function(c){ return !c; }).length; }
 function slotLabel(i){ return (i === N - 1) ? (i+1) + "曲目・アンコール" : (i+1) + "曲目"; }
@@ -745,27 +812,28 @@ function startRehearsal(){
   renderRehearsal();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-/* リハーサル中の側（"you" / "cpu"）ごとの状態アクセス */
-function rehArr(){ return state.rehTurn === "you" ? state.slots : state.cpuSlots; }
-function rehSel(){ return state.rehTurn === "you" ? state.swapSel : state.swapSel2; }
-function rehSetSel(v){ if (state.rehTurn === "you") state.swapSel = v; else state.swapSel2 = v; }
-function rehSwapped(){ return state.rehTurn === "you" ? state.swapped : state.swapped2; }
-function rehSetSwapped(v){ if (state.rehTurn === "you") state.swapped = v; else state.swapped2 = v; }
+/* リハーサル中のプレイヤーごとの状態アクセス（みんなで対戦では state.mp[state.rehIdx]） */
+function rehArr(){ if (playMode === "multi") return state.mp[state.rehIdx].slots; return state.rehTurn === "you" ? state.slots : state.cpuSlots; }
+function rehSel(){ if (playMode === "multi") return state.mp[state.rehIdx].swapSel; return state.rehTurn === "you" ? state.swapSel : state.swapSel2; }
+function rehSetSel(v){ if (playMode === "multi"){ state.mp[state.rehIdx].swapSel = v; return; } if (state.rehTurn === "you") state.swapSel = v; else state.swapSel2 = v; }
+function rehSwapped(){ if (playMode === "multi") return state.mp[state.rehIdx].swapped; return state.rehTurn === "you" ? state.swapped : state.swapped2; }
+function rehSetSwapped(v){ if (playMode === "multi"){ state.mp[state.rehIdx].swapped = v; return; } if (state.rehTurn === "you") state.swapped = v; else state.swapped2 = v; }
 function doSwap(i, j){
   var t = state.slots[i]; state.slots[i] = state.slots[j]; state.slots[j] = t;
 }
 function renderRehearsal(){
   renderShowCard("show-card-rehearsal");
-  var duo = playMode === "duo";
+  var multi = playMode === "multi";
   var arr = rehArr();
   var sel = rehSel(), swd = rehSwapped();
-  document.getElementById("phase-rehearsal").classList.toggle("rot180", duo && state.rehTurn === "cpu");
-  document.getElementById("reh-title").textContent = duo ? "リハーサル（" + nameOf(state.rehTurn) + "）" : "リハーサル";
-  document.getElementById("reh-opp-label").textContent = duo
-    ? nameOf(state.rehTurn === "you" ? "cpu" : "you") + "のセトリ"
-    : "CPU店長のセトリ（開演前にCPU店長もリハーサルします）";
-  document.getElementById("btn-finish").textContent = (duo && state.rehTurn === "you")
-    ? nameCpu() + "のリハーサルへ" : "このセトリで開演！";
+  document.getElementById("phase-rehearsal").classList.toggle("rot180", false);
+  document.getElementById("reh-title").textContent = multi ? "リハーサル（プレイヤー" + (state.rehIdx + 1) + "）" : "リハーサル";
+  document.getElementById("reh-opp-label").textContent = "CPU店長のセトリ（開演前にCPU店長もリハーサルします）";
+  document.getElementById("reh-opp-label").classList.toggle("hidden", multi);
+  document.getElementById("cpu-board2").classList.toggle("hidden", multi);
+  document.getElementById("btn-finish").textContent = multi
+    ? (state.rehIdx < state.mp.length - 1 ? "プレイヤー" + (state.rehIdx + 2) + "のリハーサルへ" : "このセトリで開演！")
+    : "このセトリで開演！";
   var box = document.getElementById("rehearsal-slots");
   box.innerHTML = "";
   var dips = dropsOf(arr);
@@ -791,7 +859,7 @@ function renderRehearsal(){
     }));
   });
   var hint = document.getElementById("rehearsal-hint");
-  var who = duo ? nameOf(state.rehTurn) + "：" : "";
+  var who = multi ? "プレイヤー" + (state.rehIdx + 1) + "：" : "";
   if (swd){
     hint.textContent = who + (swd[0]+1) + "曲目と" + (swd[1]+1) + "曲目を入れ替えました。リハーサルはここまでです。";
   } else if (sel >= 0){
@@ -810,7 +878,7 @@ function renderRehearsal(){
   if (s.gear) parts.push("ギアチェンジ" + s.gear + "回");
   if (s.mono) parts.push("単調 " + s.mono);
   document.getElementById("preview").innerHTML = "今の得点 <b>" + s.total + "点</b>　<span class='muted'>" + parts.join("・") + "</span>";
-  renderMiniBoard("cpu-board2", state.rehTurn === "you" ? state.cpuSlots : state.slots);
+  if (!multi) renderMiniBoard("cpu-board2", state.cpuSlots);
 }
 document.getElementById("btn-undo").addEventListener("click", function(){
   var swd = rehSwapped();
@@ -821,10 +889,17 @@ document.getElementById("btn-undo").addEventListener("click", function(){
   renderRehearsal();
 });
 document.getElementById("btn-finish").addEventListener("click", function(){
-  if (playMode === "duo" && state.rehTurn === "you"){
-    state.rehTurn = "cpu"; // ふたり対戦：続いてプレイヤー2のリハーサル
-    renderRehearsal();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  if (playMode === "multi"){
+    if (state.rehIdx < state.mp.length - 1){
+      state.rehIdx++; // みんなで対戦：次のプレイヤーのリハーサルへ（交代画面をはさむ）
+      clearPrivateDOM();
+      showHandover(state.rehIdx, function(){
+        showPhase(2);
+        renderRehearsal();
+      });
+      return;
+    }
+    showResultMulti();
     return;
   }
   showResult();
@@ -1036,6 +1111,290 @@ function showResult(){
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.getElementById("btn-again").addEventListener("click", function(){
+  newGame();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* ============ みんなで対戦（回して遊ぶ・2〜6人） ============ */
+// ツアー中間結果テーブルの元の見出し（みんな用に作り替えたあと、ひとり用へ戻すため）
+var TOURMID_THEAD = document.querySelector("#phase-tour-mid thead").innerHTML;
+
+/* 交代画面の間、前のプレイヤーの個人情報（セトリ・選択中など）をDOMに残さない */
+function clearPrivateDOM(){
+  ["draft-cards", "draft-slots", "p2-slots", "rehearsal-slots"].forEach(function(id){
+    document.getElementById(id).innerHTML = "";
+  });
+  document.getElementById("draft-preview").innerHTML = "";
+  document.getElementById("preview").innerHTML = "";
+  document.getElementById("rehearsal-hint").textContent = "";
+  document.getElementById("cpu-msg").innerHTML = "";
+  document.getElementById("turn-badge").textContent = "";
+}
+/* 交代画面：「プレイヤー○に渡してください」→ 本人がタップして進む */
+function showHandover(idx, cb){
+  ["phase-draft", "phase-rehearsal", "phase-tour-mid", "phase-result", "phase-result-multi"].forEach(function(id){
+    document.getElementById(id).classList.add("hidden");
+  });
+  var ho = document.getElementById("phase-handover");
+  document.getElementById("handover-text").textContent = "📱 プレイヤー" + (idx + 1) + "に渡してください";
+  var b = document.getElementById("btn-handover");
+  b.textContent = "プレイヤー" + (idx + 1) + "です（タップして進む）";
+  ho.classList.remove("hidden");
+  b.onclick = function(){
+    ho.classList.add("hidden");
+    cb();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function mpInitShow(){
+  state.mp = [];
+  for (var i = 0; i < playerCount; i++) state.mp.push({ slots: new Array(N).fill(null), swapSel: -1, swapped: null });
+  state.rehIdx = 0;
+  mpStartRound(!state.mpStarted);
+}
+function mpStartRound(direct){
+  var n = state.mp.length;
+  state.choices = state.deck.splice(0, Math.min(n + 1, 6)); // 人数+1枚（6人は6枚ちょうど。山札48枚で全員分まかなえる）
+  state.sel = -1;
+  var start = (state.round - 1) % n; // 取る順番はラウンドごとに1つずつずれる
+  state.order = [];
+  for (var k = 0; k < n; k++) state.order.push((start + k) % n);
+  state.pickPos = 0;
+  if (direct) renderMpDraft(); else mpHandover();
+}
+function mpHandover(){
+  clearPrivateDOM();
+  showHandover(state.order[state.pickPos], function(){
+    showPhase(1);
+    renderMpDraft();
+  });
+}
+function renderMpDraft(){
+  var n = state.mp.length;
+  var idx = state.order[state.pickPos];
+  var p = state.mp[idx];
+  var name = "プレイヤー" + (idx + 1);
+  document.getElementById("round-label").textContent =
+    (mode === "tour" ? "第" + state.leg + "公演（全" + TOUR_LEGS + "公演）　" : "") + "ラウンド " + state.round + " / " + N;
+  var last = emptyCount(p.slots) === 1;
+  var nc = state.choices.length;
+  var hintBase = state.sel < 0 ? (last ? "選ぶと、残りの枠に入ります" : nc + "枚から1枚選んでください")
+                  : "置く枠を選んでください（あとから動かせません）";
+  document.getElementById("draft-hint").textContent = name + "：" + hintBase;
+  var fresh = !state.mpStarted && state.round === 1 && state.mp.every(function(q){ return emptyCount(q.slots) === N; });
+  document.getElementById("level-row").classList.add("hidden");
+  var mr = document.getElementById("mode-row");
+  mr.classList.toggle("hidden", !fresh);
+  Array.prototype.forEach.call(mr.querySelectorAll("button"), function(b){
+    b.classList.toggle("on", b.getAttribute("data-mode") === mode);
+  });
+  var cr = document.getElementById("card-row");
+  cr.classList.toggle("hidden", !fresh);
+  Array.prototype.forEach.call(cr.querySelectorAll("button"), function(b){
+    b.classList.toggle("on", (b.getAttribute("data-card") === "on") === cardOn);
+  });
+  var pr = document.getElementById("play-row");
+  pr.classList.toggle("hidden", !fresh);
+  Array.prototype.forEach.call(pr.querySelectorAll("button"), function(b){
+    b.classList.toggle("on", b.getAttribute("data-play") === playMode);
+  });
+  var cnr = document.getElementById("count-row");
+  cnr.classList.toggle("hidden", !fresh);
+  Array.prototype.forEach.call(cnr.querySelectorAll("button"), function(b){
+    b.classList.toggle("on", parseInt(b.getAttribute("data-count"), 10) === playerCount);
+  });
+  document.getElementById("p2-zone").classList.add("hidden");
+  document.getElementById("cpu-board").classList.add("hidden");
+  document.getElementById("cpu-board-label").classList.add("hidden");
+  renderShowCard("show-card-draft");
+  document.getElementById("turn-badge").textContent = name + "が取る番（このラウンド " + (state.pickPos + 1) + " / " + n + " 番目）";
+  var box = document.getElementById("draft-cards");
+  box.className = "cards" + (nc === 2 ? " two" : "");
+  box.innerHTML = "";
+  state.choices.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "card " + c.cls + (state.sel === i ? " sel" : "");
+    b.innerHTML = cardHTML(c) + '<span class="pickhint">' + (state.sel === i ? "選択中" : "タップで選ぶ") + '</span>';
+    b.addEventListener("click", function(){
+      if (last){ mpPlace(i, p.slots.indexOf(null)); return; }
+      state.sel = (state.sel === i) ? -1 : i;
+      renderMpDraft();
+    });
+    box.appendChild(b);
+  });
+  document.querySelector("#phase-draft .lbl-you-set").textContent = name + "のセトリ";
+  document.getElementById("placed-count").textContent = N - emptyCount(p.slots);
+  var ests = null, bestEst = null;
+  if (state.sel >= 0){
+    ests = p.slots.map(function(c, i){ return c ? null : estimatePlace(p.slots, i, state.choices[state.sel]); });
+    bestEst = Math.max.apply(null, ests.filter(function(v){ return v !== null; }));
+  }
+  var slotsBox = document.getElementById("draft-slots");
+  slotsBox.innerHTML = "";
+  var dips = dropsOf(p.slots);
+  p.slots.forEach(function(c, i){
+    var can = !c && state.sel >= 0;
+    var pv = null;
+    if (can && ests){
+      pv = { text: "目安" + ests[i] + "点" + (ests[i] === bestEst ? " ★" : ""), cls: ests[i] === bestEst ? "pos" : "zero" };
+    }
+    slotsBox.appendChild(slotButton(c, i, {
+      pickable: can, dip: !!dips[i], preview: pv,
+      onClick: can ? function(){ mpPlace(state.sel, i); } : null
+    }));
+  });
+  document.getElementById("draft-preview").innerHTML = state.sel >= 0
+    ? name + "：「" + state.choices[state.sel].title + "」の目安です（残りを標準的な流れで埋めた場合）。★が一番高い枠です。"
+    : "";
+  renderLog();
+}
+function mpPlace(ci, slot){
+  var idx = state.order[state.pickPos];
+  var p = state.mp[idx];
+  var card = state.choices[ci];
+  p.slots[slot] = card;
+  state.choices.splice(ci, 1);
+  state.cpuLog.push("R" + state.round + "：プレイヤー" + (idx + 1) + "は「" + card.title + "」（" + card.genreName + "・熱" + card.heat + "・" + card.tempo + "）を取って、" + slotLabel(slot) + "に置いた");
+  state.sel = -1;
+  state.mpStarted = true;
+  state.pickPos++;
+  if (state.pickPos < state.order.length){
+    mpHandover();
+  } else {
+    state.choices = []; // 最後に残った1枚は捨て札（6人のときは残らない）
+    if (state.round >= N){
+      mpStartRehearsal();
+    } else {
+      state.round++;
+      mpStartRound(false);
+    }
+  }
+}
+function mpStartRehearsal(){
+  state.rehIdx = 0;
+  state.mp.forEach(function(p){ p.swapSel = -1; p.swapped = null; });
+  clearPrivateDOM();
+  showHandover(0, function(){
+    showPhase(2);
+    renderRehearsal();
+  });
+}
+/* みんなで対戦の合計点（ツアーは公演ごとの累計、通常は今の公演の得点） */
+function mpTotals(){
+  if (mode === "tour"){
+    var sums = state.mp.map(function(){ return 0; });
+    state.tourResults.forEach(function(r){ r.scores.forEach(function(v, i){ sums[i] += v; }); });
+    return sums;
+  }
+  return state.mp.map(function(p){ return scoreSetlist(p.slots).total; });
+}
+function showTourMidMulti(){
+  document.getElementById("tour-mid-title").textContent = "第" + state.leg + "公演 終了（全" + TOUR_LEGS + "公演）";
+  document.getElementById("tour-mid-card").textContent = state.card
+    ? "この公演のカード：🎫「" + state.card.name + "」（" + state.card.desc + "）。次の公演では引き直します。"
+    : "";
+  var totals = mpTotals();
+  var html = "<thead><tr><th>公演</th>" + state.mp.map(function(_, i){ return "<th>プレイヤー" + (i + 1) + "</th>"; }).join("") + "</tr></thead><tbody id=\"tour-mid-body\">";
+  state.tourResults.forEach(function(r, li){
+    html += "<tr><td>第" + (li + 1) + "公演</td>" + r.scores.map(function(v){ return "<td>" + v + "点</td>"; }).join("") + "</tr>";
+  });
+  html += "<tr class='tot'><td>累計</td>" + totals.map(function(v){ return "<td>" + v + "点</td>"; }).join("") + "</tr></tbody>";
+  document.querySelector("#phase-tour-mid table").innerHTML = html;
+  var max = Math.max.apply(null, totals), tops = [];
+  totals.forEach(function(v, i){ if (v === max) tops.push("プレイヤー" + (i + 1)); });
+  var left = TOUR_LEGS - state.leg;
+  document.getElementById("tour-mid-note").textContent = tops.length === 1
+    ? "現在、" + tops[0] + "がトップ（" + max + "点）。残り" + left + "公演です。"
+    : "現在、" + tops.join("・") + "が同点でトップ（" + max + "点）。残り" + left + "公演です。";
+  document.getElementById("btn-next-leg").textContent = "第" + (state.leg + 1) + "公演へ";
+  showPhase(4);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function showResultMulti(){
+  var scores = state.mp.map(function(p){ return scoreSetlist(p.slots); });
+  if (mode === "tour"){
+    state.tourResults.push({ scores: scores.map(function(s){ return s.total; }) });
+    if (state.leg < TOUR_LEGS){ showTourMidMulti(); return; } // 最終公演以外は中間結果へ
+  }
+  showPhase(3);
+  document.getElementById("mr-verdict-head").textContent = mode === "tour" ? "ツアー全" + TOUR_LEGS + "公演 終了！" : "ライブ終了！";
+  var totals = mpTotals();
+  var max = Math.max.apply(null, totals), winners = [];
+  totals.forEach(function(v, i){ if (v === max) winners.push(i); });
+  var vEl = document.getElementById("mr-verdict-text");
+  var sub = document.getElementById("mr-verdict-sub");
+  if (winners.length === 1){
+    vEl.textContent = "プレイヤー" + (winners[0] + 1) + "の勝ち！";
+    sub.textContent = (mode === "tour" ? TOUR_LEGS + "公演の累計 " : "") + max + "点で優勝しました。";
+  } else {
+    vEl.textContent = winners.map(function(i){ return "プレイヤー" + (i + 1); }).join("・") + "の勝ち！（同点）";
+    sub.textContent = (mode === "tour" ? TOUR_LEGS + "公演の累計 " : "") + max + "点で並びました。";
+  }
+  // 順位表
+  var order = totals.map(function(v, i){ return i; }).sort(function(a, b){ return totals[b] - totals[a]; });
+  var rankHtml = "", lastV = null, lastRank = 0;
+  order.forEach(function(pi, pos){
+    var rank = (totals[pi] === lastV) ? lastRank : pos + 1;
+    lastV = totals[pi]; lastRank = rank;
+    rankHtml += "<tr><td>" + rank + "位</td><td style='text-align:left'>プレイヤー" + (pi + 1) + "</td><td>" + totals[pi] + "点</td></tr>";
+  });
+  document.getElementById("mr-rank-body").innerHTML = rankHtml;
+  // ツアー内訳
+  var tp = document.getElementById("mr-tour-panel");
+  tp.classList.toggle("hidden", mode !== "tour");
+  if (mode === "tour"){
+    var th = "<table class='scoretable'><thead><tr><th>公演</th>" + state.mp.map(function(_, i){ return "<th>プレイヤー" + (i + 1) + "</th>"; }).join("") + "</tr></thead><tbody>";
+    state.tourResults.forEach(function(r, li){
+      th += "<tr><td>第" + (li + 1) + "公演</td>" + r.scores.map(function(v){ return "<td>" + v + "点</td>"; }).join("") + "</tr>";
+    });
+    th += "<tr class='tot'><td>累計</td>" + totals.map(function(v){ return "<td>" + v + "点</td>"; }).join("") + "</tr></tbody></table>";
+    document.getElementById("mr-tour-table").innerHTML = th;
+  }
+  // 公演カード
+  var scr = document.getElementById("mr-show-card");
+  if (state.card){
+    scr.innerHTML = "🎫 公演カード <b>「" + state.card.name + "」</b>：" + state.card.desc + "（🎫の項目に適用）";
+    scr.classList.remove("hidden");
+  } else {
+    scr.innerHTML = "";
+    scr.classList.add("hidden");
+  }
+  // スコア内訳（項目 × プレイヤー）
+  var rows = [
+    ["隣同士・同じジャンル（1組 +2）", "genre"],
+    ["盛り上がりが上がった回数（+1ずつ）", "rise"],
+    ["聴かせどころ（4〜6曲目で1回だけ下げる）", "kiki"],
+    ["聴かせどころがバラード", "kikiBallad"],
+    ["流れが切れる（2回目以降の下降）", "cut"],
+    ["つかみ（1曲目が盛り上がり3以上）", "tsukami"],
+    ["アンコール（最後が単独最高）", "encore"],
+    ["失速（5の直後に1・バラード除く）", "stall"],
+    ["ギアチェンジ（遅い→速い）", "gear"],
+    ["単調（同じテンポが3曲続く）", "mono"]
+  ];
+  var sh = "<table class='scoretable'><thead><tr><th>項目</th>" + state.mp.map(function(_, i){ return "<th>プレイヤー" + (i + 1) + "</th>"; }).join("") + "</tr></thead><tbody>";
+  rows.forEach(function(r){
+    var mark = scores.some(function(s){ return s.modded && s.modded[r[1]]; }) ? " 🎫" : "";
+    sh += "<tr><td>" + r[0] + mark + "</td>" + scores.map(function(s){
+      var val = s[r[1]];
+      return "<td class='" + (val > 0 ? "pos" : val < 0 ? "neg" : "") + "'>" + fmt(val) + "</td>";
+    }).join("") + "</tr>";
+  });
+  sh += "<tr class='tot'><td>合計</td>" + scores.map(function(s){ return "<td>" + s.total + "点</td>"; }).join("") + "</tr></tbody></table>";
+  document.getElementById("mr-score-table").innerHTML = sh;
+  // 各プレイヤーのセトリとライブレポ
+  var ph = "";
+  state.mp.forEach(function(p, i){
+    ph += "<div class='panel'><h2>プレイヤー" + (i + 1) + "のセトリ（" + scores[i].total + "点）</h2>" +
+      "<ol class='setlist-mini'>" + listHTML(p.slots, scores[i]) + "</ol>" +
+      "<div class='report small'>" + liveReport(p.slots, scores[i]) + "</div></div>";
+  });
+  document.getElementById("mr-players").innerHTML = ph;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.getElementById("btn-again-multi").addEventListener("click", function(){
   newGame();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });

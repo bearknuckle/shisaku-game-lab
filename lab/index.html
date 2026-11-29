@@ -328,8 +328,8 @@ const GAMES=[
   },
   {
     id:'setori-shokunin', name:'セトリ職人', icon:'🎤', color:'#e07b39',
-    desc:'ライブのセットリストを組むカードゲーム。取った曲はすぐ1〜8曲目の枠に置き、あとからは動かせない。中盤で一度落とす聴かせどころから、アンコールまで上げきってCPU店長と勝負。',
-    players:'1人（CPU 1人）／2人対戦', time:'5分', genre:'音楽', added:'2026-11-18', version:'1.0', updated:'2026-11-29', isNew:true
+    desc:'ライブのセットリストを組むカードゲーム。取った曲はすぐ1〜8曲目の枠に置き、あとからは動かせない。中盤で一度落とす聴かせどころから、アンコールまで上げきって点数を競う。',
+    players:'1人（CPU 1人）／2〜6人（回して遊ぶ）', time:'5分', genre:'音楽', added:'2026-11-18', version:'1.1', updated:'2026-11-29', isNew:true
   },
   {
     id:'doubutsu-kabu', name:'せーの株 どうぶつ版', icon:'🦦', color:'#3f8f5a',
@@ -349,6 +349,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-11-29', id:'setori-shokunin', version:'1.1', text:'対戦モードを「回して遊ぶ」方式に変更し、2〜6人まで対応。手番ごとに交代画面をはさみ、セトリは手番のプレイヤーだけに見えます'},
   {date:'2026-11-29', id:'kakusu-dice', version:'1.8', text:'対戦モードを削除し、CPU対戦のみに戻しました'},
   {date:'2026-11-29', id:'animal-baseball', version:'0.6', text:'ふたり対戦モードを削除し、CPU対戦のみに戻しました'},
   {date:'2026-11-29', id:'animal-baseball', version:'0.5', text:'ふたり対戦モード（スマホを回して遊ぶ）を追加。投手と打者が交代画面をはさんで内緒でカードを選び、一斉に公開します'},
