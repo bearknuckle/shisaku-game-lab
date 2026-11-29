@@ -91,7 +91,7 @@ details summary{cursor:pointer;font-weight:700}
 <body>
 <div id="app"></div>
 <script>
-// ===== ペナント・オーナーズ v0.5（いちばんシンプル版） =====
+// ===== ペナント・オーナーズ v0.6（いちばんシンプル版） =====
 // アナログ版の内容物：選手カード10枚（打者7・投手3）、直球・変化球カード2枚×2人、サイコロ1個、スコア表
 const rnd=n=>Math.floor(Math.random()*n);
 const d6=()=>1+rnd(6);
@@ -105,27 +105,32 @@ const PT={c:'直球',h:'変化球'};
 const hitPct=(v,need)=>{const k=need-v;return k<=1?100:k>=7?0:Math.round((7-k)/6*100);};
 const NAMES=['浅倉','石動','宇佐美','江口','大槻','柏木','桐生','久住','小野寺','榊','篠原','白石','須藤','瀬川','高峰','千早','津田','遠野','長嶺','西園','野々村','橋爪','日向','藤堂','真柴','三雲','村瀬','望月','矢吹','結城'];
 let S=null, uid=0, SPEED=600;
+let MODE=localStorage.getItem('pennant-owners-mode')||'solo';
+function setMode(m){MODE=m;localStorage.setItem('pennant-owners-mode',m);render();}
 
 const T=i=>S.teams[i];
 const tname=i=>`<span class="dot" style="background:${T(i).color}"></span>${T(i).name}`;
 const bats=i=>T(i).roster.filter(p=>p.type==='B');
 const pitcher=i=>T(i).roster.find(p=>p.type==='P');
 const wins=i=>S.results.filter(r=>r===i).length;
+const sname=i=>S&&S.mode==='duo'?`プレイヤー${i+1}`:(i===0?'あなた':'相手');
+const pname=i=>S&&S.mode==='duo'?`プレイヤー${i+1}`:(i===0?'あなた':T(i).name);
 
 // ===== ドラフト：先手が1枚、そのあと2枚ずつ交互（1・2・2・2・1） =====
 function newGame(){
   uid=0; const names=shuffle(NAMES.slice());
   const pool=[...PIT_VALS.map(v=>({type:'P',val:v})),...BAT_VALS.map(v=>({type:'B',val:v}))].map(p=>({...p,id:++uid,name:names.pop()}));
   const first=rnd(2);
-  S={phase:'draft',teams:[{name:'ホームスターズ',color:'#d0473f',roster:[]},{name:'湾岸ドルフィンズ',color:'#2f7fd1',roster:[]}],
-     pool,turn:first,first,pk:0,log:[],results:[],gameNo:0};
-  cpuDraft(); render();
+  S={phase:'draft',mode:MODE,teams:[{name:'ホームスターズ',color:'#d0473f',roster:[]},{name:'湾岸ドルフィンズ',color:'#2f7fd1',roster:[]}],
+     pool,turn:first,first,pk:0,log:[],results:[],gameNo:0,handover:null};
+  if(S.mode==='duo'){S.handover={player:first,note:'ドラフトをはじめます。先手から1枚取ります'};}else cpuDraft();
+  render();
 }
 const full=i=>T(i).roster.length>=NEED_B+NEED_P;
 function canTake(i,p){return p.type==='B'?bats(i).length<NEED_B:!pitcher(i);}
 function take(i,p){
   S.pool.splice(S.pool.indexOf(p),1);T(i).roster.push(p);
-  S.log.push(`${i===0?'あなた':T(1).name}：${p.name}（${p.type==='B'?'打力':'投手'}${p.val}）`);
+  S.log.push(`${pname(i)}：${p.name}（${p.type==='B'?'打力':'投手'}${p.val}）`);
   S.pk++; S.turn=[0,1,1,0,0,1,1,0][S.pk]===0?S.first:1-S.first;
   if(full(0)&&full(1)) S.phase='drafted';
 }
@@ -135,7 +140,17 @@ function cpuDraft(){
     take(1,S.pool.filter(p=>canTake(1,p)).sort((a,b)=>sc(b)-sc(a))[0]);
   }
 }
-function humanTake(id){const p=S.pool.find(x=>x.id===id);if(S.phase!=='draft'||S.turn!==0||!p||!canTake(0,p))return;take(0,p);cpuDraft();render();}
+function humanTake(id){
+  const p=S.pool.find(x=>x.id===id); if(!p)return;
+  if(S.mode==='duo'){
+    if(S.phase!=='draft'||S.handover||!canTake(S.turn,p))return;
+    const before=S.turn; take(S.turn,p);
+    if(S.phase==='draft'&&S.turn!==before) S.handover={player:S.turn,note:'ドラフトの指名です'};
+    render(); return;
+  }
+  if(S.phase!=='draft'||S.turn!==0||!canTake(0,p))return; take(0,p); cpuDraft(); render();
+}
+function passDone(){if(!S||!S.handover)return;S.handover=null;render();}
 
 // ===== 試合 =====
 function startGame(){
@@ -150,7 +165,7 @@ const halfName=()=>`${S.G.inning}回${S.G.half?'裏':'表'}`;
 
 function nextHalf(){
   const G=S.G;
-  if(G.inning>=LAST){G.need='read';G.read=null;G.bats=[];render();return;}
+  if(G.inning>=LAST){G.need='read';G.read=null;G.bats=[];if(S.mode==='duo'){G.readStage='aimWait';G.pendingAim=null;}render();return;}
   runHalf(0);
 }
 function choose(c){
@@ -158,6 +173,17 @@ function choose(c){
   const atk=atkOf(), cpu=rnd(2)?'c':'h';
   const aim=atk===0?c:cpu, pitch=atk===0?cpu:c, hit=aim===pitch;
   G.read={aim,pitch,hit,atk}; G.need=null;
+  G.call=[`${halfName()} 読み合い：${PT[aim]}狙い × ${PT[pitch]}`,hit?`読み的中！ ${T(atk).name}の打者は全員打力＋2`:`読み外れ。打力はそのまま`];
+  render();
+  setTimeout(()=>runHalf(hit?2:0),SPEED*1.6);
+}
+// ===== ふたり対戦の読み合い：攻撃が狙いを秘密入力 → 交代 → 守備が球を秘密入力 → 同時公開 =====
+function passRead(){const G=S.G;if(G.readStage==='aimWait')G.readStage='aim';else if(G.readStage==='pitchWait')G.readStage='pitch';render();}
+function chooseAim(c){const G=S.G;if(G.need!=='read'||G.readStage!=='aim')return;G.pendingAim=c;G.readStage='pitchWait';render();}
+function choosePitch(c){
+  const G=S.G; if(G.need!=='read'||G.readStage!=='pitch')return;
+  const atk=atkOf(), aim=G.pendingAim, pitch=c, hit=aim===pitch;
+  G.read={aim,pitch,hit,atk}; G.need=null; G.readStage=null;
   G.call=[`${halfName()} 読み合い：${PT[aim]}狙い × ${PT[pitch]}`,hit?`読み的中！ ${T(atk).name}の打者は全員打力＋2`:`読み外れ。打力はそのまま`];
   render();
   setTimeout(()=>runHalf(hit?2:0),SPEED*1.6);
@@ -221,7 +247,7 @@ function board(){
     return `<td class="${now?'now':''}">${v===undefined?(skip?'x':''):v}</td>`;}).join('')}<td class="tot">${tot(i)}</td></tr>`;
   return `<div class="board"><table><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>計</th></tr>${row(G.away)}${row(G.home)}</table></div>`;
 }
-const BACK='<p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペナント・オーナーズ v0.5</p>';
+const BACK='<p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペナント・オーナーズ v0.6</p>';
 function rules(open){
   return `<details class="panel" ${open?'open':''}><summary>ルール</summary><div class="rules">
   <ul>
@@ -231,28 +257,41 @@ function rules(open){
   <li>同点なら延長（読み合いつき）。後攻が逆転したらその場でサヨナラ。</li>
   <li><b>ヒット率</b>：対決中は各打者のヒット率（％）を表示。最終回の読み合いでは、読みが当たった場合の率もあわせて表示。</li>
   <li><b>3試合して2勝した方の優勝</b>。</li>
+  <li><b>ふたり対戦</b>：スマホを回して交互に指名します。最終回の読み合いは、攻撃のプレイヤーが狙いを、守備のプレイヤーが投げる球を、順番にこっそり選んで同時に公開します。</li>
   </ul>
   <p class="mute">アナログ版の内容物：選手カード10枚、直球・変化球カード2枚×2人、サイコロ1個、スコア表。</p>
   </div></details>`;
 }
-const topbar=()=>`<div class="top"><span>第${Math.max(1,S.gameNo)}戦</span><span class="series">あなた ${wins(0)}−${wins(1)} 相手</span></div>`;
+const topbar=()=>`<div class="top"><span>第${Math.max(1,S.gameNo)}戦</span><span class="series">${sname(0)} ${wins(0)}−${wins(1)} ${sname(1)}</span></div>`;
 
 function render(){
   if(!S){
     $app.innerHTML=`<div class="title"><h1>ペナント・オーナーズ</h1>
     <div class="sub">選手を取り合って、3人で打つ。<br>最終回は「直球か、変化球か」。</div></div>
-    <div class="panel"><button class="btn wide" onclick="newGame()">ドラフトをはじめる</button></div>${rules(true)}${BACK}`;return;
+    <div class="panel"><div class="sec">対戦モード</div>
+    <div class="two"><button class="btn${MODE==='duo'?' blue':''}" onclick="setMode('solo')">ひとりで（CPU対戦）</button><button class="btn${MODE==='solo'?' blue':''}" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button></div>
+    <div class="mute" style="margin-top:6px">${MODE==='duo'?'スマホを交互に渡して2人で対戦します。最終回の読み合いは、攻撃→守備の順にこっそり選んで同時に公開します。':'CPUと対戦します。'}</div>
+    <button class="btn wide" style="margin-top:12px" onclick="newGame()">ドラフトをはじめる</button></div>${rules(true)}${BACK}`;return;
+  }
+  if(S.handover){
+    const p=S.handover.player;
+    $app.innerHTML=`<div class="title" style="padding-top:20px"><h1 style="font-size:24px">📱 交代</h1></div>
+    <div class="panel"><div class="big">${sname(p)}に<br>渡してください</div>
+    <div class="mute" style="text-align:center">${S.handover.note||''}</div>
+    <div style="margin-top:12px"><button class="btn wide" onclick="passDone()">${sname(p)}です（タップで進む）</button></div></div>`+BACK;
+    return;
   }
   let h='';
   if(S.phase==='draft'||S.phase==='drafted'){
-    const mine=S.phase==='draft'&&S.turn===0;
-    h+=`<div class="title" style="padding-top:8px"><h1 style="font-size:24px">ドラフト</h1><div class="sub">${S.first===0?'あなた':'相手'}から（1枚→2枚ずつ交互）。打者3人・投手1人をそろえる</div></div>
-    <div class="panel"><div class="sec">${S.phase==='drafted'?'ドラフト終了':mine?'あなたの番です（カードをタップ）':'相手が指名中…'}</div>
-    <div class="cards">${S.pool.map(p=>card(p,{click:mine&&canTake(0,p)?`humanTake(${p.id})`:'',off:mine&&!canTake(0,p)})).join('')}</div>
+    const duo=S.mode==='duo', cur=duo?S.turn:0;
+    const mine=S.phase==='draft'&&(duo||S.turn===0);
+    h+=`<div class="title" style="padding-top:8px"><h1 style="font-size:24px">ドラフト</h1><div class="sub">${sname(S.first)}から（1枚→2枚ずつ交互）。打者3人・投手1人をそろえる</div></div>
+    <div class="panel"><div class="sec">${S.phase==='drafted'?'ドラフト終了':mine?(duo?`${sname(S.turn)}の番です（カードをタップ）`:'あなたの番です（カードをタップ）'):'相手が指名中…'}</div>
+    <div class="cards">${S.pool.map(p=>card(p,{click:mine&&canTake(cur,p)?`humanTake(${p.id})`:'',off:mine&&!canTake(cur,p)})).join('')}</div>
     ${S.log.length?`<ul class="log">${S.log.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
     ${S.phase==='drafted'?`<div style="margin-top:12px"><button class="btn wide" onclick="startGame()">第1戦 プレイボール！</button></div>`:''}</div>
-    <div class="panel"><div class="sec">あなたのチーム</div><div class="cards">${T(0).roster.map(p=>card(p)).join('')}</div>
-    <div class="sec" style="margin-top:12px">${T(1).name}</div><div class="cards">${T(1).roster.map(p=>card(p)).join('')}</div></div>`;
+    <div class="panel"><div class="sec">${sname(0)}のチーム</div><div class="cards">${T(0).roster.map(p=>card(p)).join('')}</div>
+    <div class="sec" style="margin-top:12px">${duo?`${sname(1)}のチーム`:T(1).name}</div><div class="cards">${T(1).roster.map(p=>card(p)).join('')}</div></div>`;
   }
   else if(S.phase==='game'){
     const G=S.G;
@@ -260,9 +299,27 @@ function render(){
     <div class="panel">${board()}`;
     if(G.over){
       const w=G.winner;
-      h+=`<div class="big" style="color:${w===0?'var(--red)':'var(--ink)'}">${w===null?'引き分け':w===0?(G.walkoff?'サヨナラ勝ち！':'勝利！'):(G.walkoff?'サヨナラ負け…':'敗戦…')}</div>
+      h+=`<div class="big" style="color:${w===0?'var(--red)':'var(--ink)'}">${w===null?'引き分け':S.mode==='duo'?`${G.walkoff?'サヨナラ！ ':''}${sname(w)}の勝ち！`:(w===0?(G.walkoff?'サヨナラ勝ち！':'勝利！'):(G.walkoff?'サヨナラ負け…':'敗戦…'))}</div>
       <div class="call">${G.call.map(x=>`<div>${x}</div>`).join('')}</div>
       <div style="margin-top:12px">${seriesOver()?`<button class="btn wide" onclick="S.phase='end';render()">シリーズの結果へ</button>`:`<button class="btn wide" onclick="startGame()">第${S.gameNo+1}戦 プレイボール！</button>`}</div>`;
+    }else if(G.need==='read'&&S.mode==='duo'){
+      const atk=atkOf(), def=1-atk;
+      const situ=`<div class="situ">${halfName()}${G.inning>LAST?'（延長）':'（最終回）'}　${T(G.away).name.slice(0,3)} ${tot(G.away)} − ${tot(G.home)} ${T(G.home).name.slice(0,3)}</div>`;
+      const pcts=`<div class="mute" style="margin-top:4px">この回の打者のヒット率：${bats(atk).map(p=>hitPct(p.val,pitcher(def).val)+'%').join(' ／ ')} → 読みが当たれば ${bats(atk).map(p=>hitPct(p.val+2,pitcher(def).val)+'%').join(' ／ ')}</div>`;
+      if(G.readStage==='aimWait'||G.readStage==='pitchWait'){
+        const p=G.readStage==='aimWait'?atk:def;
+        h+=`${situ}<div class="read"><h3>📱 ${sname(p)}に渡してください</h3>
+        <div class="mute" style="margin-top:4px">${G.readStage==='aimWait'?'攻撃の「狙い」をこっそり決めます。相手には見えません。':'守備の「投げる球」をこっそり決めます。相手の狙いはまだ分かりません。'}</div>
+        <div style="margin-top:10px"><button class="btn wide" onclick="passRead()">${sname(p)}です（タップで進む）</button></div></div>`;
+      }else if(G.readStage==='aim'){
+        h+=`${situ}<div class="read"><h3>${sname(atk)}（攻撃）：どっちを狙う？</h3>
+        <div class="mute" style="margin-top:4px">当たれば、${sname(atk)}の打者全員が打力＋2。選んだ内容は相手には見えません。</div>${pcts}
+        <div class="two"><button class="btn" onclick="chooseAim('c')">直球を狙う</button><button class="btn blue" onclick="chooseAim('h')">変化球を狙う</button></div></div>`;
+      }else if(G.readStage==='pitch'){
+        h+=`${situ}<div class="read"><h3>${sname(def)}（守備）：どっちで勝負する？</h3>
+        <div class="mute" style="margin-top:4px">読まれたら、相手の打者全員が打力＋2。</div>${pcts}
+        <div class="two"><button class="btn" onclick="choosePitch('c')">直球で勝負</button><button class="btn blue" onclick="choosePitch('h')">変化球で勝負</button></div></div>`;
+      }
     }else if(G.need==='read'){
       const me=atkOf()===0;
       h+=`<div class="situ">${halfName()}${G.inning>LAST?'（延長）':'（最終回）'}　${T(G.away).name.slice(0,3)} ${tot(G.away)} − ${tot(G.home)} ${T(G.home).name.slice(0,3)}</div>
@@ -273,7 +330,7 @@ function render(){
     }else{
       if(G.read&&G.inning>=LAST){
         const r=G.read;
-        h+=`<div class="reveal"><div class="c"><div class="mute">${r.atk===0?'あなた':'相手'}の狙い</div>${PT[r.aim]}</div><div style="font-size:20px">${r.hit?'⭕':'❌'}</div><div class="c"><div class="mute">${r.atk===0?'相手':'あなた'}の球</div>${PT[r.pitch]}</div></div>`;
+        h+=`<div class="reveal"><div class="c"><div class="mute">${sname(r.atk)}の狙い</div>${PT[r.aim]}</div><div style="font-size:20px">${r.hit?'⭕':'❌'}</div><div class="c"><div class="mute">${sname(1-r.atk)}の球</div>${PT[r.pitch]}</div></div>`;
       }
       if(G.bats.length){
         h+=`<div class="bats">${G.bats.map(b=>`<div class="bat ${b.state}"><div style="font-weight:700">${b.p.name}</div><div class="mute">打力${b.v}</div><div class="hpct">ヒット率 ${hitPct(b.v,b.need)}%</div><div class="die">${b.state==='roll'?'?':(b.d??'')}</div><div class="res">${b.state==='hit'?'ヒット':b.state==='out'?'凡退':''}</div></div>`).join('')}</div>`;
@@ -283,11 +340,12 @@ function render(){
     h+=`</div>`;
   }
   else if(S.phase==='end'){
-    const a=wins(0),b=wins(1);
-    h+=`<div class="title"><span class="badge">シリーズ終了</span><h1 style="margin-top:12px">${a>b?'🏆 優勝！':a<b?'準優勝':'引き分け'}</h1>
+    const a=wins(0),b=wins(1),duo=S.mode==='duo';
+    h+=`<div class="title"><span class="badge">シリーズ終了</span><h1 style="margin-top:12px">${duo?(a===b?'引き分け':`🏆 ${sname(a>b?0:1)}の優勝！`):(a>b?'🏆 優勝！':a<b?'準優勝':'引き分け')}</h1>
     <div class="sub">${T(0).name} ${a}勝 − ${b}勝 ${T(1).name}</div></div>
-    <div class="panel"><div class="mute">${S.results.map((r,i)=>`第${i+1}戦：${r===null?'引き分け':r===0?'○ 勝ち':'● 負け'}`).join('<br>')}</div>
-    <div style="margin-top:12px"><button class="btn wide" onclick="newGame()">もう一度ドラフトから</button></div></div>`;
+    <div class="panel"><div class="mute">${S.results.map((r,i)=>`第${i+1}戦：${r===null?'引き分け':duo?`${sname(r)}の勝ち`:(r===0?'○ 勝ち':'● 負け')}`).join('<br>')}</div>
+    <div style="margin-top:12px"><button class="btn wide" onclick="newGame()">もう一度ドラフトから</button>
+    <button class="btn blue wide" style="margin-top:8px" onclick="S=null;render()">タイトルに戻る</button></div></div>`;
     $app.innerHTML=h+BACK;window.scrollTo(0,0);return;
   }
   $app.innerHTML=h+rules(false)+BACK;

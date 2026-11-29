@@ -76,6 +76,7 @@
   .back{text-align:center;margin-top:14px}.back a{color:var(--sub);font-size:13px}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .modes small{display:block;font-weight:400;font-size:12px;opacity:.8}
+  .modes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   button.primary.alt{background:var(--gold);border-color:var(--gold)}
   #nextPeriodBtn{margin-bottom:8px}
   .event{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 12px;border-radius:12px;background:#fff7e3;border:1px solid #f0dca6;font-size:14px}
@@ -111,7 +112,7 @@
 <body>
 <main>
   <h1>せーの株 <small style="font-size:16px">どうぶつ版</small></h1>
-  <p class="tag">どうぶつたちの取引所。みんなの注文で株価が決まる、読み合いの株ゲーム（CPU 3匹と対戦・5〜15分）</p>
+  <p class="tag" id="tagLine">どうぶつたちの取引所。みんなの注文で株価が決まる、読み合いの株ゲーム（CPU 3匹と対戦・5〜15分）</p>
 
   <!-- タイトル -->
   <section id="title">
@@ -143,6 +144,14 @@
       <button class="primary" id="resumeBtn" style="background:var(--buy);border-color:var(--buy)">つづきから</button>
       <p class="hint" style="text-align:center;margin:6px 0 0">新しく始めると、保存したデータは上書きされます。</p>
     </div>
+    <div class="panel">
+      <h2>対戦相手</h2>
+      <div class="modes">
+        <button id="modeSoloBtn">ひとりで<small>CPU 3匹と対戦</small></button>
+        <button id="modeDuoBtn">ふたりで対戦<small>スマホを回して遊ぶ</small></button>
+      </div>
+      <p class="hint" id="modeHint" style="margin:8px 0 0"></p>
+    </div>
     <div class="modes">
       <button class="primary" id="startBtn">さくっと<small>1期・約5分</small></button>
       <button class="primary alt" id="startLongBtn">じっくり<small>3期・約15分・配当あり</small></button>
@@ -166,7 +175,7 @@
     </div>
 
     <div class="panel" id="orderPanel">
-      <h2>あなたの注文</h2>
+      <h2 id="orderTitle">あなたの注文</h2>
       <div class="pick" id="pick"></div>
       <div class="act">
         <button class="buy" data-a="buy">買う</button>
@@ -194,6 +203,17 @@
       <h2>これまでの流れ</h2>
       <div class="log" id="log"></div>
     </div>
+  </section>
+
+  <!-- 交代（ふたり対戦） -->
+  <section id="handover" class="hidden">
+    <div class="panel" style="text-align:center;padding:30px 14px">
+      <div style="font-size:40px">📱</div>
+      <div class="win" id="handTitle">プレイヤー1に渡してください</div>
+      <p class="hint" id="handSub"></p>
+      <button class="primary" id="handBtn">注文する</button>
+    </div>
+    <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
   </section>
 
   <!-- 結果 -->
@@ -225,6 +245,7 @@ const FRUIT={A:'🐟',B:'🍯',C:'🥬'}; // 配当の実（カブ農園はカ�
 const FRUITN={A:'さかな',B:'ハチミツ',C:'カブ'};
 const L=n=>LBL[n];
 const PICO=['🐿️','🐆','🐢','🐑'];
+let PICO_CUR=PICO; // ふたり対戦ではプレイヤー2のアイコンを差し替える
 const COLORS={A:'var(--A)',B:'var(--B)',C:'var(--C)'};
 const ROUNDS=6, START_CASH=30, START_PRICE=5;
 const CPU_NAMES=['チーター','カメ','ヒツジ'];
@@ -235,12 +256,15 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const sgn=v=>v>0?'+'+v:''+v;
+const cur=()=>S.duo?S.players[S.turn||0]:S.players[0]; // 今入力するプレイヤー
 
 function newGame(periods){
-  const players=[{name:'あなた',cpu:false},...CPU_NAMES.map(n=>({name:n,cpu:true}))]
+  const duo=playMode==='duo';
+  const players=(duo?[{name:'プレイヤー1',cpu:false},{name:'プレイヤー2',cpu:false}]:[{name:'あなた',cpu:false},...CPU_NAMES.map(n=>({name:n,cpu:true}))])
     .map(p=>({...p,cash:START_CASH,sh:{A:0,B:0,C:0},knows:null,div:0}));
   S={periods,initPeriods:periods,longRules:periods>1,maxP:periods>1?20:10,hist:{A:[START_PRICE],B:[START_PRICE],C:[START_PRICE]},marks:[],period:0,round:1,price:{A:START_PRICE,B:START_PRICE,C:START_PRICE},prev:{A:0,B:0,C:0},
-     players,pick:null,act:null,log:[],pastEarn:[]};
+     players,pick:null,act:null,log:[],pastEarn:[],duo,turn:0,orders:[null,null],phase:'input'};
+  PICO_CUR=duo?['🐿️','🦊']:PICO;
   startPeriod();
 }
 function ensureHist(){ // 古い保存データ用
@@ -248,7 +272,7 @@ function ensureHist(){ // 古い保存データ用
   if(!S.marks)S.marks=[];
 }
 function startPeriod(){
-  S.period++; S.round=1; S.prev={A:0,B:0,C:0};
+  S.period++; S.round=1; S.prev={A:0,B:0,C:0}; S.turn=0; S.orders=[null,null]; S.phase='input';
   ensureHist();
   if(S.period>1){NAMES.forEach(n=>S.hist[n].push(S.price[n])); S.marks.push(S.hist.A.length-1);} // 期の境目
   const vals=shuffle([-3,-1,1,3]).slice(0,3);
@@ -257,11 +281,12 @@ function startPeriod(){
   drawEvent();
   S.base={...S.price};
   // 誰がどの会社を知っているか（4人で3社→1社は2人が知る）
-  const know=shuffle([0,1,2,Math.floor(Math.random()*3)]).map(i=>NAMES[i]);
+  const know=(S.players.length===2?shuffle([0,1,2]).slice(0,2):shuffle([0,1,2,Math.floor(Math.random()*3)])).map(i=>NAMES[i]);
   S.players.forEach((p,i)=>{p.knows=know[i];p.extra=[]});
   if(S.periods>1||S.period>1)S.log.push(`── 第${S.period}期スタート（`+NAMES.map(n=>`${SHORT[n]}${S.price[n]}`).join(' ')+`）──`);
   $('title').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');
   resetOrderUI(); render(); window.scrollTo({top:0});
+  if(S.duo)showHandover();
   save('round');
 }
 /* ---------- 景気カード（期のはじめに1枚） ---------- */
@@ -357,27 +382,29 @@ function cpuOrder(p,idx){
 
 /* ---------- UI ---------- */
 function resetOrderUI(){
-  S.pick=null;S.act=null;
+  S.pick=null;S.act=null;S.phase='input';
   $('orderPanel').classList.remove('hidden');$('revealPanel').classList.add('hidden');
   $('nextBtn').classList.add('hidden');
 }
 function render(){
   $('eventBox').innerHTML=eventBanner(); S.showEvent=false;
-  const me=S.players[0];
+  const me=(S.duo&&S.phase==='reveal')?null:cur();
   $('roundLbl').textContent=(S.periods>1||S.period>1?`第${S.period}期・`:'')+`ラウンド ${Math.min(S.round,ROUNDS)} / ${ROUNDS}`;
   $('stocks').innerHTML=NAMES.map(n=>{
     const d=S.prev[n];
     const bn=(S.bonus&&S.bonus[n])||0;
-    const memo=kn(me,n)?`業績メモ：<b style="color:${S.earn[n]>0?'var(--buy)':'var(--sell)'}">${sgn(S.earn[n])}</b>`:(bn?`業績 ？${sgn(bn)}`:'業績 ？');
+    const memo=!me?(bn?`業績 ？${sgn(bn)}`:'業績 ？'):kn(me,n)?`業績メモ：<b style="color:${S.earn[n]>0?'var(--buy)':'var(--sell)'}">${sgn(S.earn[n])}</b>`:(bn?`業績 ？${sgn(bn)}`:'業績 ？');
     return `<div class="stock" style="border-color:${COLORS[n]}">
       <div class="tree"><span class="ani">${ICO[n]}</span>${treeOf(n)}</div><div class="nm" style="color:${COLORS[n]}">${LBL[n]}</div>${S.replant&&S.replant.includes(n)?'<div class="sprout">🌱 新芽から再上場</div>':''}
       <div class="pr">${S.price[n]}</div>
       <div class="dl ${d>0?'up':d<0?'down':''}">${S.round>1||d?(d>0?'▲'+d:d<0?'▼'+(-d):'±0'):''}</div>
       ${spark(n)}
       <div class="memo">${memo}</div>
-      <div class="stumps">${stumps(me.sh[n])}</div></div>`}).join('');
-  $('me').innerHTML=`<span>所持金 <b>${me.cash}</b></span>`+NAMES.map(n=>`<span>${SHORT[n]} <b>${me.sh[n]}</b>株</span>`).join('')+
-    `<span>評価額 <b>${worth(me)}</b></span>`;
+      <div class="stumps">${me?stumps(me.sh[n]):""}</div></div>`}).join('');
+  $('orderTitle').textContent=S.duo?(me?me.name+'の注文':'注文公開中'):'あなたの注文';
+  $('me').innerHTML=me?`<span>所持金 <b>${me.cash}</b></span>`+NAMES.map(n=>`<span>${SHORT[n]} <b>${me.sh[n]}</b>株</span>`).join('')+
+    `<span>評価額 <b>${worth(me)}</b></span>`:'<span>せーの！ 全員の注文を公開中</span>';
+  if(me){
   $('pick').innerHTML=NAMES.map(n=>`<button data-s="${n}" class="${S.pick===n?'on':''}" style="${S.pick===n?'background:'+COLORS[n]+';border-color:'+COLORS[n]:'color:'+COLORS[n]}">${ICO[n]}<br><small style="font-size:12px">${SHORT[n]}</small></button>`).join('');
   $('pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pick=b.dataset.s;if(S.act==='pass')S.act=null;render()});
   document.querySelectorAll('.act button').forEach(b=>{
@@ -398,8 +425,10 @@ function render(){
   else if(S.act==='peek')h=`${PEEK_COST}コイン払って${L(S.pick)}の業績を調べます。この回は売り買いできません（ほかの人には「調べもの」とだけ見えます）。`;
   $('hint').textContent=h;
   $('goBtn').disabled=!(S.act==='pass'||(S.act&&S.pick));
+  }
+
   $('players').innerHTML=`<tr><th class="l">名前</th><th>お金</th><th>カワウソ</th><th>クマ</th><th>カブ</th><th>評価額</th></tr>`+
-    S.players.map((p,i)=>`<tr><td class="l"><span class="who">${PICO[i]}</span>${p.name}</td><td>${p.cash}</td>${NAMES.map(n=>`<td>${p.sh[n]}</td>`).join('')}<td><b>${worth(p)}</b></td></tr>`).join('');
+    S.players.map((p,i)=>`<tr><td class="l"><span class="who">${PICO_CUR[i]}</span>${p.name}</td><td>${p.cash}</td>${NAMES.map(n=>`<td>${p.sh[n]}</td>`).join('')}<td><b>${worth(p)}</b></td></tr>`).join('');
   $('log').innerHTML=S.log.length?S.log.slice().reverse().map(t=>`<div>${t}</div>`).join(''):'<div>まだ取引はありません。</div>';
 }
 // 会社の木：株価が上がると茂り、下がるとしおれる
@@ -432,11 +461,22 @@ function spark(n){
 }
 const worth=p=>p.cash+NAMES.reduce((t,n)=>t+p.sh[n]*S.price[n],0);
 const actLabel=(o,i)=>o.act==='pass'?'<span class="chip" style="background:var(--pass)">見送り</span>':
-  o.act==='peek'?(i===0?`<span class="chip" style="background:${COLORS[o.stock]}">${SHORT[o.stock]}</span> `:'')+'<span class="chip" style="background:var(--gold)">🔍 調べもの</span>':
+  o.act==='peek'?(i===0&&!S.duo?`<span class="chip" style="background:${COLORS[o.stock]}">${SHORT[o.stock]}</span> `:'')+'<span class="chip" style="background:var(--gold)">🔍 調べもの</span>':
   `<span class="chip" style="background:${COLORS[o.stock]}">${SHORT[o.stock]}</span> <span class="chip" style="background:${o.act==='buy'?'var(--buy)':'var(--sell)'}">${o.act==='buy'?'買い':'売り'}</span>`;
 
 function go(){
   const orders=S.players.map((p,i)=>i===0?{stock:S.act==='pass'?null:S.pick,act:S.act}:cpuOrder(p,i-1));
+  resolveOrders(orders);
+}
+function duoGo(){
+  S.orders[S.turn]={stock:S.act==='pass'?null:S.pick,act:S.act};
+  S.pick=null;S.act=null;
+  if(S.turn===0){S.turn=1;showHandover();return}
+  const orders=S.orders; S.orders=[null,null];
+  resolveOrders(orders);
+}
+function resolveOrders(orders){
+  if(S.duo)S.phase='reveal';
   const net={A:0,B:0,C:0};
   orders.forEach(o=>{if(o.act==='buy')net[o.stock]++;if(o.act==='sell')net[o.stock]--});
   const before={...S.price};
@@ -446,12 +486,12 @@ function go(){
     const p=S.players[i];
     if(o.act==='buy'){const c=S.price[o.stock]; if(p.cash>=c){p.cash-=c;p.sh[o.stock]++;return `${c}で購入`} return '資金不足で不成立'}
     if(o.act==='sell'){const c=S.price[o.stock]; p.sh[o.stock]--;p.cash+=c;return `${c}で売却`}
-    if(o.act==='peek'){p.cash-=PEEK_COST;(p.extra=p.extra||[]).push(o.stock);return i===0?`業績は <b>${sgn(S.earn[o.stock])}</b>`:''}
+    if(o.act==='peek'){p.cash-=PEEK_COST;(p.extra=p.extra||[]).push(o.stock);return S.duo?'調べました':(i===0?`業績は <b>${sgn(S.earn[o.stock])}</b>`:'')}
     return '';
   });
   // 表示
   $('orderPanel').classList.add('hidden');$('revealPanel').classList.remove('hidden');
-  $('reveal').innerHTML=orders.map((o,i)=>`<div class="rv"><span><span class="who">${PICO[i]}</span>${S.players[i].name}</span><span>${actLabel(o,i)} <small style="color:var(--sub)">${fills[i]}</small></span></div>`).join('');
+  $('reveal').innerHTML=orders.map((o,i)=>`<div class="rv"><span><span class="who">${PICO_CUR[i]}</span>${S.players[i].name}</span><span>${actLabel(o,i)} <small style="color:var(--sub)">${fills[i]}</small></span></div>`).join('');
   $('moveTxt').textContent='';
   const rows=[...document.querySelectorAll('.rv')];
   rows.forEach((r,i)=>setTimeout(()=>r.classList.add('show'),250*i+100));
@@ -472,8 +512,8 @@ function herd(orders,before){
     const buy=[],sell=[];
     orders.forEach((o,i)=>{if(o.stock===n&&o.act==='buy')buy.push(i);if(o.stock===n&&o.act==='sell')sell.push(i)});
     const d=S.price[n]-before[n];
-    const lane=buy.map((i,k)=>`<span class="a in" style="animation-delay:${k*.12}s">${PICO[i]}</span>`).join('')+
-      sell.map((i,k)=>`<span class="a out" style="animation-delay:${.3+k*.12}s">${PICO[i]}</span>`).join('');
+    const lane=buy.map((i,k)=>`<span class="a in" style="animation-delay:${k*.12}s">${PICO_CUR[i]}</span>`).join('')+
+      sell.map((i,k)=>`<span class="a out" style="animation-delay:${.3+k*.12}s">${PICO_CUR[i]}</span>`).join('');
     const tot=buy.length+sell.length;
     const alone=tot===1&&(buy[0]===0||sell[0]===0); // あなただけが動いた
     const say=!tot?'<span style="color:var(--sub)">しーん…</span>':buy.length>=3?'<b>大行列！</b>':sell.length>=3?'<b>総崩れ！</b>':'';
@@ -483,7 +523,9 @@ function herd(orders,before){
 }
 function next(){
   if(S.round>ROUNDS)return finish();
-  resetOrderUI();render();window.scrollTo({top:0,behavior:'smooth'});
+  resetOrderUI();
+  if(S.duo){S.turn=0;S.orders=[null,null];render();showHandover();return}
+  render();window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function finish(){
@@ -512,8 +554,12 @@ function finish(){
   $('divs').innerHTML=notes.join('<br>');
   S.pastEarn.push({...S.earn});
   const ranked=S.players.map(p=>({p,v:worth(p)})).sort((a,b)=>b.v-a.v);
-  const top=ranked[0].v, iWin=ranked.filter(r=>r.v===top).some(r=>!r.p.cpu);
-  if(final) $('winTxt').innerHTML=(many?`<small style="font-size:13px;color:var(--sub);display:block">${S.period}期を終えて</small>`:'')+(iWin?'あなたの勝ち！':`${ranked[0].p.name}の勝ち`);
+  const top=ranked[0].v, tops=ranked.filter(r=>r.v===top), iWin=tops.some(r=>!r.p.cpu);
+  if(S.duo){
+    if(final) $('winTxt').innerHTML=(many?`<small style="font-size:13px;color:var(--sub);display:block">${S.period}期を終えて</small>`:'')+(tops.length>1?'引き分け！':`${tops[0].p.name}の勝ち！`);
+    else $('winTxt').textContent=`第${S.period}期を終えての順位（首位：${ranked[0].p.name}）`;
+  }
+  else if(final) $('winTxt').innerHTML=(many?`<small style="font-size:13px;color:var(--sub);display:block">${S.period}期を終えて</small>`:'')+(iWin?'あなたの勝ち！':`${ranked[0].p.name}の勝ち`);
   else $('winTxt').textContent=`第${S.period}期を終えての順位`+(ranked[0].p.cpu?'':'（あなたが首位！）');
   $('finalPlayers').innerHTML=`<tr><th class="l">順位</th><th class="l">名前</th><th>知っていた業績</th>${multi?'<th>配当計</th>':''}<th>${final?'最終資産':'評価額'}</th></tr>`+
     ranked.map((r,i)=>`<tr><td class="l">${i+1}</td><td class="l">${r.p.name}</td><td>${knownList(r.p).map(s=>`${L(s)} ${sgn(S.earn[s])}`).join('<br>')}</td>${multi?`<td>${r.p.div}</td>`:''}<td><b>${r.v}</b></td></tr>`).join('');
@@ -544,12 +590,39 @@ function nextPeriod(){
 
 $('startBtn').onclick=()=>newGame(1);
 $('startLongBtn').onclick=()=>newGame(3);
-$('goBtn').onclick=go;
+$('goBtn').onclick=()=>{if(S.duo)duoGo();else go()};
 $('nextBtn').onclick=next;
 $('nextPeriodBtn').onclick=nextPeriod;
 $('rematchBtn').onclick=()=>newGame(S.initPeriods||S.periods);
 $('againBtn').onclick=()=>{clearSave();$('result').classList.add('hidden');$('title').classList.remove('hidden');showResume();window.scrollTo({top:0})};
 $('resumeBtn').onclick=resume;
+
+/* ---------- ふたり対戦（スマホを回して遊ぶ） ---------- */
+function showHandover(){
+  const p=S.players[S.turn];
+  $('game').classList.add('hidden');$('result').classList.add('hidden');$('handover').classList.remove('hidden');
+  $('handTitle').textContent=`${PICO_CUR[S.turn]} ${p.name}に渡してください`;
+  $('handSub').textContent='前のプレイヤーの情報は隠れています。受け取った人だけが見てください。';
+  $('handBtn').textContent=`${p.name}です・注文する`;
+  window.scrollTo({top:0});
+}
+$('handBtn').onclick=()=>{$('handover').classList.add('hidden');$('game').classList.remove('hidden');resetOrderUI();render();window.scrollTo({top:0})};
+
+/* ---------- 対戦相手の選択（タイトル画面のみ） ---------- */
+const MODE_KEY='doubutsu-kabu-mode';
+let playMode='solo';
+try{playMode=localStorage.getItem(MODE_KEY)==='duo'?'duo':'solo'}catch(e){}
+function setMode(m){
+  playMode=m;
+  try{localStorage.setItem(MODE_KEY,m)}catch(e){}
+  $('modeSoloBtn').classList.toggle('on',m==='solo');
+  $('modeDuoBtn').classList.toggle('on',m==='duo');
+  $('modeHint').textContent=m==='duo'?'ふたりで対戦：CPUは入りません。スマホを回して、順番にこっそり注文し、せーので公開します。':'ひとりで：CPU 3匹（チーター・カメ・ヒツジ）と対戦します。';
+  $('tagLine').textContent=m==='duo'?'どうぶつたちの取引所。みんなの注文で株価が決まる、読み合いの株ゲーム（ふたり対戦・スマホを回して遊ぶ）':'どうぶつたちの取引所。みんなの注文で株価が決まる、読み合いの株ゲーム（CPU 3匹と対戦・5〜15分）';
+}
+$('modeSoloBtn').onclick=()=>setMode('solo');
+$('modeDuoBtn').onclick=()=>setMode('duo');
+setMode(playMode);
 
 /* ---------- 保存（このブラウザに自動保存） ---------- */
 const SAVE_KEY='doubutsu-kabu-save-v1';
@@ -571,10 +644,11 @@ function showResume(){
 }
 function resume(){
   const d=loadSave(); if(!d)return showResume();
-  S=d.S; ensureHist();
+  S=d.S; ensureHist(); PICO_CUR=S.duo?['🐿️','🦊']:PICO;
   $('title').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');
   if(d.phase==='settle')return nextPeriod();
   if(S.round>ROUNDS)return finish();
+  if(S.duo){S.turn=0;S.orders=[null,null];resetOrderUI();render();showHandover();return}
   resetOrderUI();render();window.scrollTo({top:0});
 }
 showResume();

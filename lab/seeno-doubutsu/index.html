@@ -104,7 +104,7 @@
 <body>
 <div class="wrap">
   <h1>せーの！最強どうぶつ</h1>
-  <span class="tag">v0.3</span>
+  <span class="tag">v0.4</span>
 
   <!-- タイトル -->
   <section id="title">
@@ -126,6 +126,14 @@
       </ul>
     </div>
     <div class="panel">
+      <div style="text-align:center;margin-bottom:8px">あそび方</div>
+      <div class="row seg" id="modeSeg">
+        <button data-m="solo" class="on">ひとりで（CPU対戦）</button>
+        <button data-m="duo">ふたりで対戦（回して遊ぶ）</button>
+      </div>
+      <div id="duoNote" class="hidden" style="font-size:13px;color:var(--sub);margin-top:8px;text-align:center">スマホを交代で回して、相手に見えないようにどうぶつをえらんでね。全員分がそろったら一斉に公開！</div>
+    </div>
+    <div class="panel" id="cpuPanel">
       <div style="text-align:center;margin-bottom:8px">いっしょに遊ぶCPUの数</div>
       <div class="row seg" id="cpuSeg">
         <button data-n="1">1人</button>
@@ -141,6 +149,13 @@
   <!-- ゲーム -->
   <section id="game" class="hidden">
     <div class="scores" id="scores"></div>
+
+    <div class="panel hidden" id="passPanel" style="text-align:center">
+      <div style="font-size:40px">📱</div>
+      <div id="passText" style="font-size:18px;font-weight:bold;margin:8px 0"></div>
+      <div style="font-size:13px;color:var(--sub);margin-bottom:10px">まわりの人には見せないでね</div>
+      <button class="btn" id="passBtn">タップして進む</button>
+    </div>
 
     <div class="panel">
       <div class="roundinfo" id="roundInfo"></div>
@@ -158,8 +173,8 @@
       <div id="history"></div>
     </div>
 
-    <div class="panel">
-      <div style="font-size:13px;color:var(--sub);margin-bottom:6px">あなたの手札（タップしてえらぶ）</div>
+    <div class="panel" id="handPanel">
+      <div id="handLabel" style="font-size:13px;color:var(--sub);margin-bottom:6px">あなたの手札（タップしてえらぶ）</div>
       <div class="hand" id="hand"></div>
       <div style="height:10px"></div>
       <button class="btn" id="playBtn" disabled>せーの！</button>
@@ -200,6 +215,7 @@ const ROUNDS = 9;
 const CPU_NAMES = ["パンダ先生","カピバラ","ペンギン","コアラ"];
 
 let cpuCount = 2;
+let playMode = localStorage.getItem("seeno-doubutsu-mode")==="duo" ? "duo" : "solo";
 let G = null;
 const $ = id => document.getElementById(id);
 
@@ -209,6 +225,15 @@ document.querySelectorAll("#cpuSeg button").forEach(b=>{
     b.classList.add("on"); cpuCount=+b.dataset.n;
   };
 });
+function applyMode(){
+  document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.toggle("on",x.dataset.m===playMode));
+  $("cpuPanel").classList.toggle("hidden",playMode==="duo");
+  $("duoNote").classList.toggle("hidden",playMode!=="duo");
+}
+document.querySelectorAll("#modeSeg button").forEach(b=>{
+  b.onclick=()=>{ playMode=b.dataset.m; localStorage.setItem("seeno-doubutsu-mode",playMode); applyMode(); };
+});
+applyMode();
 $("startBtn").onclick = start;
 $("againBtn").onclick = start;
 $("titleBtn").onclick = ()=>show("title");
@@ -218,10 +243,15 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 function animal(s){return ANIMALS[s-1];}
 
 function start(){
-  const players=[{name:"あなた",cpu:false}];
-  for(let i=0;i<cpuCount;i++) players.push({name:CPU_NAMES[i],cpu:true});
+  let players;
+  if(playMode==="duo"){
+    players=[{name:"プレイヤー1",cpu:false},{name:"プレイヤー2",cpu:false}];
+  } else {
+    players=[{name:"あなた",cpu:false}];
+    for(let i=0;i<cpuCount;i++) players.push({name:CPU_NAMES[i],cpu:true});
+  }
   players.forEach(p=>{p.hand=ANIMALS.map(a=>a.s);p.score=0;p.got=[];p.used=[];});
-  G={players,deck:shuffle(FOOD_DECK),round:0,pot:[],selected:null,phase:"choose",log:[]};
+  G={players,deck:shuffle(FOOD_DECK),round:0,pot:[],selected:null,phase:"choose",log:[],mode:playMode,actor:0,choices:[null,null]};
   show("game");
   nextRound();
 }
@@ -236,14 +266,21 @@ function potValue(){return G.pot.reduce((t,f)=>t+f.v,0);}
 function nextRound(){
   G.round++;
   G.pot.push(G.deck.pop());
-  G.selected=null; G.phase="choose"; G.plays=null;
+  G.selected=null; G.plays=null; G.choices=[null,null]; G.actor=0;
+  G.phase = G.mode==="duo" ? "pass" : "choose";
   render();
 }
 
 function render(){
+  const viewer = G.mode==="duo" ? (G.phase==="choose"?G.actor:-1) : 0;
+  const meIdx = G.mode==="duo" ? (G.phase==="reveal"?-1:G.actor) : 0;
+  // pass panel（ふたり対戦の交代画面）
+  $("passPanel").classList.toggle("hidden",G.phase!=="pass");
+  if(G.phase==="pass") $("passText").textContent=`${G.players[G.actor].name} に渡してください`;
+  $("handPanel").classList.toggle("hidden",G.phase==="pass");
   // scores
   $("scores").innerHTML=G.players.map((p,i)=>`
-    <div class="sc ${i===0?"me":""}">
+    <div class="sc ${i===meIdx?"me":""}">
       <div>${p.name}</div>
       <div class="pt">${p.score}<span style="font-size:12px">点</span></div>
       <div class="used">${p.used.map(s=>animal(s).e).join("")}</div>
@@ -275,17 +312,21 @@ function render(){
       else if(pl.status==="friend"){cls="friend";badge=`<span class="badge">なかよし</span>`;}
       else if(pl.status==="scared"){badge=`<span class="badge p">こわい！</span>`;}
       card=`<div class="acard ${cls}"><span class="s">${a.s}</span><div class="e">${a.e}</div><div class="n">${a.n}</div></div>`;
-    } else if(i===0 && G.selected==null){
+    } else if(i===viewer && G.selected==null){
       card=`<div class="acard" style="border-style:dashed;color:var(--sub);font-size:12px">？</div>`;
-    } else if(i===0){
+    } else if(i===viewer){
       const a=animal(G.selected);
       card=`<div class="acard" style="opacity:.6"><span class="s">${a.s}</span><div class="e">${a.e}</div><div class="n">${a.n}</div></div>`;
     }
     return `<div class="slot">${p.name}${card}${badge}</div>`;
   }).join("");
 
-  // hand
-  const me=G.players[0];
+  // hand（操作中のプレイヤー本人の手札だけを表示）
+  const me=G.players[G.mode==="duo"?G.actor:0];
+  const showHand = !(G.mode==="duo" && G.phase==="reveal");
+  $("hand").classList.toggle("hidden",!showHand);
+  $("handLabel").classList.toggle("hidden",!showHand);
+  $("handLabel").textContent = G.mode==="duo" ? `${me.name}の手札（タップしてえらぶ）` : "あなたの手札（タップしてえらぶ）";
   $("hand").innerHTML=ANIMALS.map(a=>{
     const has=me.hand.includes(a.s);
     return `<div class="hcard ${has?"":"gone"} ${G.selected===a.s?"sel":""}" data-s="${a.s}">
@@ -294,17 +335,31 @@ function render(){
   document.querySelectorAll(".hcard").forEach(h=>{
     h.onclick=()=>{ if(G.phase!=="choose")return; G.selected=+h.dataset.s; render(); };
   });
+  $("playBtn").textContent = G.mode==="duo" ? "決定する" : "せーの！";
   $("playBtn").disabled = G.phase!=="choose" || G.selected==null;
   $("playBtn").classList.toggle("hidden",G.phase!=="choose");
   $("nextBtn").classList.toggle("hidden",G.phase!=="reveal");
-  if(G.phase==="choose") $("msg").textContent = "どうぶつをえらんで「せーの！」";
+  if(G.phase==="choose") $("msg").textContent = G.mode==="duo" ? `${me.name}、どうぶつをえらんで「決定する」` : "どうぶつをえらんで「せーの！」";
+  if(G.phase==="pass") $("msg").textContent = "";
   $("log").innerHTML=G.log.slice().reverse().map(l=>`<div>${l}</div>`).join("");
 }
 
 $("playBtn").onclick=()=>{
   if(G.selected==null)return;
+  if(G.mode==="duo"){
+    G.choices[G.actor]=G.selected;
+    G.selected=null;
+    if(G.actor===0){ G.actor=1; G.phase="pass"; render(); }
+    else resolve(G.choices);
+    return;
+  }
   const choices=G.players.map((p,i)=> i===0?G.selected:cpuChoose(p,i));
   resolve(choices);
+};
+$("passBtn").onclick=()=>{
+  if(!G || G.phase!=="pass")return;
+  G.phase="choose"; G.selected=null;
+  render();
 };
 $("nextBtn").onclick=()=>{
   if(G.round>=ROUNDS) return finish();
@@ -407,9 +462,11 @@ function finish(){
   const ranked=G.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score);
   const top=ranked[0].score;
   const winners=ranked.filter(p=>p.score===top);
-  $("resultTitle").textContent = winners.some(w=>w.i===0)
-    ? (winners.length>1?"🤝 引き分け！":"🎉 あなたの勝ち！")
-    : `${winners.map(w=>w.name).join("・")} の勝ち！`;
+  $("resultTitle").textContent = G.mode==="duo"
+    ? (winners.length>1 ? "🤝 引き分け！" : `🎉 ${winners[0].name} の勝ち！`)
+    : (winners.some(w=>w.i===0)
+      ? (winners.length>1?"🤝 引き分け！":"🎉 あなたの勝ち！")
+      : `${winners.map(w=>w.name).join("・")} の勝ち！`);
   let place=0,prev=null;
   $("ranking").innerHTML=ranked.map((p,k)=>{
     if(p.score!==prev){place=k+1;prev=p.score;}

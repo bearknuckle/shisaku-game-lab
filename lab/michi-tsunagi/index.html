@@ -70,12 +70,18 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
 <div class="wrap">
   <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
   <h1>🛤️ みちつなぎ</h1>
-  <p class="sub">タイルを置いて道をつなぐ、5〜10分のタイル配置ゲーム（1人・CPU 1〜3人）</p>
+  <p class="sub">タイルを置いて道をつなぐ、5〜10分のタイル配置ゲーム（1人・CPU対戦／2人対戦も可）</p>
 
   <div class="panel" id="setupPanel">
     <h2>はじめる</h2>
     <div class="setup">
-      <label>CPUの人数
+      <label>対戦モード
+        <select id="modeSel">
+          <option value="solo">ひとりで（CPU対戦）</option>
+          <option value="duo">ふたりで対戦（回して遊ぶ）</option>
+        </select>
+      </label>
+      <label id="cpuWrap">CPUの人数
         <select id="cpuCount">
           <option value="1">1人</option>
           <option value="2" selected>2人</option>
@@ -90,6 +96,7 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
       <li>道は、行き止まり・T字・十字のタイル（まん中に丸があるタイル）で区切られます。盤の外に向いた道は、盤の端で行き止まり。</li>
       <li>道の両端がふさがって完成したら得点。道の中の<b>自分の色のタイル1枚につき1点</b>、<b>ふさいだ人はさらに+2点</b>。他の人の色のタイルの点はその人に入ります。</li>
       <li>置けるタイルがないときは、手札を山札の下に戻して3枚引き直し、パス。盤がうまるか、タイルがなくなるか、全員が続けてパスしたら終了。いちばん点数の多い人の勝ち。</li>
+      <li>ふたりで対戦では、スマホを回して交互に置きます。手番が替わるたびに交代画面が出て、手札は自分の番のときだけ表示されます。</li>
       <li>実物版のイメージ：タイルカード24枚と、自分の色を示すマーカー、得点チップだけのシンプルな作りです。</li>
     </ul>
   </div>
@@ -105,6 +112,12 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
         <div style="font-size:13px;color:var(--mute)">手札をタップして選び、光るマスに置く<br>緑のマス＝道が完成したタイル<br>黄色＝そのまま置ける／青色↻＝回転すると置ける<br>残りタイル：<b id="deckLeft">24</b>枚</div>
       </div>
     </div>
+  </div>
+
+  <div class="panel" id="handoverPanel" style="display:none">
+    <h2 id="handoverTitle">プレイヤー1の番です</h2>
+    <p class="msg" id="handoverText">スマホを渡してください。</p>
+    <p><button class="primary" id="handoverBtn">タップしてはじめる</button></p>
   </div>
 
   <div class="board" id="board" style="display:none"></div>
@@ -251,9 +264,11 @@ function chooseMove(who,hand){
 }
 // ==/core==
 
-var COLORS={you:"#2f6fb5",cpu1:"#e0703a",cpu2:"#3c9a6a",cpu3:"#8a5fc0",start:"#8a7a5f"};
-var NAMES={you:"あなた",cpu1:"CPU 1",cpu2:"CPU 2",cpu3:"CPU 3"};
+var COLORS={you:"#2f6fb5",cpu1:"#e0703a",cpu2:"#3c9a6a",cpu3:"#8a5fc0",start:"#8a7a5f",p2:"#e0703a"};
+var NAMES={you:"あなた",cpu1:"CPU 1",cpu2:"CPU 2",cpu3:"CPU 3",p2:"プレイヤー2"};
 var deck, players, turn, hands, cur, scores, placed, over, busy, passes, lastCell;
+var duo=false, handedOver=false, handover=false;
+function isHuman(p){ return duo||p==="you"; }
 
 function tileSVG(mask,color){
   var cx=30,cy=30,lines="";
@@ -277,8 +292,11 @@ function log(t){
 function draw(){ return deck.length>0?{mask:deck.pop(),rot:0}:null; }
 
 function newGame(){
-  var n=parseInt(el("cpuCount").value,10);
+  applyMode();
+  var n=duo?0:parseInt(el("cpuCount").value,10);
   players=["you"]; for(var i=1;i<=n;i++) players.push("cpu"+i);
+  if(duo) players.push("p2");
+  NAMES.you=duo?"プレイヤー1":"あなた";
   scores={}; hands={};
   resetBoard();
   deck=makeDeck();
@@ -287,8 +305,10 @@ function newGame(){
     for(var k=0;k<3;k++){ var t=draw(); if(t) hands[p].push(t); }
   });
   cur=null; turn=0; placed=0; over=false; busy=false; passes=0; lastCell=-1;
+  handedOver=false; handover=false;
   el("setupPanel").style.display="none";
   el("resultPanel").style.display="none";
+  el("handoverPanel").style.display="none";
   el("scoreBoard").style.display="flex";
   el("playPanel").style.display="block";
   el("board").style.display="grid";
@@ -300,6 +320,16 @@ function newGame(){
 function startTurn(){
   if(over) return;
   var p=players[turn], h=hands[p];
+  if(duo&&!handedOver){
+    // ふたり対戦：手番のたびに交代画面をはさみ、手札は本人の番だけ見せる
+    handedOver=true; handover=true; cur=null;
+    el("playPanel").style.display="none";
+    el("handoverPanel").style.display="block";
+    el("handoverTitle").textContent=NAMES[p]+"の番です";
+    el("handoverText").textContent="スマホを"+NAMES[p]+"に渡してください。準備ができたらボタンを押してください（手札はこのあと表示されます）。";
+    renderAll();
+    return;
+  }
   renderAll();
   if(!h.some(function(t){ return canPlace(t.mask); })){
     var msg=NAMES[p]+"は置けるタイルがないのでパス";
@@ -312,16 +342,16 @@ function startTurn(){
     log(msg+"。");
     passes++;
     if(passes>=players.length){ endGame("全員が続けて置けなかったので終了です。"); return; }
-    if(p==="you"){ cur=null; say(msg+"。"); }
+    if(isHuman(p)){ cur=null; say(msg+"。"); }
     busy=true;
-    setTimeout(function(){ busy=false; nextTurn(); },p==="you"?1100:650);
+    setTimeout(function(){ busy=false; nextTurn(); },isHuman(p)?1100:650);
     return;
   }
-  if(p==="you"){
-    el("turnLabel").textContent="あなたの番です";
+  if(isHuman(p)){
+    el("turnLabel").textContent=NAMES[p]+"の番です";
     if(!cur||h.indexOf(cur)<0) cur=h.filter(function(t){return canPlace(t.mask);})[0];
     renderHand(); renderBoard();
-    say("あなたの番です。手札からタイルを選んで、光るマスに置いてください。");
+    say(NAMES[p]+"の番です。手札からタイルを選んで、光るマスに置いてください。");
   }else{
     el("turnLabel").textContent=NAMES[p]+"の番です…";
     renderHand();
@@ -357,7 +387,7 @@ function doneCells(){
 function renderBoard(){
   var b=el("board"); b.innerHTML="";
   var legalSet={}, rotSet={};
-  if(players[turn]==="you"&&!over&&!busy&&cur){
+  if(isHuman(players[turn])&&!over&&!busy&&cur&&!handover){
     legalCells(cur.mask,cur.rot).forEach(function(c){legalSet[idx(c.x,c.y)]=true;});
     for(var r=0;r<4;r++){
       if(r===cur.rot) continue;
@@ -383,13 +413,14 @@ function renderBoard(){
 }
 function renderHand(){
   var h=el("hand"); h.innerHTML="";
-  hands.you.forEach(function(t){
+  var owner=duo?players[turn]:"you";
+  hands[owner].forEach(function(t){
     var d=document.createElement("div");
     var placeable=canPlace(t.mask);
     d.className="htile"+(t===cur?" sel":"")+(placeable?"":" dim");
-    d.innerHTML=tileSVG(rotMask(t.mask,t.rot),COLORS.you);
+    d.innerHTML=tileSVG(rotMask(t.mask,t.rot),COLORS[owner]);
     d.addEventListener("click",function(){
-      if(players[turn]!=="you"||over||busy) return;
+      if(players[turn]!==owner||over||busy||handover) return;
       cur=t; renderHand(); renderBoard();
     });
     h.appendChild(d);
@@ -415,13 +446,14 @@ function placeTile(x,y,who,tile){
 }
 
 function onCell(x,y){
-  if(over||busy||players[turn]!=="you"||!cur) return;
+  var who=players[turn];
+  if(over||busy||!isHuman(who)||!cur||handover) return;
   var ok=legalCells(cur.mask,cur.rot).some(function(c){return c.x===x&&c.y===y;});
   if(!ok) return;
-  var res=placeTile(x,y,"you",cur);
+  var res=placeTile(x,y,who,cur);
   cur=null;
   var gt=gainText(res);
-  log("あなたはタイルを置きました。"+gt);
+  log(NAMES[who]+"はタイルを置きました。"+gt);
   say(gt?gt:"タイルを置きました。");
   afterMove();
 }
@@ -434,6 +466,7 @@ function afterMove(){
 }
 function nextTurn(){
   turn=(turn+1)%players.length;
+  handedOver=false;
   startTurn();
 }
 
@@ -453,6 +486,7 @@ function endGame(reason){
   if(over) return;
   over=true; busy=false;
   el("playPanel").style.display="none";
+  el("handoverPanel").style.display="none";
   var order=players.slice().sort(function(a,b){return scores[b]-scores[a];});
   var top=scores[order[0]];
   var winners=order.filter(function(p){ return scores[p]===top; });
@@ -461,7 +495,11 @@ function endGame(reason){
     h+=(i+1)+"位："+NAMES[p]+" "+scores[p]+"点"+(scores[p]===top?" 👑":"")+"<br>";
   });
   var wtxt=winners.length>1?winners.map(function(p){return NAMES[p];}).join("と")+"の引き分け":NAMES[winners[0]]+"の勝ち";
-  h+=(winners.length===1&&winners[0]==="you")?'<div class="win">あなたの勝ちです！🎉</div>':'<div>'+wtxt+'です。'+(winners.indexOf("you")<0?"また挑戦してみてください。":"")+'</div>';
+  if(!duo&&winners.length===1&&winners[0]==="you"){
+    h+='<div class="win">あなたの勝ちです！🎉</div>';
+  }else{
+    h+='<div>'+wtxt+'です。'+(!duo&&winners.indexOf("you")<0?"また挑戦してみてください。":"")+'</div>';
+  }
   el("resultText").innerHTML=h;
   el("resultPanel").style.display="block";
   say("ゲーム終了！ "+wtxt+"（"+top+"点）。");
@@ -469,17 +507,35 @@ function endGame(reason){
   renderAll();
 }
 
+function applyMode(){
+  duo=el("modeSel").value==="duo";
+  el("cpuWrap").style.display=duo?"none":"";
+  try{ localStorage.setItem("michi-tsunagi-mode",duo?"duo":"solo"); }catch(e){}
+}
+el("modeSel").addEventListener("change",applyMode);
+try{
+  var savedMode=localStorage.getItem("michi-tsunagi-mode");
+  if(savedMode==="duo"||savedMode==="solo") el("modeSel").value=savedMode;
+}catch(e){}
+applyMode();
+el("handoverBtn").addEventListener("click",function(){
+  handover=false;
+  el("handoverPanel").style.display="none";
+  el("playPanel").style.display="block";
+  startTurn();
+});
 el("startBtn").addEventListener("click",newGame);
 el("againBtn").addEventListener("click",function(){
   el("setupPanel").style.display="block";
   el("resultPanel").style.display="none";
   el("scoreBoard").style.display="none";
   el("playPanel").style.display="none";
+  el("handoverPanel").style.display="none";
   el("board").style.display="none";
   say("スタートボタンを押してください。");
 });
 el("rotBtn").addEventListener("click",function(){
-  if(!cur||players[turn]!=="you"||over||busy) return;
+  if(!cur||!isHuman(players[turn])||over||busy||handover) return;
   cur.rot=(cur.rot+1)%4;
   renderHand(); renderBoard();
 });

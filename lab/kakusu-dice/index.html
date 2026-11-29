@@ -61,6 +61,8 @@
   .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
   .pcard{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}
   .pcard.active{outline:2px solid var(--accent);background:var(--panel)}
+  .pcard.flip{transform:rotate(180deg)}
+  #playPanel.flip{transform:rotate(180deg)}
   .pcard .who{font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
   .pcard .score{font-size:22px;font-weight:800;color:var(--accent)}
   .pcard .meta{font-size:13px;color:var(--muted);margin-top:2px}
@@ -147,6 +149,12 @@
     <div class="orderline" id="orderLabel"></div>
     <div class="players" id="playersGrid" style="margin-top:12px"></div>
     <div class="settings">
+      <label>対戦相手
+        <select id="modeSel">
+          <option value="solo" selected>ひとりで（CPU対戦）</option>
+          <option value="duo">ふたりで対戦（1画面）</option>
+        </select>
+      </label>
       <label>人数
         <select id="playerCountSel">
           <option value="2" selected>2人</option>
@@ -235,6 +243,7 @@
       <li>✨ネタ枠『鬱』（29画）『龘』（48画）：ネタ枠ルールONでサイコロで取れば即勝利（人間が取るときは「家に6面ダイスはありますか？」の確認つき）。</li>
       <li>🔀 ヴァリアント「振ってから選ぶ」：先にダイスを振ってから、合計と画数が合うカードを1枚、または画数の合計が合う2枚を選んで獲得します（2枚を選んで合わなければ2枚とも捨てられます）。🔁マークのカードを選んで合わなかったときは、そのカードに対して1回だけ振り直せます。合わないカードを選ぶとそのカードは捨てられ（1違いなら「おしい！」でコイン1枚）、選ばずにパスもできます。</li>
       <li>手番の順番はラウンドごとに1つずつずれます。スタートは6面ダイス2個とコイン2枚（所持カードは0枚）。ラウンド数は人数で変わり（2人10／3人8／4人7／5人6／6人5）、山札が尽きたらそのラウンドで終了。得点が一番多い人の勝ちです。</li>
+      <li>👥 <strong>ふたり対戦（1画面）</strong>：設定の「対戦相手」で選べます。市場（場の3枚）は共通で、プレイヤー1とプレイヤー2が交互に手番を行います。プレイヤー2の情報は画面の向かい側（上部）に逆向きで表示され、プレイヤー2の手番では場と操作エリアも向かい側を向きます。自己ベストには、ひとりモード（CPU対戦）の記録だけが残ります。</li>
     </ul>
   </section>
 
@@ -804,7 +813,13 @@ function simulateGame(rng, opts){
 const $ = id => document.getElementById(id);
 let S = null;
 
-function playerName(i){ return i===0 ? 'あなた' : 'CPU'+i; }
+const MODE_KEY = 'kakusu-mode';
+/* 人間が操作する席：ひとりモードは席0のみ、ふたり対戦は席0（プレイヤー1）と席1（プレイヤー2） */
+function isHumanSeat(seat){ return seat===0 || !!(S && S.mode==='duo' && seat===1); }
+function playerName(i){
+  if(S && S.mode==='duo') return 'プレイヤー'+(i+1);
+  return i===0 ? 'あなた' : 'CPU'+i;
+}
 function log(text){
   const el = $('log');
   const div = document.createElement('div');
@@ -820,9 +835,13 @@ function wonChip(c){
 function renderPlayers(){
   const grid = $('playersGrid');
   grid.innerHTML = '';
-  S.players.forEach((pl, i)=>{
+  /* ふたり対戦ではプレイヤー2の情報エリアを上部に逆向き（180度回転）で置く */
+  const seats = S.mode==='duo' ? [1, 0] : S.players.map((_, i)=>i);
+  seats.forEach(i=>{
+    const pl = S.players[i];
     const div = document.createElement('div');
-    div.className = 'pcard' + (!S.over && S.turnSeat===i ? ' active' : '');
+    div.className = 'pcard' + (!S.over && S.turnSeat===i ? ' active' : '') + (S.mode==='duo' && i===1 ? ' flip' : '');
+    div.dataset.seat = i;
     div.innerHTML =
       '<div class="who"><span>'+playerName(i)+'</span><span class="score">'+scoreOf(pl)+'点</span></div>'
       + '<div class="meta">🃏 所持カード '+pl.won.length+'枚</div>'
@@ -837,12 +856,14 @@ function renderAll(){
   $('roundLabel').textContent = 'ラウンド ' + Math.min(S.round, S.roundsTotal) + ' / ' + S.roundsTotal;
   const roundsLeft = S.over ? 0 : (S.state.deckOut ? 1 : S.roundsTotal - Math.min(S.round, S.roundsTotal) + 1);
   $('roundsLeft').textContent = 'あと ' + roundsLeft + ' ラウンド';
-  const isHuman = S.turnSeat===0;
+  const isHuman = isHumanSeat(S.turnSeat);
   $('turnLabel').textContent = S.over ? '対戦終了' : (playerName(S.turnSeat)+'の手番');
   $('turnLabel').className = 'turn' + (isHuman ? '' : ' cpu');
   $('orderLabel').textContent = S.order.length
     ? '手番順：' + S.order.map(playerName).join(' → ') + '（ラウンドごとに開始が1つずれます）'
     : '';
+  /* ふたり対戦でプレイヤー2の手番のときは、場と操作エリアごと向かい側を向ける */
+  $('playPanel').classList.toggle('flip', S.mode==='duo' && !S.over && S.turnSeat===1);
   const left = S.state.deck.length;
   $('deckCount').textContent = left;
   $('deckInfo').classList.toggle('low', left<=10);
@@ -860,14 +881,14 @@ function renderAll(){
 function renderField(){
   const wrap = $('fieldArea');
   wrap.innerHTML = '';
-  const isHuman = !S.over && S.turnSeat===0;
+  const isHuman = !S.over && isHumanSeat(S.turnSeat);
   const pickable = isHuman && ((S.phase==='aim' && !S.variant) || S.phase==='variantPick');
   S.state.field.forEach((card, i)=>{
     const div = document.createElement('div');
     div.className = 'fcard'
       + (pickable ? ' pickable' : '')
-      + ((S.selCard===i || S.extraIdx===i || (S.phase==='variantPick' && S.varSel.includes(i))) && S.turnSeat===0 ? ' sel' : '')
-      + ((S.selCard===i || S.extraIdx===i) && S.turnSeat!==0 ? ' cpuSel' : '');
+      + ((S.selCard===i || S.extraIdx===i || (S.phase==='variantPick' && S.varSel.includes(i))) && isHumanSeat(S.turnSeat) ? ' sel' : '')
+      + ((S.selCard===i || S.extraIdx===i) && !isHumanSeat(S.turnSeat) ? ' cpuSel' : '');
     const revealed = (S.revealIdx===i || S.extraIdx===i);
     div.innerHTML = '<div class="corner">'+card.strokes+'</div>'
       + '<div class="kanji">'+card.kanji+'</div>'
@@ -898,43 +919,44 @@ function renderField(){
 }
 /* 購入ボタン（リフレッシュの下）：コイン0のとき・所持ダイス上限のときは押せない */
 function canActBeforeRoll(){
-  return !S.over && S.turnSeat===0 && S.phase==='aim' && !S.rolled;
+  return !S.over && isHumanSeat(S.turnSeat) && S.phase==='aim' && !S.rolled;
 }
 function renderBuyBtn(){
   const item = MARKET[0];
   const can = canActBeforeRoll()
-    && coinsOf(S.players[0])>=item.price && S.players[0].dice.length<MAX_DICE;
+    && coinsOf(S.players[S.turnSeat])>=item.price && S.players[S.turnSeat].dice.length<MAX_DICE;
   $('buyBtn').disabled = !can;
 }
 function playerBuy(){
   if(!canActBeforeRoll()) return;
   const item = MARKET[0];
-  const paid = buyDie(S.players[0], item.faces);
+  const pl = S.players[S.turnSeat];
+  const paid = buyDie(pl, item.faces);
   if(!paid) return;
-  log('🛒 あなたは '+item.faces+'面ダイスを '+item.price+'コインで買った（残り '+coinsOf(S.players[0])+'コイン）');
-  S.selDice = S.players[0].dice.map(()=>true);
+  log('🛒 '+playerName(S.turnSeat)+'は '+item.faces+'面ダイスを '+item.price+'コインで買った（残り '+coinsOf(pl)+'コイン）');
+  S.selDice = pl.dice.map(()=>true);
   renderAll();
   renderDicePick();
 }
 function renderRefreshBtn(){
   const can = canActBeforeRoll()
-    && coinsOf(S.players[0])>=REFRESH_COST && S.state.deck.length>0;
+    && coinsOf(S.players[S.turnSeat])>=REFRESH_COST && S.state.deck.length>0;
   $('refreshBtn').disabled = !can;
 }
 function playerRefresh(){
   if(!canActBeforeRoll()) return;
-  const paid = refreshField(S.players[0], S.state);
+  const paid = refreshField(S.players[S.turnSeat], S.state);
   if(!paid) return;
   S.selCard = -1;
   S.revealIdx = -1;
-  log('🔄 あなたは場の3枚をリフレッシュした（'+REFRESH_COST+'コイン支払い／残り '+coinsOf(S.players[0])+'コイン）');
+  log('🔄 '+playerName(S.turnSeat)+'は場の3枚をリフレッシュした（'+REFRESH_COST+'コイン支払い／残り '+coinsOf(S.players[S.turnSeat])+'コイン）');
   $('msg').textContent = '🔄 場のカードを入れ替えました';
   $('msg').className = 'msg';
   renderAll();
   renderDicePick();
 }
 function renderDicePick(){
-  const pl = S.players[0];
+  const pl = S.players[S.turnSeat];
   const wrap = $('dicePick');
   wrap.innerHTML = '';
   $('dicePickNote').textContent = S.variant
@@ -944,7 +966,7 @@ function renderDicePick(){
     const b = document.createElement('button');
     b.className = 'die' + (S.selDice[i] ? ' sel' : '');
     b.innerHTML = '🎲 '+f+'面<small>'+(S.selDice[i]?'使う':'使わない')+'</small>';
-    b.disabled = !(S.turnSeat===0 && S.phase==='aim' && !S.over);
+    b.disabled = !(isHumanSeat(S.turnSeat) && S.phase==='aim' && !S.over);
     b.addEventListener('click', ()=>{
       S.selDice[i] = !S.selDice[i];
       renderDicePick();
@@ -961,7 +983,7 @@ function renderDicePick(){
       return;
     }
     rl.innerHTML = '出せる合計：<strong>'+r.min+' 〜 '+r.max+'</strong>';
-    $('rollBtn').disabled = !(S.turnSeat===0 && S.phase==='aim' && !S.over);
+    $('rollBtn').disabled = !(isHumanSeat(S.turnSeat) && S.phase==='aim' && !S.over);
     return;
   }
   const card = (S.selCard>=0) ? S.state.field[S.selCard] : null;
@@ -981,7 +1003,7 @@ function renderDicePick(){
   if(r.max < band[0] || r.min > band[1]) note += '　<span class="warn">この組み合わせではヒントの範囲に届きません</span>';
   else note += '　<span class="ok">ヒントの範囲に届く組み合わせです</span>';
   rl.innerHTML = note;
-  $('rollBtn').disabled = !(S.turnSeat===0 && S.phase==='aim' && !S.over);
+  $('rollBtn').disabled = !(isHumanSeat(S.turnSeat) && S.phase==='aim' && !S.over);
 }
 function showRolls(container, rolls, sum){
   container.innerHTML = rolls.map(v=>'<div class="rolled">'+v+'</div>').join('') +
@@ -1024,14 +1046,14 @@ function startTurn(){
   S.varSel = [];
   S.pending = null;
   S.rrSel = [];
-  S.selDice = S.players[0].dice.map(()=>true);
+  S.selDice = S.players[seat].dice.map(()=>true);
   $('rollResult').innerHTML = '';
   $('cpuRoll').innerHTML = '';
   $('msg').textContent = '';
   $('msg').className = 'msg';
   $('rerollBox').style.display = 'none';
   $('jokeDialog').style.display = 'none';
-  const isHuman = seat===0;
+  const isHuman = isHumanSeat(seat);
   $('playerControls').style.display = isHuman ? '' : 'none';
   $('cpuNote').style.display = isHuman ? 'none' : '';
   $('cpuNote').textContent = playerName(seat)+'が考え中…';
@@ -1064,8 +1086,8 @@ function afterTurn(){
 }
 /* 人間のロール（通常／ヴァリアント共通の入口） */
 function playerRoll(){
-  if(S.turnSeat!==0 || S.phase!=='aim' || S.over) return;
-  const pl = S.players[0];
+  if(!isHumanSeat(S.turnSeat) || S.phase!=='aim' || S.over) return;
+  const pl = S.players[S.turnSeat];
   const combo = pl.dice.filter((_,i)=>S.selDice[i]);
   if(!combo.length) return;
   let idx = -1, card = null;
@@ -1090,7 +1112,7 @@ function playerRoll(){
       showRolls(cont, rolls, sum);
       if(S.variant){
         S.pending = {combo, rolls, sum};
-        log('🎲 あなた：ダイスを振って合計 '+sum);
+        log('🎲 '+playerName(S.turnSeat)+'：ダイスを振って合計 '+sum);
         enterVariantPick();
         return;
       }
@@ -1153,7 +1175,7 @@ function playerRerollExec(){
   S.pending.rolls = applied.rolls;
   S.pending.sum = applied.sum;
   showRolls($('rollResult'), applied.rolls, applied.sum);
-  log('🔁 あなたは振り直しを使った（'+cardLabel(S.pending.card)+'狙い）');
+  log('🔁 '+playerName(S.turnSeat)+'は振り直しを使った（'+cardLabel(S.pending.card)+'狙い）');
   S.phase = 'rolling';
   renderAll();
   const m = S.pending.targets ? matchTarget(S.pending.targets, applied.sum)
@@ -1169,13 +1191,13 @@ function playerRerollSkip(){
 /* 人間の的中（通常・ヴァリアント共通）。S.pending の {idx, card} を使う */
 function finishHumanHit(){
   const {idx, card} = S.pending;
-  const pl = S.players[0];
+  const pl = S.players[S.turnSeat];
   if(isJokeWin(card, S.jokeRule)){
     /* ネタ枠：先に獲得を反映し、ジョーク確認を出す */
     acquireCard(pl, card);
     $('msg').textContent = '✨ ぴったり！ …の前に、確認です';
     $('msg').className = 'msg good';
-    log('✨ あなた：'+cardLabel(card)+'に合計'+S.pending.sum+'で的中！ ネタ枠なので確認が入ります');
+    log('✨ '+playerName(S.turnSeat)+'：'+cardLabel(card)+'に合計'+S.pending.sum+'で的中！ ネタ枠なので確認が入ります');
     S.phase = 'joke';
     renderAll();
     showJokeDialog(idx, card);
@@ -1188,7 +1210,7 @@ function finishHumanHit(){
     S.extraIdx = pIdx;
     $('msg').textContent = '🎉 2枚どり！ '+cardLabel(card)+'＋'+cardLabel(partner)+'＝'+S.pending.sum+'で2枚とも獲得！（+'+(card.strokes+partner.strokes)+'点）';
     $('msg').className = 'msg good';
-    log('✅ あなた：合計'+S.pending.sum+'で2枚どり！ '+cardLabel(card)+'＋'+cardLabel(partner)+'を獲得（得点 '+scoreOf(pl)+'点／コイン '+coinsOf(pl)+'枚）');
+    log('✅ '+playerName(S.turnSeat)+'：合計'+S.pending.sum+'で2枚どり！ '+cardLabel(card)+'＋'+cardLabel(partner)+'を獲得（得点 '+scoreOf(pl)+'点／コイン '+coinsOf(pl)+'枚）');
     [a1, a2].forEach(a=>{ if(a.bonusDie) log('🎲 特典ダイス（'+a.bonusDie+'面）を手に入れた！（所持ダイス：'+pl.dice.map(diceLabel).join('・')+'）'); });
     S.pending = null;
     renderAll();
@@ -1202,7 +1224,7 @@ function finishHumanHit(){
   const acq = acquireCard(pl, card);
   $('msg').textContent = '🎉 ぴったり！'+cardLabel(card)+'を獲得！（+'+card.strokes+'点）';
   $('msg').className = 'msg good';
-  log('✅ あなた：'+cardLabel(card)+'に合計'+S.pending.sum+'で的中。獲得！（得点 '+scoreOf(pl)+'点／コイン '+coinsOf(pl)+'枚）');
+  log('✅ '+playerName(S.turnSeat)+'：'+cardLabel(card)+'に合計'+S.pending.sum+'で的中。獲得！（得点 '+scoreOf(pl)+'点／コイン '+coinsOf(pl)+'枚）');
   if(acq.bonusDie) log('🎲 特典ダイス（'+acq.bonusDie+'面）を手に入れた！（所持ダイス：'+pl.dice.map(diceLabel).join('・')+'）');
   S.pending = null;
   renderAll();
@@ -1215,15 +1237,15 @@ function finishHumanHit(){
 /* 人間の外れ（通常ルール）。S.pending の {idx, card, sum} を使う */
 function finishHumanMiss(){
   const {idx, card, sum} = S.pending;
-  const nm = nearMissBonus(S.players[0], card, sum);
+  const nm = nearMissBonus(S.players[S.turnSeat], card, sum);
   if(nm){
     $('msg').textContent = '😣 おしい！ 合計'+sum+'、'+cardLabel(card)+'でした。1違いなのでコイン+'+nm;
     $('msg').className = 'msg bad';
-    log('😣 あなた：'+cardLabel(card)+'に合計'+sum+'で外れ。おしい！（1違い）でコイン+'+nm+'（コイン '+coinsOf(S.players[0])+'枚）');
+    log('😣 '+playerName(S.turnSeat)+'：'+cardLabel(card)+'に合計'+sum+'で外れ。おしい！（1違い）でコイン+'+nm+'（コイン '+coinsOf(S.players[S.turnSeat])+'枚）');
   }else{
     $('msg').textContent = '💦 合計'+sum+'、'+cardLabel(card)+'でした';
     $('msg').className = 'msg bad';
-    log('❌ あなた：'+cardLabel(card)+'に合計'+sum+'で外れ');
+    log('❌ '+playerName(S.turnSeat)+'：'+cardLabel(card)+'に合計'+sum+'で外れ');
   }
   S.pending = null;
   renderAll();
@@ -1235,24 +1257,26 @@ function finishHumanMiss(){
 }
 /* ネタ枠のジョーク確認：「ある」→即勝利、「ない」→獲得を取り消して外れと同じ扱い */
 function showJokeDialog(idx, card){
+  const seat = S.turnSeat;
+  const pl = S.players[seat];
   $('jokeText').textContent = 'ちょっと待って！ '+cardLabel(card)+'を獲得するには「家に6面ダイス」が必要です。家に6面ダイスはありますか？';
   $('jokeDialog').style.display = '';
   $('jokeYes').onclick = ()=>{
     $('jokeDialog').style.display = 'none';
     $('msg').textContent = '🎉 よかった、家にダイスがある！ 約束どおり即勝利です！';
     $('msg').className = 'msg good';
-    log('✨ あなた：家に6面ダイスが「ある」ので、ネタ枠'+cardLabel(card)+'を獲得 → 即勝利！');
+    log('✨ '+playerName(seat)+'：家に6面ダイスが「ある」ので、ネタ枠'+cardLabel(card)+'を獲得 → 即勝利！');
     S.pending = null;
     commitField(idx, true, card);
     renderAll();
-    setTimeout(()=>endGame('joke', card, 0), 1000);
+    setTimeout(()=>endGame('joke', card, seat), 1000);
   };
   $('jokeNo').onclick = ()=>{
     $('jokeDialog').style.display = 'none';
-    revokeAcquire(S.players[0], card);
+    revokeAcquire(pl, card);
     $('msg').textContent = '😱 残念！ 家に6面ダイスがないので、'+cardLabel(card)+'は獲得できませんでした…';
     $('msg').className = 'msg bad';
-    log('💦 あなた：家に6面ダイスが「ない」ので、ネタ枠'+cardLabel(card)+'は獲得できず、捨てられました（ダイスは大事に）');
+    log('💦 '+playerName(seat)+'：家に6面ダイスが「ない」ので、ネタ枠'+cardLabel(card)+'は獲得できず、捨てられました（ダイスは大事に）');
     S.pending = null;
     commitField(idx, false, card);
     renderAll();
@@ -1281,7 +1305,7 @@ function variantPickPair(i, j){
   const a = S.state.field[i], b = S.state.field[j];
   if(!a || !b) return;
   const sum = S.pending.sum;
-  const pl = S.players[0];
+  const pl = S.players[S.turnSeat];
   S.revealIdx = i; S.extraIdx = j; S.varSel = [];
   S.phase = 'rolling';
   const total = a.strokes + b.strokes;
@@ -1296,13 +1320,13 @@ function variantPickPair(i, j){
     const a1 = acquireCard(pl, a), a2 = acquireCard(pl, b);
     $('msg').textContent = '🎉 2枚どり！ '+cardLabel(a)+'＋'+cardLabel(b)+'＝'+sum+'で2枚とも獲得！（+'+total+'点）';
     $('msg').className = 'msg good';
-    log('✅ あなた：合計'+sum+'で2枚どり！ '+cardLabel(a)+'＋'+cardLabel(b)+'を獲得（得点 '+scoreOf(pl)+'点／コイン '+coinsOf(pl)+'枚）');
+    log('✅ '+playerName(S.turnSeat)+'：合計'+sum+'で2枚どり！ '+cardLabel(a)+'＋'+cardLabel(b)+'を獲得（得点 '+scoreOf(pl)+'点／コイン '+coinsOf(pl)+'枚）');
     [a1, a2].forEach(x=>{ if(x.bonusDie) log('🎲 特典ダイス（'+x.bonusDie+'面）を手に入れた！（所持ダイス：'+pl.dice.map(diceLabel).join('・')+'）'); });
   }else{
     const nm = Math.abs(total - sum)===1 ? (pl.coins += NEAR_MISS_COINS, NEAR_MISS_COINS) : 0;
     $('msg').textContent = (nm?'😣 おしい！ ':'💦 ')+cardLabel(a)+'＋'+cardLabel(b)+'＝'+total+'で、合計'+sum+'と合わず2枚とも捨てられました'+(nm?'。1違いなのでコイン+'+nm:'');
     $('msg').className = 'msg bad';
-    log((nm?'😣 ':'❌ ')+'あなた：合計'+sum+'で'+cardLabel(a)+'＋'+cardLabel(b)+'（計'+total+'）を選んだが合わず、2枚とも捨てられた'+(nm?'。おしい！でコイン+'+nm:''));
+    log((nm?'😣 ':'❌ ')+playerName(S.turnSeat)+'：合計'+sum+'で'+cardLabel(a)+'＋'+cardLabel(b)+'（計'+total+'）を選んだが合わず、2枚とも捨てられた'+(nm?'。おしい！でコイン+'+nm:''));
   }
   S.pending = null;
   renderAll();
@@ -1331,13 +1355,13 @@ function variantPickCard(i){
     renderAll();
     showRerollBox();
   }else{
-    const nm = nearMissBonus(S.players[0], card, sum);
+    const nm = nearMissBonus(S.players[S.turnSeat], card, sum);
     if(nm){
       $('msg').textContent = '😣 おしい！ それは'+cardLabel(card)+'でした。合計'+sum+'と1違いなのでコイン+'+nm;
-      log('😣 あなた：合計'+sum+'で'+cardLabel(card)+'を選んだが合わず捨てられた。おしい！（1違い）でコイン+'+nm+'（コイン '+coinsOf(S.players[0])+'枚）');
+      log('😣 '+playerName(S.turnSeat)+'：合計'+sum+'で'+cardLabel(card)+'を選んだが合わず捨てられた。おしい！（1違い）でコイン+'+nm+'（コイン '+coinsOf(S.players[S.turnSeat])+'枚）');
     }else{
       $('msg').textContent = '💦 それは'+cardLabel(card)+'でした（合計'+sum+'ではない）';
-      log('❌ あなた：合計'+sum+'で'+cardLabel(card)+'を選んだが合わず、そのカードは捨てられた');
+      log('❌ '+playerName(S.turnSeat)+'：合計'+sum+'で'+cardLabel(card)+'を選んだが合わず、そのカードは捨てられた');
     }
     $('msg').className = 'msg bad';
     S.pending = null;
@@ -1352,7 +1376,7 @@ function variantPickCard(i){
 function playerPass(){
   if(S.phase!=='variantPick' || !S.pending) return;
   S.varSel = [];
-  log('⏭️ あなたはパスした（合計 '+S.pending.sum+'）');
+  log('⏭️ '+playerName(S.turnSeat)+'はパスした（合計 '+S.pending.sum+'）');
   S.pending = null;
   renderAll();
   afterTurn();
@@ -1570,6 +1594,7 @@ function renderBest(){
 }
 /* 勝利判定は endGame の既存ロジック（topSeats／ネタ枠）に従う。同点トップは引き分け扱いで勝ちに数えない */
 function recordBest(topSeats, isJoke, jokeSeat){
+  if(S.mode==='duo') return; /* 自己ベストはひとりモード（CPU対戦）の記録のみ */
   if(S.recorded) return;
   S.recorded = true;
   const me = S.players[0];
@@ -1621,9 +1646,12 @@ function endGame(reason, jokeCard, jokeSeat){
   renderAll();
 }
 function init(){
-  const numPlayers = parseInt($('playerCountSel').value, 10) || 2;
+  const mode = $('modeSel').value === 'duo' ? 'duo' : 'solo';
+  try{ localStorage.setItem(MODE_KEY, mode); }catch(e){}
+  const numPlayers = mode==='duo' ? 2 : (parseInt($('playerCountSel').value, 10) || 2);
   const g = newGame(Math.random, {numPlayers});
   S = {
+    mode,
     state: g.state, players: g.players, numPlayers, roundsTotal: g.roundsTotal,
     round: 1, order: [], orderIdx: 0, turnSeat: 0,
     selCard: -1, selDice: [], rolled: false, phase: 'aim', revealIdx: -1,
@@ -1635,7 +1663,7 @@ function init(){
   $('jokeDialog').style.display = 'none';
   $('rerollBox').style.display = 'none';
   $('log').innerHTML = '';
-  log('対戦開始（'+numPlayers+'人・全'+S.roundsTotal+'ラウンド'+(S.variant?'・ヴァリアント「振ってから選ぶ」':'')+(S.jokeRule?'':'・ネタ枠ルールOFF')+'）');
+  log('対戦開始（'+(mode==='duo'?'ふたり対戦':numPlayers+'人')+'・全'+S.roundsTotal+'ラウンド'+(S.variant?'・ヴァリアント「振ってから選ぶ」':'')+(S.jokeRule?'':'・ネタ枠ルールOFF')+'）');
   log('場の3枚から挑戦するカードを選び、ダイスを選んで振ろう');
   startRound();
 }
@@ -1648,6 +1676,14 @@ $('rerollExecBtn').addEventListener('click', playerRerollExec);
 $('rerollSkipBtn').addEventListener('click', playerRerollSkip);
 $('againBtn').addEventListener('click', init);
 $('startBtn').addEventListener('click', init);
+/* 対戦相手の選択を復元し、ふたり対戦では人数セレクト（2人固定）を無効化する */
+function syncModeUI(){ $('playerCountSel').disabled = $('modeSel').value==='duo'; }
+try{
+  const savedMode = localStorage.getItem(MODE_KEY);
+  if(savedMode==='duo' || savedMode==='solo') $('modeSel').value = savedMode;
+}catch(e){}
+$('modeSel').addEventListener('change', syncModeUI);
+syncModeUI();
 init();
 renderBest();
 </script>

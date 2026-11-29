@@ -68,6 +68,7 @@
   .modal{position:fixed;inset:0;background:rgba(40,25,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   .modal .box{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
   .modal h2{margin:0 0 8px;font-size:19px}
+  #pass{background:rgba(40,25,10,.97)}
   .modal ol{padding-left:20px;margin:6px 0 12px}
   .modal li{margin-bottom:6px}
   .note{font-size:12px;color:var(--sub)}
@@ -84,6 +85,14 @@
     <h1>🐔 利確チキンレース</h1>
     <span class="pill" id="roundPill">第1銘柄 / 5</span>
   </header>
+
+  <div class="panel" style="padding:8px 12px">
+    <div class="row">
+      <button class="btn" id="modeSolo" onclick="setMode('solo')">ひとりで（CPU対戦）</button>
+      <button class="btn sub" id="modeDuo" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button>
+    </div>
+    <div class="note" style="margin-top:4px">モードはゲーム開始前だけ変更できます。ふたり対戦は、スマホを渡し合って順番に秘密入力します。</div>
+  </div>
 
   <div class="panel">
     <div style="font-size:14px;color:var(--sub)" id="company">—</div>
@@ -113,7 +122,15 @@
     <ul class="log" id="log"></ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 利確チキンレース v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 利確チキンレース v0.4</p>
+</div>
+
+<div class="modal hidden" id="pass">
+  <div class="box" style="text-align:center">
+    <h2 id="passTitle">📱 プレイヤー1に渡してください</h2>
+    <p class="note">相手には見えないよう、準備ができてからボタンを押してください。入力中は、あなたの情報だけが表示されます。</p>
+    <div class="row"><button class="btn" id="passBtn" onclick="passOk()">プレイヤー1です・入力する</button></div>
+  </div>
 </div>
 
 <div class="modal" id="rules">
@@ -130,6 +147,7 @@
       <li>お金が5円未満になったら、次の会社の前に5円まで補充される（最低1株は買える）。</li>
     </ol>
     <p class="note">相手：🐯トラ（強気）・🦝タヌキ（ふつう）・🐢カメ（慎重）。CPUは順位によって張り方を変える（最下位は大きく、首位は控えめ）。山札の残りの枚数はいつでも見られます。</p>
+    <p class="note">ふたりで対戦（回して遊ぶ）ではCPUは入らず、株を買うときも「持つ／売る」を決めるときも、スマホを渡し合って順番に秘密入力します。全員分がそろったら一斉に公開されます。</p>
     <div class="row"><button class="btn" id="startBtn" onclick="closeRules()">はじめる</button></div>
   </div>
 </div>
@@ -148,12 +166,26 @@ const BADS=[{id:'kessan',name:'決算ミス',icon:'📉'},{id:'fushoji',name:'�
 const UPS=[1,1,1,2,2,2,3,3,3,4,4,5,5];
 const START_PRICE=5, ROUNDS=5, START_MONEY=30;
 const PLAYERS=[
-  {name:'あなた',icon:'🙂',me:true},
-  {name:'トラ',icon:'🐯',k:0.65},
-  {name:'タヌキ',icon:'🦝',k:1.0},
-  {name:'カメ',icon:'🐢',k:1.5},
+  {name:'あなた',icon:'🙂',me:true,human:true},
+  {name:'トラ',icon:'🐯',k:0.65,human:false},
+  {name:'タヌキ',icon:'🦝',k:1.0,human:false},
+  {name:'カメ',icon:'🐢',k:1.5,human:false},
 ];
+const PLAYERS_DUO=[
+  {name:'プレイヤー1',icon:'🙂',human:true},
+  {name:'プレイヤー2',icon:'😎',human:true},
+];
+let MODE='solo';
+try{MODE=localStorage.getItem('rikaku-mode')||'solo';}catch(e){}
+if(MODE!=='duo')MODE='solo';
 let G=null;
+
+function setMode(m){
+  if(!G||G.started||m===MODE)return;
+  MODE=m;
+  try{localStorage.setItem('rikaku-mode',m);}catch(e){}
+  newGame();
+}
 
 function buildDeck(){
   const d=UPS.map(v=>({t:'up',v}));
@@ -163,21 +195,29 @@ function buildDeck(){
 }
 function newGame(){
   document.getElementById('result').classList.add('hidden');
-  G={round:0,removed:{kessan:0,fushoji:0,zoushi:0},pl:PLAYERS.map(p=>({...p,money:START_MONEY,state:'buy',got:0,shares:0,buyShares:0})),log:[],buySel:0};
+  document.getElementById('pass').classList.add('hidden');
+  const defs=MODE==='duo'?PLAYERS_DUO:PLAYERS;
+  G={mode:MODE,started:false,inputIdx:0,passCb:null,round:0,removed:{kessan:0,fushoji:0,zoushi:0},pl:defs.map(p=>({...p,money:START_MONEY,state:'buy',got:0,shares:0,buyShares:0,pendingBuy:0,pendingSell:false})),log:[],buySel:0};
   document.getElementById('log').innerHTML='';
   startRound();
 }
 function startRound(){
   G.price=START_PRICE; G.deck=buildDeck(); G.warn={}; G.card=null; G.hist=[];
   G.pl.forEach(p=>{
-    p.state='buy'; p.got=0; p.shares=0; p.buyShares=0;
+    p.state='buy'; p.got=0; p.shares=0; p.buyShares=0; p.pendingBuy=0; p.pendingSell=false;
     if(p.money<START_PRICE)p.money=START_PRICE; // 救済：最低1株は買えるよう5円に補充
   });
   const me=G.pl[0];
   G.buySel=Math.min(2,Math.floor(me.money/START_PRICE));
-  G.phase='buy';
   addLog(`【${COMPANIES[G.round]}】まず株を買おう（1株${START_PRICE}円）`);
-  render(`${COMPANIES[G.round]}の株を何株買いますか？`);
+  if(G.mode==='duo'){
+    G.phase='pass';
+    render(`【${COMPANIES[G.round]}】まず株を買おう。スマホを${G.pl[0].name}に渡してね`);
+    beginPass(0,showBuyInput);
+  }else{
+    G.phase='buy';
+    render(`${COMPANIES[G.round]}の株を何株買いますか？`);
+  }
 }
 function holders(){return G.pl.filter(p=>p.state==='hold');}
 function cpuBuyShares(p){
@@ -196,15 +236,49 @@ function cpuBuyShares(p){
   return Math.max(1,Math.min(afford,n)); // 買えるお金があるなら最低1株は買う
 }
 function buyAdj(d){
-  if(G.phase!=='buy')return;
-  const me=G.pl[0];
-  const afford=Math.floor(me.money/START_PRICE);
+  if(G.phase!=='buy'&&G.phase!=='buyInput')return;
+  const p=G.phase==='buyInput'?G.pl[G.inputIdx]:G.pl[0];
+  const afford=Math.floor(p.money/START_PRICE);
   G.buySel=Math.max(0,Math.min(afford,G.buySel+d));
-  render(`${COMPANIES[G.round]}の株を何株買いますか？`);
+  render(G.phase==='buyInput'?`${p.name}：${COMPANIES[G.round]}の株を何株買いますか？`:`${COMPANIES[G.round]}の株を何株買いますか？`);
 }
 function confirmBuy(){
   if(G.phase!=='buy')return;
-  const buys=G.pl.map(p=>p.me?G.buySel:cpuBuyShares(p)); // 全員分を先に決める（同時購入）
+  const buys=G.pl.map(p=>p.human?G.buySel:cpuBuyShares(p)); // 全員分を先に決める（同時購入）
+  applyBuy(buys);
+}
+function beginPass(idx,cb){
+  G.inputIdx=idx; G.passCb=cb;
+  const p=G.pl[idx];
+  document.getElementById('passTitle').textContent=`📱 ${p.name}に渡してください`;
+  document.getElementById('passBtn').textContent=`${p.name}です・入力する`;
+  document.getElementById('pass').classList.remove('hidden');
+}
+function passOk(){
+  document.getElementById('pass').classList.add('hidden');
+  const cb=G.passCb; G.passCb=null;
+  if(cb)cb();
+}
+function showBuyInput(){
+  const p=G.pl[G.inputIdx];
+  G.buySel=Math.min(2,Math.floor(p.money/START_PRICE));
+  G.phase='buyInput';
+  render(`${p.name}：${COMPANIES[G.round]}の株を何株買いますか？（相手には見えません）`);
+}
+function confirmBuyInput(){
+  if(G.phase!=='buyInput')return;
+  G.pl[G.inputIdx].pendingBuy=G.buySel;
+  G.inputIdx++;
+  if(G.inputIdx<G.pl.length){
+    G.phase='pass';
+    render(`スマホを${G.pl[G.inputIdx].name}に渡してください`);
+    beginPass(G.inputIdx,showBuyInput);
+  }else{
+    applyBuy(G.pl.map(p=>p.pendingBuy||0)); // 全員分がそろったので一斉公開
+  }
+}
+function applyBuy(buys){
+  G.started=true;
   G.pl.forEach((p,i)=>{
     p.buyShares=buys[i]; p.shares=buys[i]; p.money-=buys[i]*START_PRICE;
     p.state=buys[i]>0?'hold':'out';
@@ -238,9 +312,39 @@ function flip(){
     G.warn[c.id]=true; G.price=Math.max(1,G.price-2);
     addLog(`${b.icon}${b.name}（警戒）株価−2 → ${G.price}`);
   }
-  G.phase='decide';
-  const me=G.pl[0];
-  render(me.state==='hold'?'持ち続ける？ それとも売る？':'CPUたちの様子を見ましょう。');
+  G.pl.forEach(p=>{p.pendingSell=false;});
+  if(G.mode==='duo'){
+    beginDecideInputs();
+  }else{
+    G.phase='decide';
+    const me=G.pl[0];
+    render(me.state==='hold'?'持ち続ける？ それとも売る？':'CPUたちの様子を見ましょう。');
+  }
+}
+function beginDecideInputs(){
+  G.decideQueue=holders().map(p=>G.pl.indexOf(p));
+  G.decidePos=0;
+  G.phase='pass';
+  render('持つか売るか、順番に決めます。スマホを渡してね');
+  beginPass(G.decideQueue[0],showDecideInput);
+}
+function showDecideInput(){
+  const p=G.pl[G.inputIdx];
+  G.phase='decideInput';
+  render(`${p.name}：持ち続ける？ それとも売る？（相手には見えません）`);
+}
+function chooseSell(s){
+  if(G.phase!=='decideInput')return;
+  G.pl[G.inputIdx].pendingSell=s;
+  G.decidePos++;
+  if(G.decidePos<G.decideQueue.length){
+    const idx=G.decideQueue[G.decidePos];
+    G.phase='pass';
+    render(`スマホを${G.pl[idx].name}に渡してください`);
+    beginPass(idx,showDecideInput);
+  }else{
+    applyDecide(G.pl.map(p=>!!p.pendingSell)); // 全員分がそろったので一斉公開
+  }
 }
 function crashRisk(){
   const n=G.deck.length; if(!n)return {p:0,ev:0};
@@ -260,11 +364,14 @@ function cpuSells(p){
 }
 function decide(meSells){
   if(G.phase!=='decide')return;
+  const sells=G.pl.map(p=>p.human?meSells:cpuSells(p));
+  applyDecide(sells);
+}
+function applyDecide(sells){
   const sellers=[];
   G.pl.forEach((p,i)=>{
     if(p.state!=='hold')return;
-    const s=p.me?meSells:cpuSells(p);
-    if(s)sellers.push(p);
+    if(sells[i])sellers.push(p);
   });
   if(sellers.length){
     const drop=sellers.length-1;
@@ -275,10 +382,16 @@ function decide(meSells){
   }else addLog('せーの！ だれも売らなかった');
   if(holders().length===0)return endRound();
   G.phase='flip';
-  render(G.pl[0].state==='hold'?'次のカードをめくりましょう。':'あなたは売却ずみ。残りの人の行方を見守ろう。');
+  if(G.mode==='duo')render('次のカードをめくりましょう。');
+  else render(G.pl[0].state==='hold'?'次のカードをめくりましょう。':'あなたは売却ずみ。残りの人の行方を見守ろう。');
 }
 function endRound(){
   G.phase='end';
+  if(G.mode==='duo'){
+    const m=G.pl.map(p=>p.state==='crash'?`${p.name}：暴落で${p.buyShares}株が0円に`:p.state==='out'?`${p.name}：見送り`:`${p.name}：${p.got}円で利確`).join('／');
+    render(m);
+    return;
+  }
   const me=G.pl[0];
   let m;
   if(me.state==='crash')m=`暴落に巻き込まれた…${me.buyShares}株が0円に。`;
@@ -296,8 +409,12 @@ function finish(){
   const rank=[...G.pl].sort((a,b)=>b.money-a.money);
   const top=rank[0].money;
   const winners=rank.filter(p=>p.money===top);
-  const meWin=winners.some(p=>p.me);
-  document.getElementById('resTitle').textContent=meWin?(winners.length>1?'🤝 同点優勝！':'🏆 あなたの勝ち！'):`${winners.map(p=>p.icon+p.name).join('・')}の勝ち`;
+  if(G.mode==='duo'){
+    document.getElementById('resTitle').textContent=winners.length>1?'🤝 同点優勝！':`🏆 ${winners[0].icon}${winners[0].name}の勝ち！`;
+  }else{
+    const meWin=winners.some(p=>p.me);
+    document.getElementById('resTitle').textContent=meWin?(winners.length>1?'🤝 同点優勝！':'🏆 あなたの勝ち！'):`${winners.map(p=>p.icon+p.name).join('・')}の勝ち`;
+  }
   let h='<table class="res"><tr><th>順位</th><th>お金</th></tr>';
   rank.forEach((p,i)=>{h+=`<tr><td>${i+1}. ${p.icon}${p.name}</td><td>${p.money}円</td></tr>`;});
   h+='</table><p class="note">いくら張るか、粘るか、みんなより一歩早く売るか。遅れているときほど大きく張るのが逆転の目。売りが重なると値下がりするので、相手の性格を読むのがカギ。</p>';
@@ -310,6 +427,12 @@ function addLog(t){
   const ul=document.getElementById('log'); ul.prepend(li);
 }
 function render(msg){
+  const msBtn=document.getElementById('modeSolo'),mdBtn=document.getElementById('modeDuo');
+  if(msBtn&&mdBtn){
+    msBtn.className='btn '+(G.mode==='solo'?'':'sub');
+    mdBtn.className='btn '+(G.mode==='duo'?'':'sub');
+    msBtn.disabled=mdBtn.disabled=!!G.started;
+  }
   document.getElementById('roundPill').textContent=`第${Math.min(G.round+1,ROUNDS)}銘柄 / ${ROUNDS}`;
   document.getElementById('company').textContent=`${COMPANIES[Math.min(G.round,ROUNDS-1)]} の株`;
   document.getElementById('price').innerHTML=`${G.price}<small>いまの株価</small>`;
@@ -329,32 +452,41 @@ function render(msg){
   }).join(''):'<span class="note">まだありません</span>';
   const badCnt={}; G.hist.forEach(h=>{if(h.t==='bad')badCnt[h.id]=(badCnt[h.id]||0)+1;});
   document.getElementById('histBad').textContent=BADS.filter(b=>badCnt[b.id]).map(b=>badCnt[b.id]>=2?`悪材料：${b.icon}${b.name} 2枚（暴落）`:`悪材料：${b.icon}${b.name} 1枚（もう1枚で暴落！）`).join('　');
-  document.getElementById('players').innerHTML=G.pl.map(p=>{
+  const maskIdx=(G.phase==='buyInput'||G.phase==='decideInput')?G.inputIdx:-1;
+  document.getElementById('players').innerHTML=G.pl.map((p,pi)=>{
+    if(maskIdx>=0&&pi!==maskIdx)return ''; // 秘密入力中は、そのプレイヤーの情報だけ表示
     let st='',cls='';
     if(p.state==='buy'){st='購入を考え中';}
     else if(p.state==='hold'){st=`保有中（${p.shares}株）`;cls='hold';}
     else if(p.state==='sold'){st=`${p.got}円で利確（${p.buyShares}株）`;cls='sold';}
     else if(p.state==='out'){st='見送り（0株）';}
     else {st=`暴落 0円（${p.buyShares}株）`;cls='crash';}
-    const sub=p.me?'':`<span class="note">（${p.k<0.9?'強気':p.k>1.2?'慎重':'ふつう'}）</span>`;
-    return `<div class="pl ${p.me?'me':''}"><div class="nm">${p.icon}${p.name}${sub}</div><div class="st ${cls}">${st}</div><div class="tot">所持金 ${p.money}円</div></div>`;
+    const sub=p.human?'':`<span class="note">（${p.k<0.9?'強気':p.k>1.2?'慎重':'ふつう'}）</span>`;
+    return `<div class="pl ${(p.me||pi===maskIdx)?'me':''}"><div class="nm">${p.icon}${p.name}${sub}</div><div class="st ${cls}">${st}</div><div class="tot">所持金 ${p.money}円</div></div>`;
   }).join('');
   document.getElementById('msg').textContent=msg;
   const a=document.getElementById('actions'); a.innerHTML='';
   const me=G.pl[0];
   const add=(label,cls,fn)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=label;b.onclick=fn;a.appendChild(b);};
-  if(G.phase==='buy'){
-    const afford=Math.floor(me.money/START_PRICE);
+  if(G.phase==='buy'||G.phase==='buyInput'){
+    const bp=G.phase==='buyInput'?G.pl[G.inputIdx]:me;
+    const afford=Math.floor(bp.money/START_PRICE);
+    const confirmFn=G.phase==='buyInput'?'confirmBuyInput()':'confirmBuy()';
     a.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;gap:8px">
       <div class="row">
         <button class="btn sub" onclick="buyAdj(-1)">−</button>
         <button class="btn sub" disabled>${G.buySel}株（${G.buySel*START_PRICE}円）／ 最大${afford}株</button>
         <button class="btn sub" onclick="buyAdj(1)">＋</button>
       </div>
-      <button class="btn" onclick="confirmBuy()">この株数で決定（0株＝見送り）</button>
+      <button class="btn" onclick="${confirmFn}">この株数で決定（0株＝見送り）</button>
     </div>`;
   }
   else if(G.phase==='flip')add('🃏 カードをめくる','',flip);
+  else if(G.phase==='decideInput'){
+    const p=G.pl[G.inputIdx];
+    add('✊ 持つ','hold',()=>chooseSell(false));
+    add(`💰 売る（${G.price}円×${p.shares}株）`,'sell',()=>chooseSell(true));
+  }
   else if(G.phase==='decide'){
     if(me.state==='hold'){add('✊ 持つ','hold',()=>decide(false));add(`💰 売る（${G.price}円×${me.shares}株）`,'sell',()=>decide(true));}
     else add('▶ せーの（CPUが決める）','',()=>decide(false));

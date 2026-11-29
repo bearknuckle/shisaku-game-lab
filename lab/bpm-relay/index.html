@@ -70,6 +70,9 @@ select{padding:5px 8px;border-radius:8px;border:1px solid var(--line);background
 .legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .flash{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);background:linear-gradient(90deg,#ff4fa3,#7a5cff);color:#fff;padding:16px 26px;border-radius:16px;font-size:22px;font-weight:800;opacity:0;pointer-events:none;transition:all .3s;text-align:center;z-index:9}
 .flash.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.passov{position:fixed;inset:0;background:#0e0c16;display:none;align-items:center;justify-content:center;z-index:30;padding:16px;text-align:center}
+.passov.show{display:flex}
+.passbox{max-width:420px}
 .setup h2{font-size:16px;margin:0 0 8px}
 .setup p{font-size:14px;margin:6px 0}
 .setup .row{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap;font-size:14px}
@@ -105,7 +108,11 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
     <p>場の曲とBPMが近い曲なら出せます。<b>同じジャンルなら±20</b>、<b>ちがうジャンルなら±10</b>まで。ちがうジャンルにつなぐと「ジャンル越え」でチップがもらえます（2枚で−1点）。<b>キーまで合えば</b>「ハーモニックミックス」でもう1枚。</p>
     <p>場の<b>お題カード</b>（ビルドアップ・ジャンルツアーなど）を最初に達成した人は、そのカードを取って−2点（1ラウンド3枚まで）。</p>
     <p>3ラウンドの合計点（手札の減点−チップ÷2−お題）が一番少ない人の優勝です。</p>
-    <div class="row">対戦相手
+    <p>ふたりで対戦は、スマホを回して交互に手番をします（手札は交代画面で隠れます）。</p>
+    <div class="row">対戦形式
+      <select id="mode"><option value="solo">ひとりで（CPU対戦）</option><option value="duo">ふたりで対戦（スマホを回して遊ぶ）</option></select>
+    </div>
+    <div class="row" id="ncpuRow">対戦相手
       <select id="ncpu"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
     </div>
     <div class="row">BPMのつなぎ幅
@@ -132,6 +139,8 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
     <div class="log" id="log"></div>
   </div>
 </div>
+
+<div class="passov" id="passOv"><div class="passbox"><div style="font-size:44px">📱</div><div id="passText" style="font-size:19px;font-weight:800;margin:10px 0"></div><div style="font-size:13px;color:var(--muted);margin-bottom:16px">相手の手札は見えません。渡したら、下のボタンを押してください</div><button class="btn primary" id="passBtn">はじめる</button></div></div>
 
 <div class="flash" id="flash"></div>
 
@@ -276,7 +285,7 @@ function cue(c){if(!soundOn())return;const t=AC.currentTime+.02;bass(t,c.key,.35
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 
 // ---------- state ----------
-const S={players:[],deck:[],discard:[],top:null,topCard:null,cur:0,phase:'setup',log:[],sel:null,round:1,chained:false,skip:false,passes:0,W:10,floor:false,choose:null,drawnId:null,first:0};
+const S={players:[],deck:[],discard:[],top:null,topCard:null,cur:0,phase:'setup',log:[],sel:null,round:1,chained:false,skip:false,passes:0,W:10,floor:false,choose:null,drawnId:null,first:0,mode:'solo',view:0,passTo:0};
 function log(h){S.log.unshift(h);if(S.log.length>10)S.log.pop()}
 function keyAdj(a,b){const d=Math.abs(a-b);return d===0||d===1||d===11}
 function canPlay(c,top){
@@ -306,10 +315,13 @@ function cdesc(c){return c.t==='sp'?`${SP[c.s].i}${SP[c.s].n}`:`${GEN[c.g].n} ${
 
 function startGame(){
   initAudio();
+  S.mode=document.getElementById('mode').value;try{localStorage.setItem('bpm-relay-mode',S.mode)}catch(e){}
   const n=+document.getElementById('ncpu').value;
   S.W=+document.getElementById('width').value;S.floor=document.getElementById('floor').checked;
-  S.players=[{name:'あなた',hand:[],human:true,scores:[],declared:false,chips:0,floors:[]}];
-  for(let i=0;i<n;i++)S.players.push({name:CPU_NAMES[i],hand:[],human:false,scores:[],declared:false,chips:0,floors:[]});
+  const mk=(name,human)=>({name,hand:[],human,scores:[],declared:false,chips:0,floors:[]});
+  if(S.mode==='duo'){S.players=[mk('プレイヤー1',true),mk('プレイヤー2',true)]}
+  else{S.players=[mk('あなた',true)];for(let i=0;i<n;i++)S.players.push(mk(CPU_NAMES[i],false))}
+  S.view=0;
   S.round=1;S.log=[];
   document.getElementById('setup').classList.add('hidden');
   document.getElementById('game').classList.remove('hidden');
@@ -325,7 +337,7 @@ function startRound(){
   S.cur=(S.round-1)%S.players.length;
   log(`<b>ラウンド ${S.round}/${ROUNDS}</b> 開始。最初の曲は ${cdesc(c)}`);
   deckStart(c.g,c.bpm,c.key);
-  if(S.players[S.cur].human){S.phase='human';render()}else{render();cpuTurn(S.cur)}
+  beginCurrent();
 }
 
 // ---------- play ----------
@@ -364,12 +376,12 @@ async function doPlay(pi,card,choice){
   if(S.floor&&bpmEvent&&S.top.bpm>=CALL_BPM)await floorCall();
   return harm?'harm':'ok';
 }
-let callResolve=null,callTap=null;
+let callResolve=null,callTaps={};
 async function floorCall(){
-  const prev=S.phase;S.phase='call';callTap=null;const t0=performance.now();
+  const prev=S.phase;S.phase='call';callTaps={};const t0=performance.now();
   flash('🔥 BPM '+S.top.bpm+'！');render('BPM140超え！ すぐに「上げろ！」をタップ');
   await new Promise(r=>{callResolve=r;setTimeout(r,1800)});callResolve=null;
-  const times=S.players.map((p,i)=>p.human?(callTap===null?Infinity:callTap-t0):450+Math.random()*1100);
+  const times=S.players.map((p,i)=>p.human?(callTaps[i]==null?Infinity:callTaps[i]-t0):450+Math.random()*1100);
   let slow=0;times.forEach((t,i)=>{if(t>times[slow])slow=i});
   drawTo(slow,1);
   log(`🔥 フロアテンション：${S.players.map((p,i)=>`${p.name} ${times[i]===Infinity?'—':(times[i]/1000).toFixed(2)+'秒'}`).join('／')} → 一番遅い <b>${S.players[slow].name}</b> が1枚引く`);
@@ -377,37 +389,37 @@ async function floorCall(){
 }
 
 // ---------- human ----------
-function selCard(){return S.sel===null?null:S.players[0].hand[S.sel]}
+function selCard(){return S.sel===null?null:S.players[S.view].hand[S.sel]}
 function tryHumanPlay(){
   const c=selCard();if(!c)return;
   const ok=S.phase==='human2'?(c.t==='song'&&canPlay(c,S.top)):canPlay(c,S.top);
   if(!ok){render(S.phase==='human2'?'ハーモニックミックスの2枚目は、つながる曲カードだけです':'そのカードは場の曲につながりません');return}
   if(c.t==='sp'&&(c.s==='scratch'||c.s==='pitch'||(c.s==='req'&&S.players.length>2))){S.choose={kind:c.s,back:S.phase};S.phase='choose';render();return}
-  humanExec(S.sel,c.s==='req'?1:null);
+  humanExec(S.sel,c.s==='req'?1-S.view:null);
 }
 async function humanExec(idx,choice){
-  const P=S.players[0];const card=P.hand.splice(idx,1)[0];S.sel=null;S.choose=null;S.phase='busy';
-  const r=await doPlay(0,card,choice);
-  if(r==='out')return roundEnd(0);
+  const pi=S.view,P=S.players[pi];const card=P.hand.splice(idx,1)[0];S.sel=null;S.choose=null;S.phase='busy';
+  const r=await doPlay(pi,card,choice);
+  if(r==='out')return roundEnd(pi);
   if(r==='harm'&&!S.chained){
     S.chained=true;
     if(P.hand.some(c=>c.t==='song'&&canPlay(c,S.top))){riser();flash('✨ ハーモニックミックス！<br><span style="font-size:15px">もう1枚出せます</span>');S.phase='human2';render();return}
     log('✨ ハーモニックミックス成立…でも、つながる曲がもうない');
   }
-  endTurn(0);
+  endTurn(pi);
 }
 function humanDraw(){
   if(S.phase!=='human')return;S.sel=null;
-  const P=S.players[0];const got=drawTo(0,1);
-  if(!got){log('あなた：山札がないのでパス');S.passes++;if(stalemate())return;return endTurn(0)}
+  const P=S.players[S.view];const got=drawTo(S.view,1);
+  if(!got){log(`${P.name}：山札がないのでパス`);S.passes++;if(stalemate())return;return endTurn(S.view)}
   return afterHumanDraw();
 }
 function afterHumanDraw(){
-  const P=S.players[0];const c=P.hand.find(x=>x.id===S.drawnId);
+  const P=S.players[S.view];const c=P.hand.find(x=>x.id===S.drawnId);
   if(c&&canPlay(c,S.top)){S.phase='drawn';S.sel=P.hand.indexOf(c);render(`${cdesc(c)} を引きました。つながるので、このまま出せます`);return}
-  log(`あなた：1枚引いてパス`);S.passes++;if(stalemate())return;endTurn(0);
+  log(`${P.name}：1枚引いてパス`);S.passes++;if(stalemate())return;endTurn(S.view);
 }
-function declare(){const P=S.players[0];if(P.declared)return;P.declared=true;blip(990);log('あなた：「🎤 ラストチューン！」');render()}
+function declare(){const P=S.players[S.view];if(P.declared)return;P.declared=true;blip(990);log(`${P.name}：「🎤 ラストチューン！」`);render()}
 
 // ---------- turn flow ----------
 function stalemate(){
@@ -417,6 +429,18 @@ function stalemate(){
 async function endTurn(pi){
   if(S.phase==='roundover'||S.phase==='over')return;
   S.chained=false;S.sel=null;const P=S.players[pi];
+  if(S.mode==='duo'){
+    if(P.hand.length===1&&!P.declared){
+      const opp=1-pi;
+      await ensureHolder(opp);
+      S.phase='catch';render(`${P.name}が残り1枚なのに「ラストチューン！」と言っていない…？`);
+      const tapped=await new Promise(r=>{callResolve=()=>r(true);setTimeout(()=>r(false),2600)});callResolve=null;
+      if(tapped){drawTo(pi,2);log(`<b>${S.players[opp].name}：「ラストチューン言ってない！」</b> ${P.name}が2枚引きます`);blip(990)}
+      else{P.declared=true;log(`${P.name}：（あぶない、あわてて「ラストチューン！」）`)}
+    }
+    render();await sleep(400);
+    nextTurn();return;
+  }
   if(P.hand.length===1&&!P.declared){
     if(P.human){
       S.phase='busy';render();await sleep(500);
@@ -433,11 +457,25 @@ async function endTurn(pi){
   render();await sleep(S.players[pi].human?400:700);
   nextTurn();
 }
-function nextTurn(){
+async function nextTurn(){
   if(S.phase==='roundover'||S.phase==='over')return;
   const n=S.players.length;S.cur=(S.cur+1+(S.skip?1:0))%n;
   if(S.skip){log(`⏸️ ${S.players[(S.cur-1+n)%n].name}はお休み`);S.skip=false}
-  if(S.players[S.cur].human){S.phase='human';render()}else cpuTurn(S.cur);
+  beginCurrent();
+}
+async function beginCurrent(){
+  if(S.phase==='over')return;
+  if(S.players[S.cur].human){await ensureHolder(S.cur);if(S.phase==='over')return;S.phase='human';render()}
+  else cpuTurn(S.cur);
+}
+let passResolve=null;
+function ensureHolder(idx){
+  if(S.mode!=='duo'||S.view===idx)return Promise.resolve();
+  S.phase='pass';S.passTo=idx;render();
+  document.getElementById('passText').innerHTML=`<b>${S.players[idx].name}</b> に渡してください<br><span style="font-size:14px;font-weight:400">次は ${S.players[idx].name} の番です</span>`;
+  document.getElementById('passBtn').textContent=`${S.players[idx].name}です（タップではじめる）`;
+  document.getElementById('passOv').classList.add('show');
+  return new Promise(r=>{passResolve=()=>{document.getElementById('passOv').classList.remove('show');S.view=idx;r()}});
 }
 
 // ---------- CPU ----------
@@ -502,7 +540,7 @@ drawTo=function(pi,n){const before=new Set(S.players[pi].hand.map(c=>c.id));cons
 function roundEnd(wi){
   S.phase='roundover';
   S.players.forEach(p=>p.scores.push(roundPts(p)));
-  if(wi!==null){flash(S.players[wi].human?'🏆 出し切った！':`${S.players[wi].name}が出し切った`)}
+  if(wi!==null){flash(S.mode!=='duo'&&wi===S.view?'🏆 出し切った！':`${S.players[wi].name}が出し切った！`)}
   log(`<b>ラウンド${S.round} 終了${wi!==null?`（${S.players[wi].name}が手札を出し切り）`:''}</b><br>`+S.players.map(p=>`${p.name}：手札${penalty(p)}−🪙${chipPts(p)}（${p.chips}枚）−お題${FLOOR_PTS*p.floors.length}＝<b>${sgn(p.scores.at(-1))}点</b>（合計 ${sgn(total(p))}）`).join('<br>'));
   if(S.round>=ROUNDS){
     S.phase='over';
@@ -510,7 +548,7 @@ function roundEnd(wi){
     const rank=[...S.players].sort((a,b)=>total(a)-total(b));
     const tie=rank[1]&&total(rank[1])===total(rank[0]);
     log(`<b>🏁 最終結果</b><br>${rank.map((p,i)=>`${i+1}位 ${p.name}（${sgn(total(p))}点）`).join('<br>')}`);
-    render(tie?'同点で優勝が並びました！':(rank[0].human?'🏆 あなたが優勝！ フロアは大盛り上がり':`${rank[0].name}の優勝です`));
+    render(tie?'同点で優勝が並びました！':(S.mode==='duo'?`🏆 ${rank[0].name}の優勝！ フロアは大盛り上がり`:(rank[0].human?'🏆 あなたが優勝！ フロアは大盛り上がり':`${rank[0].name}の優勝です`)));
     return;
   }
   render('次のラウンドへ進みましょう');
@@ -524,19 +562,19 @@ function cardHTML(c,cls='',attrs='',tag=''){
 }
 function render(promptText){
   const hint=document.getElementById('hint').checked;
-  document.getElementById('opps').innerHTML=S.players.slice(1).map((p,i)=>`<div class="opp ${S.cur===i+1&&S.phase!=='roundover'&&S.phase!=='over'?'cur':''}"><div>${p.name}</div><div class="cnt">${p.hand.length}<span style="font-size:12px;font-weight:400"> 枚</span>${p.hand.length===1&&p.declared?' 🎤':''}</div><div style="font-size:12px;color:var(--muted)">🪙${p.chips}・🎉${p.floors.length}・合計${sgn(total(p))}</div></div>`).join('');
+  document.getElementById('opps').innerHTML=S.players.map((p,i)=>({p,i})).filter(x=>x.i!==S.view).map(({p,i})=>`<div class="opp ${S.cur===i&&S.phase!=='roundover'&&S.phase!=='over'?'cur':''}"><div>${p.name}</div><div class="cnt">${p.hand.length}<span style="font-size:12px;font-weight:400"> 枚</span>${p.hand.length===1&&p.declared?' 🎤':''}</div><div style="font-size:12px;color:var(--muted)">🪙${p.chips}・🎉${p.floors.length}・合計${sgn(total(p))}</div></div>`).join('');
   const t=S.top;
   document.getElementById('top').innerHTML=S.topCard?cardHTML(S.topCard,'big'):'';
   const W=S.W;
   document.getElementById('state').innerHTML=`<div>いまかかっている曲</div><b style="color:${GEN[t.g].c}">${GEN[t.g].n}</b>${t.bpm!==null?` ／ <b>BPM ${t.bpm}</b>`:''} ／ キー${t.key}
     <div class="chips">${t.bpm===null?`<span class="chip">💿 次は ${GEN[t.g].n} だけ</span>`:`<span class="chip" style="border-color:${GEN[t.g].c}">${GEN[t.g].n}：BPM ${t.bpm-W*2}〜${t.bpm+W*2}</span><span class="chip">他ジャンル：${t.bpm-W}〜${t.bpm+W} 🪙</span>`}<span class="chip">✨ キー ${[(t.key+10)%12+1,t.key,t.key%12+1].join('・')}</span></div>
     <div style="margin-top:6px">ラウンド ${S.round}/${ROUNDS}・山札 ${S.deck.length}枚</div>`;
-  const me=S.players[0];
+  const me=S.players[S.view];
   const myTurn=['human','human2','drawn'].includes(S.phase);
   document.getElementById('floors').innerHTML=(S.floorOpen||[]).map(f=>{
     const near=myTurn&&me.hand.some(c=>c.t==='song'&&canPlay(c,t)&&f.ok([...S.hist,c],{second:S.phase==='human2'}));
     return `<div class="fc ${hint&&near?'near':''}"><b>${f.i} ${f.n}</b>${f.d}<br>−${FLOOR_PTS}点</div>`}).join('');
-  document.getElementById('me').textContent=`あなた：手札${me.hand.length}枚（減点${penalty(me)}）・🪙${me.chips}・🎉お題${me.floors.length}枚 → このラウンド${sgn(roundPts(me))}点・合計${sgn(total(me))}点${me.hand.length===1&&me.declared?'・🎤宣言済み':''}`;
+  document.getElementById('me').textContent=`${me.name}：手札${me.hand.length}枚（減点${penalty(me)}）・🪙${me.chips}・🎉お題${me.floors.length}枚 → このラウンド${sgn(roundPts(me))}点・合計${sgn(total(me))}点${me.hand.length===1&&me.declared?'・🎤宣言済み':''}`;
   const myPhase=['human','human2','drawn'].includes(S.phase);
   document.getElementById('hand').innerHTML=me.hand.map((c,i)=>{
     let cls='',tag='';
@@ -551,7 +589,7 @@ function render(promptText){
   let pr=promptText;const A=[];
   if(S.phase==='human'){
     const c=selCard();
-    pr=pr||(c?`${cdesc(c)} を出しますか？${isHarm(c,t)?'（キーが合うのでもう1枚出せる）':''}`:'あなたの番：場の曲につながるカードを選んでください');
+    pr=pr||(c?`${cdesc(c)} を出しますか？${isHarm(c,t)?'（キーが合うのでもう1枚出せる）':''}`:`${me.name}の番：場の曲につながるカードを選んでください`);
     A.push(`<button class="btn primary" data-act="play" ${c?'':'disabled'}>このカードを出す</button>`);
     A.push(`<button class="btn" data-act="draw">1枚引く</button>`);
   }else if(S.phase==='human2'){
@@ -565,10 +603,11 @@ function render(promptText){
     const k=S.choose.kind;
     if(k==='scratch'){pr='💿 次にかけるジャンルを選んでください';GEN.forEach((g,i)=>A.push(`<button class="btn" style="border-color:${g.c};color:${g.c}" data-act="pick" data-v="${i}">${g.n}</button>`))}
     if(k==='pitch'){pr=`🎚️ BPM ${t.bpm} をどう変えますか？`;[-20,-10,10,20].forEach(d=>A.push(`<button class="btn" data-act="pick" data-v="${d}">${d>0?'+':''}${d} → ${t.bpm+d}</button>`))}
-    if(k==='req'){pr='📨 誰に2枚引かせますか？';S.players.forEach((p,i)=>{if(i)A.push(`<button class="btn" data-act="pick" data-v="${i}">${p.name}（${p.hand.length}枚）</button>`)})}
+    if(k==='req'){pr='📨 誰に2枚引かせますか？';S.players.forEach((p,i)=>{if(i!==S.view)A.push(`<button class="btn" data-act="pick" data-v="${i}">${p.name}（${p.hand.length}枚）</button>`)})}
     A.push(`<button class="btn small" data-act="cancel">やめる</button>`);
   }else if(S.phase==='call'){
-    A.push(`<button class="btn hot" data-act="call" ${callTap!==null?'disabled':''}>🔥 上げろ！</button>`);
+    if(S.mode==='duo'){S.players.forEach((p,i)=>A.push(`<button class="btn hot" data-act="call" data-v="${i}" ${callTaps[i]!=null?'disabled':''}>🔥 ${p.name}：上げろ！</button>`))}
+    else A.push(`<button class="btn hot" data-act="call" ${callTaps[S.view]!=null?'disabled':''}>🔥 上げろ！</button>`);
   }else if(S.phase==='catch'){
     A.push(`<button class="btn hot" data-act="catch">指摘する！</button>`);
   }else if(S.phase==='roundover'){
@@ -586,7 +625,7 @@ function flash(h){const el=document.getElementById('flash');el.innerHTML=h;el.cl
 // ---------- events ----------
 document.addEventListener('click',e=>{
   const c=e.target.closest('.hand .card');
-  if(c){initAudio();const i=+c.dataset.i;const card=S.players[0].hand[i];
+  if(c){initAudio();const i=+c.dataset.i;const card=S.players[S.view].hand[i];
     if(S.phase==='human'||S.phase==='human2'){
       if(S.sel===i){tryHumanPlay();return}
       S.sel=i;if(card.t==='song')cue(card);render()}
@@ -596,20 +635,25 @@ document.addEventListener('click',e=>{
   const act=a.dataset.act;
   if(act==='play')tryHumanPlay();
   else if(act==='draw')humanDraw();
-  else if(act==='stop'){S.sel=null;endTurn(0)}
-  else if(act==='dplay'){const P=S.players[0];const i=P.hand.findIndex(x=>x.id===S.drawnId);S.sel=i;const card=P.hand[i];
+  else if(act==='stop'){S.sel=null;endTurn(S.view)}
+  else if(act==='dplay'){const P=S.players[S.view];const i=P.hand.findIndex(x=>x.id===S.drawnId);S.sel=i;const card=P.hand[i];
     if(card.t==='sp'&&(card.s==='scratch'||card.s==='pitch'||(card.s==='req'&&S.players.length>2))){S.choose={kind:card.s,back:'drawn'};S.phase='choose';render()}
-    else humanExec(i,card.s==='req'?1:null)}
-  else if(act==='dpass'){S.sel=null;log('あなた：1枚引いてパス');S.passes++;if(!stalemate())endTurn(0)}
+    else humanExec(i,card.s==='req'?1-S.view:null)}
+  else if(act==='dpass'){S.sel=null;log(`${S.players[S.view].name}：1枚引いてパス`);S.passes++;if(!stalemate())endTurn(S.view)}
   else if(act==='pick'){humanExec(S.sel,+a.dataset.v)}
   else if(act==='cancel'){S.phase=S.choose.back;S.choose=null;if(S.phase!=='drawn')S.sel=null;render()}
   else if(act==='declare')declare();
-  else if(act==='call'){if(callTap===null){callTap=performance.now();blip(1200);render();if(callResolve)setTimeout(()=>callResolve&&callResolve(),250)}}
+  else if(act==='call'){const ci=S.mode==='duo'?+a.dataset.v:S.view;if(callTaps[ci]==null){callTaps[ci]=performance.now();blip(1200);render();if(callResolve&&S.players.every((p,i)=>!p.human||callTaps[i]!=null))setTimeout(()=>callResolve&&callResolve(),250)}}
   else if(act==='catch'){if(callResolve)callResolve()}
   else if(act==='next'){S.round++;startRound()}
   else if(act==='again'){document.getElementById('setup').classList.remove('hidden');document.getElementById('game').classList.add('hidden');S.phase='setup';deckStop()}
 });
 document.getElementById('hint').onchange=()=>{if(S.phase!=='setup')render()};
+const modeSel=document.getElementById('mode');
+try{const mv=localStorage.getItem('bpm-relay-mode');if(mv==='duo'||mv==='solo')modeSel.value=mv}catch(e){}
+function syncModeUI(){const duo=modeSel.value==='duo';document.getElementById('ncpuRow').style.opacity=duo?.4:1;document.getElementById('ncpu').disabled=duo}
+modeSel.onchange=syncModeUI;syncModeUI();
+document.getElementById('passBtn').onclick=()=>{if(passResolve){const r=passResolve;passResolve=null;r()}};
 document.getElementById('startBtn').onclick=startGame;
 document.getElementById('sound').onchange=()=>{initAudio();if(!S.top||S.phase==='setup')return;
   if(soundMode()==='loop'){if(DK.on)DK.stopAt=Infinity;else deckStart(S.top.g,S.top.bpm||DK.target,S.top.key)}

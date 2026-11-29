@@ -85,7 +85,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:center}
 </head>
 <body>
 <div class="wrap">
-<p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ スタジアム経営 v0.4</p>
+<p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ スタジアム経営 v0.5</p>
 <header>
   <h1>⚾ スタジアム経営</h1>
   <p>球場の売店とイベントで、<span id="subRounds">9</span>試合でいちばん稼いだオーナーの勝ち</p>
@@ -109,10 +109,16 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:center}
   <p class="muted">アナログ版で使うもの：施設カード18枚（9種類×2枚）、イベントカード10枚、サイコロ、コイン、値引きチップ、ファン数のトラック。</p>
   <div class="row modes" id="modes"><button type="button" class="sub" data-rounds="9">通常（9試合）</button><button type="button" class="sub" data-rounds="5">短縮モード（5試合）</button></div>
   <p class="muted">短縮モードは5試合で終わるので、サクッと遊びたいときに。</p>
+  <div class="row modes" id="playModes"><button type="button" class="sub" data-play="solo">ひとりで（CPU対戦）</button><button type="button" class="sub" data-play="duo">ふたりで対戦（1画面）</button></div>
+  <p class="muted">ふたりで対戦は、2人で交互に施設を建てて直接対決します。プレイヤー2の情報は画面の向かい側（上部）に逆向きで表示され、操作パネルも手番のプレイヤー側を向きます。</p>
   <div class="row"><button id="startBtn">CPU2人と試合開始</button></div>
 </div>
 
 <div id="game" class="hide">
+  <div class="panel hide" id="p2zone">
+    <h2>プレイヤー2</h2>
+    <div id="p2card" style="transform:rotate(180deg)"></div>
+  </div>
   <div class="panel">
     <h2>スコアボード</h2>
     <div class="scoreboard" id="board"></div>
@@ -122,7 +128,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:center}
     <div class="event" id="event"></div>
     <div class="match" id="match"></div>
   </div>
-  <div class="panel">
+  <div class="panel" id="ctrlPanel">
     <h2>施設マーケット <span class="tag" id="phaseTag"></span></h2>
     <div class="market" id="market"></div>
     <div class="row" style="margin-top:10px">
@@ -193,13 +199,17 @@ function d6(){return 1+Math.floor(Math.random()*6)}
 function cnt(p,k){return p.fac.filter(x=>x===k).length}
 function cap(p){return 6+3*cnt(p,"seats")}
 
+let PLAY="solo";
 function newGame(){
   const deck=[];Object.keys(FAC).forEach(k=>{deck.push(k,k)});
-  S={round:0,start:Math.floor(Math.random()*3),deck:shuffle(deck),market:[],events:shuffle(EVENTS.slice()).slice(0,ROUNDS),
-    players:[
-      {name:"あなた",icon:"🧑‍💼",cpu:false,coins:5,fans:3,fac:[],last:""},
-      {name:"CPU ライオン球場",icon:"🦁",cpu:true,coins:5,fans:3,fac:[],last:""},
-      {name:"CPU カモメ球場",icon:"🐦",cpu:true,coins:5,fans:3,fac:[],last:""}],
+  const pl=PLAY==="duo"
+    ? [{name:"プレイヤー1",icon:"🧑‍💼",cpu:false,coins:5,fans:3,fac:[],last:""},
+       {name:"プレイヤー2",icon:"👩‍💼",cpu:false,coins:5,fans:3,fac:[],last:""}]
+    : [{name:"あなた",icon:"🧑‍💼",cpu:false,coins:5,fans:3,fac:[],last:""},
+       {name:"CPU ライオン球場",icon:"🦁",cpu:true,coins:5,fans:3,fac:[],last:""},
+       {name:"CPU カモメ球場",icon:"🐦",cpu:true,coins:5,fans:3,fac:[],last:""}];
+  S={round:0,start:Math.floor(Math.random()*pl.length),deck:shuffle(deck),market:[],events:shuffle(EVENTS.slice()).slice(0,ROUNDS),
+    players:pl,duo:PLAY==="duo",
     order:[],turnIdx:0,phase:"buy",logHtml:""};
   refill();
   $("intro").classList.add("hide");$("end").classList.add("hide");$("game").classList.remove("hide");
@@ -293,12 +303,13 @@ function cpuAct(p){
   if(left>=3&&p.fans<cap(p)&&advertise(p))return;
   p.last="パス";log(`<div>${p.icon} ${p.name}：パス</div>`);
 }
+function curPlayer(){return S.players[S.order[S.turnIdx]]}
 function humanBuy(i){
-  const me=S.players[0];
+  const me=curPlayer();
   if(me.fac.length<SLOTS){if(buy(me,i))humanDone();return}
   S.pending=i;render();
 }
-function humanDemolish(j){const i=S.pending;S.pending=null;if(buy(S.players[0],i,j))humanDone();else render()}
+function humanDemolish(j){const i=S.pending;S.pending=null;if(buy(curPlayer(),i,j))humanDone();else render()}
 function humanDone(){S.pending=null;S.turnIdx++;advance()}
 
 function playGame(){
@@ -366,8 +377,10 @@ function nextRound(){
 function finish(){
   const r=S.players.slice().sort((a,b)=>total(b)-total(a)||b.fans-a.fans);
   const youWin=!r[0].cpu;
+  const tie=r.length>1&&total(r[0])===total(r[1])&&r[0].fans===r[1].fans;
+  const head=S.duo?(tie?"🤝 引き分け！":`🏆 ${r[0].name} の勝ち！`):(youWin?"🏆 あなたが球界一のオーナー！":"😢 "+r[0].name+" の勝ち");
   $("end").innerHTML=`<h2 style="justify-content:center">試合終了！</h2>
-  <div class="big">${youWin?"🏆 あなたが球界一のオーナー！":"😢 "+r[0].name+" の勝ち"}</div>
+  <div class="big">${head}</div>
   <table><tr><th>順位</th><th>オーナー</th><th>コイン</th><th>セット</th><th>合計</th><th>施設</th></tr>
   ${r.map((p,i)=>`<tr><td>${i+1}</td><td>${p.icon} ${p.name}</td><td>${p.coins}</td><td>+${comboPts(p.fac)}</td><td class="coin">${total(p)}</td><td>${p.fac.map(k=>FAC[k].e).join("")||"-"}<div class="combo">${COMBOS.filter(c=>comboHave(p.fac,c)===c.need.length).map(c=>"★"+c.n).join(" ")}</div></td></tr>`).join("")}</table>
   <div class="row" style="justify-content:center;margin-top:12px"><button onclick="newGame()">もう一度あそぶ</button><button class="sub" onclick="location.reload()">ルールを見る</button></div>`;
@@ -381,11 +394,20 @@ function render(){
   // inning
   $("inning").innerHTML=[...Array(ROUNDS).keys()].map(i=>`<i class="${i===S.round&&S.phase!=="end"?"now":i<S.round||S.phase==="end"?"done":""}">${i+1}</i>`).join("");
   const cur=S.phase==="buy"?S.order[S.turnIdx]:-1;
-  $("board").innerHTML=S.players.map((p,i)=>`<div class="team ${i===cur?"turn":""}">
+  const teamHTML=(p,i)=>`<div class="team ${i===cur?"turn":""}">
     <div class="nm">${p.icon} ${p.name}</div>
     <div class="st"><span class="coin">🪙 ${p.coins}</span>　👥 ファン ${p.fans}/${cap(p)}<br><span class="muted">${p.last||"&nbsp;"}</span></div>
     <div class="fac">${p.fac.map(k=>`<span title="${FAC[k].n}">${FAC[k].e}</span>`).join("")||'<span class="muted">施設なし</span>'}<span class="muted" style="font-size:11px;align-self:center">　${p.fac.length}/${SLOTS}区画</span></div>
-    <div class="combo">${comboLine(p)}</div></div>`).join("");
+    <div class="combo">${comboLine(p)}</div></div>`;
+  if(S.duo){
+    $("p2zone").classList.remove("hide");
+    $("p2card").innerHTML=teamHTML(S.players[1],1);
+    $("board").innerHTML=teamHTML(S.players[0],0);
+  }else{
+    $("p2zone").classList.add("hide");
+    $("board").innerHTML=S.players.map((p,i)=>teamHTML(p,i)).join("");
+  }
+  $("ctrlPanel").style.transform=S.duo&&cur===1?"rotate(180deg)":"";
   if(S.phase!=="end"){
     const e=ev();
     $("evTitle").textContent=`${S.round+1}回のイベント`;
@@ -394,7 +416,7 @@ function render(){
     else{const {pairs,solo}=pairings(),P=S.players;
       $("match").innerHTML="<b>今回の対戦</b>　"+pairs.map(([a,b])=>`${P[a].icon}${P[a].name} vs ${P[b].icon}${P[b].name}`).join("　")+(solo>=0?`<br>${P[solo].icon}${P[solo].name} vs ✈️ビジター球団（4以上で勝ち）`:"");}
   }
-  const me=S.players[0],myTurn=S.phase==="buy"&&cur===0;
+  const me=S.phase==="buy"&&cur>=0?S.players[cur]:S.players[0],myTurn=S.phase==="buy"&&cur>=0&&!S.players[cur].cpu;
   $("market").innerHTML=S.market.map((m,i)=>{const k=m.k,f=FAC[k],pr=price(m);
     const ok=myTurn&&me.coins>=pr&&!(k==="ouen"&&cnt(me,"ouen")>=2);
     return `<div class="card ${m.disc?"sale":""}"><div class="top"><span class="em">${f.e}</span><span class="cost">${m.disc?`<s>${f.c}</s>`:""}🪙${pr}</span></div>${m.disc?`<div class="chips">🏷️ 値引きチップ×${m.disc}</div>`:""}
@@ -428,9 +450,13 @@ function paintModes(){document.querySelectorAll("#modes button").forEach(b=>b.cl
 document.querySelectorAll("#modes button").forEach(b=>{b.onclick=()=>{ROUNDS=+b.dataset.rounds;try{localStorage.setItem("stadium-rounds",""+ROUNDS);}catch(e){}paintModes();};});
 try{const sv=localStorage.getItem("stadium-rounds");if(sv==="5")ROUNDS=5;}catch(e){}
 paintModes();
+function paintPlay(){document.querySelectorAll("#playModes button").forEach(b=>b.classList.toggle("sel",b.dataset.play===PLAY));$("startBtn").textContent=PLAY==="duo"?"2人で試合開始":"CPU2人と試合開始";}
+document.querySelectorAll("#playModes button").forEach(b=>{b.onclick=()=>{PLAY=b.dataset.play;try{localStorage.setItem("stadium-play",PLAY);}catch(e){}paintPlay();};});
+try{const pv=localStorage.getItem("stadium-play");if(pv==="duo")PLAY="duo";}catch(e){}
+paintPlay();
 $("startBtn").onclick=newGame;
-$("adBtn").onclick=()=>{if(advertise(S.players[0]))humanDone()};
-$("passBtn").onclick=()=>{S.players[0].last="パス";log(`<div>🧑‍💼 あなた：パス</div>`);humanDone()};
+$("adBtn").onclick=()=>{if(advertise(curPlayer()))humanDone()};
+$("passBtn").onclick=()=>{const p=curPlayer();p.last="パス";log(`<div>${p.icon} ${p.name}：パス</div>`);humanDone()};
 $("playBtn").onclick=playGame;
 $("nextBtn").onclick=nextRound;
 </script>

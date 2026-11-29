@@ -105,7 +105,7 @@
 <body>
 <div class="wrap">
   <h1>おかわり！給食じゃんけんバトル</h1>
-  <span class="tag">v0.3</span>
+  <span class="tag">v0.4</span>
 
   <section id="title">
     <div class="panel rules">
@@ -127,6 +127,14 @@
       </ul>
     </div>
     <div class="panel">
+      <div style="text-align:center;margin-bottom:8px">遊び方</div>
+      <div class="row seg" id="modeSeg">
+        <button data-m="solo" class="on">ひとりで（CPU対戦）</button>
+        <button data-m="duo">ふたりで対戦（回して遊ぶ）</button>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--sub);margin-top:6px" id="modeNote">CPUと対戦します</div>
+    </div>
+    <div class="panel" id="cpuPanel">
       <div style="text-align:center;margin-bottom:8px">いっしょに遊ぶCPUの数</div>
       <div class="row seg" id="cpuSeg">
         <button data-n="1">1人</button>
@@ -156,7 +164,7 @@
 
     <div class="panel">
       <div id="handBox">
-        <div style="font-size:13px;color:var(--sub);margin-bottom:6px">あなたのはらぺこカード（タップしてえらぶ）</div>
+        <div style="font-size:13px;color:var(--sub);margin-bottom:6px" id="handLabel">あなたのはらぺこカード（タップしてえらぶ）</div>
         <div class="hand" id="hand"></div>
         <div style="height:10px"></div>
         <button class="btn" id="playBtn" disabled>せーの！</button>
@@ -173,6 +181,14 @@
     </div>
 
     <div class="panel"><div class="log" id="log"></div></div>
+  </section>
+
+  <section id="pass" class="hidden">
+    <div class="panel" style="text-align:center;padding:32px 14px">
+      <div style="font-size:20px;font-weight:bold" id="passTitle"></div>
+      <div style="font-size:13px;color:var(--sub);margin:10px 0 18px" id="passNote"></div>
+      <button class="btn" id="passBtn">タップして進む</button>
+    </div>
   </section>
 
   <section id="result" class="hidden">
@@ -212,6 +228,7 @@ const CPU_NAMES = ["ゆうき","はると","さくら","りん"];
 const JK = ["✊","✌️","✋"]; // グーはチョキに、チョキはパーに、パーはグーに勝つ
 
 let cpuCount = 2;
+let playMode = localStorage.getItem("okawari-mode")==="duo" ? "duo" : "solo";
 let G = null;
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
@@ -222,11 +239,22 @@ document.querySelectorAll("#cpuSeg button").forEach(b=>{
     b.classList.add("on"); cpuCount=+b.dataset.n;
   };
 });
+function applyMode(){
+  document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.toggle("on",x.dataset.m===playMode));
+  $("cpuPanel").classList.toggle("hidden",playMode==="duo");
+  $("modeNote").textContent = playMode==="duo"
+    ? "スマホを回して、順番に秘密ではらぺこカードとじゃんけんの手をえらびます（CPUなし）"
+    : "CPUと対戦します";
+}
+document.querySelectorAll("#modeSeg button").forEach(b=>{
+  b.onclick=()=>{ playMode=b.dataset.m; localStorage.setItem("okawari-mode",playMode); applyMode(); };
+});
+applyMode();
 $("startBtn").onclick = start;
 $("againBtn").onclick = start;
 $("titleBtn").onclick = ()=>show("title");
 
-function show(id){["title","game","result"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0);}
+function show(id){["title","game","result","pass"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0);}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function kind(id){return KINDS.find(k=>k.id===id);}
 function realKinds(p){return KINDS.filter(k=>p.got.some(f=>f.k===k.id)).length;}
@@ -249,10 +277,15 @@ function upcoming(){return G.deck.slice(-Math.min(3,ROUNDS-G.round)).reverse();}
 function total(p){return p.got.reduce((t,f)=>t+f.v,0)+bonus(p);}
 
 function start(){
-  const players=[{name:"あなた",cpu:false}];
-  for(let i=0;i<cpuCount;i++) players.push({name:CPU_NAMES[i],cpu:true});
+  let players;
+  if(playMode==="duo"){
+    players=[{name:"プレイヤー1",cpu:false},{name:"プレイヤー2",cpu:false}];
+  } else {
+    players=[{name:"あなた",cpu:false}];
+    for(let i=0;i<cpuCount;i++) players.push({name:CPU_NAMES[i],cpu:true});
+  }
   players.forEach(p=>{p.hand=[...HAND];p.got=[];});
-  G={players,deck:shuffle(FOOD_DECK),round:0,cur:null,selected:null,phase:"choose",plays:null,jk:null,log:[]};
+  G={players,deck:shuffle(FOOD_DECK),round:0,cur:null,selected:null,phase:"choose",plays:null,jk:null,log:[],mode:playMode,turn:0,picks:null};
   show("game");
   nextRound();
 }
@@ -260,13 +293,32 @@ function start(){
 function nextRound(){
   G.round++;
   G.cur=G.deck.pop();
-  G.selected=null; G.phase="choose"; G.plays=null; G.jk=null;
+  G.selected=null; G.phase="choose"; G.plays=null; G.jk=null; G.turn=0; G.picks=null;
   render();
+  if(G.mode==="duo") duoTurn(0,"はらぺこカードを秘密でえらんでね");
+}
+
+// ---- ふたり対戦：交代画面（パス＆プレイ） ----
+let passWaiter=null;
+function passTo(idx,note){
+  return new Promise(res=>{
+    $("passTitle").textContent=`📱 ${G.players[idx].name} に渡してください`;
+    $("passNote").textContent=note||"";
+    $("passBtn").textContent=`${G.players[idx].name}です（タップして進む）`;
+    show("pass");
+    passWaiter=res;
+  });
+}
+$("passBtn").onclick=()=>{ if(passWaiter){const w=passWaiter;passWaiter=null; show("game"); w();} };
+async function duoTurn(idx,note){
+  G.phase="pass"; G.turn=idx; G.selected=null; render();
+  await passTo(idx,note);
+  G.turn=idx; G.selected=null; G.phase="choose"; render();
 }
 
 function render(){
   $("scores").innerHTML=G.players.map((p,i)=>`
-    <div class="sc ${i===0?"me":""}">
+    <div class="sc ${i===(G.mode==="duo"?G.turn:0)?"me":""}">
       <div>${p.name}</div>
       <div class="pt">${total(p)}<span style="font-size:12px">点</span></div>
       <div class="tray">${trayHtml(p)}</div>
@@ -292,15 +344,18 @@ function render(){
       if(pl.status==="tie") badge=`<span class="badge">じゃんけん！</span>`;
       card=`<div class="ncard ${cls}">${pl.n}</div>`;
       if(G.jk && G.jk[i]!=null) jk=JK[G.jk[i]];
-    } else if(i===0 && G.selected!=null){
+    } else if(i===G.turn && G.selected!=null){
       card=`<div class="ncard" style="opacity:.6">${G.selected}</div>`;
-    } else if(i===0){
+    } else if(i===G.turn){
       card=`<div class="ncard" style="border-style:dashed;color:var(--sub);font-size:14px">？</div>`;
     }
     return `<div class="slot">${p.name}${card}<div class="jk">${jk}</div>${badge}</div>`;
   }).join("");
 
-  const me=G.players[0];
+  const me=G.players[G.turn];
+  $("handLabel").textContent = G.mode==="duo"
+    ? `${me.name} のはらぺこカード（タップしてえらぶ）`
+    : "あなたのはらぺこカード（タップしてえらぶ）";
   $("hand").innerHTML=HAND.map(n=>`<div class="hcard ${me.hand.includes(n)?"":"gone"} ${G.selected===n?"sel":""}" data-n="${n}">${n}</div>`).join("");
   document.querySelectorAll(".hcard").forEach(h=>{
     h.onclick=()=>{ if(G.phase!=="choose")return; G.selected=+h.dataset.n; render(); };
@@ -309,12 +364,26 @@ function render(){
   $("jankenBox").classList.toggle("hidden",G.phase!=="janken");
   $("playBtn").disabled = G.selected==null;
   $("nextBtn").classList.toggle("hidden",G.phase!=="reveal");
-  if(G.phase==="choose") $("msg").textContent="はらぺこカードをえらんで「せーの！」";
+  if(G.phase==="choose") $("msg").textContent = G.mode==="duo"
+    ? `${G.players[G.turn].name}：はらぺこカードをえらんで「せーの！」`
+    : "はらぺこカードをえらんで「せーの！」";
   $("log").innerHTML=G.log.slice().reverse().map(l=>`<div>${l}</div>`).join("");
 }
 
-$("playBtn").onclick=()=>{
+$("playBtn").onclick=async ()=>{
   if(G.selected==null)return;
+  if(G.mode==="duo"){
+    if(!G.picks) G.picks=new Array(G.players.length).fill(null);
+    G.picks[G.turn]=G.selected;
+    const sel=G.selected; G.selected=null;
+    if(G.turn<G.players.length-1){
+      await duoTurn(G.turn+1,"はらぺこカードを秘密でえらんでね");
+    } else {
+      G.picks[G.turn]=sel;
+      resolve(G.picks.slice());
+    }
+    return;
+  }
   const choices=G.players.map((p,i)=> i===0?G.selected:cpuChoose(p,i));
   resolve(choices);
 };
@@ -335,18 +404,22 @@ async function janken(ids,mode){
   while(rest.length>1){
     times++;
     G.jk={};
-    const meIn=rest.includes(0);
-    if(meIn){
-      G.phase="janken"; render();
-      $("jankenTitle").textContent = times===1 ? "じゃんけん…" : "あいこで…";
-      $("msg").textContent = mode==="win" ? "勝ったらおかわりできる！" : "負けたら引き取り…！";
-    } else {
+    const humans=rest.filter(i=>!G.players[i].cpu);
+    if(humans.length===0){
       G.phase="wait"; render();
       $("msg").textContent = (times===1?"じゃんけん…":"あいこで…");
       await sleep(700);
     }
     const hands={};
-    for(const i of rest) hands[i] = i===0 ? await waitHand() : Math.floor(Math.random()*3);
+    for(const i of rest){
+      if(G.players[i].cpu){ hands[i]=Math.floor(Math.random()*3); continue; }
+      if(G.mode==="duo") await passTo(i,"じゃんけんの手を秘密でえらんでね");
+      G.phase="janken"; render();
+      $("jankenTitle").textContent = (times===1 ? "じゃんけん…" : "あいこで…") + (G.mode==="duo" ? `（${G.players[i].name}）` : "");
+      $("msg").textContent = mode==="win" ? "勝ったらおかわりできる！" : "負けたら引き取り…！";
+      hands[i]=await waitHand();
+      G.phase="wait"; render();
+    }
     G.jk=hands; G.phase="wait"; render();
     const kinds=[...new Set(Object.values(hands))];
     if(kinds.length!==2){ $("msg").textContent="あいこ！"; await sleep(900); continue; }
@@ -432,9 +505,11 @@ function finish(){
   const ranked=G.players.map((p,i)=>({...p,i,score:total(p)})).sort((a,b)=>b.score-a.score);
   const top=ranked[0].score;
   const winners=ranked.filter(p=>p.score===top);
-  $("resultTitle").textContent = winners.some(w=>w.i===0)
-    ? (winners.length>1?"🤝 引き分け！":"🎉 あなたの勝ち！ごちそうさま！")
-    : `${winners.map(w=>w.name).join("・")} の勝ち！`;
+  $("resultTitle").textContent = G.mode==="duo"
+    ? (winners.length>1 ? "🤝 引き分け！ごちそうさま！" : `🎉 ${winners[0].name} の勝ち！ごちそうさま！`)
+    : winners.some(w=>w.i===0)
+      ? (winners.length>1?"🤝 引き分け！":"🎉 あなたの勝ち！ごちそうさま！")
+      : `${winners.map(w=>w.name).join("・")} の勝ち！`;
   let place=0,prev=null;
   $("ranking").innerHTML=ranked.map((p,k)=>{
     if(p.score!==prev){place=k+1;prev=p.score;}

@@ -101,34 +101,48 @@
     </ul>
     <p class="sub">コツ：材料は早い者勝ち。ほかの人がほしい材料を先に取るのも作戦。完成しそうにないレシピは早めに交換しよう。</p>
     <p class="sub">お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</p>
+    <p class="sub" style="text-align:center;margin-bottom:0">あそぶ人数をえらんでね（前回の設定を覚えています）</p>
+    <div class="btns" style="margin-top:6px">
+      <button class="modebtn" data-play="solo">ひとりで（CPU対戦）</button>
+      <button class="modebtn" data-play="duo">ふたりで対戦（回して遊ぶ）</button>
+    </div>
     <p class="sub" style="text-align:center;margin-bottom:0">モードをえらんでね（前回の設定を覚えています）</p>
     <div class="btns" style="margin-top:6px">
       <button class="modebtn" data-mode="normal">ふつう（12ラウンド）</button>
       <button class="modebtn" data-mode="short">ショート（8ラウンド）</button>
     </div>
-    <div class="btns">
+    <div class="btns" id="cpuBtns">
       <button data-cpu="1">CPU 1人とあそぶ</button>
       <button data-cpu="2">CPU 2人とあそぶ</button>
       <button data-cpu="3">CPU 3人とあそぶ</button>
     </div>
+    <div class="btns hidden" id="duoBtns">
+      <button id="duoStartBtn">ふたりで対戦をはじめる</button>
+    </div>
+    <p class="sub hidden" id="duoNote" style="text-align:center">ふたりで対戦：スマホを回して交互に遊びます。交代のときは画面が切り替わり、相手のレシピや材料は見えません。</p>
   </div>
 
   <!-- ゲーム -->
   <div id="gameView" class="hidden">
     <div class="players" id="playersBox"></div>
-    <div class="panel">
+    <div class="panel hidden" id="passPanel" style="text-align:center">
+      <p class="msg" id="passMsg"></p>
+      <p class="sub">相手に見えないよう、スマホを渡してからボタンを押してね</p>
+      <div class="btns"><button id="passBtn"></button></div>
+    </div>
+    <div class="panel" id="marketPanel">
       <p class="msg" id="msg"></p>
       <div class="market" id="market"></div>
       <p class="sub" id="hint" style="text-align:center;margin:8px 0 0"></p>
       <div class="btns" id="actBtns"></div>
     </div>
-    <div class="panel">
-      <h2>あなたのレシピ</h2>
+    <div class="panel" id="myPanel">
+      <h2 id="recipesTitle">あなたのレシピ</h2>
       <div class="recipes" id="recipes"></div>
-      <h2 style="margin-top:12px">あなたの材料</h2>
+      <h2 style="margin-top:12px" id="handTitle">あなたの材料</h2>
       <div class="hand" id="hand"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="logPanel">
       <h2>きろく</h2>
       <div class="log" id="log"></div>
     </div>
@@ -146,7 +160,7 @@
   </div>
 
   <div class="foot">レシピカード12まいと、材料カード68まい（17しゅるい×4まい）で、そのままあそべます。お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ カクテル・シェイカー v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ カクテル・シェイカー v0.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -155,11 +169,24 @@ const MODE_KEY='cocktail-shaker-mode';
 const MODE_ROUNDS={normal:12,short:8};
 let mode='normal';
 try{const m=localStorage.getItem(MODE_KEY);if(m==='short'||m==='normal')mode=m;}catch(e){}
-function paintMode(){document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));}
-document.querySelectorAll('.modebtn').forEach(b=>{
+function paintMode(){document.querySelectorAll('.modebtn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));}
+document.querySelectorAll('.modebtn[data-mode]').forEach(b=>{
   b.onclick=()=>{mode=b.dataset.mode;try{localStorage.setItem(MODE_KEY,mode);}catch(e){}paintMode();};
 });
 paintMode();
+const PLAY_KEY='cocktail-shaker-play';
+let playMode='solo';
+try{const m=localStorage.getItem(PLAY_KEY);if(m==='duo'||m==='solo')playMode=m;}catch(e){}
+function paintPlay(){
+  document.querySelectorAll('.modebtn[data-play]').forEach(b=>b.classList.toggle('on',b.dataset.play===playMode));
+  $('cpuBtns').classList.toggle('hidden',playMode!=='solo');
+  $('duoBtns').classList.toggle('hidden',playMode!=='duo');
+  $('duoNote').classList.toggle('hidden',playMode!=='duo');
+}
+document.querySelectorAll('.modebtn[data-play]').forEach(b=>{
+  b.onclick=()=>{playMode=b.dataset.play;try{localStorage.setItem(PLAY_KEY,playMode);}catch(e){}paintPlay();};
+});
+paintPlay();
 const ING={
   gin:{n:'ジン',e:'🍸',c:'ベース'},vodka:{n:'ウォッカ',e:'🧊',c:'ベース'},rum:{n:'ラム',e:'🥥',c:'ベース'},
   tequila:{n:'テキーラ',e:'🌵',c:'ベース'},whiskey:{n:'ウイスキー',e:'🥃',c:'ベース'},shochu:{n:'焼酎',e:'🍶',c:'ベース'},
@@ -206,9 +233,10 @@ function log(t){
   d.textContent=t;
   $('log').prepend(d);
 }
-function start(cpuCount){
-  S={deck:newDeck(),recipeDeck:shuffle(RECIPES.slice()),market:[],round:1,rounds:MODE_ROUNDS[mode],phase:'you',cpuCount,
-     players:[{name:'🙂 あなた',cpu:false,hand:[],recipes:[],done:[],score:0}]};
+function start(cpuCount,duo){
+  S={deck:newDeck(),recipeDeck:shuffle(RECIPES.slice()),market:[],round:1,rounds:MODE_ROUNDS[mode],phase:'you',cpuCount:duo?0:cpuCount,duo:!!duo,turn:0,
+     players:[{name:duo?'🙂 プレイヤー1':'🙂 あなた',cpu:false,hand:[],recipes:[],done:[],score:0}]};
+  if(duo)S.players.push({name:'😀 プレイヤー2',cpu:false,hand:[],recipes:[],done:[],score:0});
   for(let i=0;i<cpuCount;i++)S.players.push({name:CPU_NAMES[i],cpu:true,hand:[],recipes:[],done:[],score:0});
   S.players.forEach(p=>{for(let i=0;i<2;i++){const r=drawRecipe();if(r)p.recipes.push(r);}});
   for(let i=0;i<MARKET_N;i++)S.market.push(S.deck.pop());
@@ -217,13 +245,29 @@ function start(cpuCount){
   log(`ゲームスタート！${S.rounds}ラウンドで一番たくさんカクテルを作った人の勝ち`);
   render();
 }
+function cur(){return S.duo?S.players[S.turn]:S.players[0];}
+function youLabel(){return S.duo?cur().name:'あなた';}
 function render(){
   $('roundTag').textContent=S.round>S.rounds?'けっか':`${S.round} / ${S.rounds} ラウンド`;
+  // 交代画面（ふたり対戦）：盤面と手元を全部かくす
+  const pass=S.phase==='pass';
+  $('passPanel').classList.toggle('hidden',!pass);
+  $('playersBox').classList.toggle('hidden',pass);
+  $('marketPanel').classList.toggle('hidden',pass);
+  $('myPanel').classList.toggle('hidden',pass);
+  $('logPanel').classList.toggle('hidden',pass);
+  if(pass){
+    $('recipes').innerHTML='';$('hand').innerHTML='';$('market').innerHTML='';$('actBtns').innerHTML='';
+    const nx=cur();
+    $('passMsg').textContent=`📱 ${nx.name} の番です。スマホを渡してね`;
+    $('passBtn').textContent=`${nx.name} です（タップして進む）`;
+    return;
+  }
   // players
   const pb=$('playersBox');pb.innerHTML='';
-  S.players.forEach(p=>{
+  S.players.forEach((p,i)=>{
     const div=document.createElement('div');
-    div.className='box'+(p.cpu?'':' me');
+    div.className='box'+((S.duo?i===S.turn:!p.cpu)?' me':'');
     div.innerHTML=`<div class="nm"><span>${p.name}</span><span class="sc">${p.score}点</span></div>
       <div class="det">完成 ${p.done.length}はい${p.done.length?'：'+p.done.map(r=>r.n).join('、'):''}<br>レシピ ${p.recipes.length}まい・材料 ${p.hand.length}まい</div>`;
     pb.appendChild(div);
@@ -240,7 +284,9 @@ function render(){
   });
   // your recipes
   const rc=$('recipes');rc.innerHTML='';
-  const you=S.players[0];
+  const you=cur();
+  $('recipesTitle').textContent=S.duo?`${you.name} のレシピ`:'あなたのレシピ';
+  $('handTitle').textContent=S.duo?`${you.name} の材料`:'あなたの材料';
   you.recipes.forEach(r=>{
     const div=document.createElement('div');
     div.className='recipe';
@@ -255,7 +301,7 @@ function render(){
     if(S.phase==='serve'&&canServe(you,r)){
       const b=document.createElement('button');
       b.textContent='提供する';
-      b.onclick=()=>{serve(you,r);log(`あなたは「${r.n}」を提供！ +${r.pts}点`);render();};
+      b.onclick=()=>{serve(you,r);log(`${youLabel()}は「${r.n}」を提供！ +${r.pts}点`);render();};
       act.appendChild(b);
     }
     if(S.phase==='you'){
@@ -286,7 +332,7 @@ function render(){
     $('msg').textContent='レシピがそろったよ！提供する？';
     $('hint').textContent='「提供する」でカクテル完成。終わるときは「つぎへ」';
     const b=document.createElement('button');
-    b.textContent='つぎへ（CPUの番）';
+    b.textContent=S.duo?'つぎへ（交代）':'つぎへ（CPUの番）';
     b.onclick=endYourTurn;
     btns.appendChild(b);
   }else if(S.phase==='cpu'){
@@ -297,31 +343,44 @@ function render(){
 function pickMarket(i){
   if(S.phase!=='you')return;
   const k=S.market[i];
-  const you=S.players[0];
+  const you=cur();
   you.hand.push(k);
   S.market.splice(i,1);
   if(S.deck.length)S.market.push(S.deck.pop());
-  log(`あなたは ${ING[k].e}${ING[k].n} を取った`);
-  S.phase=you.recipes.some(r=>canServe(you,r))?'serve':'cpu';
-  render();
-  if(S.phase==='cpu')setTimeout(runCpus,700);
+  log(`${youLabel()}は ${ING[k].e}${ING[k].n} を取った`);
+  if(you.recipes.some(r=>canServe(you,r))){S.phase='serve';render();}
+  else finishTurn();
 }
 function swapRecipe(r){
   if(S.phase!=='you')return;
-  const you=S.players[0];
+  const you=cur();
   you.recipes=you.recipes.filter(x=>x!==r);
   const nr=drawRecipe();
   if(nr)you.recipes.push(nr);
-  log(`あなたは「${r.n}」を交換した${nr?` → 新しいレシピ「${nr.n}」`:''}`);
-  S.phase='cpu';
-  render();
-  setTimeout(runCpus,700);
+  log(`${youLabel()}は「${r.n}」を交換した${nr?` → 新しいレシピ「${nr.n}」`:''}`);
+  finishTurn();
 }
 function endYourTurn(){
-  S.phase='cpu';
-  render();
-  setTimeout(runCpus,700);
+  finishTurn();
 }
+function finishTurn(){
+  if(!S.duo){
+    S.phase='cpu';
+    render();
+    setTimeout(runCpus,700);
+    return;
+  }
+  // ふたり対戦：次のプレイヤーへ。1周したら次のラウンド
+  S.turn++;
+  if(S.turn>=S.players.length){
+    S.turn=0;
+    if(S.round>=S.rounds){finish();return;}
+    S.round++;
+  }
+  S.phase='pass';
+  render();
+}
+$('passBtn').onclick=()=>{if(S&&S.phase==='pass'){S.phase='you';render();}};
 function cpuPick(p){
   // score each market card
   let best=-1,bestScore=-1;
@@ -387,12 +446,13 @@ function finish(){
   $('resTable').innerHTML=html;
   const top=rows[0];
   const tied=rows.filter(p=>p.score===top.score&&p.done.length===top.done.length).length>1;
-  $('winner').textContent=tied?'🤝 ひきわけ！':(top.cpu?`${top.name}のかち！`:'🎉 あなたのかち！ 今夜のベストバーテンダー！');
+  $('winner').textContent=tied?'🤝 ひきわけ！':(S.duo?`🎉 ${top.name} のかち！ 今夜のベストバーテンダー！`:(top.cpu?`${top.name}のかち！`:'🎉 あなたのかち！ 今夜のベストバーテンダー！'));
 }
 document.querySelectorAll('#rulesView button[data-cpu]').forEach(b=>{
   b.onclick=()=>start(parseInt(b.dataset.cpu,10));
 });
-$('againBtn').onclick=()=>start(S.cpuCount);
+$('duoStartBtn').onclick=()=>start(0,true);
+$('againBtn').onclick=()=>{if(S&&S.duo)start(0,true);else start(S.cpuCount);};
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';};
 </script>
 </body>

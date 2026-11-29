@@ -162,6 +162,11 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
     <p style="font-size:13px;line-height:1.8">💀×1 ／ −2×5 ／ −1×4 ／ 0×3 ／ +1×4 ／ +2×3 ／ +3×2 ／ +4×1</p>
   </div>
   <div class="panel">
+    <h3>あそぶ人数</h3>
+    <div class="cnt" id="modeSel"></div>
+    <p style="font-size:13px;color:var(--sub)">ふたりで対戦は、スマホを回して順番にこっそり入力する形式です（CPUは入りません）。申し込みは全員分がそろってから一斉公開されます。</p>
+  </div>
+  <div class="panel" id="cpuPanel">
     <h3>対戦するCPUの人数（参加するCPUは毎回ランダム）</h3>
     <div class="cnt" id="cnt"></div>
     <div class="cpu-intro" id="cpuIntro"></div>
@@ -239,13 +244,22 @@ const CPUS=[
 ];
 const START=100, ROUNDS=5, MAXBUY=3;
 let numCpu=3, S=null;
+let gameMode='solo';
+try{if(localStorage.getItem('ipo-rush-mode')==='duo')gameMode='duo'}catch(e){}
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
 function show(id){['start','game','end'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id))}
 function cardTxt(v){return v==='X'?'💀':(v>0?'+'+v:(v<0?'−'+(-v):'0'))}
 function cardCls(v){return v==='X'?'skull':(v>0?'pos':(v<0?'neg':''))}
 
+function setMode(m){
+  gameMode=m;
+  try{localStorage.setItem('ipo-rush-mode',m)}catch(e){}
+  renderSetup();
+}
 function renderSetup(){
+  document.getElementById('modeSel').innerHTML=[['solo','ひとりで（CPU対戦）'],['duo','ふたりで対戦（回して遊ぶ）']].map(([m,label])=>`<button class="${m===gameMode?'on':''}" onclick="setMode('${m}')">${label}</button>`).join('');
+  document.getElementById('cpuPanel').classList.toggle('hidden',gameMode==='duo');
   document.getElementById('cnt').innerHTML=[1,2,3].map(n=>`<button class="${n===numCpu?'on':''}" onclick="numCpu=${n};renderSetup()">${n}人</button>`).join('');
   document.getElementById('cpuIntro').innerHTML=CPUS.map(c=>`<div><span class="av">${c.icon}</span><span><b>${c.name}</b><small>${c.desc}</small></span></div>`).join('');
 }
@@ -254,9 +268,17 @@ function newGame(){
   const deck=shuffle(PERF_DECK);
   const companies=shuffle(COMPANIES).slice(0,ROUNDS).map((c,i)=>Object.assign({},c,{cards:deck.slice(i*3,i*3+3)}));
   const events=shuffle(EVENTS).slice(0,ROUNDS);
-  const players=[{name:'あなた',icon:'🙂',me:true,coins:START,sh:{}}];
-  shuffle(CPUS).slice(0,numCpu).forEach(c=>players.push({name:c.name,icon:c.icon,ai:c.ai,coins:START,sh:{}}));
-  S={round:0,companies,events,listed:[],players,phase:'order',myOrder:0,log:[`所持金${START}コインでスタート。5社の上場がはじまる！`]};
+  let players;
+  if(gameMode==='duo'){
+    players=[
+      {name:'プレイヤー1',icon:'🙂',me:true,human:true,coins:START,sh:{}},
+      {name:'プレイヤー2',icon:'😎',human:true,coins:START,sh:{}},
+    ];
+  }else{
+    players=[{name:'あなた',icon:'🙂',me:true,coins:START,sh:{}}];
+    shuffle(CPUS).slice(0,numCpu).forEach(c=>players.push({name:c.name,icon:c.icon,ai:c.ai,coins:START,sh:{}}));
+  }
+  S={round:0,companies,events,listed:[],players,phase:'order',mode:gameMode,turn:0,passTo:0,passAction:'order',inputOrders:{},log:[`所持金${START}コインでスタート。5社の上場がはじまる！`]};
   show('game');
   startRound();
 }
@@ -264,8 +286,10 @@ function newGame(){
 function seats(){return S.players.length+2} // 枠＝人数＋2株
 function startRound(){
   S.round++;
-  S.phase='order';
-  S.myOrder=0;
+  S.inputOrders={};
+  S.turn=0;
+  if(S.mode==='duo'){S.phase='pass';S.passTo=0;S.passAction='order'}
+  else S.phase='order';
   const co=S.companies[S.round-1];
   // だれがどのカードを見るか（3枚をなるべく別々に）
   const n=S.players.length;
@@ -336,30 +360,49 @@ function cpuTrade(p,pi){
   });
 }
 
+function actorIdx(){return S.mode==='duo'?S.turn:0}
 function setOrder(n){
   if(S.phase!=='order')return;
   const co=S.companies[S.round-1];
-  if(n*co.ipo>S.players[0].coins)return;
-  S.myOrder=n;render();
+  const ai=actorIdx();
+  if(n*co.ipo>S.players[ai].coins)return;
+  S.inputOrders[ai]=n;render();
 }
 function sellMine(id,all){
   if(S.phase!=='trade')return;
-  const me=S.players[0];
+  const me=S.players[actorIdx()];
   const l=S.listed.find(x=>x.co.id===id);
   const n=me.sh[id]||0;
   if(!l||l.open==null||n<=0)return;
   const k=all?n:1;
   me.sh[id]=n-k;me.coins+=k*curPrice(l);
-  addLog(`あなたが${l.co.emo}${l.co.name}を${k}株売った（1株${curPrice(l)}コイン）`);
+  const who=S.mode==='duo'?`${me.icon}${me.name}`:'あなた';
+  addLog(`${who}が${l.co.emo}${l.co.name}を${k}株売った（1株${curPrice(l)}コイン）`);
+  render();
+}
+function passGo(){
+  if(S.phase!=='pass')return;
+  S.turn=S.passTo;
+  S.phase=S.passAction;
   render();
 }
 
 // 申し込み → 割り当て → 初値
 function confirmOrder(){
   if(S.phase!=='order')return;
+  if(S.mode==='duo'){
+    if(S.turn===0){ // プレイヤー1の入力おわり → 交代画面をはさんでプレイヤー2へ
+      S.phase='pass';S.passTo=1;S.passAction='order';render();return;
+    }
+    resolveOrders(); // 全員分がそろったので一斉公開
+    S.phase='pass';S.passTo=0;S.passAction='trade';S.turn=0;render();return;
+  }
+  resolveOrders();
+}
+function resolveOrders(){
   const l=S.listed[S.listed.length-1], co=l.co;
   const n=S.players.length;
-  const orders=S.players.map((p,i)=>i===0?S.myOrder:cpuOrderQty(p,i,l));
+  const orders=S.players.map((p,i)=>p.ai?cpuOrderQty(p,i,l):(S.inputOrders[i]||0));
   const total=orders.reduce((a,b)=>a+b,0);
   const K=seats();
   const alloc=orders.map(()=>0);
@@ -386,7 +429,16 @@ function confirmOrder(){
 
 function endTrade(){
   if(S.phase!=='trade')return;
+  if(S.mode==='duo'){
+    if(S.turn===0){ // プレイヤー1の売買おわり → 交代画面をはさんでプレイヤー2へ
+      S.phase='pass';S.passTo=1;S.passAction='trade';render();return;
+    }
+    applyEvent();return;
+  }
   for(let i=1;i<S.players.length;i++)cpuTrade(S.players[i],i);
+  applyEvent();
+}
+function applyEvent(){
   const ev=S.events[S.round-1];
   let hit=0;
   S.listed.forEach(l=>{const dd=evDelta(ev,l);if(dd){l.adj+=dd;hit++}});
@@ -407,38 +459,77 @@ function settle(){
     S.players.forEach(p=>{const n=p.sh[l.co.id]||0;if(n)p.coins+=n*fp});
   });
   const rank=S.players.map(p=>({p,tot:p.coins})).sort((a,b)=>b.tot-a.tot);
-  const myRank=rank.findIndex(r=>r.p.me)+1;
-  const msg=myRank===1?'🏆 優勝！いちばんのお金持ち！':(myRank===2?'🥈 2位！あと少し！':`🏁 ${myRank}位でフィニッシュ`);
+  let msg;
+  if(S.mode==='duo'){
+    msg=(rank.length>1&&rank[0].tot===rank[1].tot)?'🤝 引き分け！同点の名勝負':`🏆 ${rank[0].p.icon} ${rank[0].p.name}の勝ち！`;
+  }else{
+    const myRank=rank.findIndex(r=>r.p.me)+1;
+    msg=myRank===1?'🏆 優勝！いちばんのお金持ち！':(myRank===2?'🥈 2位！あと少し！':`🏁 ${myRank}位でフィニッシュ`);
+  }
   document.getElementById('endMsg').textContent=msg;
   document.getElementById('rank').innerHTML=rank.map((r,i)=>`<div class="rk ${r.p.me?'me':''}"><div class="no">${i+1}</div><div class="nm">${r.p.icon} ${r.p.name}</div><div class="v">${r.tot}<small style="font-size:12px">コイン</small></div></div>`).join('');
   const me=S.players[0];
-  document.getElementById('endStats').innerHTML='<h3>決算の内訳</h3><table class="stats"><tr><th>会社</th><th>公募→初値</th><th>業績カード</th><th>最終</th><th>あなた</th></tr>'+
-    S.listed.map(l=>{
-      const cards=l.co.cards.map((v,ci)=>`<span class="mini ${l.seen[0]===ci?'mine':''} ${cardCls(v)}">${cardTxt(v)}</span>`).join('');
-      return `<tr><td>${l.co.emo}${l.co.name}</td><td>${l.co.ipo}→${l.open}</td><td>${cards}</td><td>${isDelisted(l)?'廃止 0':finalPrice(l)}</td><td>${me.sh[l.co.id]||0}株</td></tr>`;
-    }).join('')+'</table>'+
-    `<p style="font-size:13px;color:var(--sub);margin-top:8px">最終価格 ＝ 今の株価 ＋ 業績カード3枚の合計（💀があれば上場廃止で0）。黒いカードがあなたの見たカード</p>`;
+  if(S.mode==='duo'){
+    document.getElementById('endStats').innerHTML='<h3>決算の内訳</h3><table class="stats"><tr><th>会社</th><th>公募→初値</th><th>業績カード</th><th>最終</th><th>プレイヤー1</th><th>プレイヤー2</th></tr>'+
+      S.listed.map(l=>{
+        const cards=l.co.cards.map(v=>`<span class="mini ${cardCls(v)}">${cardTxt(v)}</span>`).join('');
+        return `<tr><td>${l.co.emo}${l.co.name}</td><td>${l.co.ipo}→${l.open}</td><td>${cards}</td><td>${isDelisted(l)?'廃止 0':finalPrice(l)}</td><td>${S.players[0].sh[l.co.id]||0}株</td><td>${S.players[1].sh[l.co.id]||0}株</td></tr>`;
+      }).join('')+'</table>'+
+      `<p style="font-size:13px;color:var(--sub);margin-top:8px">最終価格 ＝ 今の株価 ＋ 業績カード3枚の合計（💀があれば上場廃止で0）</p>`;
+  }else{
+    document.getElementById('endStats').innerHTML='<h3>決算の内訳</h3><table class="stats"><tr><th>会社</th><th>公募→初値</th><th>業績カード</th><th>最終</th><th>あなた</th></tr>'+
+      S.listed.map(l=>{
+        const cards=l.co.cards.map((v,ci)=>`<span class="mini ${l.seen[0]===ci?'mine':''} ${cardCls(v)}">${cardTxt(v)}</span>`).join('');
+        return `<tr><td>${l.co.emo}${l.co.name}</td><td>${l.co.ipo}→${l.open}</td><td>${cards}</td><td>${isDelisted(l)?'廃止 0':finalPrice(l)}</td><td>${me.sh[l.co.id]||0}株</td></tr>`;
+      }).join('')+'</table>'+
+      `<p style="font-size:13px;color:var(--sub);margin-top:8px">最終価格 ＝ 今の株価 ＋ 業績カード3枚の合計（💀があれば上場廃止で0）。黒いカードがあなたの見たカード</p>`;
+  }
   show('end');
 }
 
+function viewerIdx(){
+  if(!S||S.mode!=='duo')return 0;
+  if(S.phase==='order'||S.phase==='trade')return S.turn;
+  return -1;
+}
+function renderPass(){
+  const p=S.players[S.passTo];
+  document.getElementById('ipoCard').innerHTML=`<div style="text-align:center;padding:10px 0"><div style="font-size:40px">📱</div><div class="name" style="font-size:22px">${p.icon} ${p.name}に<br>渡してください</div><div class="meta">相手には画面を見せないでね</div></div>`;
+  document.getElementById('eventCard').innerHTML='';
+  document.getElementById('market').innerHTML='';
+  document.getElementById('cashLine').innerHTML='';
+  document.getElementById('qty').innerHTML='';
+  document.getElementById('players').innerHTML='';
+  document.getElementById('log').innerHTML='';
+  const ph=document.getElementById('phase'), btn=document.getElementById('mainBtn');
+  ph.textContent=`${p.name}の番です`;
+  btn.disabled=false;
+  btn.textContent=`${p.icon} ${p.name}です・タップして進む`;
+  btn.onclick=passGo;
+}
 function render(){
   const me=S.players[0];
   const l=S.listed[S.listed.length-1], co=l.co;
   document.getElementById('roundDots').innerHTML=Array.from({length:ROUNDS},(_,i)=>`<i class="${i<S.round-1?'on':i===S.round-1?'now':''}"></i>`).join('');
+  if(S.phase==='pass'){renderPass();return}
+  const duo=S.mode==='duo';
+  const vi=viewerIdx();
+  const vp=vi>=0?S.players[vi]:null;
+  const inputPhase=duo&&(S.phase==='order'||S.phase==='trade');
 
-  const mv=seenVal(l,0);
+  const mv=vi>=0?seenVal(l,vi):null;
   let ipo=`<span class="tag">第${S.round}ラウンド・新規上場</span>`+
     `<div class="name">${co.emo} ${co.name}</div>`+
     `<div class="meta">業種：${co.sector} ／ 枠 ${seats()}株</div>`+
     `<div class="ipo-price">公募価格 <b>${co.ipo}</b> コイン／株</div>`+
-    `<div class="peek">`+co.cards.map((v,ci)=>ci===l.seen[0]?`<div class="pcard ${cardCls(v)}">${cardTxt(v)}</div>`:`<div class="pcard back">？</div>`).join('')+
-    `<div class="ptxt">業績カード3枚のうち<br>あなたが見た1枚${mv==='X'?'<br><b>💀不祥事！上場廃止になる</b>':''}</div></div>`;
+    `<div class="peek">`+co.cards.map((v,ci)=>(vi>=0&&ci===l.seen[vi])?`<div class="pcard ${cardCls(v)}">${cardTxt(v)}</div>`:`<div class="pcard back">？</div>`).join('')+
+    `<div class="ptxt">${vi>=0?`業績カード3枚のうち<br>${vp.name}が見た1枚${mv==='X'?'<br><b>💀不祥事！上場廃止になる</b>':''}`:'業績カード3枚<br>（みんなヒミツ）'}</div></div>`;
   if(l.orders){
     const tot=l.orders.reduce((a,b)=>a+b,0);
     ipo+=`<div class="alloc">申し込み合計 <b>${tot}</b>株（枠${seats()}株）→ 初値 <b>${l.open}</b>コイン<br>`+
       S.players.map((p,i)=>`${p.icon}${l.orders[i]}→${l.alloc[i]}株`).join('　')+`</div>`;
   }else{
-    ipo+=`<div class="growth" style="margin-top:8px">0〜3株を申し込む。CPUも同時に申し込みます</div>`;
+    ipo+=`<div class="growth" style="margin-top:8px">0〜3株を申し込む。${duo?'相手もこっそり申し込みます':'CPUも同時に申し込みます'}</div>`;
   }
   document.getElementById('ipoCard').innerHTML=ipo;
 
@@ -448,42 +539,77 @@ function render(){
     `<div class="next">${nx?`次のラウンドは ${S.phase==='event'?nx.emo+' '+nx.text:'？？？（このラウンドが終わるとめくれる）'}`:'このラウンドのあとは決算！'}</div>`;
 
   document.getElementById('market').innerHTML=S.listed.map(x=>{
-    const n=me.sh[x.co.id]||0;
     const d=x.adj;
     const opened=x.open!=null;
-    const cpuTot=S.players.slice(1).reduce((t,p)=>t+(p.sh[x.co.id]||0),0);
-    const cpuHolds=S.players.slice(1).filter(p=>p.sh[x.co.id]).map(p=>`${p.icon}×${p.sh[x.co.id]}`).join(' ');
-    const v=seenVal(x,0);
     const firstLine=opened?`公募${x.co.ipo}→初値${x.open}`:`公募${x.co.ipo}・申し込み前`;
-    const prev=!opened?'':(v==='X'?'見たカードは💀<br>決算で0になる':`見えている分で決算 ${Math.max(0,curPrice(x)+v)}コイン<br>（残り2枚はヒミツ）`);
-    const canSell=S.phase==='trade'&&n>0&&opened;
+    let ownHtml, v=null, prev='', canSell=false, sellN=0;
+    if(duo){
+      if(vi>=0){
+        const n=vp.sh[x.co.id]||0;
+        ownHtml=`<div class="own">${vp.icon}${vp.name}の持ち株 <b>${n}株</b>・${firstLine}</div>`;
+        v=seenVal(x,vi);
+        prev=!opened?'':(v==='X'?'見たカードは💀<br>決算で0になる':`見えている分で決算 ${Math.max(0,curPrice(x)+v)}コイン<br>（残り2枚はヒミツ）`);
+        canSell=S.phase==='trade'&&n>0&&opened;
+        sellN=n;
+      }else{
+        const holds=S.players.map(p=>`${p.icon}×${p.sh[x.co.id]||0}`).join(' ');
+        ownHtml=`<div class="own">持ち株 ${holds}・${firstLine}</div>`;
+      }
+    }else{
+      const n=me.sh[x.co.id]||0;
+      const cpuTot=S.players.slice(1).reduce((t,p)=>t+(p.sh[x.co.id]||0),0);
+      const cpuHolds=S.players.slice(1).filter(p=>p.sh[x.co.id]).map(p=>`${p.icon}×${p.sh[x.co.id]}`).join(' ');
+      ownHtml=`<div class="own">あなたの持ち株 <b>${n}株</b>・${firstLine}</div><div class="cpu-hold">CPUの持ち株 <b>${cpuTot}株</b>${cpuHolds?' '+cpuHolds:'（なし）'}${cpuTot>=4?' <span class="hot">🔥買い集中</span>':''}</div>`;
+      v=seenVal(x,0);
+      prev=!opened?'':(v==='X'?'見たカードは💀<br>決算で0になる':`見えている分で決算 ${Math.max(0,curPrice(x)+v)}コイン<br>（残り2枚はヒミツ）`);
+      canSell=S.phase==='trade'&&n>0&&opened;
+      sellN=n;
+    }
+    const seenMini=(duo&&vi<0)?'<span class="mini">？</span>':`<span class="mini ${cardCls(v)}">${cardTxt(v)}</span>`;
     return `<div class="co ${x===l?'is-new':''}">
-      <div class="co-n"><div class="co-name">${x.co.emo} ${x.co.name}</div><div class="own">あなたの持ち株 <b>${n}株</b>・${firstLine}</div><div class="cpu-hold">CPUの持ち株 <b>${cpuTot}株</b>${cpuHolds?' '+cpuHolds:'（なし）'}${cpuTot>=4?' <span class="hot">🔥買い集中</span>':''}</div></div>
-      <div class="co-s">${x.co.sector}<br>見たカード <span class="mini ${cardCls(v)}">${cardTxt(v)}</span></div>
+      <div class="co-n"><div class="co-name">${x.co.emo} ${x.co.name}</div>${ownHtml}</div>
+      <div class="co-s">${x.co.sector}<br>見たカード ${seenMini}</div>
       <div class="co-p">${opened?`<span class="price">${curPrice(x)}<small>コイン</small></span>${d?`<span class="delta ${d>0?'up':'down'}">${d>0?'▲+':'▼'}${d}</span>`:''}<span class="preview">${prev}</span>`:`<span class="price" style="color:var(--sub)">${x.co.ipo}<small>公募</small></span>`}</div>
-      <div class="co-b ${n>1?'two':''}"><button class="sell" ${canSell?'':'disabled'} onclick="sellMine('${x.co.id}',false)">1株売る（${curPrice(x)}）</button>${n>1?`<button class="sell" ${canSell?'':'disabled'} onclick="sellMine('${x.co.id}',true)">全部売る（${n*curPrice(x)}）</button>`:''}</div>
+      <div class="co-b ${sellN>1?'two':''}"><button class="sell" ${canSell?'':'disabled'} onclick="sellMine('${x.co.id}',false)">1株売る（${curPrice(x)}）</button>${sellN>1?`<button class="sell" ${canSell?'':'disabled'} onclick="sellMine('${x.co.id}',true)">全部売る（${sellN*curPrice(x)}）</button>`:''}</div>
     </div>`;
   }).join('');
 
-  document.getElementById('cashLine').innerHTML=`あなたの所持金 <b style="font-size:18px">${me.coins}</b>コイン <small>（持ち株の評価額 ${assets(me)-me.coins}コイン）</small>`;
+  if(duo&&vi<0){
+    document.getElementById('cashLine').innerHTML=S.players.map(p=>`${p.icon}${p.name} <b style="font-size:18px">${p.coins}</b>コイン`).join('　');
+  }else{
+    const cp=duo?vp:me;
+    document.getElementById('cashLine').innerHTML=`${cp.name}の所持金 <b style="font-size:18px">${cp.coins}</b>コイン <small>（持ち株の評価額 ${assets(cp)-cp.coins}コイン）</small>`;
+  }
 
   const qEl=document.getElementById('qty');
   if(S.phase==='order'){
+    const actor=S.players[actorIdx()], cur=S.inputOrders[actorIdx()]||0;
     qEl.innerHTML=[0,1,2,3].map(n=>{
       const cost=n*co.ipo;
-      return `<button class="${n===S.myOrder?'on':''}" ${cost>me.coins?'disabled':''} onclick="setOrder(${n})">${n}株${n>0?`（${cost}）`:''}</button>`;
+      return `<button class="${n===cur?'on':''}" ${cost>actor.coins?'disabled':''} onclick="setOrder(${n})">${n}株${n>0?`（${cost}）`:''}</button>`;
     }).join('');
   }else qEl.innerHTML='';
 
   const ph=document.getElementById('phase'), btn=document.getElementById('mainBtn');
   btn.disabled=false;
   if(S.phase==='order'){
-    ph.innerHTML=`${co.emo}${co.name}を何株申し込む？<br><small style="color:var(--sub)">枠より多いと全部はもらえないことも。払うのはもらえた分だけ</small>`;
-    btn.textContent=S.myOrder>0?`${S.myOrder}株申し込む → 初値が決まる`:'申し込まない → 初値が決まる';
+    const cur=S.inputOrders[actorIdx()]||0;
+    if(duo){
+      ph.innerHTML=`${vp.icon}${vp.name}の番：${co.emo}${co.name}を何株申し込む？<br><small style="color:var(--sub)">相手には見せないでね。枠より多いと全部はもらえないことも</small>`;
+      btn.textContent=(cur>0?`${cur}株申し込む`:'申し込まない')+(S.turn===0?' → 相手に渡す':' → 結果を公開');
+    }else{
+      ph.innerHTML=`${co.emo}${co.name}を何株申し込む？<br><small style="color:var(--sub)">枠より多いと全部はもらえないことも。払うのはもらえた分だけ</small>`;
+      btn.textContent=cur>0?`${cur}株申し込む → 初値が決まる`:'申し込まない → 初値が決まる';
+    }
     btn.onclick=confirmOrder;
   }else if(S.phase==='trade'){
-    ph.innerHTML=`売買タイム：持ち株を今の値段で売れます（初値売りもOK）<br><small style="color:var(--sub)">終わるとCPUも売って、相場イベントが起きる</small>`;
-    btn.textContent='売買おわり → 相場イベント';
+    if(duo){
+      ph.innerHTML=`売買タイム：${vp.icon}${vp.name}の持ち株を今の値段で売れます（初値売りもOK）<br><small style="color:var(--sub)">相手には見せないでね</small>`;
+      btn.textContent=S.turn===0?'売買おわり → 相手に渡す':'売買おわり → 相場イベント';
+    }else{
+      ph.innerHTML=`売買タイム：持ち株を今の値段で売れます（初値売りもOK）<br><small style="color:var(--sub)">終わるとCPUも売って、相場イベントが起きる</small>`;
+      btn.textContent='売買おわり → 相場イベント';
+    }
     btn.onclick=endTrade;
   }else if(S.phase==='event'){
     ph.textContent='イベントで株価が動いた！';
@@ -491,12 +617,14 @@ function render(){
     btn.onclick=nextRound;
   }
 
-  document.getElementById('players').innerHTML=S.players.map(p=>{
+  const shown=inputPhase?[vp]:S.players;
+  document.getElementById('players').innerHTML=shown.map(p=>{
     const hold=S.listed.filter(x=>p.sh[x.co.id]).map(x=>x.co.emo+'×'+p.sh[x.co.id]).join(' ')||'株なし';
     return `<div class="pl ${p.me?'me':''}"><div class="nm"><span>${p.icon} ${p.name}</span></div><div class="tot">${assets(p)}<small style="font-size:11px">コイン分</small></div><div class="detail">現金${p.coins}・${hold}</div></div>`;
   }).join('');
-  document.getElementById('log').innerHTML=S.log.map(x=>`<div>${x}</div>`).join('');
+  document.getElementById('log').innerHTML=inputPhase?'':S.log.map(x=>`<div>${x}</div>`).join('');
 }
+
 renderSetup();
 </script>
 </body>

@@ -104,6 +104,8 @@ button{font-family:inherit;cursor:pointer;border:none}
 .phase{font-size:14px;font-weight:700;text-align:center;margin-bottom:8px;min-height:20px;line-height:1.6}
 .log{font-size:13px;color:var(--sub);line-height:1.7;min-height:20px}
 .log div{animation:fade .3s}
+#opArea{transition:transform .35s}
+#p2Panel{transform:rotate(180deg)}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 
 /* end */
@@ -140,6 +142,11 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
     <p id="deckNote" style="font-size:13px;color:var(--sub);margin-top:8px"></p>
   </div>
   <div class="panel">
+    <h3>たいせん相手</h3>
+    <div class="cnt" id="playCnt"></div>
+    <p style="font-size:13px;color:var(--sub)">ふたり対戦は1つの画面で交互に手番をします。プレイヤー2のエリアは画面の向かい側（上部）に逆向きで表示され、手番のプレイヤー側に操作エリアが向きます。</p>
+  </div>
+  <div class="panel" id="cpuPanel">
     <h3>対戦するCPUの人数</h3>
     <div class="cnt" id="cnt"></div>
     <div class="cpu-intro" id="cpuIntro"></div>
@@ -160,17 +167,21 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
     <div class="deckinfo" id="deckInfo"></div>
   </div>
 
+  <div class="panel hidden" id="p2Panel" style="margin-bottom:12px"></div>
+
+  <div id="opArea">
   <div class="field-hint">場のカードをタップして取る（1手番に1回だけ）</div>
   <div class="field" id="field"></div>
   <button class="subbtn" id="drawBtn" onclick="drawBlind()">🎴 山札から1枚引く（中身はヒミツ）</button>
 
   <div class="panel" style="margin-bottom:12px">
-    <h3>あなたの持ち株と優待</h3>
+    <h3 id="sharesTitle">あなたの持ち株と優待</h3>
     <div class="yutai-row" id="myYutai"></div>
     <div id="yutaiDeckInfo" style="font-size:13px;color:var(--sub);font-weight:700;margin-bottom:8px"></div>
     <div class="shares" id="myShares"></div>
     <div id="myProspect" style="font-size:14px;font-weight:800;color:var(--accent);margin-top:4px"></div>
     <div id="myBonus" style="font-size:14px;font-weight:800;color:var(--gold);margin-top:4px"></div>
+  </div>
   </div>
 
   <div class="warn" id="warn"></div>
@@ -218,6 +229,9 @@ const CPUS=[
 ];
 const FIELD_N=5, KANTEI_N=3, YUTAI_PER=4, PICKS=1;
 let numCpu=3, S=null;
+let playMode='solo';
+try{playMode=localStorage.getItem('yutai-play-mode')||'solo'}catch(e){}
+function setPlayMode(m){playMode=m;try{localStorage.setItem('yutai-play-mode',m)}catch(e){}renderSetup()}
 let deckMode='normal';
 try{deckMode=localStorage.getItem('yutai-deck-mode')||'normal'}catch(e){}
 function coCount(c){return deckMode==='short'?c.ns:c.n}
@@ -244,6 +258,8 @@ function prospect(p){return COMPANIES.filter(c=>canClaim(p,c.id)).length}
 function endSoon(){return S.deck.length+S.field.length<=S.players.length*2}
 
 function renderSetup(){
+  document.getElementById('playCnt').innerHTML=[['solo','ひとりで（CPU対戦）'],['duo','ふたりで対戦（1画面）']].map(([m,label])=>`<button class="${m===playMode?'on':''}" onclick="setPlayMode('${m}')">${label}</button>`).join('');
+  document.getElementById('cpuPanel').classList.toggle('hidden',playMode==='duo');
   document.getElementById('cnt').innerHTML=[1,2,3].map(n=>`<button class="${n===numCpu?'on':''}" onclick="numCpu=${n};renderSetup()">${n}人</button>`).join('');
   document.getElementById('cpuIntro').innerHTML=`<small style="color:var(--sub)">この4人から${numCpu}人がランダムで登場</small>`+CPUS.map((c,i)=>`<div><span class="av">${c.icon}</span><span><b>${c.name}</b><small>${c.desc}</small></span></div>`).join('');
   document.getElementById('modeCnt').innerHTML=[['normal','通常（60枚）'],['short','短縮（36枚）']].map(([m,label])=>`<button class="${m===deckMode?'on':''}" onclick="setDeckMode('${m}')">${label}</button>`).join('');
@@ -260,10 +276,15 @@ function newGame(){
   const yutai={};
   COMPANIES.forEach(c=>{yutai[c.id]=shuffle(c.pts.map(pt=>({pts:pt,name:c.yu})))});
   const mk=(o)=>Object.assign({shares:{},side:{},yutai:[]},o);
-  const players=[mk({name:'あなた',icon:'🙂',me:true})];
-  shuffle(CPUS).slice(0,numCpu).forEach(c=>players.push(mk({name:c.name,icon:c.icon,ai:c.ai})));
+  let players;
+  if(playMode==='duo'){
+    players=[mk({name:'プレイヤー1',icon:'🙂',me:true,human:true}),mk({name:'プレイヤー2',icon:'😀',human:true})];
+  }else{
+    players=[mk({name:'あなた',icon:'🙂',me:true,human:true})];
+    shuffle(CPUS).slice(0,numCpu).forEach(c=>players.push(mk({name:c.name,icon:c.icon,ai:c.ai})));
+  }
   const n=coTotal();
-  S={deck:shuffle(deck),field:[],yutai,players,turn:0,log:[`会社カード${n}枚＋権利確定日3枚の山札から、場に5枚並べました。あなたの番からスタート！`],over:false,busy:false,coTotal:n,picks:0};
+  S={deck:shuffle(deck),field:[],yutai,players,turn:0,log:[`会社カード${n}枚＋権利確定日3枚の山札から、場に5枚並べました。${playMode==='duo'?'プレイヤー1':'あなた'}の番からスタート！`],over:false,busy:false,coTotal:n,picks:0,duo:playMode==='duo'};
   for(let i=0;i<FIELD_N;i++)refillField();
   show('game');
   render();
@@ -333,7 +354,7 @@ function drawBlindCard(p){
   const card=S.deck.pop();
   if(card.type==='kantei'){addLog(`${p.icon}${p.name}が山札を引いたら📅権利確定日だった！`);resolveKantei();return true}
   p.shares[card.id]=sh(p,card.id)+1;
-  addLog(`${p.icon}${p.name}が山札から1枚引いた${p.me?`（${coName(card.id)}）`:''}`);
+  addLog(`${p.icon}${p.name}が山札から1枚引いた${p.human?`（${coName(card.id)}）`:''}`);
   return true;
 }
 
@@ -341,11 +362,12 @@ function isOver(){
   return (S.deck.length===0&&S.field.length===0)||COMPANIES.every(c=>yLeft(c.id)===0);
 }
 
+function isHumanTurn(){return !!S.players[S.turn].human}
 function endTurn(){
   if(S.over)return;
   if(isOver()){settle();return}
   S.turn=(S.turn+1)%S.players.length;
-  if(S.turn===0){S.busy=false;render();return}
+  if(isHumanTurn()){S.busy=false;render();return}
   S.busy=true;
   render();
   setTimeout(cpuTurn,800);
@@ -403,15 +425,15 @@ function cpuTurn(){
 
 // ---- 人間のアクション ----
 function takeField(idx){
-  if(S.over||S.busy||S.turn!==0)return;
+  if(S.over||S.busy||!isHumanTurn())return;
   if(!S.field[idx])return;
-  takeFieldCard(S.players[0],idx);
+  takeFieldCard(S.players[S.turn],idx);
   afterPick();
 }
 function drawBlind(){
-  if(S.over||S.busy||S.turn!==0)return;
+  if(S.over||S.busy||!isHumanTurn())return;
   if(S.deck.length===0)return;
-  drawBlindCard(S.players[0]);
+  drawBlindCard(S.players[S.turn]);
   afterPick();
 }
 // 1手番に取れるカードはPICKS枚
@@ -423,8 +445,8 @@ function afterPick(){
   setTimeout(endTurn,500);
 }
 function claimMine(coId){
-  if(S.over||S.busy||S.turn!==0||S.picks>0)return;
-  const me=S.players[0];
+  if(S.over||S.busy||!isHumanTurn()||S.picks>0)return;
+  const me=S.players[S.turn];
   if(!canClaim(me,coId))return;
   S.busy=true;
   claimYutai(me,coId);
@@ -435,10 +457,16 @@ function claimMine(coId){
 function settle(){
   S.over=true;
   const rank=S.players.map(p=>({p,tot:total(p)})).sort((a,b)=>b.tot-a.tot);
-  const meTot=total(S.players[0]);
-  const myRank=rank.filter(r=>r.tot>meTot).length+1;
-  const tied=rank.filter(r=>r.tot===meTot).length>1;
-  const msg=myRank===1?(tied?'🏆 優勝！（同点）':'🏆 優勝！優待コレクターの頂点！'):(myRank===2?'🥈 2位！あと少し！':`🏁 ${myRank}位でフィニッシュ`);
+  let msg;
+  if(S.duo){
+    const t1=total(S.players[0]),t2=total(S.players[1]);
+    msg=t1>t2?'🏆 プレイヤー1の勝ち！':(t2>t1?'🏆 プレイヤー2の勝ち！':'🤝 引き分け！');
+  }else{
+    const meTot=total(S.players[0]);
+    const myRank=rank.filter(r=>r.tot>meTot).length+1;
+    const tied=rank.filter(r=>r.tot===meTot).length>1;
+    msg=myRank===1?(tied?'🏆 優勝！（同点）':'🏆 優勝！優待コレクターの頂点！'):(myRank===2?'🥈 2位！あと少し！':`🏁 ${myRank}位でフィニッシュ`);
+  }
   document.getElementById('endMsg').textContent=msg;
   document.getElementById('rank').innerHTML=rank.map(r=>{
     const no=rank.filter(x=>x.tot>r.tot).length+1;
@@ -461,10 +489,22 @@ function settle(){
 }
 
 function render(){
-  const me=S.players[0];
-  const myTurn=!S.busy&&S.turn===0&&!S.over;
+  const me=S.duo?S.players[S.turn]:S.players[0];
+  const myTurn=!S.busy&&isHumanTurn()&&!S.over;
   const canClaimNow=myTurn&&S.picks===0;
   document.getElementById('deckInfo').textContent=`山札 ${S.deck.length}枚（📅あと${kanteiLeft()}枚）`;
+  document.getElementById('sharesTitle').textContent=S.duo?`${me.icon} ${me.name}の持ち株と優待`:'あなたの持ち株と優待';
+  document.getElementById('opArea').style.transform=(S.duo&&S.turn===1)?'rotate(180deg)':'';
+  const p2p=document.getElementById('p2Panel');
+  if(S.duo){
+    p2p.classList.remove('hidden');
+    const p2=S.players[1];
+    const hold2=COMPANIES.filter(c=>sh(p2,c.id)).map(c=>c.emo+'×'+sh(p2,c.id)+(sd(p2,c.id)?'⟲':'')).join(' ')||'株なし';
+    const chips2=p2.yutai.length?p2.yutai.map(y=>`<span class="yu">${co(y.co).emo}${y.name} <small>${y.pts}点${y.long?'⟲':''}</small></span>`).join(''):'<span style="font-size:13px;color:var(--sub)">まだ優待なし</span>';
+    p2p.innerHTML=`<h3>${p2.icon} ${p2.name}の持ち株と優待（${total(p2)}点）</h3><div class="yutai-row" style="margin:2px 0 6px">${chips2}</div><div style="font-size:13px">${hold2}</div>`;
+  }else{
+    p2p.classList.add('hidden');
+  }
   document.getElementById('field').innerHTML=Array.from({length:FIELD_N},(_,i)=>{
     const card=S.field[i];
     if(!card)return `<div class="fcard empty"><div class="emo">－</div><div class="nm">なし</div></div>`;
@@ -496,7 +536,7 @@ function render(){
   const anyClaim=COMPANIES.some(c=>canClaim(me,c.id));
   document.getElementById('warn').textContent=!S.over&&endSoon()&&anyClaim?'⏰ 残りわずか！終わると株は0点。そろっている株は早めに優待に':'';
   const cur=S.players[S.turn];
-  document.getElementById('phase').textContent=S.over?'':(S.turn===0?'あなたの番：カードを取る／山札から引く／優待をもらう のどれか1つ':`${cur.icon}${cur.name}の番…`);
+  document.getElementById('phase').textContent=S.over?'':(isHumanTurn()?(S.duo?`${cur.icon}${cur.name}の番：カードを取る／山札から引く／優待をもらう のどれか1つ`:'あなたの番：カードを取る／山札から引く／優待をもらう のどれか1つ'):`${cur.icon}${cur.name}の番…`);
   document.getElementById('players').innerHTML=S.players.map((p,i)=>{
     const hold=COMPANIES.filter(c=>sh(p,c.id)).map(c=>{const n=sh(p,c.id);return c.emo+'×'+n+(sd(p,c.id)?'⟲':'')+(n===2?'（あと1枚）':n>=3?'（優待可）':'')}).join(' ')||'株なし';
     return `<div class="pl ${p.me?'me':''} ${i===S.turn&&!S.over?'turn':''}"><div class="nm"><span>${p.icon} ${p.name}</span></div><div class="tot">${total(p)}<small style="font-size:11px">点（優待${yutaiPts(p)}＋${coKinds(p)}社ボーナス${bonusOf(p)}）</small></div><div class="detail">${hold}</div></div>`;

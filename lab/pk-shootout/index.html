@@ -73,12 +73,21 @@
     <h1>PKシュート対決<small>サッカーのゲーム</small></h1>
     <div class="round" id="round"></div>
   </header>
+  <div class="panel">
+    <h2>対戦モード</h2>
+    <div class="btns" style="margin-top:0">
+      <button class="ghost" id="modeSolo" onclick="setMode('solo')">ひとりで（CPU対戦）</button>
+      <button class="ghost" id="modeDuo" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button>
+    </div>
+    <div class="sub">モードを変えると対戦は最初からになります。ふたり対戦は、スマホを渡し合って相手に見えないようにコースを選びます。</div>
+  </div>
   <div id="main"></div>
   <div class="panel">
     <details>
       <summary>遊び方</summary>
       <ul>
         <li>あなたとCPUで、PKを5本ずつ蹴り合います。先攻はあなたです。</li>
+        <li>「ふたりで対戦（回して遊ぶ）」では、プレイヤー1とプレイヤー2がスマホを渡し合い、キッカーとGKが相手に見えないようにコースを選んでから一斉に公開します。先攻はプレイヤー1です。</li>
         <li>キッカーは「蹴るコース」6か所（左上・真ん中・右上・左下・真ん中下・右下）から1つ選びます。GKも同時に「飛ぶコース」を1つ選びます。</li>
         <li>GKが同じコースに飛べばセーブ、違うコースならゴールです。</li>
         <li>キックの種類は2つ：🎯コース重視は枠を外さない代わりに、同じコースに飛ばれると必ず止められます。⚡パワーシュートは15%の確率で枠を外しますが、同じコースに飛ばれても半分の確率でGKの手を弾いてゴールになります。</li>
@@ -90,7 +99,7 @@
     </details>
   </div>
   <div class="foot">紙のカードとじゃんけんだけで遊べるルールにしています</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ PKシュート対決 v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ PKシュート対決 v0.3</p>
 </div>
 <script>
 const ZONES=[
@@ -106,6 +115,20 @@ const KICKS=5;
 const CPU_NAMES=['タイガー','イーグル','シャーク'];
 const CPU_FAVS=[['BR','BR','TR'],['TL','BL','TL'],['TC','BR','TC']]; // 各CPUのよく狙うコース（3回分）
 let S;
+let MODE='solo';
+try{ MODE=localStorage.getItem('pk-shootout-mode')||'solo'; }catch(e){}
+if(MODE!=='duo') MODE='solo';
+function setMode(m){
+  MODE=m;
+  try{ localStorage.setItem('pk-shootout-mode', m); }catch(e){}
+  updateModeBtns();
+  newGame();
+}
+function updateModeBtns(){
+  const a=document.getElementById('modeSolo'), b=document.getElementById('modeDuo');
+  if(a) a.classList.toggle('sel', MODE==='solo');
+  if(b) b.classList.toggle('sel', MODE==='duo');
+}
 
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function pickWeighted(pairs){let t=0;pairs.forEach(p=>t+=p[1]);let r=Math.random()*t;for(const p of pairs){r-=p[1];if(r<=0)return p[0];}return pairs[0][0];}
@@ -113,13 +136,15 @@ function pickWeighted(pairs){let t=0;pairs.forEach(p=>t+=p[1]);let r=Math.random
 function newGame(){
   const ci=Math.floor(Math.random()*CPU_NAMES.length);
   S={
+    mode:MODE,
     cpuName:CPU_NAMES[ci], cpuFav:CPU_FAVS[ci],
-    round:1, turn:'kick', // kick: あなたが蹴る / save: あなたが守る
+    round:1, turn:'kick', // kick: あなた(P1)が蹴る / save: あなた(P1)が守る
     myScore:0, cpuScore:0,
     myKicks:[], cpuKicks:[], // 'goal' | 'miss' | null(未実施)
     myZones:[], cpuZones:[],  // 選んだコースの記録
     selZone:null, selType:'aim',
-    phase:'choose', // choose | result | final
+    pendZone:null, pendType:'aim', // ふたり対戦：キッカーの秘密の選択
+    phase:MODE==='duo'?'passK':'choose', // choose | passK | pickK | passG | pickG | result | final
     last:null, log:[],
     sudden:false,
   };
@@ -179,23 +204,55 @@ function doMySave(){
   render();
 }
 function nextTurn(){
-  S.selZone=null; S.selType='aim'; S.last=null;
+  S.selZone=null; S.selType='aim'; S.last=null; S.pendZone=null; S.pendType='aim';
   if(S.turn==='kick'){ S.turn='save'; }
   else{
     S.turn='kick';
     S.round++;
   }
-  const total=S.myKicks.length+S.cpuKicks.length;
+  const startPhase=S.mode==='duo'?'passK':'choose';
   if(S.myKicks.length===S.cpuKicks.length && S.myKicks.length>=KICKS){
     if(S.myScore!==S.cpuScore){ S.phase='final'; }
-    else{ S.sudden=true; S.phase='choose'; }
+    else{ S.sudden=true; S.phase=startPhase; }
   }else{
-    S.phase='choose';
+    S.phase=startPhase;
   }
   render();
 }
-function tapZone(id){ if(S.phase!=='choose') return; S.selZone=(S.selZone===id)?null:id; render(); }
-function tapType(t){ if(S.phase!=='choose') return; S.selType=t; render(); }
+function tapZone(id){ if(S.phase!=='choose'&&S.phase!=='pickK'&&S.phase!=='pickG') return; S.selZone=(S.selZone===id)?null:id; render(); }
+function tapType(t){ if(S.phase!=='choose'&&S.phase!=='pickK') return; S.selType=t; render(); }
+
+// ===== ふたり対戦（パス＆プレイ）：秘密入力→一斉公開 =====
+function kickerName(){ return S.turn==='kick'?'プレイヤー1':'プレイヤー2'; }
+function keeperName(){ return S.turn==='kick'?'プレイヤー2':'プレイヤー1'; }
+function confirmPassK(){ if(S.phase!=='passK') return; S.phase='pickK'; render(); }
+function doPickKicker(){
+  if(S.phase!=='pickK'||!S.selZone) return;
+  S.pendZone=S.selZone; S.pendType=S.selType;
+  S.selZone=null; S.selType='aim';
+  S.phase='passG';
+  render();
+}
+function confirmPassG(){ if(S.phase!=='passG') return; S.phase='pickG'; render(); }
+function doPickKeeper(){
+  if(S.phase!=='pickG'||!S.selZone) return;
+  const kicking=S.turn==='kick';
+  const kz=S.pendZone, kt=S.pendType, gz=S.selZone;
+  const res=resolveKick(kz, gz, kt);
+  const typeName=kt==='power'?'パワーシュート':'コース重視';
+  if(kicking){
+    if(res==='goal'){ S.myScore++; S.myKicks.push('goal'); } else S.myKicks.push('miss');
+    S.myZones.push(kz);
+  }else{
+    if(res==='goal'){ S.cpuScore++; S.cpuKicks.push('goal'); } else S.cpuKicks.push('miss');
+    S.cpuZones.push(kz);
+  }
+  S.last={who:kicking?'you':'cpu', res, zone:kz, gk:gz, type:kt};
+  S.log.unshift(`第${S.round}本目・${kickerName()}のキック：${ZONE_BY_ID[kz].name}へ${typeName} → ${keeperName()}は${ZONE_BY_ID[gz].name}へ飛んだ。${res==='goal'?'⚽ ゴール！':res==='save'?'🧤 セーブ！':'💨 枠を外した…'}`);
+  S.selZone=null; S.pendZone=null; S.pendType='aim';
+  S.phase='result';
+  render();
+}
 
 function ballsHTML(kicks, isMyTurn){
   const cells=[];
@@ -205,7 +262,7 @@ function ballsHTML(kicks, isMyTurn){
     let cls='ball';
     if(k==='goal') cls+=' goal';
     else if(k==='miss') cls+=' miss';
-    if(i===kicks.length && isMyTurn && S.phase==='choose') cls+=' now';
+    if(i===kicks.length && isMyTurn && S.phase!=='result' && S.phase!=='final') cls+=' now';
     cells.push(`<div class="${cls}">${k==='goal'?'⚽':k==='miss'?'✕':''}</div>`);
   }
   return `<div class="balls">${cells.join('')}</div>`;
@@ -220,7 +277,7 @@ function myZoneTrendHTML(){
 function goalHTML(){
   const cells=ZONES.map(z=>{
     const sel=S.selZone===z.id;
-    return `<button class="zone ${sel?'sel':''}" onclick="tapZone('${z.id}')" ${S.phase!=='choose'?'disabled':''}><span class="mark">${z.mark}</span>${z.name}</button>`;
+    return `<button class="zone ${sel?'sel':''}" onclick="tapZone('${z.id}')" ${(S.phase==='choose'||S.phase==='pickK'||S.phase==='pickG')?'':'disabled'}><span class="mark">${z.mark}</span>${z.name}</button>`;
   });
   // 3列×2行に並べる：左上・真ん中・右上 / 左下・真ん中下・右下
   return `<div class="goalbox">${cells.join('')}</div>`;
@@ -230,10 +287,35 @@ function render(){
   const total=S.myKicks.length+S.cpuKicks.length;
   R.textContent=S.phase==='final'?'結果発表':(S.sudden?`サドンデス ${S.myKicks.length+S.cpuKicks.length+1}本目`:`${S.round}本目 / ${KICKS}`);
   let h='';
-  h+=`<div class="panel"><div class="score"><span>あなた</span><span class="num">${S.myScore}</span><span class="vs">-</span><span class="num">${S.cpuScore}</span><span>${S.cpuName}</span></div>
-    <div class="sub">あなたのキック</div>${ballsHTML(S.myKicks, S.turn==='kick')}
-    <div class="sub">${S.cpuName}のキック</div>${ballsHTML(S.cpuKicks, S.turn==='save')}</div>`;
-  if(S.phase==='choose'){
+  const nameA=S.mode==='duo'?'プレイヤー1':'あなた';
+  const nameB=S.mode==='duo'?'プレイヤー2':S.cpuName;
+  h+=`<div class="panel"><div class="score"><span>${nameA}</span><span class="num">${S.myScore}</span><span class="vs">-</span><span class="num">${S.cpuScore}</span><span>${nameB}</span></div>
+    <div class="sub">${nameA}のキック</div>${ballsHTML(S.myKicks, S.turn==='kick')}
+    <div class="sub">${nameB}のキック</div>${ballsHTML(S.cpuKicks, S.turn==='save')}</div>`;
+  if(S.phase==='passK'||S.phase==='passG'){
+    const toKicker=S.phase==='passK';
+    const who=toKicker?kickerName():keeperName();
+    const role=toKicker?'キッカー':'キーパー（GK）';
+    h+=`<div class="panel"><div class="big">📱 スマホを${who}に渡してください</div>
+      <div class="sub">${who}が${role}です。${toKicker?'相手に見えないように、蹴るコースを選びます。':'キッカーの選んだコースは内緒です。相手に見えないように、飛ぶコースを選びます。'}</div>
+      <div class="btns"><button class="primary" onclick="${toKicker?'confirmPassK()':'confirmPassG()'}">${who}です（選ぶ）</button></div></div>`;
+  }else if(S.phase==='pickK'||S.phase==='pickG'){
+    const isK=S.phase==='pickK';
+    h+=`<div class="panel"><h2>${isK?`⚽ ${kickerName()}のキック`:`🧤 ${keeperName()}の守備`}</h2>`;
+    if(isK){
+      h+=`<div class="msg">${kickerName()}だけ見てください。蹴るコースとキックの種類を選んでください（${keeperName()}には見えていません）。</div>`;
+      h+=goalHTML();
+      h+=`<div class="kicktype">
+        <button class="ghost ${S.selType==='aim'?'sel':''}" onclick="tapType('aim')">🎯 コース重視<br><span style="font-size:12px;font-weight:normal">枠を外さない・読まれると止められる</span></button>
+        <button class="ghost ${S.selType==='power'?'sel':''}" onclick="tapType('power')">⚡ パワーシュート<br><span style="font-size:12px;font-weight:normal">15%で枠外・読まれても半分は弾く</span></button></div>
+      <div class="btns"><button class="primary" onclick="doPickKicker()" ${S.selZone?'':'disabled'}>決定（相手に渡す）</button></div>`;
+    }else{
+      h+=`<div class="msg">${keeperName()}だけ見てください。キッカーの選んだコースは内緒です。飛ぶコースを選んでください。</div>`;
+      h+=goalHTML();
+      h+=`<div class="btns"><button class="primary" onclick="doPickKeeper()" ${S.selZone?'':'disabled'}>決定（結果発表）</button></div>`;
+    }
+    h+=`</div>`;
+  }else if(S.phase==='choose'){
     const kicking=S.turn==='kick';
     h+=`<div class="panel"><h2>${kicking?'⚽ あなたのキック':'🧤 あなたの守備'}</h2>`;
     if(kicking){
@@ -254,21 +336,25 @@ function render(){
   }else if(S.phase==='result'){
     const L=S.last;
     const resText=L.res==='goal'?'⚽ ゴール！':L.res==='save'?'🧤 セーブ！':'💨 枠を外れた！';
+    const kickLabel=S.mode==='duo'?`${kickerName()}のキック`:(L.who==='you'?'あなたのキック':'相手のキック');
+    const gkLabel=S.mode==='duo'?`GK（${keeperName()}）は${ZONE_BY_ID[L.gk].name}へ`:`GKは${ZONE_BY_ID[L.gk].name}へ`;
     h+=`<div class="panel"><div class="big">${resText}</div>
-      <div class="sub">${L.who==='you'?'あなたのキック':'相手のキック'}：${ZONE_BY_ID[L.zone].name}へ${L.type==='power'?'パワーシュート':'コース重視'} ／ GKは${ZONE_BY_ID[L.gk].name}へ</div>
+      <div class="sub">${kickLabel}：${ZONE_BY_ID[L.zone].name}へ${L.type==='power'?'パワーシュート':'コース重視'} ／ ${gkLabel}</div>
       <div class="btns"><button class="primary" onclick="nextTurn()">${S.myKicks.length>=KICKS&&S.cpuKicks.length>=KICKS?'結果を見る':'次へ'}</button></div></div>`;
   }else if(S.phase==='final'){
     const win=S.myScore>S.cpuScore;
-    h+=`<div class="panel"><div class="big">${win?'🏆 あなたの勝ち！':S.myScore<S.cpuScore?`${S.cpuName}の勝ち…`:'引き分け'}</div>
-      <div class="sub">あなた ${S.myScore} - ${S.cpuScore} ${S.cpuName}${S.sudden?'（サドンデス）':''}</div>
+    const finalText=S.mode==='duo'?(win?'🏆 プレイヤー1の勝ち！':'🏆 プレイヤー2の勝ち！'):(win?'🏆 あなたの勝ち！':S.myScore<S.cpuScore?`${S.cpuName}の勝ち…`:'引き分け');
+    h+=`<div class="panel"><div class="big">${finalText}</div>
+      <div class="sub">${nameA} ${S.myScore} - ${S.cpuScore} ${nameB}${S.sudden?'（サドンデス）':''}</div>
       <div class="btns"><button class="primary" onclick="newGame()">もう一度</button></div></div>`;
   }
   if(S.log.length){
-    h+=`<div class="panel"><h2>キックの記録</h2>${myZoneTrendHTML()}<ul class="log">${S.log.map(l=>`<li>${l}</li>`).join('')}</ul></div>`;
+    h+=`<div class="panel"><h2>キックの記録</h2>${S.mode==='solo'?myZoneTrendHTML():''}<ul class="log">${S.log.map(l=>`<li>${l}</li>`).join('')}</ul></div>`;
   }
   document.getElementById('main').innerHTML=h;
 }
 newGame();
+updateModeBtns();
 </script>
 </body>
 </html>

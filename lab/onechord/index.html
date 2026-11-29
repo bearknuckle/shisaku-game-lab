@@ -132,8 +132,9 @@ h1 span{color:var(--T)}
   <div class="sheet">
     <h2>♪ ワンコード</h2>
     <p>コード進行のルールに沿ってカードを出し合い、手札を先になくした人の勝ち。</p>
-    <div class="row"><span>CPUの人数</span><div class="seg" id="segCpu"><button class="btn" data-v="1">1</button><button class="btn on" data-v="2">2</button><button class="btn" data-v="3">3</button></div></div>
-    <div class="row"><span>CPUの速さ</span><div class="seg" id="segSpeed"><button class="btn on" data-v="0">ふつう</button><button class="btn" data-v="1">はやい</button></div></div>
+    <div class="row"><span>対戦相手<br><span class="small">ふたりはスマホを回して遊びます</span></span><div class="seg" id="segMode"><button class="btn on" data-v="0">ひとりで</button><button class="btn" data-v="1">ふたりで</button></div></div>
+    <div class="row" id="rowCpu"><span>CPUの人数</span><div class="seg" id="segCpu"><button class="btn" data-v="1">1</button><button class="btn on" data-v="2">2</button><button class="btn" data-v="3">3</button></div></div>
+    <div class="row" id="rowSpeed"><span>CPUの速さ</span><div class="seg" id="segSpeed"><button class="btn on" data-v="0">ふつう</button><button class="btn" data-v="1">はやい</button></div></div>
     <div class="row"><span>ラウンド<br><span class="small">3回戦は失点の合計で勝負</span></span><div class="seg" id="segRounds"><button class="btn" data-v="1">1回</button><button class="btn on" data-v="3">3回</button></div></div>
     <div class="row"><span>上級ルール<br><span class="small">最後の1枚は C だけ</span></span><div class="seg" id="segAdv"><button class="btn on" data-v="0">オフ</button><button class="btn" data-v="1">オン</button></div></div>
     <div style="display:flex;gap:8px;margin-top:16px">
@@ -202,6 +203,15 @@ h1 span{color:var(--T)}
 </div>
 
 <div id="cadFx"><div class="t1">完全終止！</div><div class="t2" id="cadFx2"></div></div>
+<div class="overlay hide" id="ovPass">
+  <div class="sheet result">
+    <h2>📱 交代</h2>
+    <p id="passText" style="font-size:16px"></p>
+    <p class="small">手札は本人の番にだけ表示されます</p>
+    <button class="btn primary" id="bPassOk" style="width:100%;margin-top:12px">番をはじめる</button>
+  </div>
+</div>
+
 <div class="overlay hide" id="ovResult">
   <div class="sheet result" id="resultBody"></div>
 </div>
@@ -223,9 +233,11 @@ function makeDeck(){
   return shuffle(d);
 }
 function fn(c){return c&&(c.kind==='chord'||c.kind==='g7')?CH[c.name].f:null;}
-function newGame(nCpu,advanced,startTurn){
-  const players=[{name:'あなた',cpu:false,hand:[]}];
-  for(let i=1;i<=nCpu;i++)players.push({name:'CPU'+i,cpu:true,hand:[]});
+function newGame(nCpu,advanced,startTurn,duo){
+  const players=duo
+    ?[{name:'プレイヤー1',cpu:false,hand:[]},{name:'プレイヤー2',cpu:false,hand:[]}]
+    :[{name:'あなた',cpu:false,hand:[]}];
+  if(!duo)for(let i=1;i<=nCpu;i++)players.push({name:'CPU'+i,cpu:true,hand:[]});
   S={players,deck:makeDeck(),discard:[],dir:1,turn:0,cur:null,free:false,g7:false,advanced:!!advanced,
      over:false,winner:null,cadence:false,history:[],phase:'play',drawn:null,stall:0};
   for(let r=0;r<7;r++)for(const p of players)p.hand.push(S.deck.pop());
@@ -372,14 +384,15 @@ function cadenceFx(p){
   playNotes(CH.C.notes.concat([72]),2.6);
   setTimeout(()=>playNotes([79,84],1.8),180);
   const fx=document.getElementById('cadFx');
-  document.getElementById('cadFx2').textContent=(p.cpu?p.name+' が':'あなたが')+'上がり！'+(M&&M.rounds>1?'　ほかの人の失点2倍':'');
+  document.getElementById('cadFx2').textContent=(cfg.mode===1||p.cpu?p.name+' が':'あなたが')+'上がり！'+(M&&M.rounds>1?'　ほかの人の失点2倍':'');
   fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');
 }
 hooks.log=m=>{document.getElementById('msg').innerHTML=m;};
 
 // ---------- ui ----------
 const $=id=>document.getElementById(id);
-let cfg={cpu:2,adv:0,rounds:3,speed:0},cpuTimer=null,M=null;
+let cfg={cpu:2,adv:0,rounds:3,speed:0,mode:0},cpuTimer=null,M=null;
+let viewerIdx=0,passPending=false;
 const FCLS={T:'fT',S:'fS',D:'fD'};
 const FNAME={T:'トニック',S:'サブドミナント',D:'ドミナント'};
 function cardEl(c,big){
@@ -398,13 +411,15 @@ const ORD=c=>{const f=fn(c);const base=f==='T'?0:f==='S'?100:f==='D'?200:300;con
 
 function render(){
   if(!S)return;
-  const you=S.players[0];
-  // opponents
+  const vi=viewerIdx<0?0:viewerIdx;
+  const you=S.players[vi];
+  // opponents（見ている人以外を全員表示）
   const opps=$('opps');opps.innerHTML='';
-  S.players.slice(1).forEach((p,i)=>{
+  S.players.forEach((p,i)=>{
+    if(i===vi)return;
     const d=document.createElement('div');
-    d.className='opp'+(S.turn===i+1&&!S.over?' turn':'');
-    d.innerHTML=`<div class="nm">${p.name}</div><div class="ct">🂠 ${p.hand.length}</div><div class="last">${p.hand.length===1?'ラスト1枚！':''}</div>`+(M&&M.rounds>1?`<div class="small">失点 ${M.scores[i+1]}</div>`:'');
+    d.className='opp'+(S.turn===i&&!S.over?' turn':'');
+    d.innerHTML=`<div class="nm">${p.name}</div><div class="ct">🂠 ${p.hand.length}</div><div class="last">${p.hand.length===1?'ラスト1枚！':''}</div>`+(M&&M.rounds>1?`<div class="small">失点 ${M.scores[i]}</div>`:'');
     opps.appendChild(d);
   });
   // pile
@@ -419,17 +434,20 @@ function render(){
   else if(S.g7)need='T か G7 を出すか2枚引く';
   else need={T:'次は S か D',S:'次は D だけ',D:'次は T だけ'}[f]+`（${S.cur.name} の重ねもOK）`;
   const turnName=S.over?'—':curPlayer().name;
-  $('info').innerHTML=(M&&M.rounds>1?`<b>ラウンド ${M.round}/${M.rounds}</b>（あなたの失点 ${M.scores[0]}）<br>`:'')+`場：<b>${S.free?S.cur.name[0]+'sus4':S.cur.name}</b>（${S.free?'ワイルド':FNAME[f]}）<br>`
+  $('info').innerHTML=(M&&M.rounds>1?`<b>ラウンド ${M.round}/${M.rounds}</b>（${you.name}の失点 ${M.scores[vi]}）<br>`:'')+`場：<b>${S.free?S.cur.name[0]+'sus4':S.cur.name}</b>（${S.free?'ワイルド':FNAME[f]}）<br>`
     +`<span class="badge" style="background:${S.g7?'var(--D)':'#2a2639'}">${need}</span><br>`
     +`手番：<b>${turnName}</b><br>向き：${S.dir===1?'↻ 時計回り':'↺ 逆回り'}<br>山札：${S.deck.length}枚`;
   // history
   const h=$('hist');h.innerHTML='';
   S.history.slice(-8).forEach(x=>{const s=document.createElement('span');s.className='chip';s.textContent=x;h.appendChild(s);});
   // hand
-  const myTurn=!S.over&&S.turn===0;
-  $('youLbl').innerHTML=myTurn?'<b style="color:#fff">あなたの番です</b>'+(you.hand.length===1?(S.advanced?'（ラスト1枚：C のみ出せます）':'（ラスト1枚：T のみ出せます）'):''):`あなたの手札（${you.hand.length}枚）`;
+  const myTurn=!S.over&&!passPending&&S.turn===vi;
+  if(passPending)$('youLbl').textContent='交代中です';
+  else $('youLbl').innerHTML=myTurn?'<b style="color:#fff">'+you.name+'の番です</b>'+(you.hand.length===1?(S.advanced?'（ラスト1枚：C のみ出せます）':'（ラスト1枚：T のみ出せます）'):''):`${you.name}の手札（${you.hand.length}枚）`;
   const hand=$('hand');hand.innerHTML='';
-  [...you.hand].sort((a,b)=>ORD(a)-ORD(b)).forEach(c=>{
+  if(passPending){
+    hand.innerHTML='<div class="small" style="padding:28px 0">📱 スマホを渡してください</div>';
+  }else [...you.hand].sort((a,b)=>ORD(a)-ORD(b)).forEach(c=>{
     const el=cardEl(c,false);
     let ok=false;
     if(myTurn){ok=S.phase==='afterDraw'?false:canPlay(c,you);}
@@ -443,6 +461,10 @@ function render(){
   $('bDraw').textContent=S.g7&&myTurn?'2枚引く':'1枚引く';
 }
 function after(){
+  // ふたり対戦：手番が相手に移ったら、まず交代画面をはさむ（手札は隠す）
+  if(cfg.mode===1&&S&&!S.over&&S.turn!==viewerIdx){
+    passPending=true;render();showPass();return;
+  }
   render();
   if(S.over){setTimeout(showResult,S.cadence?2000:700);return;}
   if(curPlayer().cpu){
@@ -450,6 +472,18 @@ function after(){
     cpuTimer=setTimeout(()=>{cpuStep();after();},cfg.speed?380:950);
   }
 }
+function showPass(){
+  const p=curPlayer();
+  $('passText').innerHTML=`<b>${p.name}</b> にスマホを渡してください`;
+  $('bPassOk').textContent=p.name+'の番をはじめる';
+  $('ovPass').classList.remove('hide');
+}
+$('bPassOk').onclick=()=>{
+  ensureAudio();
+  viewerIdx=S.turn;passPending=false;
+  $('ovPass').classList.add('hide');
+  render();
+};
 // ---------- 進行の再生 ----------
 const PROG_MAX=16,BEAT=520;
 let replayTimers=[];
@@ -480,7 +514,7 @@ function showResult(){
   const w=S.winner,you=w===S.players[0];
   const pen=roundPenalty();pen.forEach((v,i)=>M.scores[i]+=v);if(!S.stalled)M.wins[S.players.indexOf(w)]++;
   const multi=M.rounds>1,final=M.round>=M.rounds;
-  let html=`<h2>${multi?'ラウンド '+M.round+'/'+M.rounds+' ':''}${S.stalled?'山札切れで終了':'演奏終了！'}</h2><div class="big">${you?'🎉 あなたの勝ち！':w.name+' の勝ち'}</div>`;
+  let html=`<h2>${multi?'ラウンド '+M.round+'/'+M.rounds+' ':''}${S.stalled?'山札切れで終了':'演奏終了！'}</h2><div class="big">${cfg.mode===1?'🎉 '+w.name+' の勝ち！':(you?'🎉 あなたの勝ち！':w.name+' の勝ち')}</div>`;
   if(S.cadence)html+=`<div class="cad">♪ 完全終止で上がり！</div>`;
   const prog=S.history.filter(x=>x!=='⇄'&&x!=='⊘').slice(-PROG_MAX);
   html+=`<p class="small">今回の進行${prog.length<S.history.filter(x=>x!=='⇄'&&x!=='⊘').length?'（最後の'+PROG_MAX+'コード）':''}</p><div id="prog">${prog.map(x=>`<span class="pc ${progCls(x)}">${x}</span>`).join('')}</div>`;
@@ -495,7 +529,7 @@ function showResult(){
     if(S.cadence&&!S.stalled)html+=`<p class="small">完全終止なので失点2倍！</p>`;
     if(final){
       const champs=S.players.filter((p,i)=>isTop(i));
-      html+=`<div class="big" style="font-size:22px">${champs.length>1?'同点優勝：'+champs.map(p=>p.name).join('・'):champs[0]===S.players[0]?'🏆 あなたの優勝！':'🏆 '+champs[0].name+' の優勝'}</div>`;
+      html+=`<div class="big" style="font-size:22px">${champs.length>1?'同点優勝：'+champs.map(p=>p.name).join('・'):cfg.mode===1?'🏆 '+champs[0].name+' の優勝':(champs[0]===S.players[0]?'🏆 あなたの優勝！':'🏆 '+champs[0].name+' の優勝')}</div>`;
     }
   }else{
     html+=`<p class="small">残り手札：${S.players.map(p=>p.name+' '+p.hand.length+'枚').join('／')}</p>`;
@@ -509,13 +543,14 @@ function showResult(){
   $('rSet').onclick=()=>{stopReplay();$('ovResult').classList.add('hide');$('ovStart').classList.remove('hide');};
 }
 function start(){
-  const N=cfg.cpu+1;
+  const N=cfg.mode===1?2:cfg.cpu+1;
   M={rounds:cfg.rounds,round:1,scores:Array(N).fill(0),wins:Array(N).fill(0),first:Math.floor(Math.random()*N)};
   startRound();
 }
 function startRound(){
   ensureAudio();clearTimeout(cpuTimer);
-  newGame(cfg.cpu,cfg.adv,M.first+M.round-1);
+  viewerIdx=cfg.mode===1?-1:0;passPending=false;
+  newGame(cfg.cpu,cfg.adv,M.first+M.round-1,cfg.mode===1);
   hooks.log(`最初のコードは <b>${S.cur.name}</b>。<b>${curPlayer().name}</b> から`);
   playNotes(CH[S.cur.name].notes);
   after();
@@ -525,16 +560,23 @@ function seg(id,key){
     $(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cfg[key]=+b.dataset.v;
   });
 }
-seg('segCpu','cpu');seg('segAdv','adv');seg('segRounds','rounds');seg('segSpeed','speed');
+seg('segCpu','cpu');seg('segAdv','adv');seg('segRounds','rounds');seg('segSpeed','speed');seg('segMode','mode');
+function applyModeUI(){
+  const duo=cfg.mode===1;
+  $('rowCpu').style.display=duo?'none':'';
+  $('rowSpeed').style.display=duo?'none':'';
+}
+$('segMode').querySelectorAll('button').forEach(b=>b.addEventListener('click',applyModeUI));
 try{const s=JSON.parse(localStorage.getItem('onechord-cfg')||'null');if(s){cfg=Object.assign(cfg,s);
-  [['segCpu','cpu'],['segAdv','adv'],['segRounds','rounds'],['segSpeed','speed']].forEach(([id,k])=>{const v=cfg[k];$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));});}}catch(e){}
+  [['segCpu','cpu'],['segAdv','adv'],['segRounds','rounds'],['segSpeed','speed'],['segMode','mode']].forEach(([id,k])=>{const v=cfg[k];$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));});}}catch(e){}
+applyModeUI();
 $('bStart').onclick=()=>{try{localStorage.setItem('onechord-cfg',JSON.stringify(cfg));}catch(e){}$('ovStart').classList.add('hide');start();};
 $('bNew').onclick=()=>{clearTimeout(cpuTimer);stopReplay();$('ovStart').classList.remove('hide');};
 $('bRules').onclick=$('bRules2').onclick=()=>$('ovRules').classList.remove('hide');
 $('bCloseRules').onclick=()=>$('ovRules').classList.add('hide');
 $('bSound').onclick=()=>{soundOn=!soundOn;$('bSound').textContent=soundOn?'🔊':'🔇';ensureAudio();};
 $('bDraw').onclick=()=>{
-  ensureAudio();const you=S.players[0];const d=drawAction(you);render();
+  ensureAudio();const you=S.players[viewerIdx<0?0:viewerIdx];const d=drawAction(you);render();
   if(!d){after();return;}
   // 引いたカードが出せるときは、少し見せてから自動で出す
   setTimeout(()=>{if(S.over||S.drawn!==d)return;play(you,d);after();},700);

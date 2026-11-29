@@ -121,6 +121,11 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
 .card .tag small{font-size:11px;font-weight:700;opacity:.9;margin-top:2px}
 .card.taken-you .tag{background:rgba(200,64,47,.88);opacity:1}
 .card.taken-cpu .tag{background:rgba(47,74,122,.88);opacity:1}
+.card.taken-p2 .tag{background:rgba(47,74,122,.88);opacity:1}
+.boardLabel{font-weight:900;font-size:14px;margin:2px 0 6px}
+.boardLabel.p1{color:var(--you)} .boardLabel.p2{color:var(--cpu)}
+.duoFlip{transform:rotate(180deg)}
+#p2wrap{margin-bottom:12px}
 .card.gone{opacity:.0;pointer-events:none}
 .card.slot{opacity:1;background:transparent;border:2px dashed rgba(120,100,70,.25);box-shadow:none}
 .card.slot::before,.card.slot svg,.card.slot .tag,.card.slot .pname{display:none}
@@ -178,7 +183,14 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
     </div>
     <div class="lvnote">れんしゅう：札に音名が出ます。まちがえてもお手つきなし（札を返したり休んだりしません）。</div>
   </div>
-  <div class="group"><h2>対戦相手</h2>
+  <div class="group"><h2>対戦モード</h2>
+    <div class="seg" data-key="play">
+      <button data-v="solo">ひとりで（CPU対戦）</button>
+      <button data-v="duo">ふたりで対戦（1画面）</button>
+    </div>
+    <div class="lvnote">ふたりで対戦：スマホを真ん中に置いて向かい合い、それぞれ自分の置き場の札をタップします。プレイヤー2の置き場は画面の上に逆向きに表示されます。</div>
+  </div>
+  <div class="group" id="cpuGroup"><h2>対戦相手</h2>
     <div class="seg" data-key="cpu">
       <button data-v="solo">ひとりで</button>
       <button data-v="1">CPU よわい</button>
@@ -205,6 +217,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
     ・ちがう札をタップすると<b>お手つき</b>。取り札を1枚返し（持っていなければなし）、その回は休みです。<br>
     ・<b>れんしゅうモード</b>では、札に音名が表示され、まちがえてもお手つきになりません。楽譜がまだ読めなくても始められます。<br>
     ・「ひとりで」は全部の札を取るまで続けて、お手つきの数を数えます。<br>
+    ・<b>ふたりで対戦</b>：それぞれ自分の置き場に同じ札が並びます。出題に対して先に自分の置き場の正解の札をタップした人が、その札を取ります。お手つきはその人だけ（取り札を1枚返して、その回は休み）です。<br>
     ・<b>メロディ取り</b>：番号つきの<b>メロディ読み札</b>（3音は24枚、4音は20枚）を山から1枚めくって読みます。場の札で作れないメロディ札はとばし、作れる札がなくなったら1枚ずつ読みに切りかえます。読み手が3〜4音を続けて出します。その順番どおりに札を取ると、取った札が並んで小さな楽譜になります。全部そろえた人が、その札を全部もらえます（紙で遊ぶときは、取った札を左から順に並べて全員で答え合わせ）。<br>
     ・まちがえた札と取られた札は<b>復習の山</b>によけておき、次のゲームで必ず場に入れます。<br>
     ・場に並べるのは8枚か12枚。残りは<b>山札</b>にして、札を取ったら1枚補充します。山札がなくなったら、場の札を取りきって終わりです。<br>
@@ -221,6 +234,10 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
     <div class="left" id="left"></div>
     <div class="score cpu" id="cpuBox">CPU <b id="sCpu">0</b></div>
   </div>
+  <div id="p2wrap" class="hidden"><div class="duoFlip">
+    <div class="boardLabel p2">プレイヤー2 の置き場</div>
+    <div class="grid" id="boardP2"></div>
+  </div></div>
   <div class="reader" id="reader">
     <div class="label">よみふだ</div>
     <div class="call" id="call"></div>
@@ -228,6 +245,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
   </div>
   <div class="line hidden" id="line"></div>
   <div class="msg" id="msg"></div>
+  <div class="boardLabel p1 hidden" id="p1label">プレイヤー1 の置き場</div>
   <div class="grid" id="board"></div>
   <button class="quit" id="quitBtn" style="margin-top:14px">やめて設定にもどる</button>
 </section>
@@ -278,7 +296,7 @@ const MELODIES={
   4:['0123','3210','4321','1234','2345','5432','3456','6543','0124','4210','0213','2435','5601','1065','4560','0654','2106','6012','3245','0243']
 };
 
-const S={mode:'name',melody:'1',levels:['white'],cpu:'2',size:'12',names:'doremi',practice:'off'};
+const S={mode:'name',melody:'1',levels:['white'],cpu:'2',size:'12',names:'doremi',practice:'off',play:'solo'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('onpuKarutaSettings')||'{}'))}catch(e){}
 if(!Array.isArray(S.levels)||!S.levels.filter(id=>LV[id]).length) S.levels=['white'];
 S.levels=S.levels.filter(id=>LV[id]);
@@ -357,6 +375,7 @@ function syncSeg(){
     const k=seg.dataset.key;
     seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[k]));
   });
+  $('cpuGroup').classList.toggle('hidden',S.play==='duo');
   const box=$('levels'); box.innerHTML='';
   LEVELS.forEach(l=>{
     const b=document.createElement('button');
@@ -383,6 +402,8 @@ syncSeg();
 
 // ---------- game ----------
 let G=null;
+let D=null;
+let ACTIVE='solo';
 function show(id){['setup','game','result'].forEach(s=>$(s).classList.toggle('hidden',s!==id)); if(id==='setup') renderBest(); window.scrollTo(0,0);}
 
 function buildPool(){
@@ -412,6 +433,12 @@ function recordBest(){
 }
 function startGame(){
   audio();
+  if(S.play==='duo'){ startDuo(); return; }
+  ACTIVE='solo';
+  $('p2wrap').classList.add('hidden');
+  $('p1label').classList.add('hidden');
+  document.querySelector('.score.you').firstChild.textContent='あなた ';
+  document.querySelector('.score.cpu').firstChild.textContent='CPU ';
   const isRev=c=>REVIEW.some(r=>r.clef===c.clef&&r.p===c.p);
   const pool=shuffle(buildPool()).sort((a,b)=>isRev(b)-isRev(a));
   // 復習の山の札は最初の場に入れ、残りは山札にして、取られたら補充する
@@ -606,11 +633,191 @@ function finish(){
 }
 const stat=(b,s)=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`;
 
+// ---------- ふたりで対戦（1画面・各プレイヤー専用の置き場） ----------
+const pname=who=>who==='you'?'プレイヤー1':'プレイヤー2';
+const keyOf=c=>c.clef+'_'+c.p;
+const ptsD=who=>D.hand[who].reduce((a,c)=>a+val(c),0);
+function pushWeakD(c){ if(c&&!D.weak.some(w=>w.clef===c.clef&&w.p===c.p)) D.weak.push({clef:c.clef,p:c.p,d:c.d,lv:c.lv}); }
+function duoRemaining(who){ return D.boards[who].cards.filter(c=>c.onBoard&&!c.taken); }
+function duoCommon(){
+  const a=new Set(duoRemaining('you').map(keyOf));
+  return duoRemaining('p2').filter(c=>a.has(keyOf(c)));
+}
+function updateDuoBar(){
+  $('sYou').textContent=ptsD('you'); $('sCpu').textContent=ptsD('p2');
+  $('left').textContent=`場 P1 ${duoRemaining('you').length}枚・P2 ${duoRemaining('p2').length}枚`;
+}
+function boardElDuo(c,who){
+  c.onBoard=true; c.el=cardEl(c);
+  c.el.addEventListener('pointerdown',ev=>{ev.preventDefault();duoTap(who,c)});
+  return c.el;
+}
+function startDuo(){
+  audio(); ACTIVE='duo';
+  const isRev=c=>REVIEW.some(r=>r.clef===c.clef&&r.p===c.p);
+  const mk=()=>{
+    const pool=shuffle(buildPool()).sort((a,b)=>isRev(b)-isRev(a));
+    const cards=pool.map((c,i)=>({...c,id:i,taken:null,onBoard:false}));
+    const n=Math.min(+S.size,cards.length);
+    return {cards, pile:cards.slice(n), first:shuffle(cards.slice(0,n))};
+  };
+  const A=mk(), B=mk();
+  D={boards:{you:A,p2:B},hand:{you:[],p2:[]},miss:{you:0,p2:0},weak:[],state:'idle',seqFor:null,
+     mdeck:shuffle((MELODIES[+S.melody]||[]).map((m,i)=>({no:i+1,names:m.split('').map(Number)}))),
+     mno:0,L:+S.melody||1,pos:{you:0,p2:0},picked:{you:[],p2:[]},lock:{you:false,p2:false}};
+  $('cpuBox').classList.remove('hidden');
+  document.querySelector('.score.you').firstChild.textContent='プレイヤー1 ';
+  document.querySelector('.score.cpu').firstChild.textContent='プレイヤー2 ';
+  $('p2wrap').classList.remove('hidden');
+  $('p1label').classList.remove('hidden');
+  const b1=$('board'); b1.innerHTML=''; A.first.forEach(c=>b1.appendChild(boardElDuo(c,'you')));
+  const b2=$('boardP2'); b2.innerHTML=''; B.first.forEach(c=>b2.appendChild(boardElDuo(c,'p2')));
+  $('line').innerHTML=''; $('line').classList.add('hidden');
+  updateDuoBar(); show('game');
+  $('call').innerHTML='<small>よーい…</small>'; setMsg('');
+  setTimeout(duoNextRound,900);
+}
+function duoRenderCall(){
+  const seq=D.seqFor.you, L=seq.length;
+  if(S.mode==='sound'){
+    $('call').innerHTML=seq.map(()=>'<span>♪</span>').join('')+`<small>${L>1?'このメロディを順番に取ろう':'この音はどれ？'}</small>`;
+  }else{
+    $('call').innerHTML=seq.map(c=>`<span>${nameOf(c)}</span>`).join(L>1?'<i>・</i>':'')+(S.mode==='both'?'<small>♪</small>':'');
+  }
+  if(D.mno) $('call').innerHTML+=`<small class="mno">メロディ札 No.${D.mno}</small>`;
+  $('call').classList.toggle('multi',L>1);
+}
+function duoNextRound(){
+  if(!D||D.state==='done') return;
+  if(!duoCommon().length) return duoFinish();
+  D.mno=0; let note='';
+  D.seqFor=null;
+  if(D.L>1){
+    // 両方の置き場で作れるメロディ札だけを出す
+    while(D.mdeck.length&&!D.seqFor){
+      const m=D.mdeck.shift();
+      const sy=mapMelody(m.names,duoRemaining('you'));
+      const sp=sy?mapMelody(m.names,duoRemaining('p2')):null;
+      if(sy&&sp){ D.seqFor={you:sy,p2:sp}; D.mno=m.no; }
+    }
+    if(!D.seqFor){ D.L=1; note='場の札で作れるメロディ札がなくなったので、ここからは1枚ずつ読みます'; }
+  }
+  if(D.L===1){
+    const common=duoCommon();
+    const t=common[Math.random()*common.length|0], k=keyOf(t);
+    D.seqFor={you:[duoRemaining('you').find(c=>keyOf(c)===k)], p2:[duoRemaining('p2').find(c=>keyOf(c)===k)]};
+  }
+  D.pos={you:0,p2:0}; D.picked={you:[],p2:[]}; D.lock={you:false,p2:false}; D.state='calling';
+  const rd=$('reader'); rd.classList.remove('pulse'); void rd.offsetWidth; rd.classList.add('pulse');
+  duoRenderCall();
+  $('replay').classList.toggle('hidden',S.mode==='name');
+  if(S.mode!=='sound') speak(D.seqFor.you.map(nameOf).join('、'));
+  const L=D.seqFor.you.length;
+  const off=S.mode==='both'?350+L*250:0;
+  if(S.mode!=='name') setTimeout(()=>{ if(D&&D.state==='calling'&&D.seqFor) playSeq(D.seqFor.you); },off);
+  setMsg(note||(L>1?`${L}音のメロディ。順番に取ろう`:''));
+}
+function duoRelease(who){
+  D.picked[who].forEach(c=>{c.held=false;c.el.classList.remove('held');});
+  D.picked[who]=[]; D.pos[who]=0;
+}
+function duoTap(who,c){
+  if(!D||D.state!=='calling'||c.taken||c.held) return;
+  audio();
+  if(D.lock[who]){ setMsg(`${pname(who)}はお手つきしたので、この回は休みです`,'bad'); return; }
+  const want=D.seqFor[who][D.pos[who]];
+  if(matches(c,want)){
+    c.held=true; D.picked[who].push(c); D.pos[who]++;
+    if(D.seqFor[who].length>1){ c.el.classList.add('held'); c.el.dataset.n=D.pos[who]; }
+    if(D.pos[who]===D.seqFor[who].length) duoTakeRound(who);
+  }else{
+    if(S.practice==='on'){
+      sfx(false);
+      if(navigator.vibrate) try{navigator.vibrate(80)}catch(e){}
+      c.el.classList.remove('shake'); void c.el.offsetWidth; c.el.classList.add('shake');
+      const correctP=D.boards[who].cards.filter(x=>x.onBoard&&!x.taken&&!x.held&&matches(x,want));
+      pushWeakD(correctP[0]||want);
+      setMsg(`${pname(who)}：それは「${nameOf(c)}」。れんしゅう中なので、お手つきなし`,'bad');
+      return;
+    }
+    D.miss[who]++;
+    const h=D.hand[who], back=h.length>0; if(back){ h.sort((a,b)=>val(b)-val(a)); h.pop(); }
+    sfx(false);
+    if(navigator.vibrate) try{navigator.vibrate(80)}catch(e){}
+    c.el.classList.remove('shake'); void c.el.offsetWidth; c.el.classList.add('shake');
+    const correct=D.boards[who].cards.filter(x=>x.onBoard&&!x.taken&&!x.held&&matches(x,want));
+    pushWeakD(correct[0]||want);
+    setMsg(`お手つき！ ${pname(who)}は${back?'取り札を1枚返して、':''}この回は休み（それは「${nameOf(c)}」）`,'bad');
+    D.lock[who]=true;
+    updateDuoBar();
+    if(D.lock.you&&D.lock.p2){
+      D.state='resolved';
+      duoRelease('you'); duoRelease('p2');
+      setMsg('両者お手つき。この札は流れました','bad');
+      setTimeout(duoNextRound,1200);
+    }
+  }
+}
+function duoTakeRound(who){
+  D.state='resolved';
+  const other=who==='you'?'p2':'you';
+  duoRelease(other);
+  const cards=D.picked[who];
+  cards.forEach(c=>{
+    c.taken=who; c.held=false; c.el.classList.remove('held');
+    const tag=c.el.querySelector('.tag');
+    tag.innerHTML=`${nameOf(c)}<small>${pname(who)}${octLabel(c)?' · '+octLabel(c):''}</small>`;
+    c.el.classList.add(who==='you'?'taken-you':'taken-p2');
+  });
+  D.hand[who].push(...cards);
+  const gain=cards.reduce((a,c)=>a+val(c),0), gtxt=gain>cards.length?`（${gain}点）`:'';
+  sfx(true);
+  setMsg((cards.length>1?'メロディ完成！ ':'')+`${pname(who)}が取りました`+gtxt, who==='you'?'good':'cpu');
+  updateDuoBar();
+  const wait=cards.length>1?1600:800;
+  setTimeout(()=>{ cards.forEach(c=>c.el.classList.add('gone')); setTimeout(()=>{
+    const B=D.boards[who];
+    cards.forEach(c=>{
+      c.onBoard=false;
+      if(B.pile.length){ const nc=B.pile.shift(); const el=boardElDuo(nc,who); el.classList.add('deal'); c.el.replaceWith(el); }
+      else { c.el.classList.remove('gone','taken-you','taken-p2'); c.el.classList.add('slot'); }
+    });
+    updateDuoBar();
+  },300); },wait);
+  setTimeout(duoNextRound,wait+600);
+}
+function duoFinish(){
+  D.state='done';
+  const v=$('verdict'), sub=$('verdictSub');
+  const py=ptsD('you'), pp=ptsD('p2');
+  const win=py>pp, draw=py===pp;
+  v.textContent=draw?'ひきわけ':win?'プレイヤー1の勝ち！':'プレイヤー2の勝ち！';
+  v.className='verdict '+(draw?'':win?'win':'lose');
+  sub.textContent=`プレイヤー1 ${py} 点（${D.hand.you.length}枚） ／ プレイヤー2 ${pp} 点（${D.hand.p2.length}枚）`;
+  $('stats').innerHTML=stat(py+'点','プレイヤー1')+stat(pp+'点','プレイヤー2')+stat(D.miss.you+' / '+D.miss.p2,'お手つき（P1/P2）');
+  REVIEW=D.weak.map(({clef,p,d,lv})=>({clef,p,d,lv}));
+  try{localStorage.setItem('onpuKarutaReview',JSON.stringify(REVIEW))}catch(e){}
+  const w=$('weak'); w.innerHTML='';
+  if(!D.weak.length) w.innerHTML='<div class="none">なし！ かんぺきです 🎉</div>';
+  else{
+    const g=document.createElement('div'); g.className='grid';
+    const ord=id=>LEVELS.findIndex(l=>l.id===id);
+    D.weak.sort((a,b)=>ord(a.lv)-ord(b.lv)||a.p-b.p).forEach(c=>{
+      const el=cardEl(c); el.querySelector('.tag').textContent=nameOf(c); g.appendChild(el);
+    });
+    w.appendChild(g);
+    const n=document.createElement('div'); n.className='none'; n.style.marginTop='6px';
+    n.textContent='次のゲームでは、この札を必ず場に入れます（紙で遊ぶときも、この札をよけておいて次の場に入れます）';
+    w.appendChild(n);
+  }
+  show('result');
+}
+
 $('startBtn').onclick=startGame;
 $('againBtn').onclick=startGame;
 $('backBtn').onclick=()=>show('setup');
-$('quitBtn').onclick=()=>{ if(G){clearTimeout(G.cpuTimer);G.state='done'} try{speechSynthesis.cancel()}catch(e){} show('setup'); };
-$('replay').onclick=()=>{ if(G&&G.seq.length){ audio(); playSeq(G.seq); } };
+$('quitBtn').onclick=()=>{ if(G){clearTimeout(G.cpuTimer);G.state='done'} if(D){D.state='done'} try{speechSynthesis.cancel()}catch(e){} show('setup'); };
+$('replay').onclick=()=>{ audio(); if(ACTIVE==='duo'){ if(D&&D.seqFor) playSeq(D.seqFor.you); } else if(G&&G.seq.length){ playSeq(G.seq); } };
 renderBest();
 </script>
 </body>

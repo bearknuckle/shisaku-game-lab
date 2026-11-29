@@ -135,11 +135,19 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
       ・途中のラウンド（通常は4ラウンド目、短縮は2ラウンド目）は<b>ハッピーアワー</b>で落札額が半額、最終ラウンドは点数が<b>2倍</b>。<br>
       ・最初はみんな<b>20コイン</b>持ち。全ラウンド終わって一番点が高い人の勝ち。同点なら残りコインが多い人の勝ち。
     </div>
+    <h2 style="margin-top:14px">🎮 対戦相手</h2>
+    <div class="seg" id="playsel">
+      <button data-m="solo" class="sel">ひとりで（CPU対戦）</button>
+      <button data-m="duo">ふたりで対戦（回して遊ぶ）</button>
+    </div>
+    <p class="note hidden" id="duoNote">ふたり対戦：スマホを回して、プレイヤー1→プレイヤー2の順に<b>内緒で</b>入札します。全員分がそろったら一斉に公開します。CPUは入りません。</p>
+    <div id="cpuBlock">
     <h2 style="margin-top:14px">👥 CPUの人数</h2>
     <div class="seg" id="cpusel">
       <button data-n="1">1人</button>
       <button data-n="2" class="sel">2人</button>
       <button data-n="3">3人</button>
+    </div>
     </div>
     <h2 style="margin-top:14px">⏱️ モード</h2>
     <div class="seg" id="modesel">
@@ -162,11 +170,18 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
       <div class="msg" id="msg">入札する金額をえらんでね</div>
     </div>
     <div class="panel" id="bidPanel">
-      <h2>💰 入札する</h2>
-      <div class="mycoins">あなたの残りコイン：<b id="myCoins">20</b></div>
+      <h2 id="bidTitle">💰 入札する</h2>
+      <div class="mycoins"><span id="myCoinsLabel">あなたの残りコイン</span>：<b id="myCoins">20</b></div>
       <div class="bidgrid" id="bidGrid"></div>
       <div class="bidrow">
         <button class="btn amber" id="bidBtn" disabled>この金額で入札する</button>
+      </div>
+    </div>
+    <div class="panel hidden" id="passPanel">
+      <h2 id="passTitle">📱 プレイヤー1に渡してください</h2>
+      <p class="rules">相手に見られないように、1人で画面を見てください。準備ができたらボタンを押して、内緒で入札します。</p>
+      <div class="center" style="margin-top:10px">
+        <button class="btn amber big" id="passBtn">入札する</button>
       </div>
     </div>
     <div class="panel">
@@ -178,13 +193,14 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
   <!-- 結果画面 -->
   <div id="result" class="panel hidden">
     <h2>🏆 結果発表</h2>
+    <p id="resultHead" class="center" style="font-weight:900;font-size:19px;margin:2px 0 6px"></p>
     <div id="ranking"></div>
     <div class="center" style="margin-top:16px">
       <button class="btn amber big" id="againBtn">もう一度遊ぶ</button>
     </div>
   </div>
 
-  <p class="foot"><a href="../">← 試作ゲームラボに戻る</a> ・ 居酒屋せり市 v0.3</p>
+  <p class="foot"><a href="../">← 試作ゲームラボに戻る</a> ・ 居酒屋せり市 v0.4</p>
 </div>
 
 <script>
@@ -218,6 +234,17 @@ document.querySelectorAll('#modesel button').forEach(b=>{
   b.onclick=()=>{document.querySelectorAll('#modesel button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');totalRounds=+b.dataset.r;try{localStorage.setItem('izakaya-rounds',String(totalRounds))}catch(e){}};
 });
 let players=[], deck=[], round=0, selBid=null, cpuCount=2, phase='setup', carry=[];
+let playMode='solo', bidderIdx=0, bidsArr=[];
+try{ playMode=localStorage.getItem('izakaya-play')||'solo'; if(playMode!=='duo'&&playMode!=='solo') playMode='solo'; }catch(e){}
+function applyPlayMode(){
+  document.querySelectorAll('#playsel button').forEach(x=>x.classList.toggle('sel',x.dataset.m===playMode));
+  $('cpuBlock').classList.toggle('hidden',playMode==='duo');
+  $('duoNote').classList.toggle('hidden',playMode!=='duo');
+}
+document.querySelectorAll('#playsel button').forEach(b=>{
+  b.onclick=()=>{playMode=b.dataset.m;try{localStorage.setItem('izakaya-play',playMode)}catch(e){} applyPlayMode();};
+});
+applyPlayMode();
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function catOf(id){return CATS.find(c=>c.id===id);}
@@ -228,15 +255,24 @@ document.querySelectorAll('#cpusel button').forEach(b=>{
 });
 $('startBtn').onclick=startGame;
 $('againBtn').onclick=()=>{$('result').classList.add('hidden');$('setup').classList.remove('hidden');};
-$('bidBtn').onclick=resolveRound;
+$('bidBtn').onclick=submitBid;
+$('passBtn').onclick=()=>{ if(phase==='pass') showBidPanelFor(bidderIdx); };
 
 function startGame(){
   ROUNDS=totalRounds; HAPPY=ROUNDS===4?1:3;
   deck=shuffle(DISHES.slice()).slice(0,ROUNDS);
-  players=[{name:'あなた',emoji:'😀',coins:START_COINS,dishes:[],isMe:true}];
-  const types=shuffle(['strong','steady','watch'].slice());
-  for(let i=0;i<cpuCount;i++)players.push({name:CPU_NAMES[i].n,emoji:CPU_NAMES[i].e,coins:START_COINS,dishes:[],isMe:false,type:types[i%types.length]});
+  if(playMode==='duo'){
+    players=[
+      {name:'プレイヤー1',emoji:'😀',coins:START_COINS,dishes:[],isMe:true,human:true},
+      {name:'プレイヤー2',emoji:'😎',coins:START_COINS,dishes:[],isMe:false,human:true}
+    ];
+  }else{
+    players=[{name:'あなた',emoji:'😀',coins:START_COINS,dishes:[],isMe:true,human:true}];
+    const types=shuffle(['strong','steady','watch'].slice());
+    for(let i=0;i<cpuCount;i++)players.push({name:CPU_NAMES[i].n,emoji:CPU_NAMES[i].e,coins:START_COINS,dishes:[],isMe:false,human:false,type:types[i%types.length]});
+  }
   round=0;carry=[];$('log').innerHTML='';
+  $('passPanel').classList.add('hidden');
   $('setup').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');
   nextRound();
 }
@@ -257,16 +293,36 @@ function nextRound(){
     cb.textContent='🔁 持ち越し品：'+carry.map(x=>x.n).join('・')+'（落札者がまとめてもらえます）';
     $('dishBox').appendChild(cb);
   }
-  $('msg').textContent='入札する金額をえらんでね';
   renderOpps(null);
+  bidsArr=players.map(()=>null);
+  if(playMode==='duo'){ startBidTurn(0); }
+  else{ bidderIdx=0; showBidPanelFor(0); }
+}
+
+function startBidTurn(i){
+  bidderIdx=i; selBid=null; phase='pass';
+  $('bidPanel').classList.add('hidden');
+  $('passPanel').classList.remove('hidden');
+  $('passTitle').textContent='📱 '+players[i].name+'に渡してください';
+  $('passBtn').textContent=players[i].name+'です、入札する';
+  $('msg').textContent=players[i].name+'の番です。入札額は相手には見えません';
+  renderOpps(null);
+}
+
+function showBidPanelFor(i){
+  bidderIdx=i; phase='bid'; selBid=null; $('bidBtn').disabled=true;
+  $('passPanel').classList.add('hidden');
+  $('bidTitle').textContent=playMode==='duo'?('💰 '+players[i].name+'の入札'):'💰 入札する';
+  $('myCoinsLabel').textContent=playMode==='duo'?(players[i].name+'の残りコイン'):'あなたの残りコイン';
+  $('msg').textContent=playMode==='duo'?(players[i].name+'、入札する金額をえらんでね'):'入札する金額をえらんでね';
   buildBidGrid();
-  $('myCoins').textContent=players[0].coins;
+  $('myCoins').textContent=players[i].coins;
   $('bidPanel').classList.remove('hidden');
 }
 
 function buildBidGrid(){
   const g=$('bidGrid');g.innerHTML='';
-  const me=players[0];
+  const me=players[bidderIdx];
   for(let v=0;v<=MAX_BID;v++){
     const b=document.createElement('button');
     b.className='bidnum';b.textContent=v===0?'パス':v+'🪙';
@@ -300,15 +356,26 @@ function cpuBid(p,d,r){
 }
 const TYPE_LABEL={strong:'🔥強気',steady:'🧮堅実',watch:'👀様子見'};
 
-function resolveRound(){
+function submitBid(){
   if(phase!=='bid'||selBid===null)return;
+  const i=bidderIdx;
+  const bid=Math.max(0,Math.min(selBid,players[i].coins)); // 残りコインを超えて払わない
+  if(playMode==='duo'){
+    bidsArr[i]=bid;
+    if(i<players.length-1){ startBidTurn(i+1); return; }
+    resolveWithBids(bidsArr.slice());
+  }else{
+    const d=deck[round];
+    resolveWithBids(players.map((p,j)=>j===0?bid:cpuBid(p,d,round)));
+  }
+}
+
+function resolveWithBids(bids){
   phase='reveal';
   const d=deck[round];
-  selBid=Math.max(0,Math.min(selBid,players[0].coins)); // 残りコインを超えて払わない
-  const bids=players.map((p,i)=>i===0?selBid:cpuBid(p,d,round));
   const top=Math.max.apply(null,bids);
   const winners=bids.map((b,i)=>b===top?i:-1).filter(i=>i>=0);
-  let cost=selBid, msgHtml='';
+  let msgHtml='';
   if(top===0){
     msgHtml='みんなパス！ <b>'+d.n+'</b> は誰も落札しませんでした。';
   }else if(winners.length>1){
@@ -348,7 +415,7 @@ function renderOpps(bids,winIdx){
     const counts={};p.dishes.forEach(x=>counts[x.c]=(counts[x.c]||0)+1);
     const chips=CATS.map(c=>'<span title="'+c.label+'">'+c.emoji+(counts[c.id]?'×'+counts[c.id]:'')+'</span>').join(' ');
     const div=document.createElement('div');
-    div.className='opp'+(p.isMe?' me':'');
+    div.className='opp'+((p.isMe||(playMode==='duo'&&phase!=='reveal'&&i===bidderIdx))?' me':'');
     div.innerHTML='<div class="top"><span class="av">'+p.emoji+'</span><span class="nm">'+p.name+'</span>'+(p.type?'<span class="type">'+TYPE_LABEL[p.type]+'</span>':'')+'<span class="coins">🪙'+p.coins+'</span></div>'
       +'<div class="pts">'+scoreOf(p).dish+'点（セット込み '+scoreOf(p).total+'点）</div>'
       +'<div class="bid'+(bids&&winIdx===i?' win':'')+'">'+(bids===null?'':(bids[i]===0?'パス':bids[i]+'コイン'+(winIdx===i?' 👑':'')))+'</div>'
@@ -382,6 +449,12 @@ function showResult(){
       +'<span class="sc">'+r.total+'点<small>おつまみ '+r.dish+'点 ＋ セット '+r.bonus+'点 ／ 残り🪙'+r.p.coins+'</small></span>';
     box.appendChild(div);
   });
+  if(playMode==='duo'){
+    const tie=rows.length>1&&rows[0].total===rows[1].total&&rows[0].p.coins===rows[1].p.coins;
+    $('resultHead').textContent=tie?'🤝 引き分け！':('🏆 '+rows[0].p.name+'の勝ち！');
+  }else{
+    $('resultHead').textContent='';
+  }
   $('game').classList.add('hidden');
   $('result').classList.remove('hidden');
   window.scrollTo(0,0);

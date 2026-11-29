@@ -92,19 +92,43 @@
       <li>一番早く届けた人が、料理の点数（2〜4点）を獲得。同じ速さなら全員に点数が入ります。</li>
       <li><b>8品</b>配膳したら終わり。合計点が高い人の勝ち。</li>
       <li>CPUの<b>つよさ</b>（はじめて／ふつう／つよい）が選べます。選んだつよさは次回もそのまま使えます。</li>
+      <li>「ふたりで対戦」では、スマホを回して順番にプログラムを組みます（相手には見えません）。CPUは入りません。</li>
     </ol>
     <p class="sub">実物版のイメージ：6×6マスのボード、コマンドカード、ロボットとお客さんのコマだけで遊べます。</p>
-    <p class="sub" style="text-align:center;margin:12px 0 6px">CPUのつよさ</p>
-    <div class="lvls" id="lvlBox">
-      <button class="lvl" data-level="easy">はじめて</button>
-      <button class="lvl" data-level="normal">ふつう</button>
-      <button class="lvl" data-level="strong">つよい</button>
+    <p class="sub" style="text-align:center;margin:12px 0 6px">対戦モード</p>
+    <div class="lvls" id="modeBox">
+      <button class="lvl" data-mode="solo">ひとりで（CPU対戦）</button>
+      <button class="lvl" data-mode="duo">ふたりで対戦（回して遊ぶ）</button>
     </div>
-    <p class="sub" id="lvlDesc" style="text-align:center;margin:6px 0 0"></p>
+    <p class="sub" id="modeDesc" style="text-align:center;margin:6px 0 0"></p>
+    <div id="soloSetup">
+      <p class="sub" style="text-align:center;margin:12px 0 6px">CPUのつよさ</p>
+      <div class="lvls" id="lvlBox">
+        <button class="lvl" data-level="easy">はじめて</button>
+        <button class="lvl" data-level="normal">ふつう</button>
+        <button class="lvl" data-level="strong">つよい</button>
+      </div>
+      <p class="sub" id="lvlDesc" style="text-align:center;margin:6px 0 0"></p>
+      <div class="btns">
+        <button data-cpu="1">CPU 1人とあそぶ</button>
+        <button data-cpu="2">CPU 2人とあそぶ</button>
+        <button data-cpu="3">CPU 3人とあそぶ</button>
+      </div>
+    </div>
+    <div id="duoSetup" class="hidden">
+      <p class="sub" style="text-align:center;margin:12px 0 0">交代画面をはさんで、プレイヤー1→プレイヤー2の順にこっそりプログラムを組みます。2人とも組み終わったら、ロボットが同時に走ります。</p>
+      <div class="btns">
+        <button id="duoStart">ふたりで対戦スタート</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 交代画面 -->
+  <div id="passView" class="panel hidden">
+    <div class="big" id="passMsg"></div>
+    <p class="sub" style="text-align:center">相手には画面を見せないでください。準備ができたらボタンを押してください。</p>
     <div class="btns">
-      <button data-cpu="1">CPU 1人とあそぶ</button>
-      <button data-cpu="2">CPU 2人とあそぶ</button>
-      <button data-cpu="3">CPU 3人とあそぶ</button>
+      <button id="passBtn">タップして進む</button>
     </div>
   </div>
 
@@ -136,7 +160,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 配膳ロボットを誘導せよ v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 配膳ロボットを誘導せよ v0.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -158,6 +182,17 @@ try{const v=localStorage.getItem(LV_KEY);if(v==='easy'||v==='normal'||v==='stron
 function renderLevel(){
   document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('on',b.dataset.level===cpuLevel));
   const d=$('lvlDesc');if(d)d.textContent=LV_DESC[cpuLevel];
+}
+// 対戦モード（ひとりで／ふたりで対戦）を localStorage に保存
+const MODE_KEY='haizen-robot-mode';
+const MODE_DESC={solo:'CPUと対戦します。つよさと人数が選べます',duo:'スマホを回して2人で対戦します。プログラムは相手に見えません'};
+let playMode='solo';
+try{const v=localStorage.getItem(MODE_KEY);if(v==='duo')playMode='duo'}catch(e){}
+function renderMode(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===playMode));
+  const d=$('modeDesc');if(d)d.textContent=MODE_DESC[playMode];
+  $('soloSetup').classList.toggle('hidden',playMode!=='solo');
+  $('duoSetup').classList.toggle('hidden',playMode!=='duo');
 }
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -241,14 +276,49 @@ function freeCell(){ // お客さんの置き場所（テーブル・キッチ�
 }
 function startGame(cpuCount){
   const errs=[0.35,0.2,0.05];
-  S={round:1,phase:'plan',players:[{name:'あなた',cpu:false,score:0,prog:[],hand:[]}],
+  S={round:1,phase:'plan',mode:'solo',turn:0,players:[{name:'あなた',cpu:false,score:0,prog:[],hand:[]}],
      customers:[],tx:0,ty:0,dish:null,anims:null,step:0,timer:null};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,err:errs[i],score:0,prog:[]});
-  $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('passView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';
   S.customers=[freeCell(),freeCell()];
   log('開店！ 配膳スタート');
   nextDish();
+}
+function startDuo(){
+  S={round:1,phase:'pass',mode:'duo',turn:0,
+     players:[{name:'プレイヤー1',cpu:false,score:0,prog:[],hand:[]},
+              {name:'プレイヤー2',cpu:false,score:0,prog:[],hand:[]}],
+     customers:[],tx:0,ty:0,dish:null,anims:null,step:0,timer:null};
+  $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');
+  $('log').innerHTML='';
+  S.customers=[freeCell(),freeCell()];
+  log('開店！ ふたりで配膳スタート');
+  nextDish();
+}
+// 交代画面（相手にプログラムを見せないため、入力UIを消してから渡す）
+function showPass(idx){
+  S.phase='pass';S.turn=idx;
+  $('prog').innerHTML='';$('hand').innerHTML='';$('actBtns').innerHTML='';
+  $('msg').textContent='';$('hint').textContent='';
+  $('gameView').classList.add('hidden');
+  $('passView').classList.remove('hidden');
+  $('passMsg').textContent=`📱 ${S.players[idx].name}に渡してください`;
+  $('passBtn').textContent=`私は${S.players[idx].name}です（タップして進む）`;
+  $('passBtn').onclick=()=>beginPlan(idx);
+}
+function beginPlan(idx){
+  S.turn=idx;S.phase='plan';
+  $('passView').classList.add('hidden');
+  $('gameView').classList.remove('hidden');
+  render();
+}
+function decideProgram(){
+  const p=S.players[S.turn];
+  p.progCards=p.prog.map(i=>p.hand[i]);
+  p.done=true;
+  if(S.turn<S.players.length-1){showPass(S.turn+1);}
+  else{$('passView').classList.add('hidden');$('gameView').classList.remove('hidden');runAll();}
 }
 function nextDish(){
   if(S.round>TOTAL){finish();return}
@@ -262,16 +332,27 @@ function nextDish(){
   S.tx=t[0];S.ty=t[1];
   const d=DISHES[Math.floor(Math.random()*DISHES.length)];
   S.dish={name:d[0],e:d[1],pts:2+Math.floor(Math.random()*3)};
-  for(const p of S.players){p.prog=[];p.result=null;
+  for(const p of S.players){p.prog=[];p.result=null;p.progCards=null;p.done=false;
     if(p.cpu)p.prog=cpuProgram(p);else p.hand=newDeck().slice(0,8);}
-  S.phase='plan';S.anims=null;
+  S.anims=null;
   $('roundTag').textContent='料理 '+S.round+' / '+TOTAL;
-  render();
+  if(S.mode==='duo'){showPass(0);}
+  else{S.phase='plan';render();}
 }
 function render(){
   if(!S)return;
   // スコア
-  $('playersBox').innerHTML=S.players.map(p=>`<div class="box${p.cpu?'':' me'}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${p.score}点</span></div><div class="det">${p.result?p.result:(S.phase==='plan'?(p.cpu?'プログラム作成済み':'プログラム作成中…'):'')}</div></div>`).join('');
+  $('playersBox').innerHTML=S.players.map((p,i)=>{
+    const meCls=S.mode==='duo'?(i===S.turn?' me':''):(p.cpu?'':' me');
+    let det='';
+    if(p.result)det=p.result;
+    else if(S.phase==='plan'){
+      if(p.cpu)det='プログラム作成済み';
+      else if(S.mode==='duo')det=p.done?'プログラム作成済み':(i===S.turn?'プログラム作成中…':'まだ');
+      else det='プログラム作成中…';
+    }
+    return `<div class="box${meCls}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${p.score}点</span></div><div class="det">${det}</div></div>`;
+  }).join('');
   // ボード
   const robots={};
   S.players.forEach((p,i)=>{const st=S.anims?S.anims[i].states[Math.min(S.step,S.anims[i].states.length-1)]:{x:KITCHEN[0],y:KITCHEN[1],d:1};
@@ -284,18 +365,24 @@ function render(){
       if(x===S.tx&&y===S.ty){cls+=' target';inner=S.dish.e}}
     for(const c of S.customers)if(c[0]===x&&c[1]===y)inner='🧑';
     const rs=robots[key(x,y)];
-    if(rs)inner=rs.map(r=>`<span><span class="who" style="color:${['#dd7a2e','#3a7bd5','#3aa569','#b03a8c'][r.i]}">${S.players[r.i].cpu?'C'+r.i:'あ'}</span>🤖<span class="dir">${ARROW[r.d]}</span></span>`).join('');
+    if(rs)inner=rs.map(r=>`<span><span class="who" style="color:${['#dd7a2e','#3a7bd5','#3aa569','#b03a8c'][r.i]}">${S.players[r.i].cpu?'C'+r.i:(S.mode==='duo'?String(r.i+1):'あ')}</span>🤖<span class="dir">${ARROW[r.d]}</span></span>`).join('');
     html+=`<div class="${cls}">${inner}</div>`;
   }
   $('board').innerHTML=html;
-  const me=S.players[0];
+  const me=S.players[S.mode==='duo'?S.turn:0];
   if(S.phase==='plan'){
-    $('msg').textContent=`${S.dish.e}${S.dish.name}（${S.dish.pts}点）を光っているテーブルへ！`;
+    $('msg').textContent=(S.mode==='duo'?me.name+'の番：':'')+`${S.dish.e}${S.dish.name}（${S.dish.pts}点）を光っているテーブルへ！`;
     $('hint').textContent='手札から最大6枚、順番にタップしてプログラムを組んでください（組み直しはプログラム側をタップ）';
     $('prog').innerHTML=(me.prog.map((hi,i)=>{const c=me.hand[hi];return `<div class="pcard" data-prog="${i}">${CMD[c].e}<span class="lb">${CMD[c].lb}</span></div>`}).join(''))+(me.prog.length<MAXP?`<div class="pcard empty">あと${MAXP-me.prog.length}枚</div>`:'');
     $('hand').innerHTML=me.hand.map((c,i)=>`<div class="pcard${me.prog.includes(i)?' used':''}" data-hand="${i}">${CMD[c].e}<span class="lb">${CMD[c].lb}</span></div>`).join('');
-    $('actBtns').innerHTML=`<button id="runBtn">配膳スタート！</button><button class="sec" id="clearBtn">組み直す</button>`;
-    $('runBtn').onclick=runAll;$('clearBtn').onclick=()=>{me.prog=[];render()};
+    if(S.mode==='duo'){
+      $('actBtns').innerHTML=`<button id="decideBtn">プログラムを決定する</button><button class="sec" id="clearBtn">組み直す</button>`;
+      $('decideBtn').onclick=decideProgram;
+    }else{
+      $('actBtns').innerHTML=`<button id="runBtn">配膳スタート！</button><button class="sec" id="clearBtn">組み直す</button>`;
+      $('runBtn').onclick=runAll;
+    }
+    $('clearBtn').onclick=()=>{me.prog=[];render()};
     document.querySelectorAll('[data-hand]').forEach(el=>el.onclick=()=>{const i=+el.dataset.hand;
       if(me.prog.length<MAXP&&!me.prog.includes(i)){me.prog.push(i);render()}});
     document.querySelectorAll('[data-prog]').forEach(el=>el.onclick=()=>{me.prog.splice(+el.dataset.prog,1);render()});
@@ -307,11 +394,10 @@ function render(){
   }
 }
 function runAll(){
-  const me=S.players[0];
-  me.progCards=me.prog.map(i=>me.hand[i]);
+  for(const p of S.players)if(!p.cpu&&!p.progCards)p.progCards=p.prog.map(i=>p.hand[i]);
   const blocked=new Set();for(const c of S.customers)blocked.add(key(c[0],c[1]));
   S.anims=S.players.map(p=>{
-    const prog=p.cpu?p.prog:me.progCards;
+    const prog=p.cpu?p.prog:p.progCards;
     return simulate(prog,blocked,S.tx,S.ty);});
   S.phase='run';S.step=0;render();
   $('msg').textContent='配膳中…';
@@ -343,7 +429,7 @@ function finishRound(){
 }
 function finish(){
   S.phase='over';
-  $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
+  $('gameView').classList.add('hidden');$('passView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='閉店';
   const ps=[...S.players].sort((a,b)=>b.score-a.score);
   const top=ps[0];
@@ -354,7 +440,12 @@ document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.da
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{cpuLevel=b.dataset.level;
   try{localStorage.setItem(LV_KEY,cpuLevel)}catch(e){}
   renderLevel();});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{playMode=b.dataset.mode;
+  try{localStorage.setItem(MODE_KEY,playMode)}catch(e){}
+  renderMode();});
+$('duoStart').onclick=startDuo;
 renderLevel();
+renderMode();
 $('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
 </script>

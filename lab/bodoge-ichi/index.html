@@ -93,22 +93,28 @@ summary{cursor:pointer;font-weight:bold}
   <div id="setup" class="panel">
     <p style="margin-top:0;font-size:14px">ボドゲの即売会がはじまる。開場から閉場まで6つの時間帯で、ほしい新作を手に入れよう。</p>
     <div class="btns">
-      <label style="font-size:14px">CPUの人数 <select id="cpuN"><option>1</option><option>2</option><option selected>3</option></select></label>
+      <label style="font-size:14px">あそび方 <select id="modeSel"><option value="solo">ひとりで（CPU対戦）</option><option value="duo">ふたりで対戦（回して遊ぶ）</option></select></label>
+      <label style="font-size:14px" id="cpuNWrap">CPUの人数 <select id="cpuN"><option>1</option><option>2</option><option selected>3</option></select></label>
       <button id="start">開場する</button>
     </div>
   </div>
 
   <div id="game" hidden>
+    <div id="pass" class="panel" hidden>
+      <div class="msg" id="passMsg"></div>
+      <p style="font-size:13px;margin:6px 0">行き先は全員が決めるまで秘密です。渡された人だけが画面を見てください。</p>
+      <div class="btns"><button id="passBtn"></button></div>
+    </div>
     <div class="clock" id="clock"></div>
     <div class="players" id="players"></div>
-    <div class="panel">
+    <div class="panel" id="mainPanel">
       <div class="msg" id="msg"></div>
       <div class="booths" id="booths"></div>
       <div class="rest" id="rest">☕ <b>休憩所で一息</b>：今回は何も買わず、整理券を1枚もらう</div>
       <div class="btns" id="btns"></div>
     </div>
-    <div class="panel"><h2>🎯 あなたのお目当て（ひみつ・達成で各+3点）</h2><div class="goals" id="goals"></div></div>
-    <div class="panel"><h2>あなたが買ったゲーム</h2><div class="mine" id="mine"></div></div>
+    <div class="panel" id="goalsPanel"><h2 id="goalsTitle">🎯 あなたのお目当て（ひみつ・達成で各+3点）</h2><div class="goals" id="goals"></div></div>
+    <div class="panel" id="minePanel"><h2 id="mineTitle">あなたが買ったゲーム</h2><div class="mine" id="mine"></div></div>
   </div>
 
   <div id="final" class="panel final" hidden></div>
@@ -193,12 +199,15 @@ function score(p){
 function log(t){const l=$('log');l.innerHTML='<div>'+t+'</div>'+l.innerHTML}
 
 function start(){
+  const mode=$('modeSel').value;
   const n=+$('cpuN').value;
   const deck=shuffle(CARDS.map(c=>({name:c[0],genre:c[1],pts:c[2],price:c[3],stock:c[4],orig:c[4]})));
-  const players=[{name:'あなた',human:true}].concat(CPU_NAMES.slice(0,n).map(nm=>({name:nm})));
+  const players=mode==='duo'
+    ? [{name:'プレイヤー1',human:true},{name:'プレイヤー2',human:true}]
+    : [{name:'あなた',human:true}].concat(CPU_NAMES.slice(0,n).map(nm=>({name:nm})));
   const gdeck=shuffle(GOALS.map((_,i)=>i));
   players.forEach(p=>{p.money=START_MONEY;p.tickets=1;p.games=[];p.goals=[gdeck.pop(),gdeck.pop()]});
-  S={round:0,players,deck,booths:[],leader:Math.floor(Math.random()*players.length),phase:'choose',choice:null,useTk:false,result:null};
+  S={round:0,players,deck,booths:[],leader:Math.floor(Math.random()*players.length),phase:mode==='duo'?'handover':'choose',choice:null,useTk:false,result:null,mode,turn:0,picks:null};
   for(let i=0;i<BOOTHS;i++)S.booths.push(S.deck.pop()||null);
   $('setup').hidden=true;$('final').hidden=true;$('game').hidden=false;$('log').innerHTML='';
   log('開場！ 先頭プレイヤーは '+players[S.leader].name);
@@ -237,8 +246,7 @@ function cpuChoose(p){
   return {b:best.b,useTk};
 }
 
-function recommend(){
-  const p=S.players[0];
+function recommend(p){
   let best={v:1.0+(p.tickets===0?0.8:0)+(p.tickets>=MAX_TK?-1:0),b:-1,reason:'今は休憩所で整理券をためるのも手'};
   const gc=genreCount(p), others=S.players.length-1;
   S.booths.forEach((b,i)=>{
@@ -261,9 +269,19 @@ function recommend(){
   return best;
 }
 
+function confirmChoice(){
+  if(S.mode!=='duo'){resolve();return}
+  S.picks=S.picks||[];
+  const p=S.players[S.turn];
+  S.picks[S.turn]={b:S.choice,useTk:S.useTk&&S.choice>=0&&p.tickets>0};
+  S.choice=null;S.useTk=false;
+  if(S.turn<S.players.length-1){S.turn++;S.phase='handover';render()}
+  else resolve();
+}
+
 function resolve(){
   const me=S.players[0];
-  const picks=S.players.map((p,i)=>i===0?{b:S.choice,useTk:S.useTk&&S.choice>=0&&me.tickets>0}:cpuChoose(p));
+  const picks=S.mode==='duo'?S.picks:S.players.map((p,i)=>i===0?{b:S.choice,useTk:S.useTk&&S.choice>=0&&me.tickets>0}:cpuChoose(p));
   const n=S.players.length;
   const seat=i=>(i-S.leader+n)%n;
   const res={booth:[],rest:[]};
@@ -303,6 +321,7 @@ function nextRound(){
   S.round++;S.leader=(S.leader+1)%S.players.length;S.choice=null;S.useTk=false;S.result=null;S.phase='choose';
   if(S.round>=ROUNDS){finish();return}
   if(S.round===ROUNDS-1)log('閉場前セール！ 全ブース💴1値下げ');
+  if(S.mode==='duo'){S.turn=0;S.picks=null;S.phase='handover'}
   render();
 }
 
@@ -310,7 +329,12 @@ function finish(){
   $('game').hidden=true;
   const rows=S.players.map(p=>({p,s:score(p)})).sort((a,b)=>b.s.total-a.s.total||b.p.money-a.p.money);
   const myRank=rows.findIndex(r=>r.p.human)+1;
-  let h='<div class="rank">'+(myRank===1?'🏆 あなたの優勝！':'あなたは '+myRank+' 位')+'</div>';
+  let rankText;
+  if(S.mode==='duo'){
+    const tie=rows.length>1&&rows[0].s.total===rows[1].s.total&&rows[0].p.money===rows[1].p.money;
+    rankText=tie?'🤝 引き分け！':'🏆 '+rows[0].p.name+'の優勝！';
+  }else rankText=myRank===1?'🏆 あなたの優勝！':'あなたは '+myRank+' 位';
+  let h='<div class="rank">'+rankText+'</div>';
   h+='<table><tr><th>プレイヤー</th><th>⭐</th><th>🎯</th><th>コンプ</th><th>💴</th><th>合計</th></tr>';
   rows.forEach(r=>{const gm=goalsMet(r.p);
     h+='<tr><td>'+r.p.name+'<div class="fin-sub">'+r.p.games.map(g=>GEN[g.genre].i+g.name+(g.first?'🎁':'')).join(' ')+'</div>'+
@@ -325,16 +349,32 @@ function finish(){
 }
 
 function render(){
+  const duo=S.mode==='duo';
+  if(S.phase==='handover'){
+    $('pass').hidden=false;
+    ['clock','players','mainPanel','goalsPanel','minePanel'].forEach(id=>$(id).style.display='none');
+    $('passMsg').innerHTML='📱 <b>'+S.players[S.turn].name+'</b> に渡してください';
+    $('passBtn').textContent=S.players[S.turn].name+'です（見る）';
+    return;
+  }
+  $('pass').hidden=true;
+  ['clock','players','mainPanel'].forEach(id=>$(id).style.display='');
+  const showSecret=!(duo&&S.phase==='result');
+  $('goalsPanel').style.display=showSecret?'':'none';
+  $('minePanel').style.display=showSecret?'':'none';
+  const vi=duo?(S.phase==='choose'?S.turn:0):0;
+  const me=S.players[vi];
+  $('goalsTitle').textContent=duo?'🎯 '+me.name+'のお目当て（ひみつ・達成で各+3点）':'🎯 あなたのお目当て（ひみつ・達成で各+3点）';
+  $('mineTitle').textContent=duo?me.name+'が買ったゲーム':'あなたが買ったゲーム';
   $('clock').innerHTML=TIMES.map((t,i)=>'<span class="'+(i===S.round?'now':i<S.round?'done':'')+'">'+t+'</span>').join('');
   $('players').innerHTML=S.players.map((p,i)=>{
     const cnt={};GK.forEach(k=>cnt[k]=0);p.games.forEach(g=>cnt[g.genre]++);
     const st=p.games.reduce((a,g)=>a+g.pts,0);
-    return '<div class="pl'+(p.human?' me':'')+'"><div class="nm">'+(i===S.leader?'🚩':'')+p.name+'</div>'+
+    return '<div class="pl'+(i===vi&&S.phase==='choose'?' me':'')+'"><div class="nm">'+(i===S.leader?'🚩':'')+p.name+'</div>'+
       '<div class="row"><span>💴'+p.money+'</span><span>🎫'+p.tickets+'</span><span>⭐'+(st+p.games.filter(g=>g.first).length)+'</span></div>'+
       '<div class="gicons">'+GK.map(k=>'<span class="gi'+(cnt[k]?'':' zero')+'" style="--c:'+GEN[k].c+'">'+GEN[k].i+cnt[k]+'</span>').join('')+'</div></div>';
   }).join('');
-  const me=S.players[0];
-  const recInfo=(S.phase==='choose'&&S.round===0)?recommend():{b:-2};
+  const recInfo=(S.phase==='choose'&&S.round===0)?recommend(me):{b:-2};
   const sale=S.round===ROUNDS-1;
   $('booths').innerHTML=S.booths.map((b,i)=>{
     const L='ブース'+'ABCDE'[i];
@@ -359,17 +399,26 @@ function render(){
   rest.innerHTML='☕ <b>休憩所で一息</b>：今回は何も買わず、整理券を1枚もらう'+(S.result&&S.result.rest.length?'<div class="who">'+S.result.rest.map(i=>'<span>'+S.players[i].name+'</span>').join('')+'</div>':'');
   const btns=$('btns');
   if(S.phase==='choose'){
-    $('msg').innerHTML=(sale?'<span class="sale">閉場前セール中！</span> ':'')+'<b>'+TIMES[S.round]+'</b>：行くブースを選んでください。'+(recInfo.b>=0?' ⭐おすすめはブース'+'ABCDE'[recInfo.b]+'「'+S.booths[recInfo.b].name+'」（'+recInfo.reason+'）':(recInfo.b===-1?' ⭐'+recInfo.reason+'です':''));
+    $('msg').innerHTML=(sale?'<span class="sale">閉場前セール中！</span> ':'')+'<b>'+TIMES[S.round]+'</b>：'+(duo?'<b>'+me.name+'</b>の番。':'')+'行くブースを選んでください。'+(recInfo.b>=0?' ⭐おすすめはブース'+'ABCDE'[recInfo.b]+'「'+S.booths[recInfo.b].name+'」（'+recInfo.reason+'）':(recInfo.b===-1?' ⭐'+recInfo.reason+'です':''));
     btns.innerHTML='<label class="tk'+(me.tickets?'':' off')+'"><input type="checkbox" id="tk" '+(S.useTk?'checked':'')+(me.tickets&&S.choice!==-1?'':' disabled')+'> 🎫整理券を使って先頭に並ぶ（残り'+me.tickets+'）</label>'+
-      '<button id="go" '+(S.choice===null?'disabled':'')+'>みんなで公開</button>';
+      '<button id="go" '+(S.choice===null?'disabled':'')+'>'+(duo?(S.turn<S.players.length-1?'決定する（相手に渡す）':'決定してみんなで公開'):'みんなで公開')+'</button>';
     $('tk').onchange=e=>{S.useTk=e.target.checked};
-    $('go').onclick=resolve;
+    $('go').onclick=confirmChoice;
   }else{
-    const mine=S.result.booth.flatMap((o,bi)=>o.filter(x=>x.i===0).map(x=>({x,bi})));
     let t;
-    if(S.result.rest.includes(0))t='休憩所で一息。整理券を1枚もらいました。';
-    else if(mine.length&&mine[0].x.got)t='「'+S.booths[mine[0].bi].name+'」を買えました！'+(mine[0].x.first?' 🎁初回特典で⭐+1':'');
-    else t='行列で買えませんでした…。整理券を1枚もらいました。';
+    if(duo){
+      t=S.players.map((p,i)=>{
+        if(S.result.rest.includes(i))return p.name+'は休憩所で一息（整理券+1）';
+        const m=S.result.booth.flatMap((o,bi)=>o.filter(x=>x.i===i).map(x=>({x,bi})));
+        if(m.length&&m[0].x.got)return p.name+'は「'+S.booths[m[0].bi].name+'」を買えました！'+(m[0].x.first?' 🎁初回特典で⭐+1':'');
+        return p.name+'は行列で買えず、整理券を1枚もらいました';
+      }).join('<br>');
+    }else{
+      const mine=S.result.booth.flatMap((o,bi)=>o.filter(x=>x.i===0).map(x=>({x,bi})));
+      if(S.result.rest.includes(0))t='休憩所で一息。整理券を1枚もらいました。';
+      else if(mine.length&&mine[0].x.got)t='「'+S.booths[mine[0].bi].name+'」を買えました！'+(mine[0].x.first?' 🎁初回特典で⭐+1':'');
+      else t='行列で買えませんでした…。整理券を1枚もらいました。';
+    }
     $('msg').innerHTML=t;
     btns.innerHTML='<button id="next">'+(S.round===ROUNDS-1?'閉場して結果へ':'次の時間帯へ')+'</button>';
     $('next').onclick=nextRound;
@@ -382,6 +431,19 @@ function render(){
   $('goals').innerHTML=me.goals.map((gi,k)=>'<div class="goal'+(gm[k]?' ok':'')+'">'+(gm[k]?'✅ ':'🎯 ')+GOALS[gi].t+'</div>').join('');
   $('mine').innerHTML=me.games.length?me.games.map(g=>'<span class="g" style="--c:'+GEN[g.genre].c+'">'+GEN[g.genre].i+g.name+' ⭐'+g.pts+(g.first?'🎁+1':'')+'</span>').join(''):'<span style="font-size:12px;color:var(--mute)">まだありません</span>';
 }
+
+$('passBtn').onclick=()=>{S.phase='choose';S.choice=null;S.useTk=false;render()};
+(function(){
+  try{
+    const saved=localStorage.getItem('bodoge-ichi-mode');
+    if(saved==='duo'||saved==='solo')$('modeSel').value=saved;
+  }catch(e){}
+  const upd=()=>{
+    $('cpuNWrap').style.display=$('modeSel').value==='duo'?'none':'';
+    try{localStorage.setItem('bodoge-ichi-mode',$('modeSel').value)}catch(e){}
+  };
+  $('modeSel').onchange=upd;upd();
+})();
 
 $('start').onclick=start;
 $('restart').onclick=()=>{$('game').hidden=true;$('final').hidden=true;$('setup').hidden=false;$('log').innerHTML='';window.scrollTo(0,0)};
