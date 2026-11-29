@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おばけメモリー</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="おばけメモリー｜試作ゲームラボ">
+<meta property="og:description" content="おかしカード12組＋おばけ1まいをならべて、2まいめくっておそろいをさがすメモリーゲーム。おそろいをとるともう1回、おばけをめくるとおかしを1こ食べられちゃう。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/obake-memory/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f3edff; --panel:#ffffff; --line:#ddd0f5; --text:#3d2b5c; --sub:#8a76ad;
+    --accent:#7b4bc9; --good:#3aa569; --ghost:#5b4a7a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:22px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .pbox{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
+  .pbox .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
+  .pbox.turn{outline:3px solid var(--accent)}
+  .tally{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:14px}
+  .tally span{background:var(--bg);border-radius:8px;padding:1px 6px}
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:420px;margin:0 auto}
+  .card{aspect-ratio:3/4;border-radius:12px;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;background:var(--accent);color:#fff;font-size:26px;transition:transform .15s}
+  .card:active{transform:scale(.95)}
+  .card .nmS{font-size:10px}
+  .card.face{background:#fff;color:var(--text);cursor:default}
+  .card.face.ghostCard{background:#efe9f7}
+  .card.matched{outline:3px solid var(--good);cursor:default}
+  .card .back{font-size:26px}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  button{font:inherit;font-size:16px;font-weight:bold;border:none;border-radius:999px;padding:10px 20px;background:var(--accent);color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button:disabled{opacity:.4;cursor:default}
+  .rules ol,.rules ul{padding-left:1.3em;margin:6px 0}
+  .rules li{margin:4px 0}
+  .kinds{display:flex;gap:8px;justify-content:center;font-size:14px;flex-wrap:wrap;margin:6px 0}
+  table.res{width:100%;border-collapse:collapse;font-size:14px}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:center}
+  table.res td:first-child,table.res th:first-child{text-align:left}
+  .big{font-size:22px;font-weight:bold;text-align:center;margin:8px 0}
+  .log{font-size:13px;color:var(--sub);max-height:120px;overflow:auto}
+  .hidden{display:none}
+  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:10px}
+  .back{text-align:center;margin:14px 0 0;font-size:13px}.back a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>👻 おばけメモリー</h1>
+    <div class="round" id="roundTag">あそびかた</div>
+  </header>
+
+  <!-- ルール -->
+  <div id="rulesView" class="panel rules">
+    <h2>あそびかた</h2>
+    <ol>
+      <li>おかしカード <b>12組</b>と、おばけカード <b>1まい</b>をならべます。</li>
+      <li>じゅんばんにカードを <b>2まい</b>めくります。</li>
+      <li>おなじおかしなら、そのペアをもらえて <b>もう1回</b>めくれます。</li>
+      <li>ちがうおかしなら、カードをもどして <b>ばんこうたい</b>。</li>
+      <li>👻<b>おばけ</b>をめくると、そのばんはおわり。おばけがおかしを <b>1こ</b>食べて、<b>あいてに1点</b>はいります。</li>
+      <li>おかし12組がなくなったらおわり。ペアをたくさんとった人の <b>かち</b>！</li>
+    </ol>
+    <div class="kinds">🍪🍩🍰🍭🍮🍫🍓🍉🍇🍊🍎🍌</div>
+    <p class="sub">コツ：めくったカードの場所をよくおぼえておこう。くまCPUも場所をおぼえているよ。</p>
+    <div class="btns">
+      <button id="startBtn">あそぶ（CPUとたいせん）</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="gameView" class="hidden">
+    <div class="players">
+      <div class="pbox" id="youBox"><div class="nm"><span>🙂 あなた</span><span id="youScore">0ペア</span></div><div class="tally" id="youTally"></div></div>
+      <div class="pbox" id="cpuBox"><div class="nm"><span>🐻 くまCPU</span><span id="cpuScore">0ペア</span></div><div class="tally" id="cpuTally"></div></div>
+    </div>
+    <div class="panel">
+      <p class="msg" id="msg"></p>
+      <div class="board" id="board"></div>
+      <p class="sub" id="hint" style="text-align:center;margin:10px 0 0"></p>
+    </div>
+    <div class="panel">
+      <h2>きろく</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- けっか -->
+  <div id="resultView" class="panel hidden">
+    <h2>けっか</h2>
+    <div class="big" id="winner"></div>
+    <table class="res" id="resTable"></table>
+    <div class="btns">
+      <button id="againBtn">もういちど</button>
+      <button class="sec" id="rulesBtn">あそびかた</button>
+    </div>
+  </div>
+
+  <div class="foot">紙のカード25まい（おかし12組＋おばけ1まい）で、2人でそのままあそべます</div>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おばけメモリー v0.1</p>
+</div>
+<script>
+const SNACKS=[
+  {id:'cookie',e:'🍪',n:'クッキー'},
+  {id:'donut',e:'🍩',n:'ドーナツ'},
+  {id:'cake',e:'🍰',n:'ケーキ'},
+  {id:'candy',e:'🍭',n:'あめ'},
+  {id:'pudding',e:'🍮',n:'プリン'},
+  {id:'choco',e:'🍫',n:'チョコ'},
+  {id:'straw',e:'🍓',n:'いちご'},
+  {id:'melon',e:'🍉',n:'すいか'},
+  {id:'grape',e:'🍇',n:'ぶどう'},
+  {id:'orange',e:'🍊',n:'みかん'},
+  {id:'apple',e:'🍎',n:'りんご'},
+  {id:'banana',e:'🍌',n:'バナナ'},
+];
+const GHOST={id:'ghost',e:'👻',n:'おばけ'};
+const KIND=Object.fromEntries(SNACKS.map(k=>[k.id,k]));KIND.ghost=GHOST;
+const $=id=>document.getElementById(id);
+let S=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function log(t){S.log.unshift(t);$('log').innerHTML=S.log.map(x=>'・'+x).join('<br>');}
+function nameOf(p){return p==='you'?'あなた':'くまCPU';}
+
+function start(){
+  const deck=[];
+  SNACKS.forEach(k=>{deck.push(k.id);deck.push(k.id);});
+  deck.push('ghost');
+  shuffle(deck);
+  S={deck, matched:new Set(), flipped:[], lock:false, turn:Math.random()<.5?'you':'cpu',
+     you:[], cpu:[], youGhost:0, cpuGhost:0, mem:{}, log:[]};
+  $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  $('log').innerHTML='';
+  $('roundTag').textContent='おばけメモリー';
+  render();
+  if(S.turn==='cpu')cpuTurn();
+}
+
+function render(){
+  $('youBox').classList.toggle('turn',S.turn==='you');
+  $('cpuBox').classList.toggle('turn',S.turn==='cpu');
+  $('youScore').textContent=S.you.length+'ペア'+(S.youGhost?' 👻'+S.youGhost:'');
+  $('cpuScore').textContent=S.cpu.length+'ペア'+(S.cpuGhost?' 👻'+S.cpuGhost:'');
+  $('youTally').innerHTML=S.you.map(id=>`<span>${KIND[id].e}</span>`).join('')||'<span class="sub">まだなし</span>';
+  $('cpuTally').innerHTML=S.cpu.map(id=>`<span>${KIND[id].e}</span>`).join('')||'<span class="sub">まだなし</span>';
+  const b=$('board');b.innerHTML='';
+  S.deck.forEach((kind,i)=>{
+    const d=document.createElement('div');
+    const isMatched=S.matched.has(i), isFlipped=S.flipped.includes(i);
+    d.className='card'+(isMatched||isFlipped?' face':'')+(isMatched?' matched':'')+(isFlipped&&kind==='ghost'?' ghostCard':'');
+    if(isMatched||isFlipped){
+      d.innerHTML=`<div>${KIND[kind].e}</div><div class="nmS">${KIND[kind].n}</div>`;
+    }else{
+      d.innerHTML=`<div class="back">？</div>`;
+      d.onclick=()=>onFlip(i);
+    }
+    b.appendChild(d);
+  });
+  const left=12-S.you.length-S.cpu.length;
+  $('hint').textContent=`のこりのペア：${left}組 ／ おばけはまだ${S.deck.some((k,i)=>k==='ghost'&&!S.matched.has(i))?' どこかにいるよ':'—'}`;
+}
+
+function onFlip(i){
+  if(!S||S.lock||S.turn!=='you')return;
+  if(S.matched.has(i)||S.flipped.includes(i))return;
+  reveal(i);
+  if(S.flipped.length===2){S.lock=true;setTimeout(evaluate,900);}
+}
+function reveal(i){
+  S.flipped.push(i);
+  const k=S.deck[i];
+  if(k!=='ghost')S.mem[i]=k;
+  render();
+}
+function other(p){return p==='you'?'cpu':'you';}
+
+function evaluate(){
+  const [a,b]=S.flipped, ka=S.deck[a], kb=S.deck[b];
+  const me=S.turn, op=other(me);
+  if(ka==='ghost'||kb==='ghost'){
+    // おばけ：あいてに1点、ばんこうたい
+    S[op+'Ghost']++;
+    const gpos=ka==='ghost'?a:b;
+    log(`👻 ${nameOf(me)}がおばけをめくった！おばけがおかしを1こ食べて、${nameOf(op)}に1点`);
+    $('msg').textContent=`👻 おばけ！おかしを1こ食べられちゃった。${nameOf(op)}に1点！`;
+    delete S.mem[gpos];
+    setTimeout(()=>{S.flipped=[];S.lock=false;S.turn=op;render();if(op==='cpu')cpuTurn();},1400);
+    return;
+  }
+  if(ka===kb){
+    S.matched.add(a);S.matched.add(b);
+    S[me].push(ka);
+    delete S.mem[a];delete S.mem[b];
+    log(`🎉 ${nameOf(me)}が${KIND[ka].e}${KIND[ka].n}のペアをゲット！（もう1回）`);
+    $('msg').textContent=`🎉 ${nameOf(me)}が${KIND[ka].e}${KIND[ka].n}のペアをゲット！もう1回！`;
+    S.flipped=[];S.lock=false;
+    render();
+    if(S.you.length+S.cpu.length>=12){setTimeout(finish,700);return;}
+    if(me==='cpu')setTimeout(cpuTurn,900);
+    return;
+  }
+  log(`${nameOf(me)}は${KIND[ka].e}と${KIND[kb].e}…ちがった`);
+  $('msg').textContent=`${KIND[ka].e}${KIND[ka].n} と ${KIND[kb].e}${KIND[kb].n}…ちがうよ`;
+  setTimeout(()=>{S.flipped=[];S.lock=false;S.turn=op;render();if(op==='cpu')cpuTurn();},1400);
+}
+
+function unmatchedIdx(){
+  const r=[];for(let i=0;i<S.deck.length;i++)if(!S.matched.has(i))r.push(i);return r;
+}
+function knownPair(){
+  // 場所をおぼえているペアをさがす
+  const by={};
+  Object.keys(S.mem).forEach(pos=>{
+    const i=+pos;if(S.matched.has(i))return;
+    const k=S.mem[pos];(by[k]=by[k]||[]).push(i);
+  });
+  for(const k in by)if(by[k].length>=2)return by[k].slice(0,2);
+  return null;
+}
+function cpuTurn(){
+  if(!S||S.turn!=='cpu')return;
+  $('msg').textContent='くまCPUが めくっています…';
+  const pair=knownPair();
+  let first;
+  if(pair&&Math.random()<0.85){first=pair[0];}
+  else{
+    // おぼえていないカード（おばけの場所はさける）からえらぶ
+    const cand=unmatchedIdx().filter(i=>!(i in S.mem));
+    let pool=cand.length?cand:unmatchedIdx().filter(i=>S.deck[i]!=='ghost');
+    if(!pool.length)pool=unmatchedIdx();
+    first=pool[Math.floor(Math.random()*pool.length)];
+  }
+  setTimeout(()=>{
+    if(!S||S.turn!=='cpu')return;
+    reveal(first);
+    let second;
+    const mate=knownPair();
+    if(mate&&mate.includes(first))second=mate.find(i=>i!==first);
+    else if(S.deck[first]!=='ghost'){
+      // 1まいめとおなじおかしの場所をおぼえていたらそこをめくる
+      const known=Object.keys(S.mem).map(Number).filter(i=>!S.matched.has(i)&&i!==first&&S.mem[i]===S.deck[first]);
+      if(known.length&&Math.random()<0.8)second=known[0];
+    }
+    if(second===undefined){
+      const rest=unmatchedIdx().filter(i=>i!==first&&!S.flipped.includes(i));
+      // おばけの場所がわかっているときはさける
+      const safe=rest.filter(i=>S.mem[i]!=='ghost');
+      const pool=safe.length?safe:rest;
+      second=pool[Math.floor(Math.random()*pool.length)];
+    }
+    setTimeout(()=>{
+      if(!S||S.turn!=='cpu')return;
+      reveal(second);
+      S.lock=true;
+      setTimeout(evaluate,900);
+    },700);
+  },700);
+}
+
+function finish(){
+  $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
+  $('roundTag').textContent='けっか';
+  const y=S.you.length+S.youGhost, c=S.cpu.length+S.cpuGhost;
+  let rows=`<tr><th></th><th>あなた</th><th>くまCPU</th></tr>`;
+  rows+=`<tr><td>とったペア</td><td>${S.you.length}組</td><td>${S.cpu.length}組</td></tr>`;
+  rows+=`<tr><td>おばけポイント</td><td>${S.youGhost}点</td><td>${S.cpuGhost}点</td></tr>`;
+  rows+=`<tr><th>ごうけい</th><th>${y}点</th><th>${c}点</th></tr>`;
+  $('resTable').innerHTML=rows;
+  $('winner').textContent=y>c?'🎉 あなたのかち！':y<c?'🎉 くまCPUのかち！':'🤝 ひきわけ！';
+}
+$('startBtn').onclick=start;
+$('againBtn').onclick=start;
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';};
+</script>
+</body>
+</html>
