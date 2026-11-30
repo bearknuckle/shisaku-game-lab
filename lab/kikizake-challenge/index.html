@@ -138,7 +138,7 @@
   </div>
 
   <div class="foot">酒カード12まい（かんたんは8まい）と、きき酒チップ（おはじきなど）で、そのままあそべます。お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 利き酒チャレンジ v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 利き酒チャレンジ v0.2</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -260,7 +260,7 @@ function finish(){
   $('resultView').classList.remove('hidden');
   $('roundTag').textContent='けっか';
   const t=S.bottles[S.target];
-  $('stars').textContent=ys<=3?'★★★':ys===4?'★★☆':'★☆☆';
+  $('stars').textContent=ys<=2?'★★★':ys===3?'★★☆':'★☆☆';
   $('winner').textContent=ys<cs?'🎉 あなたのかち！ 利き酒名人！':ys>cs?'😢 CPUのかち… つぎはもっと少ないきき酒で当てよう':'🤝 ひきわけ！ 同じスコアでした';
   $('targetReveal').textContent=`お題の酒は「${t.name}」（甘さ${t.sweet}・香り${t.aroma}・キレ${t.crisp}）でした`;
   $('resTable').innerHTML='<tr><th></th><th>スコア</th><th>きき酒</th><th>はずれ</th></tr>'
