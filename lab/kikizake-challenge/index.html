@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>利き酒チャレンジ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="利き酒チャレンジ｜試作ゲームラボ">
+<meta property="og:description" content="12本の日本酒から、お題の1本を当てきる利き酒推理ゲーム。酒を「きき酒」して甘さ・香り・キレがお題より高いか低いかを聞き出し、候補をしぼって当てよう。少ないきき酒で当てた人の勝ち。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/kikizake-challenge/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f4efe7; --panel:#ffffff; --line:#ddd2bf; --text:#2c2418; --sub:#7d7264;
+    --accent:#7c5a2e; --good:#3a7d4f; --warn:#b4552d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:22px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button.modebtn{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button.modebtn.on{background:var(--accent);color:#fff}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
+  .box .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
+  .box .nm .sc{color:var(--accent)}
+  .box .det{font-size:12px;color:var(--sub);margin-top:4px}
+  .box.me{border-color:var(--accent)}
+  .bottles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bottle{border:2px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;background:#fff}
+  .bottle .em{font-size:28px;display:block}
+  .bottle .bn{font-weight:bold;font-size:15px;display:block;margin-top:2px}
+  .bottle .marks{font-size:12px;color:var(--sub);min-height:1.4em;margin-top:4px}
+  .bottle.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+  .bottle.elim{opacity:.45;cursor:default}
+  .bottle.elim .bn::after{content:" ✕"}
+  .bottle.target{border-color:var(--good);box-shadow:0 0 0 2px var(--good) inset}
+  .bottle .chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 6px;margin:1px;font-size:11px;background:#fbf7ef}
+  .log{font-size:13px;line-height:1.7;max-height:180px;overflow-y:auto}
+  .log div{border-bottom:1px dashed var(--line);padding:2px 0}
+  .big{font-size:20px;font-weight:bold;text-align:center;margin:10px 0}
+  .stars{font-size:28px;text-align:center;letter-spacing:4px}
+  table.res{width:100%;border-collapse:collapse;font-size:14px}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:16px;line-height:1.7}
+  .back{font-size:13px;text-align:center;margin-top:8px}
+  .back a{color:var(--accent)}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.8}
+  .attrbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .confirm{border:2px solid var(--warn);border-radius:12px;padding:10px;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍶 利き酒チャレンジ</h1>
+    <span class="round" id="roundTag">あそびかた</span>
+  </header>
+
+  <!-- あそびかた -->
+  <div id="rulesView" class="panel">
+    <h2>あそびかた</h2>
+    <ul class="rules">
+      <li>12本の日本酒のうち、1本がお題の酒にえらばれます。</li>
+      <li>あなたとCPUが、同じお題にそれぞれ挑戦します。先にあなたの番、そのあとCPUの番です。</li>
+      <li>あなたの番にできるのは、<b>きき酒</b>（酒1本と味の1つをえらび、お題より高い・低い・同じを聞く。6回まで）か、<b>当てる</b>（お題だと思う酒を1本えらぶ）です。</li>
+      <li>きき酒のヒントから、ありえない酒をしぼりこんでいきます。当てて正解なら、その時点のスコアで番が終わります。</li>
+      <li>はずすと、その酒は候補から消え、スコアに+2されます。きき酒が0回になっても、当てることはできます。</li>
+      <li>スコアは「きき酒の回数 + はずれ×2」。少ない人の勝ちです。</li>
+    </ul>
+    <p class="sub">味の3つのものさし：<b>甘さ</b>・<b>香り</b>・<b>キレ</b>（それぞれ1〜3）。たとえば「雪月花の甘さは、お題より高い」と分かれば、お題の甘さは雪月花より低いと分かります。</p>
+    <p class="sub">お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</p>
+    <p class="sub" style="text-align:center;margin-bottom:0">酒の本数をえらんでね（前回の設定を覚えています）</p>
+    <div class="btns" style="margin-top:6px">
+      <button class="modebtn" data-mode="easy">かんたん（8本）</button>
+      <button class="modebtn" data-mode="normal">ふつう（12本）</button>
+    </div>
+    <p class="sub" id="bestLine" style="text-align:center"></p>
+    <div class="btns">
+      <button id="startBtn">ゲームをはじめる</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="gameView" class="hidden">
+    <div class="players" id="playersBox"></div>
+    <div class="panel">
+      <p class="msg" id="msg"></p>
+      <div class="btns" id="modeBtns" style="margin-top:0">
+        <button class="modebtn on" data-mode="taste">🍶 きき酒する</button>
+        <button class="modebtn" data-mode="guess">🎯 当てる</button>
+      </div>
+      <div class="attrbtns hidden" id="attrBtns"></div>
+      <div class="confirm hidden" id="confirmBox"></div>
+      <p class="sub" id="hint" style="text-align:center;margin:8px 0 0"></p>
+    </div>
+    <div class="panel">
+      <h2><span id="bottleTitle">12本の日本酒</span> <span class="sub" id="candCount"></span></h2>
+      <div class="bottles" id="bottles"></div>
+    </div>
+    <div class="panel">
+      <h2>きろく</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- けっか -->
+  <div id="resultView" class="panel hidden">
+    <h2>けっか</h2>
+    <div class="stars" id="stars"></div>
+    <div class="big" id="winner"></div>
+    <p class="sub" id="targetReveal" style="text-align:center"></p>
+    <table class="res" id="resTable"></table>
+    <p class="sub" id="bestResult" style="text-align:center"></p>
+    <div class="btns">
+      <button id="againBtn">もういちど</button>
+      <button class="sec" id="rulesBtn">あそびかた</button>
+    </div>
+  </div>
+
+  <div class="foot">酒カード12まい（かんたんは8まい）と、きき酒チップ（おはじきなど）で、そのままあそべます。お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</div>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 利き酒チャレンジ v0.1</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ATTRS=[{k:'sweet',n:'甘さ'},{k:'aroma',n:'香り'},{k:'crisp',n:'キレ'}];
+const NAMES=['雪月花','金の盃','山の恵み','川のせせらぎ','桜の香り','星の雫','龍の目','月見酒','紅葉の宴','朝露の光','白壁蔵','潮騒'];
+const MAX_TASTE=6;
+const MODE_KEY='kikizake-challenge-mode';
+const BEST_KEY='kikizake-challenge-best';
+const CPU_SKILL=0.7;
+let mode='normal';
+try{const m=localStorage.getItem(MODE_KEY);if(m==='easy'||m==='normal')mode=m;}catch(e){}
+function paintMode(){document.querySelectorAll('#rulesView .modebtn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));}
+document.querySelectorAll('#rulesView .modebtn[data-mode]').forEach(b=>{
+  b.onclick=()=>{mode=b.dataset.mode;try{localStorage.setItem(MODE_KEY,mode);}catch(e){}paintMode();};
+});
+paintMode();
+function bestScore(){try{const v=localStorage.getItem(BEST_KEY);return v===null?null:parseInt(v,10);}catch(e){return null;}}
+function showBest(){
+  const b=bestScore();
+  $('bestLine').textContent=b===null?'まだ記録がありません。少ないスコアで当てて、ベストをめざそう！':`あなたのベストスコア：${b}（少ないほどすごい）`;
+}
+showBest();
+let S=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function makeBottles(n){
+  // n本すべて味の組み合わせがちがうようにする
+  const seen=new Set();const out=[];
+  while(out.length<n){
+    const p={sweet:1+Math.floor(Math.random()*3),aroma:1+Math.floor(Math.random()*3),crisp:1+Math.floor(Math.random()*3)};
+    const key=p.sweet+'-'+p.aroma+'-'+p.crisp;
+    if(seen.has(key))continue;
+    seen.add(key);
+    out.push({name:NAMES[out.length],...p});
+  }
+  return shuffle(out);
+}
+
+function start(){
+  const n=mode==='easy'?8:12;
+  const bottles=makeBottles(n);
+  S={bottles,n,target:Math.floor(Math.random()*n),phase:'you',
+     youTaste:MAX_TASTE,cpuTaste:MAX_TASTE,
+     youUsed:0,cpuUsed:0,youWrong:0,cpuWrong:0,
+     youElim:new Set(),cpuElim:new Set(),
+     youMarks:{},cpuMarks:{},
+     mode:'taste',sel:null,over:false};
+  $('rulesView').classList.add('hidden');
+  $('resultView').classList.add('hidden');
+  $('gameView').classList.remove('hidden');
+  $('log').innerHTML='';
+  $('confirmBox').classList.add('hidden');
+  $('bottleTitle').textContent=n+'本の日本酒';
+  log(`ゲームスタート！お題の酒は${n}本のうち1本。きき酒は${MAX_TASTE}回まで`);
+  render();
+}
+
+function log(t){
+  const d=document.createElement('div');
+  d.textContent=t;
+  $('log').prepend(d);
+}
+
+// きき酒の結果：bottleのattrがお題より高い(▲)・同じ(＝)・低い(▼)
+function feedback(bi,attr){
+  const b=S.bottles[bi],t=S.bottles[S.target];
+  if(b[attr]>t[attr])return '▲';
+  if(b[attr]===t[attr])return '＝';
+  return '▼';
+}
+function feedbackWord(f){return f==='▲'?'高い':f==='▼'?'低い':'同じ';}
+
+// ヒントと矛盾しない候補（そのプレイヤーの視点）
+function candidates(marks,elim){
+  return S.bottles.map((_,i)=>i).filter(i=>{
+    if(elim.has(i))return false;
+    for(const key in marks){
+      const [bi,attr]=key.split('|');
+      const f=marks[key];
+      const b=S.bottles[+bi];
+      const c=S.bottles[i];
+      if(f==='▲'&&!(c[attr]<b[attr]))return false;
+      if(f==='＝'&&!(c[attr]===b[attr]))return false;
+      if(f==='▼'&&!(c[attr]>b[attr]))return false;
+    }
+    return true;
+  });
+}
+
+function score(used,wrong){return used+2*wrong;}
+
+function applyTaste(who,bi,attr){
+  const f=feedback(bi,attr);
+  const an=ATTRS.find(a=>a.k===attr).n;
+  if(who==='you'){
+    S.youMarks[bi+'|'+attr]=f;
+    S.youTaste--;S.youUsed++;
+    log(`あなたは「${S.bottles[bi].name}」の${an}をきき酒 → お題より${feedbackWord(f)}（${f}）`);
+  }else{
+    S.cpuMarks[bi+'|'+attr]=f;
+    S.cpuTaste--;S.cpuUsed++;
+    log(`CPUは「${S.bottles[bi].name}」の${an}をきき酒 → お題より${feedbackWord(f)}（${f}）`);
+  }
+  return f;
+}
+
+function applyGuess(who,bi){
+  if(bi===S.target)return true;
+  if(who==='you'){S.youElim.add(bi);S.youWrong++;log(`あなたは「${S.bottles[bi].name}」と当てた → はずれ！この酒は候補から消えた（+2）`);}
+  else{S.cpuElim.add(bi);S.cpuWrong++;log(`CPUは「${S.bottles[bi].name}」と当てた → はずれ！（+2）`);}
+  return false;
+}
+
+function finish(){
+  S.over=true;
+  const ys=score(S.youUsed,S.youWrong),cs=score(S.cpuUsed,S.cpuWrong);
+  $('gameView').classList.add('hidden');
+  $('resultView').classList.remove('hidden');
+  $('roundTag').textContent='けっか';
+  const t=S.bottles[S.target];
+  $('stars').textContent=ys<=3?'★★★':ys===4?'★★☆':'★☆☆';
+  $('winner').textContent=ys<cs?'🎉 あなたのかち！ 利き酒名人！':ys>cs?'😢 CPUのかち… つぎはもっと少ないきき酒で当てよう':'🤝 ひきわけ！ 同じスコアでした';
+  $('targetReveal').textContent=`お題の酒は「${t.name}」（甘さ${t.sweet}・香り${t.aroma}・キレ${t.crisp}）でした`;
+  $('resTable').innerHTML='<tr><th></th><th>スコア</th><th>きき酒</th><th>はずれ</th></tr>'
+    +`<tr><td>🙂 あなた</td><td>${ys}</td><td>${S.youUsed}回</td><td>${S.youWrong}回</td></tr>`
+    +`<tr><td>🤖 CPU</td><td>${cs}</td><td>${S.cpuUsed}回</td><td>${S.cpuWrong}回</td></tr>`;
+  const prev=bestScore();
+  let bt='';
+  if(prev===null||ys<prev){try{localStorage.setItem(BEST_KEY,String(ys));}catch(e){}bt='🎉 ベストスコア更新！';}
+  else if(ys===prev)bt='ベストスコアとタイ！';
+  else bt=`ベストスコア：${prev}`;
+  $('bestResult').textContent=bt;
+}
+
+function render(){
+  if(!S)return;
+  $('roundTag').textContent=S.over?'けっか':(S.phase==='you'?'あなたの番':'CPUの番');
+  const yc=candidates(S.youMarks,S.youElim).length;
+  const cc=candidates(S.cpuMarks,S.cpuElim).length;
+  $('playersBox').innerHTML=
+    `<div class="box me"><div class="nm"><span>🙂 あなた</span><span class="sc">スコア ${score(S.youUsed,S.youWrong)}</span></div><div class="det">きき酒のこり ${S.youTaste}回・はずれ ${S.youWrong}回</div></div>`
+    +`<div class="box"><div class="nm"><span>🤖 CPU</span><span class="sc">${S.phase==='done'?'スコア '+score(S.cpuUsed,S.cpuWrong):'―'}</span></div><div class="det">${S.phase==='you'?'あなたの番が終わったら挑戦します':(S.phase==='cpu'?'挑戦中… 候補 '+cc+'本':'きき酒 '+S.cpuUsed+'回・はずれ '+S.cpuWrong+'回')}</div></div>`;
+  // mode buttons
+  document.querySelectorAll('#modeBtns .modebtn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+  // bottles
+  const bb=$('bottles');bb.innerHTML='';
+  S.bottles.forEach((b,i)=>{
+    const elim=S.youElim.has(i);
+    const div=document.createElement('div');
+    div.className='bottle'+(S.sel===i?' sel':'')+(elim?' elim':'')+((S.over&&i===S.target)?' target':'');
+    let marks='';
+    for(const key in S.youMarks){
+      const [bi,attr]=key.split('|');
+      if(+bi===i)marks+=`<span class="chip">${ATTRS.find(a=>a.k===attr).n}${S.youMarks[key]}</span>`;
+    }
+    div.innerHTML=`<span class="em">🍶</span><span class="bn">${b.name}</span><div class="marks">${marks||'&nbsp;'}</div>`;
+    if(!S.over&&!elim&&S.phase==='you')div.onclick=()=>selectBottle(i);
+    bb.appendChild(div);
+  });
+  $('candCount').textContent=S.phase==='you'?`（あなたの候補：${yc}本）`:'';
+  // message / hint
+  if(S.over){$('msg').textContent='';$('hint').textContent='';$('attrBtns').classList.add('hidden');return;}
+  if(S.phase==='cpu'){
+    $('msg').textContent='CPUが挑戦しています…';
+    $('hint').textContent='';
+    $('attrBtns').classList.add('hidden');
+    return;
+  }
+  if(S.mode==='taste'&&S.youTaste<=0){
+    S.mode='guess';
+    document.querySelectorAll('#modeBtns .modebtn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+  }
+  if(S.mode==='taste'){
+    $('msg').textContent=S.sel===null?'きき酒する酒を1本えらんでね':'味を1つえらんでね';
+    $('hint').textContent=`きき酒のこり ${S.youTaste}回。お題より高いか低いか同じかが分かるよ`;
+    renderAttrBtns();
+  }else{
+    $('msg').textContent='お題だと思う酒を1本えらんでね';
+    $('hint').textContent=yc===1?'候補は1本にしぼれたよ！':'はずすとその酒は候補から消えてスコア+2。よく考えてね';
+    $('attrBtns').classList.add('hidden');
+  }
+}
+
+function renderAttrBtns(){
+  const ab=$('attrBtns');
+  ab.innerHTML='';
+  if(S.sel===null||S.mode!=='taste'||S.phase!=='you'){ab.classList.add('hidden');return;}
+  ab.classList.remove('hidden');
+  ATTRS.forEach(a=>{
+    const key=S.sel+'|'+a.k;
+    if(S.youMarks[key])return; // きき酒ずみ
+    const b=document.createElement('button');
+    b.className='sec';b.textContent=a.n;
+    b.onclick=()=>doTaste(a.k);
+    ab.appendChild(b);
+  });
+  if(!ab.children.length){
+    const s=document.createElement('span');
+    s.className='sub';s.textContent='この酒は3つの味をきき酒ずみだよ';
+    ab.appendChild(s);
+  }
+}
+
+function selectBottle(i){
+  if(S.over||S.phase!=='you')return;
+  if(S.mode==='guess'){
+    const cb=$('confirmBox');
+    cb.classList.remove('hidden');
+    cb.innerHTML=`「${S.bottles[i].name}」をお題の酒として当てますか？<div class="btns"><button id="cfYes">当てる！</button><button class="sec" id="cfNo">やめる</button></div>`;
+    $('cfYes').onclick=()=>{
+      cb.classList.add('hidden');
+      if(applyGuess('you',i)){endYourPhase();}
+      else render();
+    };
+    $('cfNo').onclick=()=>cb.classList.add('hidden');
+    return;
+  }
+  S.sel=(S.sel===i?null:i);
+  render();
+}
+
+function doTaste(attr){
+  if(S.over||S.phase!=='you'||S.sel===null)return;
+  const bi=S.sel;
+  S.sel=null;
+  applyTaste('you',bi,attr);
+  const yc=candidates(S.youMarks,S.youElim).length;
+  if(yc===1)log('あなたの候補は1本にしぼれた！「当てる」で当てよう');
+  render();
+}
+
+function endYourPhase(){
+  log(`あなたの番が終わり。スコア ${score(S.youUsed,S.youWrong)}（きき酒${S.youUsed}回・はずれ${S.youWrong}回）`);
+  S.phase='cpu';
+  render();
+  setTimeout(cpuStep,900);
+}
+
+function cpuBestTaste(){
+  const cand=candidates(S.cpuMarks,S.cpuElim);
+  const opts=[];
+  for(let bi=0;bi<S.n;bi++)for(const a of ATTRS)if(!S.cpuMarks[bi+'|'+a.k])opts.push([bi,a.k]);
+  if(!opts.length)return null;
+  if(Math.random()>CPU_SKILL)return opts[Math.floor(Math.random()*opts.length)];
+  let best=null,bestScore=Infinity;
+  for(const [bi,ak] of opts){
+    const groups={};
+    cand.forEach(c=>{
+      const f=S.bottles[bi][ak]>S.bottles[c][ak]?'▲':S.bottles[bi][ak]===S.bottles[c][ak]?'＝':'▼';
+      groups[f]=(groups[f]||0)+1;
+    });
+    const worst=Math.max(...Object.values(groups));
+    if(worst<bestScore){bestScore=worst;best=[bi,ak];}
+  }
+  return best;
+}
+
+function cpuStep(){
+  if(S.over)return;
+  const cand=candidates(S.cpuMarks,S.cpuElim);
+  if(cand.length===1){
+    if(applyGuess('cpu',cand[0])){S.phase='done';log(`CPUのスコア ${score(S.cpuUsed,S.cpuWrong)}（きき酒${S.cpuUsed}回・はずれ${S.cpuWrong}回）`);finish();return;}
+  }else if(S.cpuTaste>0){
+    const b=cpuBestTaste();
+    if(b){applyTaste('cpu',b[0],b[1]);render();setTimeout(cpuStep,900);return;}
+  }
+  // きき酒がなければ候補から当ててみる
+  const g=cand[Math.floor(Math.random()*cand.length)];
+  if(applyGuess('cpu',g)){S.phase='done';log(`CPUのスコア ${score(S.cpuUsed,S.cpuWrong)}（きき酒${S.cpuUsed}回・はずれ${S.cpuWrong}回）`);finish();return;}
+  render();
+  setTimeout(cpuStep,900);
+}
+
+document.querySelectorAll('#modeBtns .modebtn[data-mode]').forEach(b=>{
+  b.onclick=()=>{
+    if(S&&!S.over&&S.phase==='you'){
+      S.mode=b.dataset.mode;S.sel=null;
+      $('confirmBox').classList.add('hidden');
+      render();
+    }
+  };
+});
+$('startBtn').onclick=start;
+$('againBtn').onclick=start;
+$('rulesBtn').onclick=()=>{
+  $('resultView').classList.add('hidden');
+  $('rulesView').classList.remove('hidden');
+  $('roundTag').textContent='あそびかた';
+  showBest();
+};
+</script>
+</body>
+</html>
