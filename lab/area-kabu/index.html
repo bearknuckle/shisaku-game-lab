@@ -22,7 +22,7 @@
     --accent:#2f6fb2; --good:#3aa569; --warn:#b4552d;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55;overflow-x:hidden}
   .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
   header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
   h1{font-size:22px;margin:0}
@@ -37,22 +37,24 @@
   button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
   button:active{transform:scale(.96)}
   button:disabled{opacity:.45;cursor:default}
-  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-  .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
+  .players{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px}
+  .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px;min-width:0}
   .box .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
   .box .nm .sc{color:var(--accent)}
-  .box .det{font-size:12px;color:var(--sub);margin-top:4px}
+  .box .det{font-size:12px;color:var(--sub);margin-top:4px;overflow-wrap:anywhere}
   .box.me{border-color:var(--accent)}
   .box.turn{box-shadow:0 0 0 3px rgba(47,111,178,.3)}
-  .areas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .area{border:2px solid var(--line);border-radius:12px;padding:10px;background:#fbfdff;cursor:pointer}
+  .areas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .area{border:2px solid var(--line);border-radius:12px;padding:10px;background:#fbfdff;cursor:pointer;min-width:0}
   .area.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,178,.3)}
   .area .an{font-weight:bold;font-size:16px}
   .area .pr{font-size:20px;font-weight:bold;color:var(--accent)}
-  .area .det{font-size:12px;color:var(--sub)}
-  .area .own{font-size:13px;margin-top:4px}
-  .log{font-size:13px;max-height:160px;overflow:auto}
-  .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+  .area .det{font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+  .area .hist{font-size:11px;overflow-wrap:anywhere}
+  .area .own{font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+  .log{font-size:13px;max-height:160px;overflow:auto;min-width:0}
+  .log div{padding:2px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+  @media (max-width:340px){.areas{grid-template-columns:minmax(0,1fr)}}
   table.res{width:100%;border-collapse:collapse;font-size:15px}
   table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
   table.res th:first-child,table.res td:first-child{text-align:left}
@@ -119,7 +121,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ エリア株バトル v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ エリア株バトル v0.4</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -133,6 +135,7 @@ const AREAS=[
 let S=null;
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 const price=d=>S.areas[d].value/10;
+const histText=d=>{const h=S.history[d];return (h.length>8?'…':'')+h.slice(-8).join('→')};
 const divPer=d=>Math.floor(S.areas[d].value/100)+(S.areas[d].divBonus||0);
 function curIdx(){return (S.startSeat+S.turnPos)%S.players.length}
 function assets(p){return p.cash+p.stocks.reduce((s,n,d)=>s+n*price(d),0)}
@@ -184,7 +187,7 @@ function render(){
   $('roundTag').textContent=`ラウンド ${Math.min(S.round,S.roundLimit)} / ${S.roundLimit}`;
   const cur=S.players[curIdx()];
   $('playersBox').innerHTML=S.players.map((p,i)=>`<div class="box${p.cpu?'':' me'}${i===curIdx()?' turn':''}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${assets(p)}円</span></div><div class="det">現金 ${p.cash}円／株 ${p.stocks.map((n,d)=>n?AREAS[d].name.replace('街','')+n:'').filter(Boolean).join('・')||'なし'}</div></div>`).join('');
-  $('areas').innerHTML=S.areas.map((a,d)=>`<div class="area${S.sel===d?' sel':''}" data-area="${d}"><div class="an">${a.e} ${a.name}</div><div class="pr">${price(d)}円</div><div class="det">店価値 ${a.value}／配当 1株${divPer(d)}円${S.pending[d]?`／増資予約 ${S.pending[d]}件`:''}／${a.trait}</div><div class="det">株価の推移：${S.history[d].slice(-12).join('→')}</div><div class="own">あなたの保有：${S.players[0].stocks[d]}株${S.players[0].stocks[d]?`（にぎわえば配当 +${divPer(d)*S.players[0].stocks[d]}円）`:''}<br>株主：${S.players.map(p=>p.stocks[d]?`${p.name} ${p.stocks[d]}株`:'').filter(Boolean).join('・')||'なし'}</div></div>`).join('');
+  $('areas').innerHTML=S.areas.map((a,d)=>`<div class="area${S.sel===d?' sel':''}" data-area="${d}"><div class="an">${a.e} ${a.name}</div><div class="pr">${price(d)}円</div><div class="det">店価値 ${a.value}／配当 1株${divPer(d)}円${S.pending[d]?`／増資予約 ${S.pending[d]}件`:''}／${a.trait}</div><div class="det hist">株価の推移：${histText(d)}</div><div class="own">あなたの保有：${S.players[0].stocks[d]}株${S.players[0].stocks[d]?`（にぎわえば配当 +${divPer(d)*S.players[0].stocks[d]}円）`:''}<br>株主：${S.players.map(p=>p.stocks[d]?`${p.name} ${p.stocks[d]}株`:'').filter(Boolean).join('・')||'なし'}</div></div>`).join('');
   document.querySelectorAll('[data-area]').forEach(el=>el.onclick=()=>{if(curIdx()===0){S.sel=+el.dataset.area;render()}});
   const me=S.players[0];
   if(curIdx()===0){
