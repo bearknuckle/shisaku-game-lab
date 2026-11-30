@@ -163,7 +163,6 @@ h2.cat{scroll-margin-top:70px}
       <a href="https://stack-lab-uayz.onrender.com/"><img src="services/playable-lab.jpg" alt="PLAYABLE LAB" width="1200" height="630" loading="lazy"><span class="svc-meta"><span class="svc-domain">stack-lab-uayz.onrender.com</span><span class="svc-name">PLAYABLE LAB</span><small>遊びながらルールを覚える「遊べる説明書」</small></span></a>
       <a href="https://boardgame-tutorial.onrender.com/"><img src="services/board-game-playground.jpg" alt="BOARD GAME PLAYGROUND" width="1200" height="630" loading="lazy"><span class="svc-meta"><span class="svc-domain">boardgame-tutorial.onrender.com</span><span class="svc-name">BOARD GAME PLAYGROUND</span><small>既存ボードゲームのルール確認・デジタル再現</small></span></a>
       <a href="https://kuma-jukebox.onrender.com/"><img src="services/jukebox.jpg" alt="KUMA MUSIC JUKEBOX" width="1200" height="630" loading="lazy"><span class="svc-meta"><span class="svc-domain">kuma-jukebox.onrender.com</span><span class="svc-name">KUMA MUSIC JUKEBOX</span><small>KUMA MUSICの曲をボタンひとつで聴けるジュークボックス</small></span></a>
-      <a href="https://kuma-music.onrender.com/gacha/"><img src="https://kuma-music.onrender.com/services/gacha.svg" alt="今日の1曲ガチャ" width="1200" height="630" loading="lazy"><span class="svc-meta"><span class="svc-domain">kuma-music.onrender.com/gacha</span><span class="svc-name">今日の1曲ガチャ</span><small>毎日1曲、日替わりでKUMA MUSICの曲が聴けます</small></span></a>
     </div>
   </nav>
 </main>
@@ -174,7 +173,7 @@ const GAMES=[
     id:'tsuri-awase', name:'つりあわせフィッシング', icon:'🎣', color:'#1b86b8',
     desc:'ルアー・釣り竿・えさの3枚の合計を魚カードの数字にぴったり合わせる釣りゲーム。合わなければ1枚交換。魚を一番多く釣った人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'スポーツ',
-    added:'2026-11-30', version:'0.1', updated:'2026-11-30', isNew:true
+    added:'2026-11-30', version:'0.2', updated:'2026-11-30', isNew:true
   },
   {
     id:'kikizake-challenge', name:'利き酒チャレンジ', icon:'🍶', color:'#7c5a2e',
@@ -375,6 +374,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-11-30', id:'tsuri-awase', version:'0.2', text:'バランス調整：魚が替わるたび先手が交代し、魚は2周パスで逃げるようになりました。メダカの数字が3→4になりました'},
   {date:'2026-11-30', id:'obake-memory', version:'0.2', text:'通算成績と自己ベスト（最多ペア）を保存して、スタート画面と結果画面に表示するようにしました。新記録のときはお知らせします'},
   {date:'2026-11-30', id:'tsuri-awase', version:'0.1', text:'新しく登場：3枚の合計を魚の数字に合わせる釣りゲーム'},
   {date:'2026-11-30', id:'area-kabu', version:'0.4', text:'表示の修正：ラウンドが進むと株価の推移が長くなり、地区カードが横にはみ出して崩れる問題を直しました（推移は直近8点表示に、カード幅の決め方も修正）'},

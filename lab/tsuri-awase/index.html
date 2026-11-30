@@ -83,7 +83,7 @@
       <li>手札は<b>ルアー・釣り竿・えさ各2枚</b>（数字1〜5）。場には魚カードが1枚出ています。</li>
       <li>ルアー1枚＋釣り竿1枚＋えさ1枚の<b>合計が魚の数字とぴったり</b>合えば、その魚をゲット！使った3枚を捨てて、各2枚になるまで補充します。</li>
       <li>合わないときは、手札を<b>1枚だけ交換</b>できます（同じ種類の山から引き直し）。魚はそのまま残り、次の人が同じ魚を狙います。</li>
-      <li>全員が1周しても釣れなければ、魚は逃げて次の魚が出ます。</li>
+      <li>全員が2周しても釣れなければ、魚は逃げて次の魚が出ます。魚が替わるたび、先手は次の人に交代します。</li>
       <li>魚デッキ<b>12枚</b>がなくなったら終わり。魚の数が一番多い人の勝ち（同数なら、魚の数字の合計が大きい人）。</li>
     </ol>
     <p class="sub">実物版のイメージ：カードだけ（道具カード3種＋魚カード）で遊べます。</p>
@@ -121,12 +121,12 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.2</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const TYPES=[{name:'ルアー',ic:'🪝'},{name:'釣り竿',ic:'🎣'},{name:'えさ',ic:'🪱'}];
-const FISHDEF=[[3,'メダカ','🐟'],[5,'アジ','🐟'],[6,'イワシ','🐟'],[7,'サンマ','🐟'],[8,'サバ','🐠'],[9,'タイ','🐠'],[10,'スズキ','🐟'],[11,'ブリ','🐟'],[12,'ヒラメ','🐟'],[13,'マグロ','🐟'],[14,'イシダイ','🐡'],[15,'ジンベエザメ','🦈']];
+const FISHDEF=[[4,'メダカ','🐟'],[5,'アジ','🐟'],[6,'イワシ','🐟'],[7,'サンマ','🐟'],[8,'サバ','🐠'],[9,'タイ','🐠'],[10,'スズキ','🐟'],[11,'ブリ','🐟'],[12,'ヒラメ','🐟'],[13,'マグロ','🐟'],[14,'イシダイ','🐡'],[15,'ジンベエザメ','🦈']];
 let S=null;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
@@ -148,6 +148,7 @@ function applyCatch(p,combo){
   log(`${p.name}：${S.fish.name}（${S.fish.num}）を釣った！ 🎉`);
   refill(p);
   S.fish=S.fishDeck.pop()||null;
+  S.fishNo++;
   S.passes=0;
 }
 function applySwap(p,t,idx){
@@ -172,20 +173,22 @@ function cpuAct(p){
 function startGame(cpuCount){
   S={decks:[mkDeck(),mkDeck(),mkDeck()],disc:[[],[],[]],
      fishDeck:shuffle(FISHDEF.map(f=>({num:f[0],name:f[1],em:f[2]}))),
-     fish:null,turn:0,passes:0,over:false,
+     fish:null,turn:0,passes:0,over:false,fishNo:0,curFish:null,
      players:[{name:'あなた',cpu:false,hand:[[],[],[]],fish:[]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,hand:[[],[],[]],fish:[]});
   for(const p of S.players)refill(p);
   S.fish=S.fishDeck.pop();
+  S.curFish=S.fish;
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';
   log('釣り開始！ 最初の魚は'+S.fish.name);
   render();
 }
 function checkEscape(){
-  if(S.fish&&S.passes>=S.players.length){
+  if(S.fish&&S.passes>=S.players.length*2){
     log(`${S.fish.name}は逃げてしまった…`);
     S.fish=S.fishDeck.pop()||null;
+    S.fishNo++;
     S.passes=0;
     if(S.fish)log(`次の魚は${S.fish.name}`);
   }
@@ -221,7 +224,8 @@ function render(){
 function advance(){
   checkEscape();
   if(!S.fish){finish();return}
-  S.turn=(S.turn+1)%S.players.length;
+  if(S.fish!==S.curFish){S.turn=S.fishNo%S.players.length;S.curFish=S.fish}
+  else S.turn=(S.turn+1)%S.players.length;
   render();
   const cp=S.players[S.turn];
   if(cp.cpu)setTimeout(()=>{cpuAct(cp);advance()},800);
