@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>つりあわせフィッシング</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="つりあわせフィッシング｜試作ゲームラボ">
+<meta property="og:description" content="ルアー・釣り竿・えさの3枚の合計を、魚カードの数字にぴったり合わせる釣りゲーム。手札は各2枚。合わなければ1枚交換して次の人に回す。魚を一番多く釣った人の勝ち。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/tsuri-awase/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#eaf6fb; --panel:#ffffff; --line:#b5dcee; --text:#1f3345; --sub:#67808f;
+    --accent:#1b86b8; --good:#3aa569; --warn:#b4552d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
+  .box .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
+  .box .nm .sc{color:var(--accent)}
+  .box .det{font-size:12px;color:var(--sub);margin-top:4px}
+  .box.me{border-color:var(--accent)}
+  .box.turn{box-shadow:0 0 0 3px rgba(27,134,184,.3)}
+  .fish{text-align:center;padding:10px 0}
+  .fish .em{font-size:56px;line-height:1.1}
+  .fish .fn{font-size:19px;font-weight:bold}
+  .fish .num{display:inline-block;background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:2px 14px;font-size:17px;margin-top:4px}
+  .tackle{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .tgroup{text-align:center}
+  .tgroup .tl{font-size:12px;color:var(--sub);margin-bottom:4px}
+  .tcards{display:flex;gap:6px}
+  .tcard{width:52px;height:64px;border-radius:10px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:bold;user-select:none}
+  .tcard .ic{font-size:17px}
+  .tcard.tap{cursor:pointer;border-color:var(--accent)}
+  .tcard.tap:active{transform:scale(.95)}
+  .log{font-size:13px;max-height:160px;overflow:auto}
+  .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+  table.res{width:100%;border-collapse:collapse;font-size:15px}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+  table.res th:first-child,table.res td:first-child{text-align:left}
+  .big{font-size:19px;font-weight:bold;text-align:center;margin:8px 0}
+  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
+  .back{font-size:14px;text-align:center;margin-top:8px}
+  .back a{color:var(--accent)}
+  .rules ol,.rules ul{margin:6px 0;padding-left:22px}
+  .rules li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎣 つりあわせフィッシング</h1>
+    <div class="round" id="roundTag">あそびかた</div>
+  </header>
+
+  <!-- ルール -->
+  <div id="rulesView" class="panel rules">
+    <h2>あそびかた</h2>
+    <ol>
+      <li>手札は<b>ルアー・釣り竿・えさ各2枚</b>（数字1〜5）。場には魚カードが1枚出ています。</li>
+      <li>ルアー1枚＋釣り竿1枚＋えさ1枚の<b>合計が魚の数字とぴったり</b>合えば、その魚をゲット！使った3枚を捨てて、各2枚になるまで補充します。</li>
+      <li>合わないときは、手札を<b>1枚だけ交換</b>できます（同じ種類の山から引き直し）。魚はそのまま残り、次の人が同じ魚を狙います。</li>
+      <li>全員が1周しても釣れなければ、魚は逃げて次の魚が出ます。</li>
+      <li>魚デッキ<b>12枚</b>がなくなったら終わり。魚の数が一番多い人の勝ち（同数なら、魚の数字の合計が大きい人）。</li>
+    </ol>
+    <p class="sub">実物版のイメージ：カードだけ（道具カード3種＋魚カード）で遊べます。</p>
+    <div class="btns">
+      <button data-cpu="1">CPU 1人とあそぶ</button>
+      <button data-cpu="2">CPU 2人とあそぶ</button>
+      <button data-cpu="3">CPU 3人とあそぶ</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="gameView" class="hidden">
+    <div class="players" id="playersBox"></div>
+    <div class="panel">
+      <p class="msg" id="msg"></p>
+      <div class="fish" id="fishBox"></div>
+      <div class="tackle" id="tackle"></div>
+      <div class="btns" id="actBtns"></div>
+      <p class="sub" id="hint" style="text-align:center"></p>
+    </div>
+    <div class="panel">
+      <h2>釣りログ</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="resultView" class="panel hidden">
+    <h2>結果</h2>
+    <div class="big" id="winner"></div>
+    <table class="res" id="resTable"></table>
+    <div class="btns">
+      <button id="againBtn">もう一度あそぶ</button>
+      <button class="sec" id="rulesBtn">ルールに戻る</button>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.1</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TYPES=[{name:'ルアー',ic:'🪝'},{name:'釣り竿',ic:'🎣'},{name:'えさ',ic:'🪱'}];
+const FISHDEF=[[3,'メダカ','🐟'],[5,'アジ','🐟'],[6,'イワシ','🐟'],[7,'サンマ','🐟'],[8,'サバ','🐠'],[9,'タイ','🐠'],[10,'スズキ','🐟'],[11,'ブリ','🐟'],[12,'ヒラメ','🐟'],[13,'マグロ','🐟'],[14,'イシダイ','🐡'],[15,'ジンベエザメ','🦈']];
+let S=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
+function mkDeck(){const d=[];for(let v=1;v<=5;v++)for(let i=0;i<4;i++)d.push(v);return shuffle(d)}
+function drawCard(p,t){
+  if(!S.decks[t].length){S.decks[t]=shuffle(S.disc[t]);S.disc[t]=[]}
+  if(S.decks[t].length)p.hand[t].push(S.decks[t].pop());
+}
+function refill(p){for(let t=0;t<3;t++)while(p.hand[t].length<2)drawCard(p,t)}
+function findCombos(p,target){
+  const out=[];
+  for(let i=0;i<p.hand[0].length;i++)for(let j=0;j<p.hand[1].length;j++)for(let k=0;k<p.hand[2].length;k++)
+    if(p.hand[0][i]+p.hand[1][j]+p.hand[2][k]===target)out.push([i,j,k]);
+  return out;
+}
+function applyCatch(p,combo){
+  for(let t=0;t<3;t++){S.disc[t].push(p.hand[t][combo[t]]);p.hand[t].splice(combo[t],1)}
+  p.fish.push(S.fish);
+  log(`${p.name}：${S.fish.name}（${S.fish.num}）を釣った！ 🎉`);
+  refill(p);
+  S.fish=S.fishDeck.pop()||null;
+  S.passes=0;
+}
+function applySwap(p,t,idx){
+  S.disc[t].push(p.hand[t][idx]);p.hand[t].splice(idx,1);
+  drawCard(p,t);
+  log(`${p.name}：${TYPES[t].name}を1枚交換`);
+  S.passes++;
+}
+function cpuAct(p){
+  const combos=findCombos(p,S.fish.num);
+  if(combos.length){applyCatch(p,combos[Math.floor(Math.random()*combos.length)]);return}
+  // 交換：同じ数字が重なっているカードを優先して捨てる
+  let bt=0,bi=0,best=-1;
+  for(let t=0;t<3;t++)for(let i=0;i<p.hand[t].length;i++){
+    const v=p.hand[t][i];
+    const dup=p.hand[t].filter(x=>x===v).length-1;
+    const score=dup*2+Math.random();
+    if(score>best){best=score;bt=t;bi=i}
+  }
+  applySwap(p,bt,bi);
+}
+function startGame(cpuCount){
+  S={decks:[mkDeck(),mkDeck(),mkDeck()],disc:[[],[],[]],
+     fishDeck:shuffle(FISHDEF.map(f=>({num:f[0],name:f[1],em:f[2]}))),
+     fish:null,turn:0,passes:0,over:false,
+     players:[{name:'あなた',cpu:false,hand:[[],[],[]],fish:[]}]};
+  for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,hand:[[],[],[]],fish:[]});
+  for(const p of S.players)refill(p);
+  S.fish=S.fishDeck.pop();
+  $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  $('log').innerHTML='';
+  log('釣り開始！ 最初の魚は'+S.fish.name);
+  render();
+}
+function checkEscape(){
+  if(S.fish&&S.passes>=S.players.length){
+    log(`${S.fish.name}は逃げてしまった…`);
+    S.fish=S.fishDeck.pop()||null;
+    S.passes=0;
+    if(S.fish)log(`次の魚は${S.fish.name}`);
+  }
+}
+function render(){
+  if(!S)return;
+  const left=S.fishDeck.length+(S.fish?1:0);
+  $('roundTag').textContent=`魚 あと${left}枚`;
+  $('playersBox').innerHTML=S.players.map((p,i)=>`<div class="box${p.cpu?'':' me'}${i===S.turn?' turn':''}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${p.fish.length}匹</span></div><div class="det">${p.fish.map(f=>f.em+f.num).join(' ')||'まだ釣れていない'}</div></div>`).join('');
+  $('fishBox').innerHTML=S.fish?`<div class="em">${S.fish.em}</div><div class="fn">${S.fish.name}</div><div><span class="num">数字 ${S.fish.num}</span></div>`:'';
+  const me=S.players[0];
+  const myTurn=S.turn===0&&!S.over;
+  $('tackle').innerHTML=TYPES.map((t,t2)=>`<div class="tgroup"><div class="tl">${t.ic} ${t.name}</div><div class="tcards">${me.hand[t2].map((v,i)=>`<div class="tcard${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">${t.ic}</span>${v}</div>`).join('')}</div></div>`).join('');
+  if(myTurn){
+    const combos=findCombos(me,S.fish.num);
+    if(combos.length){
+      $('msg').textContent='釣れる組み合わせがあります！';
+      $('hint').textContent='組み合わせを選んで釣るか、手札1枚を交換できます';
+      $('actBtns').innerHTML=combos.map((c,ci)=>`<button data-combo="${ci}">🎣 ${c.map((ix,t)=>TYPES[t].ic+me.hand[t][ix]).join('＋')} で釣る</button>`).join('');
+      document.querySelectorAll('[data-combo]').forEach(b=>b.onclick=()=>{applyCatch(me,combos[+b.dataset.combo]);advance()});
+    }else{
+      $('msg').textContent='あなたの番：ぴったり合いません';
+      $('hint').textContent='手札を1枚タップすると交換できます';
+      $('actBtns').innerHTML='';
+    }
+    document.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{applySwap(me,+el.dataset.t,+el.dataset.i);advance()});
+  }else{
+    $('msg').textContent=S.over?'':`${S.players[S.turn].name}の番です`;
+    $('hint').textContent='';
+    $('actBtns').innerHTML='';
+  }
+}
+function advance(){
+  checkEscape();
+  if(!S.fish){finish();return}
+  S.turn=(S.turn+1)%S.players.length;
+  render();
+  const cp=S.players[S.turn];
+  if(cp.cpu)setTimeout(()=>{cpuAct(cp);advance()},800);
+}
+function finish(){
+  S.over=true;
+  $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
+  $('roundTag').textContent='結果発表';
+  const score=p=>p.fish.reduce((s,f)=>s+f.num,0);
+  const ps=[...S.players].sort((a,b)=>b.fish.length-a.fish.length||score(b)-score(a));
+  const top=ps[0];
+  const tied=ps.filter(p=>p.fish.length===top.fish.length&&score(p)===score(top));
+  $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
+  $('resTable').innerHTML='<tr><th>名前</th><th>魚の数</th><th>数字の合計</th></tr>'+
+    ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${p.fish.length}匹</td><td>${score(p)}</td></tr>`).join('');
+  log('魚デッキが空になりました。結果発表！');
+}
+document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+</script>
+</body>
+</html>
