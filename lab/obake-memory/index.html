@@ -82,6 +82,7 @@
     </ol>
     <div class="kinds">🍪🍩🍰🍭🍮🍫🍓🍉🍇🍊🍎🍌</div>
     <p class="sub">コツ：めくったカードの場所をよくおぼえておこう。くまCPUも場所をおぼえているよ。</p>
+    <p class="sub" id="recordLine" style="text-align:center;margin:8px 0 0"></p>
     <div class="btns">
       <button id="startBtn">あそぶ（CPUとたいせん）</button>
     </div>
@@ -108,7 +109,9 @@
   <div id="resultView" class="panel hidden">
     <h2>けっか</h2>
     <div class="big" id="winner"></div>
+    <div class="big hidden" id="newRecord" style="color:var(--good)">🎉 新記録！</div>
     <table class="res" id="resTable"></table>
+    <p class="sub" id="resultRecord" style="text-align:center;margin:8px 0 0"></p>
     <div class="btns">
       <button id="againBtn">もういちど</button>
       <button class="sec" id="rulesBtn">あそびかた</button>
@@ -116,7 +119,7 @@
   </div>
 
   <div class="foot">紙のカード25まい（おかし12組＋おばけ1まい）で、2人でそのままあそべます</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おばけメモリー v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おばけメモリー v0.2</p>
 </div>
 <script>
 const SNACKS=[
@@ -137,6 +140,24 @@ const GHOST={id:'ghost',e:'👻',n:'おばけ'};
 const KIND=Object.fromEntries(SNACKS.map(k=>[k.id,k]));KIND.ghost=GHOST;
 const $=id=>document.getElementById(id);
 let S=null;
+
+// 通算成績・自己ベスト（最多ペア）の保存
+const REC_KEY='obake-memory-best';
+function loadRec(){
+  try{
+    const r=JSON.parse(localStorage.getItem(REC_KEY));
+    if(r&&typeof r.best==='number')return {best:r.best,games:r.games||0,wins:r.wins||0,losses:r.losses||0,draws:r.draws||0};
+  }catch(e){}
+  return null;
+}
+function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r));}catch(e){}}
+function recText(r){
+  return `これまでのきろく： 最多ペア ${r.best}組 ／ ${r.wins}勝 ${r.losses}敗`+(r.draws?` ${r.draws}分け`:'')+`（${r.games}回あそんだ）`;
+}
+function showRecord(){
+  const r=loadRec();
+  $('recordLine').textContent=r?recText(r):'';
+}
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function log(t){S.log.unshift(t);$('log').innerHTML=S.log.map(x=>'・'+x).join('<br>');}
@@ -287,10 +308,22 @@ function finish(){
   rows+=`<tr><th>ごうけい</th><th>${y}点</th><th>${c}点</th></tr>`;
   $('resTable').innerHTML=rows;
   $('winner').textContent=y>c?'🎉 あなたのかち！':y<c?'🎉 くまCPUのかち！':'🤝 ひきわけ！';
+  // きろくを更新して保存
+  const prev=loadRec();
+  const rec=prev||{best:0,games:0,wins:0,losses:0,draws:0};
+  const isNewRecord=!!prev&&S.you.length>prev.best;
+  if(S.you.length>rec.best)rec.best=S.you.length;
+  rec.games++;
+  if(y>c)rec.wins++;else if(y<c)rec.losses++;else rec.draws++;
+  saveRec(rec);
+  $('newRecord').classList.toggle('hidden',!isNewRecord);
+  if(isNewRecord)$('newRecord').textContent=`🎉 新記録！最多ペア ${S.you.length}組！`;
+  $('resultRecord').textContent=recText(rec);
 }
 $('startBtn').onclick=start;
 $('againBtn').onclick=start;
-$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';showRecord();};
+showRecord();
 </script>
 </body>
 </html>

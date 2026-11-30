@@ -192,7 +192,7 @@ const GAMES=[
     id:'obake-memory', name:'おばけメモリー', icon:'👻', color:'#7b4bc9',
     desc:'おかしカード12組＋おばけ1まいをならべて、2まいめくっておそろいをさがすメモリーゲーム。おそろいをとるともう1回、おばけをめくるとおかしを1こ食べられて番がかわる。',
     players:'1人（CPU 1人）', time:'5〜10分', genre:'こども',
-    added:'2026-11-29', version:'0.1', updated:'2026-11-29', isNew:true
+    added:'2026-11-29', version:'0.2', updated:'2026-11-30', isNew:true
   },
   {
     id:'animal-dodgeball', name:'アニマルドッジボール', icon:'🏐', color:'#359e57',
@@ -374,6 +374,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-11-30', id:'obake-memory', version:'0.2', text:'通算成績と自己ベスト（最多ペア）を保存して、スタート画面と結果画面に表示するようにしました。新記録のときはお知らせします'},
   {date:'2026-11-30', id:'tsuri-awase', version:'0.1', text:'新しく登場：3枚の合計を魚の数字に合わせる釣りゲーム'},
   {date:'2026-11-30', id:'area-kabu', version:'0.4', text:'表示の修正：ラウンドが進むと株価の推移が長くなり、地区カードが横にはみ出して崩れる問題を直しました（推移は直近8点表示に、カード幅の決め方も修正）'},
   {date:'2026-11-30', id:'kikizake-challenge', version:'0.2', text:'星の基準を見直しました。★3はスコア2以下、★2はスコア3になりました'},
