@@ -90,7 +90,7 @@
     <h2>あそびかた</h2>
     <ol>
       <li>あなたはフェスの主催者。3つのステージ（メイン・サブ・アコースティック）×3つの時間帯（昼・夕方・夜）のタイムテーブルを作ります。</li>
-      <li>全9ラウンド。毎ラウンド、人数分のアーティストカードが場に出ます。順番に1枚ずつ取って、空いているマスに配置します。先に取る人は毎ラウンド交代します。</li>
+      <li>全9ラウンド。毎ラウンド、人数分のアーティストカードが場に出ます。順番に1枚ずつ取って、空いているマスに配置します。先に取る人は毎ラウンド交代します。最初のラウンドの先手はランダムに決まります。</li>
       <li>アーティストにはジャンル（ロック・ポップス・ジャズ・アイドル）とファンの数（1〜5）があります。</li>
       <li>得点：ファンの合計 ＋ 夜のヘッドライナーはファン2倍（夜の分をもう一度加算）。同じステージで同じジャンルがとなり合うと1組＋3点。同じ時間帯に同じジャンルが別のステージでかぶると1組−2点。4ジャンル全部そろえば＋5点。</li>
       <li>9ラウンド終わったら結果発表。合計点が一番高い人の勝ち。</li>
@@ -138,7 +138,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ フェス・ブッキング v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ フェス・ブッキング v0.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -211,6 +211,8 @@ function startGame(cpuCount){
   S={deck,market:[],round:1,order:[],pickIdx:0,selected:null,over:false,
      players:[{name:'あなた',cpu:false,table:emptyTable()}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,table:emptyTable()});
+  // 最初のラウンドの先手をランダムに決める（席による有利不利をなくすため）
+  S.startOffset=Math.floor(Math.random()*S.players.length);
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';
   log('フェス・ブッキング開始！ 全9ラウンド');
@@ -220,8 +222,9 @@ function startRound(){
   S.market=S.deck.splice(0,S.players.length);
   S.order=S.players.map((_,i)=>i);
   // 先に取る人をラウンドごとに交代
-  const rot=(S.round-1)%S.players.length;
+  const rot=(S.startOffset+S.round-1)%S.players.length;
   S.order=S.order.slice(rot).concat(S.order.slice(0,rot));
+  if(S.round===1)log('最初の先手は'+S.players[S.order[0]].name+'（ランダム）');
   S.pickIdx=0;S.selected=null;
   render();
   nextPick();
