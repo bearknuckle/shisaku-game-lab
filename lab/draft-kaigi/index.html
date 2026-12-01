@@ -102,6 +102,7 @@
       <button class="ghost" id="modeSolo" onclick="setMode('solo')">ひとりで（CPU対戦）</button>
       <button class="ghost" id="modeDuo" onclick="setMode('duo')">ふたりで対戦（回して遊ぶ）</button>
     </div>
+    <div id="bestRec" style="font-size:13px;color:var(--gold);margin-top:6px"></div>
   </div>
   <div id="main"></div>
   <div class="panel">
@@ -123,7 +124,7 @@
     </details>
   </div>
   <div class="foot">紙のカードとくじだけで遊べるルールにしています</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ドラフト会議 v0.4</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ドラフト会議 v0.6</p>
 </div>
 <script>
 const POSN={P:'投手',C:'捕手',I:'内野',O:'外野'};
@@ -165,6 +166,22 @@ function setMode(m){
   MODE=m; localStorage.setItem('draft-kaigi-mode',m);
   newGame();
 }
+// 自己ベスト（自分の球団の最高評価）の保存
+const REC_KEY='draft-kaigi-best';
+function loadRec(){
+  try{
+    const r=JSON.parse(localStorage.getItem(REC_KEY));
+    if(r&&typeof r.best==='number') return r;
+  }catch(e){}
+  return null;
+}
+function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r));}catch(e){}}
+function showBest(){
+  const el=document.getElementById('bestRec');
+  if(!el) return;
+  const r=loadRec();
+  el.textContent=r?`🏆 これまでの最高評価：${r.best}点（${r.games}回あそんだ）`:'';
+}
 function renderModeBar(){
   const solo=document.getElementById('modeSolo'), duo=document.getElementById('modeDuo');
   if(!solo||!duo) return;
@@ -172,6 +189,7 @@ function renderModeBar(){
   solo.disabled=dis; duo.disabled=dis;
   solo.style.cssText=MODE==='solo'?'background:#f2c14e;color:#1b1b1b':'';
   duo.style.cssText=MODE==='duo'?'background:#f2c14e;color:#1b1b1b':'';
+  showBest();
 }
 function actorIdx(){ return MODE==='duo'?S.turn:0; }
 function knownViewer(){ if(MODE!=='duo') return 0; return S.phase==='pick'?S.turn:-1; }
@@ -459,8 +477,23 @@ function render(){
     const top=rows[0].s.total;
     const meWin=rows.filter(r=>r.s.total===top).some(r=>r.i===0);
     const winTitle=MODE==='duo'?(rows.filter(r=>r.s.total===top).length>1?'🤝 引き分け！':`🏆 ${rows[0].p.name}の球団が最高評価！`):(meWin?'🏆 あなたの球団が最高評価！':`${rows[0].p.name}が最高評価`);
+    // 自己ベストの保存（1ゲームにつき1回だけ）
+    if(!S.recSaved){
+      S.recSaved=true;
+      const myTotal=rows.find(r=>r.i===0).s.total;
+      const prev=loadRec();
+      const rec=prev?{best:prev.best,games:prev.games||0}:{best:myTotal,games:0};
+      rec.games++;
+      const isNew=!!prev&&myTotal>prev.best;
+      if(myTotal>rec.best) rec.best=myTotal;
+      saveRec(rec);
+      S.recInfo={myTotal,best:rec.best,isNew,first:!prev};
+    }
+    const ri=S.recInfo;
     h+=`<div class="panel"><h2>結果発表（隠し能力を公開）</h2>
       <div class="big">${winTitle}</div>
+      ${ri.isNew?`<div style="text-align:center;font-weight:bold;color:var(--gold);font-size:17px;margin:4px 0">🎉 新記録！最高評価を更新しました！</div>`:''}
+      <div class="msg" style="text-align:center">あなたの球団の評価：<b>${ri.myTotal}点</b> ／ これまでの最高評価：<b>${ri.best}点</b></div>
       <table><tr><th></th><th>球団</th><th>★</th><th>隠し</th><th>守備</th><th>補強</th><th>個性</th><th>合計</th></tr>
       ${rows.map((r,k)=>`<tr class="${r.s.total===top?'rank1':''}"><td>${k+1}</td><td class="l">${r.p.name}</td><td>${r.s.st}</td><td>${r.s.h>0?'+':''}${r.s.h}</td><td>${r.s.bonus?'+3':'0'}</td><td>${r.s.goal?'+3':'0'}</td><td>${r.s.trait?'+'+r.s.trait:'0'}</td><td><b>${r.s.total}</b></td></tr>`).join('')}
       </table><div class="btns"><button class="primary" onclick="newGame()">もう一度</button></div></div>`;

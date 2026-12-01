@@ -62,6 +62,11 @@
   table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
   table.res th:first-child,table.res td:first-child{text-align:left}
   .big{font-size:19px;font-weight:bold;text-align:center;margin:8px 0}
+  .zukan{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .zukan .zk{border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:#fff}
+  .zukan .zk.got{border-color:var(--good);color:var(--good);font-weight:bold}
+  .zukan .zk.miss{color:var(--sub)}
+  .newfish{background:#fff7e0;border:2px solid #e5b83b;border-radius:12px;padding:8px 10px;margin:10px 0;font-weight:bold;text-align:center}
   .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
   .back{font-size:14px;text-align:center;margin-top:8px}
   .back a{color:var(--accent)}
@@ -92,6 +97,7 @@
       <button data-cpu="2">CPU 2人とあそぶ</button>
       <button data-cpu="3">CPU 3人とあそぶ</button>
     </div>
+    <div id="zukanBox"></div>
   </div>
 
   <!-- ゲーム -->
@@ -114,6 +120,7 @@
   <div id="resultView" class="panel hidden">
     <h2>結果</h2>
     <div class="big" id="winner"></div>
+    <div id="newFishBox"></div>
     <table class="res" id="resTable"></table>
     <div class="btns">
       <button id="againBtn">もう一度あそぶ</button>
@@ -121,13 +128,24 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const TYPES=[{name:'ルアー',ic:'🪝'},{name:'釣り竿',ic:'🎣'},{name:'えさ',ic:'🪱'}];
 const FISHDEF=[[4,'メダカ','🐟'],[5,'アジ','🐟'],[6,'イワシ','🐟'],[7,'サンマ','🐟'],[8,'サバ','🐠'],[9,'タイ','🐠'],[10,'スズキ','🐟'],[11,'ブリ','🐟'],[12,'ヒラメ','🐟'],[13,'マグロ','🐟'],[14,'イシダイ','🐡'],[15,'ジンベエザメ','🦈']];
 let S=null;
+// 釣った魚図鑑（あなたが釣った魚だけを保存）
+const ZUKAN_KEY='tsuri-awase-zukan';
+function loadZukan(){try{const z=JSON.parse(localStorage.getItem(ZUKAN_KEY));if(Array.isArray(z))return z.filter(n=>typeof n==='string')}catch(e){}return[]}
+function saveZukan(z){try{localStorage.setItem(ZUKAN_KEY,JSON.stringify(z))}catch(e){}}
+function renderZukan(){
+  const z=loadZukan();
+  const got=new Set(z);
+  $('zukanBox').innerHTML=`<h2 style="margin-top:16px">🐠 つった魚ずかん（${z.length}種類／全${FISHDEF.length}種類）</h2>`+
+    `<div class="zukan">${FISHDEF.map(f=>got.has(f[1])?`<span class="zk got">${f[2]} ${f[1]}</span>`:`<span class="zk miss">？？？</span>`).join('')}</div>`+
+    (z.length?'':'<p class="sub">魚を釣ると、ここに名前が増えていきます。</p>');
+}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 function mkDeck(){const d=[];for(let v=1;v<=5;v++)for(let i=0;i<4;i++)d.push(v);return shuffle(d)}
@@ -146,6 +164,15 @@ function applyCatch(p,combo){
   for(let t=0;t<3;t++){S.disc[t].push(p.hand[t][combo[t]]);p.hand[t].splice(combo[t],1)}
   p.fish.push(S.fish);
   log(`${p.name}：${S.fish.name}（${S.fish.num}）を釣った！ 🎉`);
+  if(!p.cpu){
+    const z=loadZukan();
+    if(!z.includes(S.fish.name)){
+      z.push(S.fish.name);saveZukan(z);
+      if(!S.newFish)S.newFish=[];
+      S.newFish.push(S.fish.name);
+      log(`🆕 新しい魚！ ${S.fish.name}を図鑑に登録！`);
+    }
+  }
   refill(p);
   S.fish=S.fishDeck.pop()||null;
   S.fishNo++;
@@ -173,7 +200,7 @@ function cpuAct(p){
 function startGame(cpuCount){
   S={decks:[mkDeck(),mkDeck(),mkDeck()],disc:[[],[],[]],
      fishDeck:shuffle(FISHDEF.map(f=>({num:f[0],name:f[1],em:f[2]}))),
-     fish:null,turn:0,passes:0,over:false,fishNo:0,curFish:null,
+     fish:null,turn:0,passes:0,over:false,fishNo:0,curFish:null,newFish:[],
      players:[{name:'あなた',cpu:false,hand:[[],[],[]],fish:[]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,hand:[[],[],[]],fish:[]});
   for(const p of S.players)refill(p);
@@ -239,13 +266,15 @@ function finish(){
   const top=ps[0];
   const tied=ps.filter(p=>p.fish.length===top.fish.length&&score(p)===score(top));
   $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
+  $('newFishBox').innerHTML=(S.newFish&&S.newFish.length)?`<div class="newfish">🆕 新しい魚を釣った！ ${S.newFish.join('・')}<br>図鑑は ${loadZukan().length}種類／全${FISHDEF.length}種類 になりました</div>`:'';
   $('resTable').innerHTML='<tr><th>名前</th><th>魚の数</th><th>数字の合計</th></tr>'+
     ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${p.fish.length}匹</td><td>${score(p)}</td></tr>`).join('');
   log('魚デッキが空になりました。結果発表！');
 }
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
-$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
-$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';renderZukan()};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';renderZukan()};
+renderZukan();
 </script>
 </body>
 </html>

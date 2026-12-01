@@ -96,6 +96,7 @@
       <li>9ラウンド終わったら結果発表。合計点が一番高い人の勝ち。</li>
     </ol>
     <p class="sub">実物版のイメージ：アーティストカード36枚と、3ステージ×3時間帯のタイムテーブルで遊べます。</p>
+    <p class="sub" id="bestLine" style="text-align:center"></p>
     <div class="btns">
       <button data-cpu="1">CPU 1人とあそぶ</button>
       <button data-cpu="2">CPU 2人とあそぶ</button>
@@ -129,13 +130,15 @@
     <h2>結果</h2>
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
+    <p id="newRecord" style="text-align:center;font-weight:bold;color:var(--accent);margin:8px 0 0"></p>
+    <p class="sub" id="resBest" style="text-align:center"></p>
     <div class="btns">
       <button id="againBtn">もう一度あそぶ</button>
       <button class="sec" id="rulesBtn">ルールに戻る</button>
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ フェス・ブッキング v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ フェス・ブッキング v0.2</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -166,6 +169,20 @@ const ARTISTS=[
   ['ルナティック☆エンジェル','アイドル',2],['ぱれっと☆ドリーム','アイドル',2],['キャンディ☆スマイル','アイドル',1]
 ];
 let S=null;
+// 自己ベスト（最高得点）・通算成績の保存
+const REC_KEY='fes-booking-best';
+function loadRec(){
+  try{
+    const r=JSON.parse(localStorage.getItem(REC_KEY));
+    if(r&&typeof r.best==='number')return r;
+  }catch(e){}
+  return null;
+}
+function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r))}catch(e){}}
+function showBest(){
+  const r=loadRec();
+  $('bestLine').textContent=r?`これまでの最高得点 ${r.best}点（${r.wins}勝${r.losses}敗${r.draws?`・${r.draws}分`:''}／全${r.games}回）`:'';
+}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 function emptyTable(){return [[null,null,null],[null,null,null],[null,null,null]]}
@@ -323,11 +340,24 @@ function finish(){
   $('winner').textContent=tied.length>1?`同点！ ${tied.map(r=>r.p.name).join('・')}の勝ち`:`${top.p.name}の勝ち！`;
   $('resTable').innerHTML='<tr><th>名前</th><th>ファン</th><th>夜2倍</th><th>となり</th><th>かぶり</th><th>4ジャンル</th><th>合計</th></tr>'+
     rows.map(r=>`<tr><td>${r.p.cpu?'🤖':'🧑'} ${r.p.name}</td><td>${r.sc.fans}</td><td>+${r.sc.night}</td><td>${r.sc.adj>=0?'+':''}${r.sc.adj}</td><td>${r.sc.cann}</td><td>+${r.sc.variety}</td><td><b>${r.sc.total}</b></td></tr>`).join('');
+  // 記録の更新（自己ベスト・通算成績）
+  const myTotal=scoreTable(S.players[0].table).total;
+  const prev=loadRec();
+  const isNew=!!prev&&myTotal>prev.best;
+  const rec=prev||{best:0,games:0,wins:0,losses:0,draws:0};
+  rec.games++;
+  if(myTotal<top.sc.total)rec.losses++;else if(tied.length>1)rec.draws++;else rec.wins++;
+  if(myTotal>rec.best)rec.best=myTotal;
+  saveRec(rec);
+  $('newRecord').textContent=isNew?`🎉 新記録！ 最高得点 ${myTotal}点！`:'';
+  $('resBest').textContent=`あなたの得点 ${myTotal}点 ／ これまでの最高得点 ${rec.best}点`;
+  showBest();
   log('全9ラウンド終了。結果発表！');
 }
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
 $('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+showBest();
 </script>
 </body>
 </html>
