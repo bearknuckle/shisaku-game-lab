@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フェス・ブッキング</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="フェス・ブッキング｜試作ゲームラボ">
+<meta property="og:description" content="アーティストカードをドラフトして、3ステージ×3時間帯のフェス・タイムテーブルを作る音楽ゲーム。夜のヘッドライナーはファン2倍。同じステージで同じジャンルが続くとボーナス、同じ時間に同じジャンルがかぶると減点。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/fes-booking/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#fdeef4; --panel:#ffffff; --line:#f2b8cf; --text:#33202a; --sub:#8a6a78;
+    --accent:#c2185b; --good:#3aa569; --warn:#b4552d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
+  .box .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
+  .box .nm .sc{color:var(--accent)}
+  .box .det{font-size:12px;color:var(--sub);margin-top:4px}
+  .box.me{border-color:var(--accent)}
+  .box.turn{box-shadow:0 0 0 3px rgba(194,24,91,.3)}
+  .market{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .acard{width:132px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px;text-align:center;user-select:none}
+  .acard .em{font-size:26px;line-height:1.1}
+  .acard .an{font-size:13px;font-weight:bold;margin-top:2px;min-height:2.6em}
+  .acard .gn{font-size:12px;color:var(--sub)}
+  .acard .fn{font-size:15px;font-weight:bold;color:var(--accent)}
+  .acard.tap{cursor:pointer;border-color:var(--accent)}
+  .acard.tap:active{transform:scale(.95)}
+  .acard.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,24,91,.3);background:#fff0f6}
+  .tt{width:100%;border-collapse:collapse;margin-top:6px}
+  .tt th,.tt td{border:1px solid var(--line);padding:4px;text-align:center;font-size:12px}
+  .tt th{background:#fff0f6;color:var(--accent)}
+  .tt td{height:52px;width:33%;vertical-align:middle}
+  .tt td.empty{color:var(--sub)}
+  .tt td.pick{cursor:pointer;background:#fff0f6}
+  .tt td.pick:active{transform:scale(.97)}
+  .tt .cem{font-size:18px;line-height:1.1}
+  .tt .cnm{font-weight:bold;font-size:11px;line-height:1.2}
+  .tt .cfn{font-size:11px;color:var(--accent);font-weight:bold}
+  .mini{width:100%;border-collapse:collapse;margin-top:4px}
+  .mini td{border:1px solid var(--line);padding:2px;text-align:center;font-size:12px;height:30px}
+  .log{font-size:13px;max-height:160px;overflow:auto}
+  .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+  table.res{width:100%;border-collapse:collapse;font-size:14px}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+  table.res th:first-child,table.res td:first-child{text-align:left}
+  .big{font-size:19px;font-weight:bold;text-align:center;margin:8px 0}
+  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
+  .back{font-size:14px;text-align:center;margin-top:8px}
+  .back a{color:var(--accent)}
+  .rules ol,.rules ul{margin:6px 0;padding-left:22px}
+  .rules li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎸 フェス・ブッキング</h1>
+    <div class="round" id="roundTag">あそびかた</div>
+  </header>
+
+  <!-- ルール -->
+  <div id="rulesView" class="panel rules">
+    <h2>あそびかた</h2>
+    <ol>
+      <li>あなたはフェスの主催者。3つのステージ（メイン・サブ・アコースティック）×3つの時間帯（昼・夕方・夜）のタイムテーブルを作ります。</li>
+      <li>全9ラウンド。毎ラウンド、人数分のアーティストカードが場に出ます。順番に1枚ずつ取って、空いているマスに配置します。先に取る人は毎ラウンド交代します。</li>
+      <li>アーティストにはジャンル（ロック・ポップス・ジャズ・アイドル）とファンの数（1〜5）があります。</li>
+      <li>得点：ファンの合計 ＋ 夜のヘッドライナーはファン2倍（夜の分をもう一度加算）。同じステージで同じジャンルがとなり合うと1組＋3点。同じ時間帯に同じジャンルが別のステージでかぶると1組−2点。4ジャンル全部そろえば＋5点。</li>
+      <li>9ラウンド終わったら結果発表。合計点が一番高い人の勝ち。</li>
+    </ol>
+    <p class="sub">実物版のイメージ：アーティストカード36枚と、3ステージ×3時間帯のタイムテーブルで遊べます。</p>
+    <div class="btns">
+      <button data-cpu="1">CPU 1人とあそぶ</button>
+      <button data-cpu="2">CPU 2人とあそぶ</button>
+      <button data-cpu="3">CPU 3人とあそぶ</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="gameView" class="hidden">
+    <div class="players" id="playersBox"></div>
+    <div class="panel">
+      <p class="msg" id="msg"></p>
+      <h2>場のアーティスト</h2>
+      <div class="market" id="market"></div>
+      <h2 style="margin-top:12px">あなたのタイムテーブル</h2>
+      <table class="tt" id="myTable"></table>
+      <p class="sub" id="hint" style="text-align:center"></p>
+    </div>
+    <div class="panel" id="cpuTablesPanel">
+      <h2>CPUのタイムテーブル</h2>
+      <div id="cpuTables"></div>
+    </div>
+    <div class="panel">
+      <h2>ブッキングログ</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="resultView" class="panel hidden">
+    <h2>結果</h2>
+    <div class="big" id="winner"></div>
+    <table class="res" id="resTable"></table>
+    <div class="btns">
+      <button id="againBtn">もう一度あそぶ</button>
+      <button class="sec" id="rulesBtn">ルールに戻る</button>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ フェス・ブッキング v0.1</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const GENRES={
+  'ロック':{em:'🎸',color:'#b8322a'},
+  'ポップス':{em:'🎤',color:'#c2185b'},
+  'ジャズ':{em:'🎷',color:'#2f6fb2'},
+  'アイドル':{em:'⭐',color:'#d9822b'}
+};
+const STAGES=['メイン','サブ','アコースティック'];
+const TIMES=['昼','夕方','夜'];
+const ARTISTS=[
+  // ロック
+  ['雷鳴ランナーズ','ロック',5],['鉄火トーンズ','ロック',4],['深夜ハイウェイ','ロック',4],
+  ['轟音クラブ','ロック',3],['赤い稲妻','ロック',3],['ガラスハート','ロック',3],
+  ['嵐のギター','ロック',2],['影のドラマー','ロック',2],['月光ライダーズ','ロック',1],
+  // ポップス
+  ['きらめきデイズ','ポップス',5],['虹色キャンディ','ポップス',4],['ハッピーループ','ポップス',4],
+  ['ミルクティーガールズ','ポップス',3],['夕焼けメモリー','ポップス',3],['星降るステップ','ポップス',3],
+  ['まどろみポップ','ポップス',2],['カラフルレイン','ポップス',2],['はなうたトリオ','ポップス',1],
+  // ジャズ
+  ['ブルーノート・トリオ','ジャズ',5],['月夜のサックス','ジャズ',4],['カフェ・スウィング','ジャズ',4],
+  ['雨上がりクインテット','ジャズ',3],['スモーキーピアノ','ジャズ',3],['真夜中のトランペット','ジャズ',3],
+  ['琥珀のベース','ジャズ',2],['モーニング・スタンダード','ジャズ',2],['霧のカルテット','ジャズ',1],
+  // アイドル
+  ['ミラクル☆スターズ','アイドル',5],['ぴよぴよ団','アイドル',4],['ドキドキハート','アイドル',4],
+  ['シュガーポップ','アイドル',3],['きらりん☆ガールズ','アイドル',3],['ももいろパレード','アイドル',3],
+  ['ルナティック☆エンジェル','アイドル',2],['ぱれっと☆ドリーム','アイドル',2],['キャンディ☆スマイル','アイドル',1]
+];
+let S=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
+function emptyTable(){return [[null,null,null],[null,null,null],[null,null,null]]}
+function scoreTable(t){
+  let fans=0,night=0,adj=0,cann=0;
+  const seen={};
+  for(let s=0;s<3;s++)for(let c=0;c<3;c++){
+    const a=t[s][c];
+    if(!a)continue;
+    fans+=a.fans;seen[a.genre]=true;
+    if(c===2)night+=a.fans;
+  }
+  for(let s=0;s<3;s++)for(let c=0;c<2;c++){
+    const a=t[s][c],b=t[s][c+1];
+    if(a&&b&&a.genre===b.genre)adj+=3;
+  }
+  for(let c=0;c<3;c++)for(let s1=0;s1<3;s1++)for(let s2=s1+1;s2<3;s2++){
+    const a=t[s1][c],b=t[s2][c];
+    if(a&&b&&a.genre===b.genre)cann-=2;
+  }
+  const variety=Object.keys(seen).length===4?5:0;
+  return {fans,night,adj,cann,variety,total:fans+night+adj+cann+variety};
+}
+function startGame(cpuCount){
+  const deck=shuffle(ARTISTS.map(a=>({name:a[0],genre:a[1],fans:a[2]})));
+  S={deck,market:[],round:1,order:[],pickIdx:0,selected:null,over:false,
+     players:[{name:'あなた',cpu:false,table:emptyTable()}]};
+  for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,table:emptyTable()});
+  $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  $('log').innerHTML='';
+  log('フェス・ブッキング開始！ 全9ラウンド');
+  startRound();
+}
+function startRound(){
+  S.market=S.deck.splice(0,S.players.length);
+  S.order=S.players.map((_,i)=>i);
+  // 先に取る人をラウンドごとに交代
+  const rot=(S.round-1)%S.players.length;
+  S.order=S.order.slice(rot).concat(S.order.slice(0,rot));
+  S.pickIdx=0;S.selected=null;
+  render();
+  nextPick();
+}
+function nextPick(){
+  if(S.pickIdx>=S.order.length){endRound();return}
+  const pi=S.order[S.pickIdx];
+  const p=S.players[pi];
+  render();
+  if(p.cpu){
+    setTimeout(()=>{cpuPickPlace(p);S.pickIdx++;nextPick()},800);
+  }else{
+    $('msg').textContent='あなたの番：場から1枚選んでください';
+    $('hint').textContent='アーティストをタップして選ぶ → 空いているマスをタップして配置';
+  }
+}
+function cpuPickPlace(p){
+  // ファンが一番多いカードを取る（同点はランダム）
+  let bi=0;
+  S.market.forEach((a,i)=>{if(a.fans>S.market[bi].fans||(a.fans===S.market[bi].fans&&Math.random()<0.5))bi=i});
+  const card=S.market.splice(bi,1)[0];
+  // 配置：得点が一番伸びる空きマス
+  let best=null,bestScore=-1e9;
+  for(let s=0;s<3;s++)for(let c=0;c<3;c++){
+    if(p.table[s][c])continue;
+    p.table[s][c]=card;
+    const sc=scoreTable(p.table).total;
+    p.table[s][c]=null;
+    if(sc>bestScore||(sc===bestScore&&Math.random()<0.5)){bestScore=sc;best=[s,c]}
+  }
+  p.table[best[0]][best[1]]=card;
+  log(`${p.name}：${card.name}（${card.genre}・ファン${card.fans}）を${STAGES[best[0]]}・${TIMES[best[1]]}に配置`);
+}
+function playerPick(i){
+  if(!S||S.over)return;
+  const pi=S.order[S.pickIdx];
+  if(S.players[pi].cpu)return;
+  S.selected=i;
+  $('msg').textContent='配置するマスを選んでください';
+  render();
+}
+function playerPlace(s,c){
+  if(!S||S.over||S.selected===null)return;
+  const p=S.players[0];
+  if(p.table[s][c])return;
+  const card=S.market.splice(S.selected,1)[0];
+  p.table[s][c]=card;
+  S.selected=null;
+  log(`あなた：${card.name}（${card.genre}・ファン${card.fans}）を${STAGES[s]}・${TIMES[c]}に配置`);
+  S.pickIdx++;
+  nextPick();
+}
+function endRound(){
+  if(S.round>=9){finish();return}
+  S.round++;
+  startRound();
+}
+function render(){
+  if(!S)return;
+  $('roundTag').textContent=`第${S.round}ラウンド（全9回）`;
+  const cur=S.pickIdx<S.order.length?S.order[S.pickIdx]:-1;
+  $('playersBox').innerHTML=S.players.map((p,i)=>{
+    const sc=scoreTable(p.table);
+    const placed=p.table.flat().filter(Boolean).length;
+    return `<div class="box${p.cpu?'':' me'}${i===cur?' turn':''}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${sc.total}点</span></div><div class="det">配置 ${placed}/9 ・ ファン${sc.fans} ＋ 夜${sc.night} ＋ となり${sc.adj} ＋ かぶり${sc.cann} ＋ 4ジャンル${sc.variety}</div></div>`;
+  }).join('');
+  const myTurn=cur===0&&!S.over;
+  $('market').innerHTML=S.market.map((a,i)=>{
+    const g=GENRES[a.genre];
+    return `<div class="acard${myTurn&&S.selected===null?' tap':''}${S.selected===i?' sel':''}" data-m="${i}"><div class="em">${g.em}</div><div class="an">${a.name}</div><div class="gn">${a.genre}</div><div class="fn">ファン ${a.fans}</div></div>`;
+  }).join('')||'<p class="sub">場は空です</p>';
+  document.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>playerPick(+el.dataset.m));
+  const me=S.players[0];
+  let html='<tr><th></th>'+TIMES.map(t=>`<th>${t}</th>`).join('')+'</tr>';
+  for(let s=0;s<3;s++){
+    html+=`<tr><th>${STAGES[s]}</th>`;
+    for(let c=0;c<3;c++){
+      const a=me.table[s][c];
+      if(a){
+        const g=GENRES[a.genre];
+        html+=`<td><div class="cem">${g.em}</div><div class="cnm">${a.name}</div><div class="cfn">${a.genre}・${a.fans}</div></td>`;
+      }else{
+        const canPlace=myTurn&&S.selected!==null;
+        html+=`<td class="${canPlace?'pick':'empty'}" data-s="${s}" data-c="${c}">${canPlace?'ここに配置':'—'}</td>`;
+      }
+    }
+    html+='</tr>';
+  }
+  $('myTable').innerHTML=html;
+  document.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>playerPlace(+el.dataset.s,+el.dataset.c));
+  $('cpuTables').innerHTML=S.players.filter(p=>p.cpu).map(p=>{
+    let m='';
+    for(let s=0;s<3;s++){
+      m+='<tr>';
+      for(let c=0;c<3;c++){
+        const a=p.table[s][c];
+        m+=a?`<td>${GENRES[a.genre].em}${a.fans}</td>`:'<td>—</td>';
+      }
+      m+='</tr>';
+    }
+    return `<p style="margin:8px 0 2px;font-weight:bold">🤖 ${p.name}（${scoreTable(p.table).total}点）</p><table class="mini">${m}</table>`;
+  }).join('');
+  if(!myTurn&&!S.over&&cur>=0)$('msg').textContent=`${S.players[cur].name}の番です`;
+  if(S.selected===null&&myTurn)$('hint').textContent='アーティストをタップして選ぶ → 空いているマスをタップして配置';
+  else if(myTurn)$('hint').textContent='配置するマスをタップしてください';
+  else $('hint').textContent='';
+}
+function finish(){
+  S.over=true;
+  $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
+  $('roundTag').textContent='結果発表';
+  const rows=S.players.map(p=>({p,sc:scoreTable(p.table)}));
+  rows.sort((a,b)=>b.sc.total-a.sc.total);
+  const top=rows[0];
+  const tied=rows.filter(r=>r.sc.total===top.sc.total);
+  $('winner').textContent=tied.length>1?`同点！ ${tied.map(r=>r.p.name).join('・')}の勝ち`:`${top.p.name}の勝ち！`;
+  $('resTable').innerHTML='<tr><th>名前</th><th>ファン</th><th>夜2倍</th><th>となり</th><th>かぶり</th><th>4ジャンル</th><th>合計</th></tr>'+
+    rows.map(r=>`<tr><td>${r.p.cpu?'🤖':'🧑'} ${r.p.name}</td><td>${r.sc.fans}</td><td>+${r.sc.night}</td><td>${r.sc.adj>=0?'+':''}${r.sc.adj}</td><td>${r.sc.cann}</td><td>+${r.sc.variety}</td><td><b>${r.sc.total}</b></td></tr>`).join('');
+  log('全9ラウンド終了。結果発表！');
+}
+document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+</script>
+</body>
+</html>
