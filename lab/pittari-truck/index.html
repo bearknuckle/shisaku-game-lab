@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ピッタリトラック</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="ピッタリトラック｜試作ゲームラボ">
+<meta property="og:description" content="荷物カード3枚に、全員がトラックカードを1枚ずつ同時に出す運送ゲーム。数字が一番近い人が荷物をゲット。ぴったり一致でボーナス+2点。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/pittari-truck/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#fdf6ec; --panel:#ffffff; --line:#ecd9b8; --text:#3d3225; --sub:#8a7a5f;
+    --accent:#d98a1f; --good:#3aa569; --warn:#b4552d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
+  .box .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
+  .box .nm .sc{color:var(--accent)}
+  .box .det{font-size:12px;color:var(--sub);margin-top:4px}
+  .box.me{border-color:var(--accent)}
+  .field{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .lug{width:92px;border-radius:12px;background:#fff8ec;border:3px solid var(--line);padding:8px 4px;text-align:center;user-select:none}
+  .lug .em{font-size:30px}
+  .lug .num{font-size:22px;font-weight:bold}
+  .lug .pt{font-size:11px;color:var(--sub)}
+  .lug.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,138,31,.3)}
+  .lug.tap{cursor:pointer}
+  .hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .tcard{width:54px;height:68px;border-radius:10px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:21px;font-weight:bold;user-select:none}
+  .tcard .ic{font-size:16px}
+  .tcard.sel{border-color:var(--accent);background:#fff3dd;box-shadow:0 0 0 3px rgba(217,138,31,.3)}
+  .tcard.tap{cursor:pointer}
+  .tcard.tap:active{transform:scale(.95)}
+  .reveal{font-size:14px}
+  .reveal div{padding:3px 0;border-bottom:1px dashed var(--line)}
+  .log{font-size:13px;max-height:150px;overflow:auto}
+  .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+  table.res{width:100%;border-collapse:collapse;font-size:15px}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+  table.res th:first-child,table.res td:first-child{text-align:left}
+  .big{font-size:19px;font-weight:bold;text-align:center;margin:8px 0}
+  .back{font-size:14px;text-align:center;margin-top:8px}
+  .back a{color:var(--accent)}
+  .rules ol,.rules ul{margin:6px 0;padding-left:22px}
+  .rules li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🚚 ピッタリトラック</h1>
+    <div class="round" id="roundTag">あそびかた</div>
+  </header>
+
+  <!-- ルール -->
+  <div id="rulesView" class="panel rules">
+    <h2>あそびかた</h2>
+    <ol>
+      <li>場には<b>荷物カードが3枚</b>オープン（数字1〜12、その数字がそのまま点数）。手札はトラックカード5枚（数字1〜12）。</li>
+      <li>全員、狙う荷物を1つ決めて、トラックカードを<b>1枚ずつ同時に出します</b>。</li>
+      <li>その荷物を狙った人の中で、<b>数字が一番近い人</b>が荷物をゲット。差が同じなら、小さい数字のトラックの勝ち。まったく同じなら誰も取れず、荷物は残ります。</li>
+      <li><b>ぴったり一致ならボーナス+2点</b>。使ったトラックは全員捨てて、5枚になるまで補充します。</li>
+      <li>荷物デッキ<b>24枚</b>がなくなったら終わり。合計点が一番高い人の勝ち。</li>
+    </ol>
+    <p class="sub">実物版のイメージ：カード2種類（トラックカード＋荷物カード）だけで遊べます。</p>
+    <div class="btns">
+      <button data-cpu="1">CPU 1人とあそぶ</button>
+      <button data-cpu="2">CPU 2人とあそぶ</button>
+      <button data-cpu="3">CPU 3人とあそぶ</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="gameView" class="hidden">
+    <div class="players" id="playersBox"></div>
+    <div class="panel">
+      <p class="msg" id="msg"></p>
+      <div class="field" id="field"></div>
+      <div class="reveal" id="reveal"></div>
+      <p class="sub" style="text-align:center">あなたのトラックカード</p>
+      <div class="hand" id="hand"></div>
+      <div class="btns" id="actBtns"></div>
+      <p class="sub" id="hint" style="text-align:center"></p>
+    </div>
+    <div class="panel">
+      <h2>運送ログ</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="resultView" class="panel hidden">
+    <h2>結果</h2>
+    <div class="big" id="winner"></div>
+    <table class="res" id="resTable"></table>
+    <div class="btns">
+      <button id="againBtn">もう一度あそぶ</button>
+      <button class="sec" id="rulesBtn">ルールに戻る</button>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ピッタリトラック v0.1</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let S=null, selLug=-1, selCard=-1, phase='pick';
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
+function mkTruckDeck(){const d=[];for(let v=1;v<=12;v++)for(let i=0;i<3;i++)d.push(v);return shuffle(d)}
+function drawTruck(p){
+  if(!S.truckDeck.length){S.truckDeck=shuffle(S.truckDisc);S.truckDisc=[]}
+  if(S.truckDeck.length)p.hand.push(S.truckDeck.pop());
+}
+function fillHand(p){while(p.hand.length<5)drawTruck(p)}
+function dealField(){while(S.field.length<3&&S.lugDeck.length)S.field.push(S.lugDeck.pop())}
+function cpuChoose(p){
+  let best=null;
+  for(let li=0;li<S.field.length;li++)for(let ci=0;ci<p.hand.length;ci++){
+    const diff=Math.abs(p.hand[ci]-S.field[li]);
+    const score=S.field[li]-diff*3+(diff===0?2:0)+Math.random()*0.5;
+    if(!best||score>best.score)best={li,ci,score};
+  }
+  return best;
+}
+function resolveRound(plays){
+  // plays: [{pi, li, ci, card}]
+  const taken=new Set();
+  const byLug={};
+  for(const pl of plays){(byLug[pl.li]=byLug[pl.li]||[]).push(pl)}
+  for(const li of Object.keys(byLug)){
+    const lug=S.field[+li], group=byLug[li];
+    const sorted=[...group].sort((a,b)=>Math.abs(a.card-lug)-Math.abs(b.card-lug)||a.card-b.card);
+    const top=sorted[0];
+    const tied=sorted.length>1&&Math.abs(sorted[1].card-lug)===Math.abs(top.card-lug)&&sorted[1].card===top.card;
+    if(tied){log(`荷物${lug}：まったく同じで決まらず、残りました`);continue}
+    const w=S.players[top.pi];
+    const exact=top.card===lug;
+    w.taken.push(lug); w.score+=lug+(exact?2:0);
+    log(`${w.name}：トラック${top.card}で荷物${lug}をゲット${exact?'（ぴったり！ +2点）':''}`);
+    taken.add(+li);
+  }
+  for(const pl of plays){
+    const p=S.players[pl.pi];
+    const ix=p.hand.indexOf(pl.card);
+    if(ix>=0){p.hand.splice(ix,1);S.truckDisc.push(pl.card)}
+  }
+  S.field=S.field.filter((_,i)=>!taken.has(i));
+  for(const p of S.players)fillHand(p);
+  dealField();
+  S.round++;
+}
+function startGame(cpuCount){
+  S={truckDeck:mkTruckDeck(),truckDisc:[],
+     lugDeck:shuffle(Array.from({length:24},(_,i)=>(i%12)+1)),
+     field:[],round:1,over:false,
+     players:[{name:'あなた',cpu:false,hand:[],taken:[],score:0}]};
+  for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,hand:[],taken:[],score:0});
+  for(const p of S.players)fillHand(p);
+  dealField();
+  selLug=-1;selCard=-1;phase='pick';
+  $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  $('log').innerHTML='';$('reveal').innerHTML='';
+  log('運送開始！ 荷物に一番近いトラックを出そう');
+  render();
+}
+function render(){
+  if(!S)return;
+  $('roundTag').textContent=`ラウンド ${S.round}（荷物あと ${S.lugDeck.length+S.field.length}枚）`;
+  $('playersBox').innerHTML=S.players.map(p=>`<div class="box${p.cpu?'':' me'}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${p.score}点</span></div><div class="det">ゲットした荷物：${p.taken.join('・')||'なし'}</div></div>`).join('');
+  $('field').innerHTML=S.field.map((n,i)=>`<div class="lug${phase==='pick'?' tap':''}${i===selLug?' sel':''}" data-li="${i}"><div class="em">📦</div><div class="num">${n}</div><div class="pt">${n}点の荷物</div></div>`).join('');
+  const me=S.players[0];
+  $('hand').innerHTML=me.hand.map((v,i)=>`<div class="tcard${phase==='pick'?' tap':''}${i===selCard?' sel':''}" data-ci="${i}"><span class="ic">🚚</span>${v}</div>`).join('');
+  if(phase==='pick'){
+    $('msg').textContent='狙う荷物と、出すトラックを選んでください';
+    $('hint').textContent=selLug>=0&&selCard>=0?`荷物${S.field[selLug]}にトラック${me.hand[selCard]}を出します`:'荷物をタップ → トラックをタップ';
+    $('actBtns').innerHTML=`<button id="playBtn" ${selLug>=0&&selCard>=0?'':'disabled'}>この組み合わせで出す</button>`;
+    $('playBtn').onclick=playRound;
+    document.querySelectorAll('[data-li]').forEach(el=>el.onclick=()=>{selLug=+el.dataset.li;render()});
+    document.querySelectorAll('[data-ci]').forEach(el=>el.onclick=()=>{selCard=+el.dataset.ci;render()});
+  }else{
+    $('msg').textContent='結果';
+    $('hint').textContent='';
+    $('actBtns').innerHTML=`<button id="nextBtn">${S.field.length||S.lugDeck.length?'次のラウンドへ':'結果を見る'}</button>`;
+    $('nextBtn').onclick=()=>{
+      $('reveal').innerHTML='';
+      if(!S.field.length&&!S.lugDeck.length){finish();return}
+      selLug=-1;selCard=-1;phase='pick';render();
+    };
+  }
+}
+function playRound(){
+  const me=S.players[0];
+  const plays=[{pi:0,li:selLug,ci:selCard,card:me.hand[selCard]}];
+  S.players.forEach((p,i)=>{if(p.cpu){const c=cpuChoose(p);plays.push({pi:i,li:c.li,ci:c.ci,card:p.hand[c.ci]})}});
+  $('reveal').innerHTML=plays.map(pl=>`<div>${S.players[pl.pi].cpu?'🤖':'🧑'} ${S.players[pl.pi].name}：荷物${S.field[pl.li]}にトラック${pl.card}（差 ${Math.abs(pl.card-S.field[pl.li])}）</div>`).join('');
+  resolveRound(plays);
+  if(S.round>40){S.field=[];S.lugDeck=[]}
+  phase='reveal';
+  render();
+}
+function finish(){
+  S.over=true;
+  $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
+  $('roundTag').textContent='結果発表';
+  const ps=[...S.players].sort((a,b)=>b.score-a.score);
+  const top=ps[0];
+  const tied=ps.filter(p=>p.score===top.score);
+  $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
+  $('resTable').innerHTML='<tr><th>名前</th><th>合計点</th><th>荷物の数</th></tr>'+
+    ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${p.score}点</td><td>${p.taken.length}個</td></tr>`).join('');
+}
+document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+</script>
+</body>
+</html>
