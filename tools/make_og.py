@@ -1,10 +1,10 @@
 """試作ゲームラボのリンクプレビュー画像 lab/og.png を作り直す。
 
-カテゴリは lab/index.html の CATS から自動で読むので、カテゴリを増やしたら実行するだけでよい。
+KUMA MUSIC公式サイトの関連コンテンツのバナーと同じデザイン（2026-12 に統一）。
+この画像は公式サイト・PLAYABLE LAB の関連コンテンツのバナー（services/game-lab.jpg）にも使う。
 必要なもの: pip install cairosvg fonttools / Noto Sans CJK フォント（fonts-noto-cjk）
 使い方: python3 tools/make_og.py
 """
-import re
 from pathlib import Path
 
 import cairosvg
@@ -15,7 +15,6 @@ from fontTools.ttLib import TTCollection
 ROOT = Path(__file__).resolve().parent.parent
 LAB = ROOT / "lab"
 FONT_DIR = Path("/usr/share/fonts/opentype/noto")
-CHIP_COLORS = ["#7fb2ff", "#ffae73", "#ff8fa3", "#8fe3b0", "#d7a6ff", "#ffe082"]
 
 
 def jp_font(name):
@@ -33,44 +32,30 @@ def text_path(font, text):
     return x, pen.getCommands()
 
 
-def categories():
-    html = (LAB / "index.html").read_text()
-    block = re.search(r"const CATS=\[(.*?)\n\];", html, re.S).group(1)
-    return re.findall(r"label:'([^']+)'", block)
-
-
 def main():
     black, bold = jp_font("NotoSansCJK-Black.ttc"), jp_font("NotoSansCJK-Bold.ttc")
     icon = (LAB / "icon.svg").read_text()
     inner = icon.split('viewBox="0 0 512 512">', 1)[1].rsplit("</svg>", 1)[0]
     inner = inner.replace('id="bg"', 'id="ibg"').replace("url(#bg)", "url(#ibg)")
-    w1, c1 = text_path(black, "試作ゲームラボ")
-    w2, c2 = text_path(bold, "試作ゲームを、ブラウザですぐ遊べる")
-    s1, s2 = 560 / w1, min(600 / w2, 0.034)
+    # 公式サイトの関連コンテンツと同じデザイン（左に角丸アイコン、右に2行タイトル＋3本線＋2行の説明）
+    t1, t2 = text_path(black, "試作ゲーム"), text_path(black, "ラボ")
+    sc = min(0.088, 540 / max(t1[0], t2[0]))
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">',
-        '<defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#231f36"/>'
-        '<stop offset="1" stop-color="#14121c"/></linearGradient>'
-        '<linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#4f8cff"/>'
-        '<stop offset=".55" stop-color="#a06bff"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>',
+        '<defs><radialGradient id="og" cx=".3" cy="0" r="1.1"><stop stop-color="#45367f"/>'
+        '<stop offset="1" stop-color="#120f22"/></radialGradient>'
+        '<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" '
+        'stdDeviation="22" flood-color="#000" flood-opacity=".45"/></filter></defs>',
         '<rect width="1200" height="630" fill="url(#og)"/>',
-        '<rect y="610" width="1200" height="20" fill="url(#bar)"/>',
-        f'<g transform="translate(90 135) scale(0.703)">{inner}</g>',
-        f'<path transform="translate(530 300) scale({s1:.5f})" fill="#f2eff8" d="{c1}"/>',
-        f'<path transform="translate(532 375) scale({s2:.5f})" fill="#b9b2cc" d="{c2}"/>',
+        f'<g filter="url(#sh)" transform="translate(90 115) scale(0.78)">{inner}</g>',
+        f'<path transform="translate(556 212) scale({sc:.5f})" fill="#f2eff8" d="{t1[1]}"/>',
+        f'<path transform="translate(556 304) scale({sc:.5f})" fill="#f2eff8" d="{t2[1]}"/>',
     ]
-    x, y, sc = 530, 420, 0.022
-    for i, label in enumerate(categories()):
-        w, c = text_path(bold, label)
-        cw = w * sc + 40
-        if x + cw > 1150:  # 入りきらなければ次の行へ（3行まで）
-            if y > 478:
-                break
-            x, y = 530, y + 58
-        parts.append(f'<rect x="{x}" y="{y}" rx="22" width="{cw:.0f}" height="44" fill="#2a2639"/>')
-        parts.append(f'<path transform="translate({x + 20:.1f} {y + 31}) scale({sc})" '
-                     f'fill="{CHIP_COLORS[i % len(CHIP_COLORS)]}" d="{c}"/>')
-        x += cw + 14
+    for i, (color, x, w) in enumerate(zip(("#4f8cff", "#a06bff", "#ff8a3d"), (556, 586, 616), (378, 318, 258))):
+        parts.append(f'<rect x="{x}" y="{330 + i * 17}" width="{w}" height="8" rx="4" fill="{color}"/>')
+    for i, line in enumerate(("試作ゲームを、", "ブラウザですぐ遊べる")):
+        _, d = text_path(bold, line)
+        parts.append(f'<path transform="translate(556 {442 + i * 50}) scale(0.034)" fill="#cfc8e2" d="{d}"/>')
     parts.append("</svg>")
     cairosvg.svg2png(bytestring="\n".join(parts).encode(), write_to=str(LAB / "og.png"),
                      output_width=1200, output_height=630)
