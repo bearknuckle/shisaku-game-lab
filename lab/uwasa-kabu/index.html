@@ -297,7 +297,7 @@ function aiRabbit(p){
   if(e[best]>0&&p.coins>=bp(best)) return {type:'buy',c:best};
   const bad=COMP.map(c=>c.id).filter(id=>p.sh[id]>0&&e[id]<0).sort((a,b)=>e[a]-e[b])[0];
   if(bad) return {type:'sell',c:bad};
-  const cheap=COMP.map(c=>c.id).filter(id=>p.coins>=bp(id)&&S.prices[id]<=7).sort((a,b)=>S.prices[a]-S.prices[b])[0];
+  const cheap=COMP.map(c=>c.id).filter(id=>p.coins>=bp(id)&&S.prices[id]<=7&&e[id]>=0).sort((a,b)=>S.prices[a]-S.prices[b])[0];
   if(cheap) return {type:'buy',c:cheap};
   return {type:'pass'};
 }
@@ -320,12 +320,12 @@ function aiFox(p){
   return {type:'pass'};
 }
 
-// CPUが情報屋を使うか：カメは新聞以外なら、キツネはSNSなら使う。ウサギは使わない
+// CPUが情報屋を使うか：カメはSNSなら、キツネもSNSなら使う。ウサギは使わない
 function cpuWantsSpy(p){
   if(!full())return false;
   if(p.spy<=0||p.coins<SPY_COST)return false;
   const sid=S.card.src.id;
-  if(p.name==='カメ')return sid!=='paper';
+  if(p.name==='カメ')return sid==='sns';
   if(p.name==='キツネ')return sid==='sns';
   if(p.name==='フクロウ')return sid==='tv';
   return false;
@@ -337,16 +337,17 @@ function aiOwl(p){
   const ids=COMP.map(c=>c.id);
   const bad=ids.filter(id=>p.sh[id]>0&&e[id]<-0.3).sort((a,b)=>e[a]-e[b])[0];
   if(bad) return {type:'sell',c:bad};
-  const best=ids.filter(id=>p.coins>=bp(id)).sort((a,b)=>(e[b]-S.prices[b]*0.05)-(e[a]-S.prices[a]*0.05))[0];
-  if(best&&e[best]>0.3) return {type:'buy',c:best};
+  const best=ids.filter(id=>p.coins>=bp(id)).sort((a,b)=>(e[b]-S.prices[b]*0.2)-(e[a]-S.prices[a]*0.2))[0];
+  if(best&&e[best]>1) return {type:'buy',c:best};
   const high=ids.filter(id=>p.sh[id]>0&&S.prices[id]>=8&&e[id]<=0)[0];
   if(high) return {type:'sell',c:high};
   return {type:'pass'};
 }
 // ブタ：ためこみ派。持っていない会社から順に安く集めて、ほとんど売らない
 function aiPig(p){
+  const e=expect(S.card,p);
   const ids=COMP.map(c=>c.id);
-  const want=ids.filter(id=>p.coins>=bp(id)&&S.prices[id]<=6).sort((a,b)=>(p.sh[a]-p.sh[b])||(S.prices[a]-S.prices[b]))[0];
+  const want=ids.filter(id=>p.coins>=bp(id)&&S.prices[id]<=6&&e[id]>=0).sort((a,b)=>(p.sh[a]-p.sh[b])||(S.prices[a]-S.prices[b]))[0];
   if(want) return {type:'buy',c:want};
   return {type:'pass'};
 }
@@ -375,7 +376,7 @@ function cpuMove(p,ai=p.ai,style=p.name){
   if(a.type==='pass')return a;
   const conf=Math.abs(e[a.c]);let n=1;
   if(p.knows&&conf>=1)n=2;
-  else if(style==='ウサギ'&&a.type==='buy')n=2;
+  else if(style==='ウサギ'&&a.type==='buy'&&conf>=1)n=2;
   else if(style==='フクロウ'&&conf>=1)n=2;
   if(!full())n=1;
   if(a.type==='buy'){while(n>1&&p.coins<buyCost(a.c,n))n--}else n=Math.min(n,p.sh[a.c]);

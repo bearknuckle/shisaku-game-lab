@@ -224,7 +224,7 @@ const CPUS=[
   {name:'ウサギ',icon:'🐰',ai:'rabbit',desc:'集め屋。同じ会社をどんどん集めて、3枚でもらう'},
   {name:'カメ',icon:'🐢',ai:'turtle',desc:'のんびり。4枚たまるか長期保有になるまで待つ'},
   {name:'キツネ',icon:'🦊',ai:'fox',desc:'ねらい屋。点数の高い会社をねらい、あと1枚の人のカードを横取りする'},
-  {name:'フクロウ',icon:'🦉',ai:'owl',desc:'計算派。まだ持っていない会社の優待を集め、権利確定日を待つ'},
+  {name:'フクロウ',icon:'🦉',ai:'owl',desc:'計算派。まだ持っていない会社の優待を集めて、コレクションボーナスをねらう'},
 ];
 const FIELD_N=5, KANTEI_N=3, YUTAI_PER=4, PICKS=1;
 let numCpu=3, S=null;
@@ -386,7 +386,6 @@ function cpuChooseClaim(p){
     case 'owl':{
       const side=list.find(c=>sd(p,c.id)>0);
       if(side)return side;
-      if(kanteiLeft()>0)return list.find(c=>sh(p,c.id)>=5)||null; // 権利確定日を待つ
       return list.find(c=>!hasYu(c.id))||list[0];
     }
   }
@@ -399,7 +398,7 @@ function cpuScore(p,id){
   const deny=others.some(q=>sh(q,id)%3===2)?1.5:0;
   const hasYu=p.yutai.some(y=>y.co===id);
   switch(p.ai){
-    case 'rabbit': return own*3+Math.random();
+    case 'rabbit': return own*3+(hasYu?0:1)+avgLeft(id)*0.5+Math.random();
     case 'turtle': return own*2+(hasYu?0:1.5)+avgLeft(id)*0.5+Math.random()*2;
     case 'fox': return own*2+avgLeft(id)+deny+Math.random()*0.5;
     case 'owl': return own*2+(hasYu?0:1.5)+avgLeft(id)*0.5+Math.random()*0.5;

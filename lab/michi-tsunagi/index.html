@@ -94,7 +94,7 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
       <li>となりのタイルと接する辺は、道どうし・道なしどうしをそろえます（黄色＝そのまま置ける、青色↻＝回転すると置ける）。</li>
       <li>道は、行き止まり・T字・十字のタイル（まん中に丸があるタイル）で区切られます。盤の外に向いた道は、盤の端で行き止まり。</li>
       <li>道の両端がふさがって完成したら得点。道の中の<b>自分の色のタイル1枚につき1点</b>、<b>ふさいだ人はさらに+2点</b>。他の人の色のタイルの点はその人に入ります。</li>
-      <li>置けるタイルがないときは、手札を山札の下に戻して3枚引き直し、パス。盤がうまるか、タイルがなくなるか、全員が続けてパスしたら終了。いちばん点数の多い人の勝ち。</li>
+      <li>置けるタイルがないときは、手札を山札の下に戻して3枚引き直し、パス。盤がうまるか、タイルがなくなるか、全員が続けてパスしたら終了。いちばん点数の多い人の勝ち。同点の場合は、いちばん後の手番の人の勝ちです（先手有利をならすためのルール）。</li>
       <li>実物版のイメージ：タイルカード24枚と、自分の色を示すマーカー、得点チップだけのシンプルな作りです。</li>
     </ul>
   </div>
@@ -487,12 +487,14 @@ function endGame(reason){
   el("handoverPanel").style.display="none";
   var order=players.slice().sort(function(a,b){return scores[b]-scores[a];});
   var top=scores[order[0]];
-  var winners=order.filter(function(p){ return scores[p]===top; });
+  // 同点の場合はいちばん後の手番の人の勝ち（先手有利の調整）
+  var tied=players.filter(function(p){ return scores[p]===top; });
+  var winners=[tied[tied.length-1]];
   var h=reason+"<br>";
   order.forEach(function(p,i){
-    h+=(i+1)+"位："+NAMES[p]+" "+scores[p]+"点"+(scores[p]===top?" 👑":"")+"<br>";
+    h+=(i+1)+"位："+NAMES[p]+" "+scores[p]+"点"+(p===winners[0]?" 👑":"")+"<br>";
   });
-  var wtxt=winners.length>1?winners.map(function(p){return NAMES[p];}).join("と")+"の引き分け":NAMES[winners[0]]+"の勝ち";
+  var wtxt=NAMES[winners[0]]+"の勝ち";
   if(!duo&&winners.length===1&&winners[0]==="you"){
     h+='<div class="win">あなたの勝ちです！🎉</div>';
   }else{

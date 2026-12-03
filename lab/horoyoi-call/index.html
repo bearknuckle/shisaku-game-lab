@@ -120,7 +120,7 @@ button{font-family:inherit;font-weight:700;border:none;border-radius:12px;cursor
     <div class="opts" id="cpuOpts"></div>
     </div>
     <div id="duoNote" style="display:none;font-size:13px;opacity:.85;line-height:1.6">ふたり対戦（回して遊ぶ）：1台のスマホを2人で回して遊びます。コールの前に、相手だけがあなたのカードを確認する画面をはさみます。自分のカードは最後まで自分には見えません。</div>
-    <div style="font-size:13px;opacity:.85;line-height:1.6">お冷💧を3杯ずつ持ってスタート。読みを外すと1杯失い、「ピッタリ乾杯！」を当てると1杯もらえる。だれかのお冷がなくなったら終了。残ったお冷がいちばん多い人の勝ち。</div>
+    <div style="font-size:13px;opacity:.85;line-height:1.6">お冷💧を3杯ずつ持ってスタート。読みを外すと1杯失い、「ピッタリ乾杯！」を当てると1杯もらえる。だれかのお冷がなくなったら終了。残ったお冷がいちばん多い人の勝ち（同点のときはピッタリ・ダウト・コールの成功回数で決定）。</div>
     <div class="ctrl"><button class="btn ghost" id="ruleBtn2">📖 ルールを見る</button><button class="btn" id="startBtn">はじめる</button></div>
     <p class="note">🔞 このゲームはお酒を飲まなくても遊べます。飲みながら遊ぶときは<b>20歳以上</b>で、飲みすぎや一気飲みはやめましょう。ソフトドリンクでも楽しめます。</p>
   </section>
@@ -149,7 +149,7 @@ button{font-family:inherit;font-weight:700;border:none;border-radius:12px;cursor
     <div class="ctrl"><button class="btn" id="passBtn"></button></div>
   </section>
 
-  <p class="foot"><a href="../">← 試作ゲームラボに戻る</a> ・ ほろよいコール v0.4</p>
+  <p class="foot"><a href="../">← 試作ゲームラボに戻る</a> ・ ほろよいコール v0.6</p>
 </div>
 
 <div class="modal" id="rules">
@@ -165,7 +165,7 @@ button{font-family:inherit;font-weight:700;border:none;border-radius:12px;cursor
         <ul><li>ダウト：合計がコール以上 → <b>ダウトした人</b>の負け／足りない → <b>コールした人</b>の負け</li>
         <li>ピッタリ：ちょうど同じ → 言った人がお冷を<b>1杯もらう</b>（最大5杯）／ちがう → <b>言った人</b>の負け</li></ul></li>
       <li>負けた人はお冷💧を1杯失う。負けた人（ピッタリが当たったときは言った人）が次の親。カードは毎回まぜ直す。</li>
-      <li>だれかのお冷が0杯になったら終了。<b>お冷が一番多く残った人の勝ち</b>。</li>
+      <li>だれかのお冷が0杯になったら終了。<b>お冷が一番多く残った人の勝ち</b>。同点で並んだら、<b>ピッタリ成功回数→ダウト成功回数→コール成功（ダウトされても合計が足りていた）回数</b>の多い順に勝ち。</li>
     </ol>
     <p style="margin:8px 0 2px;font-weight:900">合計の数え方（この順番で）</p>
     <ol>
@@ -186,7 +186,7 @@ const DECK_DEF=[[0,4],[1,4],[2,4],[3,4],[4,4],[5,3],[10,1],['C',1],['X',1]];
 const MAX_LIVES=5;
 const CPU_DEF=[
   {name:'店長',style:'堅実',doubt:0.45,safe:0.62,bluff:0.08,exact:0.3},
-  {name:'タカさん',style:'強気',doubt:0.38,safe:0.5,bluff:0.25,exact:0.22},
+  {name:'タカさん',style:'強気',doubt:0.44,safe:0.58,bluff:0.12,exact:0.3},
   {name:'ミキ',style:'慎重',doubt:0.52,safe:0.7,bluff:0.05,exact:0.34},
   {name:'ゲンさん',style:'気まぐれ',doubt:0.44,safe:0.58,bluff:0.18,exact:0.26},
 ];
@@ -261,10 +261,10 @@ function cpuMove(i){
 
 function setup(){
   if(mode==='duo'){
-    P=[{name:'プレイヤー1',lives:3,human:true,card:0,say:''},{name:'プレイヤー2',lives:3,human:true,card:0,say:''}];
+    P=[{name:'プレイヤー1',lives:3,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0},{name:'プレイヤー2',lives:3,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}];
   }else{
-    P=[{name:'あなた',lives:3,human:true,card:0,say:''}];
-    CPU_DEF.slice(0,nCpu).forEach(c=>P.push({name:c.name,lives:3,cpu:c,card:0,say:''}));
+    P=[{name:'あなた',lives:3,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}];
+    CPU_DEF.slice(0,nCpu).forEach(c=>P.push({name:c.name,lives:3,cpu:c,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}));
   }
   starter=Math.floor(Math.random()*P.length);round=0;$('log').innerHTML='';
   $('start').style.display='none';$('result').style.display='none';$('game').style.display='block';
@@ -351,10 +351,11 @@ function resolve(i,mode){
   setTimeout(()=>{
     let head, res;
     if(exact){
-      if(total===call){P[i].lives=Math.min(MAX_LIVES,P[i].lives+1);P[i].win=true;starter=i;head='ピッタリ！🥂';res='<b>'+P[i].name+'</b>がお冷を1杯もらった💧';log('→ 合計'+total+'。ピッタリ！'+P[i].name+'が💧+1');}
+      if(total===call){P[i].lives=Math.min(MAX_LIVES,P[i].lives+1);P[i].win=true;P[i].exactHits++;starter=i;head='ピッタリ！🥂';res='<b>'+P[i].name+'</b>がお冷を1杯もらった💧';log('→ 合計'+total+'。ピッタリ！'+P[i].name+'が💧+1');}
       else{P[i].lives--;P[i].lost=true;starter=i;head='ピッタリならず…';res='<b>'+P[i].name+'</b>のお冷が1杯へった💧';log('→ 合計'+total+'。'+P[i].name+'が💧-1');}
     }else{
       const ok=total>=call, loser=ok?i:caller;
+      if(ok)P[caller].callerWins++;else P[i].doubtWins++;
       P[loser].lives--;P[loser].lost=true;starter=loser;
       head=ok?'ちゃんとあった！':'足りなかった！';res='<b>'+P[loser].name+'</b>のお冷が1杯へった💧';
       log('→ 合計'+total+'。'+P[loser].name+'が💧-1');
@@ -424,15 +425,22 @@ function showResult(){
   const sorted=P.map((p,i)=>({...p,i})).sort((a,b)=>b.lives-a.lives);
   const top=sorted[0].lives;
   const winners=sorted.filter(p=>p.lives===top);
-  const iWin=winners.some(p=>p.human);
+  let champs=winners;
+  if(champs.length>1){const m=Math.max(...champs.map(p=>p.exactHits||0));champs=champs.filter(p=>(p.exactHits||0)===m);}
+  if(champs.length>1){const m=Math.max(...champs.map(p=>p.doubtWins||0));champs=champs.filter(p=>(p.doubtWins||0)===m);}
+  if(champs.length>1){const m=Math.max(...champs.map(p=>p.callerWins||0));champs=champs.filter(p=>(p.callerWins||0)===m);}
+  const tbUsed=winners.length>1&&champs.length<winners.length;
+  const iWin=champs.some(p=>p.human);
   const title=mode==='duo'
-    ?(winners.length>1?'🍻 引き分け！':'🏆 '+winners[0].name+'の勝ち！')
-    :(iWin?(winners.length>1?'🍻 同率1位！':'🏆 あなたの勝ち！'):'😵 '+winners.map(p=>p.name).join('・')+'の勝ち');
+    ?(champs.length>1?'🍻 引き分け！':'🏆 '+champs[0].name+'の勝ち！')
+    :(iWin?(champs.length>1?'🍻 同率1位！':'🏆 あなたの勝ち！'):'😵 '+champs.map(p=>p.name).join('・')+'の勝ち');
   let h='<h2 style="margin:0 0 6px;color:#ffe3a1">'+title+'</h2>';
   h+='<div class="res">';
   let rank=0,prev=null;
   sorted.forEach((p,k)=>{if(p.lives!==prev){rank=k+1;prev=p.lives;}h+='<div class="rk"><span>'+rank+'位　'+p.name+'</span><span>'+('💧'.repeat(Math.max(0,p.lives))||'0杯')+'</span></div>';});
-  h+='</div><div style="font-size:13px;opacity:.85;margin-top:6px">'+round+'ラウンド遊びました</div>';
+  h+='</div>';
+  if(tbUsed)h+='<div style="font-size:13px;opacity:.85;margin-top:6px">お冷同点のため、タイブレーク（ピッタリ成功→ダウト成功→コール成功の回数）で勝敗を決めました</div>';
+  h+='<div style="font-size:13px;opacity:.85;margin-top:6px">'+round+'ラウンド遊びました</div>';
   h+='<div class="ctrl"><button class="btn" id="againBtn">もう一度</button><button class="btn ghost" id="menuBtn">設定にもどる</button></div>';
   r.innerHTML=h;
   $('againBtn').onclick=setup;

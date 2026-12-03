@@ -1153,6 +1153,7 @@ function showHandover(idx, cb){
 function mpInitShow(){
   state.mp = [];
   for (var i = 0; i < playerCount; i++) state.mp.push({ slots: new Array(N).fill(null), swapSel: -1, swapped: null });
+  state.mpStart = Math.floor(Math.random() * playerCount); // 席による有利不利をなくすため、最初の先手は公演ごとにランダム（v1.3）
   state.rehIdx = 0;
   mpStartRound(!state.mpStarted);
 }
@@ -1160,7 +1161,7 @@ function mpStartRound(direct){
   var n = state.mp.length;
   state.choices = state.deck.splice(0, Math.min(n + 1, 6)); // 人数+1枚（6人は6枚ちょうど。山札48枚で全員分まかなえる）
   state.sel = -1;
-  var start = (state.round - 1) % n; // 取る順番はラウンドごとに1つずつずれる
+  var start = ((state.mpStart || 0) + state.round - 1) % n; // 取る順番はラウンドごとに1つずつずれる（開始位置は公演ごとにランダム：v1.3）
   state.order = [];
   for (var k = 0; k < n; k++) state.order.push((start + k) % n);
   state.pickPos = 0;

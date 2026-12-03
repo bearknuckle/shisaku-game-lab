@@ -313,17 +313,19 @@ function cpuOrder(p,idx){
     const fair=known?S.base[s]+v:S.base[s]+pub; // その人が思う適正価格
     const gap=fair-pr[s];
     if(idx===0){ // ハヤミ
-      if(known&&v>0) add(s,'buy', 6+gap*2);
+      if(known&&v>0) add(s,'buy', 4+gap*2);
       if(known&&v<0) add(s,'sell',8);
       if(!known) add(s,'buy', gap>1?2:0), add(s,'sell', p.sh[s]&&gap<-1?3:0);
     }else if(idx===1){ // コツコツ
       add(s,'buy', gap>=1?3+gap*2:0);
       add(s,'sell', p.sh[s]&&gap<=-1?3-gap*2:0);
+      if(known&&v>0) add(s,'buy',3);
+      if(known&&v<0) add(s,'sell',3);
     }else{ // マネル
-      if(S.prev[s]>0) add(s,'buy',4+S.prev[s]*2);
+      if(S.prev[s]>0&&gap>=-1) add(s,'buy',4+S.prev[s]*2);
       if(S.prev[s]<0) add(s,'sell',p.sh[s]?5:0);
       if(known&&v<0) add(s,'sell',4);
-      if(known&&v>0) add(s,'buy',3);
+      if(known&&v>0) add(s,'buy',5+gap);
     }
     // 共通：利確・押し目買い・様子見買い（後半も手が止まらないように）
     if(p.sh[s]&&pr[s]>fair) add(s,'sell',2+(pr[s]-fair));          // 適正より高い→利確
@@ -336,7 +338,7 @@ function cpuOrder(p,idx){
   });
   // 情報を買う：前半に、1期に1回まで
   if(S.round<=4&&(p.extra||[]).length<1&&p.cash>=PEEK_COST+4)
-    NAMES.forEach(s=>{if(!kn(p,s))add(s,'peek',[1.2,2,0.6][idx]/2)});
+    NAMES.forEach(s=>{if(!kn(p,s))add(s,'peek',[1.2,2,1.2][idx]/2)});
   add('A','pass',opts.length?0.6:1);
   const tot=opts.reduce((t,o)=>t+o.w,0); let r=Math.random()*tot;
   for(const o of opts){if((r-=o.w)<=0)return {stock:o.a==='pass'?null:o.s,act:o.a}}
