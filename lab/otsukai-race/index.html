@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おつかいレース</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="おつかいレース｜試作ゲームラボ">
+<meta property="og:description" content="サイコロをふって20マスの道をすすむ、おつかいすごろく。パン屋さん・牛乳屋さん・たまご屋さんに止まるとお買い物ゲットで+2点。ゴール順位点とお買い物点の合計で勝負。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/otsukai-race/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#fdf3ef; --panel:#ffffff; --line:#f2cdbf; --text:#3d3225; --sub:#8a7a6a;
+    --accent:#d94f70; --good:#3aa569; --warn:#b4552d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
+  .box .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
+  .box .nm .sc{color:var(--accent)}
+  .box .det{font-size:12px;color:var(--sub);margin-top:4px}
+  .box.me{border-color:var(--accent)}
+  .box.fin{border-color:var(--good)}
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+  .cell{border:2px solid var(--line);border-radius:10px;background:#fff8f4;min-height:64px;padding:4px 2px;text-align:center;position:relative}
+  .cell .n{font-size:11px;color:var(--sub)}
+  .cell .ic{font-size:22px;line-height:1.2}
+  .cell .lb{font-size:10px;color:var(--sub);line-height:1.2}
+  .cell .tk{font-size:16px;line-height:1.1}
+  .cell.ev{background:#ffeef0;border-color:var(--accent)}
+  .cell.goal{background:#ffe3ea;border-color:var(--accent)}
+  .cell.start{background:#fdf6ec}
+  .dice{font-size:40px;text-align:center;line-height:1.1}
+  .log{font-size:13px;max-height:150px;overflow:auto}
+  .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+  table.res{width:100%;border-collapse:collapse;font-size:15px}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+  table.res th:first-child,table.res td:first-child{text-align:left}
+  .big{font-size:19px;font-weight:bold;text-align:center;margin:8px 0}
+  .back{font-size:14px;text-align:center;margin-top:8px}
+  .back a{color:var(--accent)}
+  .rules ol,.rules ul{margin:6px 0;padding-left:22px}
+  .rules li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🛒 おつかいレース</h1>
+    <div class="round" id="roundTag">あそびかた</div>
+  </header>
+
+  <!-- ルール -->
+  <div id="rulesView" class="panel rules">
+    <h2>あそびかた</h2>
+    <ol>
+      <li>サイコロをふって、<b>20マスの道</b>をすすみます。ゴールはぴったりでなくてもOK。早くゴールした人ほど順位点が高いよ（1番：+5点、2番：+3点、3番：+2点、4番：+1点）。</li>
+      <li>🍞パン屋さん・🥛牛乳屋さん・🥚たまご屋さんに止まると、お買い物ゲットで<b>+2点</b>。3つ全部集めると、さらにもう<b>+2点</b>のボーナス。</li>
+      <li>🐕犬に会うと次の番は1回休み。🌸近道は+3マスすすむ。💧水たまりは1マスもどる。</li>
+      <li><b>ダッシュチケット</b>は1回だけ使えるよ。使うとサイコロ2個ふって、合計で進める。</li>
+      <li>全員がゴールしたら終わり。<b>順位点＋お買い物点</b>の合計が一番高い人の勝ち。</li>
+    </ol>
+    <p class="sub">実物版のイメージ：すごろく盤・サイコロ1個・コマ4個・お買い物カード3枚だけで遊べます。</p>
+    <div class="btns">
+      <button data-cpu="1">CPU 1人とあそぶ</button>
+      <button data-cpu="2">CPU 2人とあそぶ</button>
+      <button data-cpu="3">CPU 3人とあそぶ</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="gameView" class="hidden">
+    <div class="players" id="playersBox"></div>
+    <div class="panel">
+      <p class="msg" id="msg"></p>
+      <div class="dice" id="dice"></div>
+      <div class="board" id="board"></div>
+      <div class="btns" id="actBtns"></div>
+    </div>
+    <div class="panel">
+      <h2>おつかいログ</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="resultView" class="panel hidden">
+    <h2>結果</h2>
+    <div class="big" id="winner"></div>
+    <table class="res" id="resTable"></table>
+    <div class="btns">
+      <button id="againBtn">もう一度あそぶ</button>
+      <button class="sec" id="rulesBtn">ルールに戻る</button>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おつかいレース v0.1</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const GOAL=20;
+const EVENTS={
+  5:{icon:'🍞',label:'パン屋さん',shop:'🍞'},
+  8:{icon:'🐕',label:'犬に会った！',rest:true},
+  10:{icon:'🥛',label:'牛乳屋さん',shop:'🥛'},
+  12:{icon:'🌸',label:'近道',move:3},
+  15:{icon:'🥚',label:'たまご屋さん',shop:'🥚'},
+  17:{icon:'💧',label:'水たまり',move:-1}
+};
+const ORDER=[0,1,2,3,4,9,8,7,6,5,10,11,12,13,14,19,18,17,16,15,20];
+const FINISH_PTS=[5,3,2,1];
+const EMOJI=['🧑','🤖','🐰','🐻'];
+let S=null, busy=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
+function roll(){return 1+Math.floor(Math.random()*6)}
+function startGame(cpuCount){
+  S={players:[{name:'あなた',cpu:false,pos:0,score:0,shops:[],dashUsed:false,rest:false,finished:false,finishRank:0}],
+     turn:0,finishCount:0,over:false};
+  for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,pos:0,score:0,shops:[],dashUsed:false,rest:false,finished:false,finishRank:0});
+  busy=false;
+  $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  $('log').innerHTML='';$('dice').textContent='🎲';
+  $('roundTag').textContent='おつかいスタート！';
+  log('おつかいレース、スタート！ ゴールは20マス先');
+  render();
+  nextTurn();
+}
+function render(){
+  if(!S)return;
+  $('playersBox').innerHTML=S.players.map((p,i)=>{
+    const shopTxt=p.shops.length?p.shops.join(''):'なし';
+    const extra=[];
+    if(p.finished)extra.push('ゴール済み');
+    if(p.rest)extra.push('つぎ1回休み');
+    if(!p.dashUsed)extra.push('ダッシュあり');
+    return `<div class="box${i===0?' me':''}${p.finished?' fin':''}"><div class="nm"><span>${EMOJI[i]} ${p.name}</span><span class="sc">${p.score}点</span></div><div class="det">いま ${p.pos}マス目 ・ お買い物：${shopTxt}${extra.length?' ・ '+extra.join('・'):''}</div></div>`;
+  }).join('');
+  $('board').innerHTML=ORDER.map(n=>{
+    const ev=EVENTS[n];
+    const tokens=S.players.map((p,i)=>p.pos===n?EMOJI[i]:'').join('');
+    const cls=n===GOAL?'goal':n===0?'start':ev?'ev':'';
+    const ic=n===GOAL?'🏁':n===0?'🏠':ev?ev.icon:'';
+    const lb=n===GOAL?'ゴール':n===0?'スタート':ev?ev.label:n+'マス';
+    return `<div class="cell ${cls}"><div class="n">${n}</div><div class="ic">${ic}</div><div class="lb">${lb}</div><div class="tk">${tokens}</div></div>`;
+  }).join('');
+}
+function setMsg(t){$('msg').textContent=t}
+function setBtns(html){$('actBtns').innerHTML=html}
+function nextTurn(){
+  if(!S||S.over)return;
+  if(S.players.every(p=>p.finished)){finish();return}
+  let p=S.players[S.turn];
+  let guard=0;
+  while((p.finished||p.rest)&&guard++<10){
+    if(p.rest&&!p.finished){log(`${p.name}は犬に会ったので1回おやすみ`);p.rest=false}
+    S.turn=(S.turn+1)%S.players.length;
+    p=S.players[S.turn];
+  }
+  if(S.players.every(p=>p.finished)){finish();return}
+  $('roundTag').textContent=`${p.name}の番`;
+  if(p.cpu){
+    setMsg(`${p.name}がサイコロをふっています…`);
+    setBtns('');
+    setTimeout(()=>cpuTurn(p),800);
+  }else{
+    setMsg('あなたの番！ サイコロをふってね');
+    setBtns(`<button id="rollBtn">🎲 サイコロをふる</button>${p.dashUsed?'':'<button id="dashBtn" class="sec">💨 ダッシュチケット（サイコロ2個）</button>'}`);
+    $('rollBtn').onclick=()=>humanRoll(p,false);
+    const db=$('dashBtn');
+    if(db)db.onclick=()=>humanRoll(p,true);
+  }
+  render();
+}
+function humanRoll(p,dash){
+  if(busy)return;
+  busy=true;
+  setBtns('');
+  doRoll(p,dash);
+}
+function cpuTurn(p){
+  if(!S||S.over||busy)return;
+  busy=true;
+  const behind=S.players.some(q=>!q.finished&&q.pos>p.pos);
+  const dash=!p.dashUsed&&behind&&Math.random()<0.45;
+  doRoll(p,dash);
+}
+function doRoll(p,dash){
+  const d1=roll(), d2=dash?roll():0;
+  const total=d1+d2;
+  if(dash)p.dashUsed=true;
+  $('dice').textContent=dash?`🎲${d1} ＋ 🎲${d2} ＝ ${total}`:`🎲 ${d1}`;
+  log(`${p.name}：サイコロ ${dash?d1+'と'+d2+'（ダッシュ！）':d1} → ${total}すすむ`);
+  setTimeout(()=>moveSteps(p,total,()=>afterMove(p)),500);
+}
+function moveSteps(p,steps,done){
+  let moved=0;
+  const iv=setInterval(()=>{
+    if(p.pos>=GOAL||moved>=steps){clearInterval(iv);done();return}
+    p.pos++;
+    moved++;
+    render();
+    if(p.pos>=GOAL){clearInterval(iv);done()}
+  },220);
+}
+function afterMove(p){
+  // ゴール判定
+  if(p.pos>=GOAL){
+    p.pos=GOAL;
+    p.finished=true;
+    S.finishCount++;
+    p.finishRank=S.finishCount;
+    const pts=FINISH_PTS[S.finishCount-1]||1;
+    p.score+=pts;
+    log(`🎉 ${p.name}がゴール！ ${S.finishCount}番目（+${pts}点）`);
+    render();
+    setTimeout(()=>{busy=false;nextTurn()},700);
+    return;
+  }
+  // イベント
+  const ev=EVENTS[p.pos];
+  if(ev){
+    if(ev.shop){
+      if(!p.shops.includes(ev.shop)){
+        p.shops.push(ev.shop);
+        p.score+=2;
+        log(`${p.name}：${ev.label}でお買い物ゲット！ +2点`);
+        if(p.shops.length===3){p.score+=2;log(`${p.name}：お買い物3つコンプリート！ ボーナス+2点`)}
+      }else{
+        log(`${p.name}：${ev.label}に来たけど、もう買ってあるよ`);
+      }
+    }else if(ev.rest){
+      p.rest=true;
+      log(`${p.name}：${ev.label} つぎの番は1回おやすみ`);
+    }else if(ev.move){
+      const from=p.pos;
+      p.pos=Math.max(0,Math.min(GOAL,p.pos+ev.move));
+      log(`${p.name}：${ev.label}！ ${from}マス目 → ${p.pos}マス目`);
+      render();
+      // 移動先でもう一度だけイベントをチェック（お買い物・犬のみ）
+      const ev2=EVENTS[p.pos];
+      if(ev2&&ev2.shop&&!p.shops.includes(ev2.shop)){
+        p.shops.push(ev2.shop);p.score+=2;
+        log(`${p.name}：${ev2.label}でお買い物ゲット！ +2点`);
+        if(p.shops.length===3){p.score+=2;log(`${p.name}：お買い物3つコンプリート！ ボーナス+2点`)}
+      }else if(ev2&&ev2.rest){
+        p.rest=true;log(`${p.name}：${ev2.label} つぎの番は1回おやすみ`);
+      }
+      if(p.pos>=GOAL){
+        p.finished=true;S.finishCount++;p.finishRank=S.finishCount;
+        const pts=FINISH_PTS[S.finishCount-1]||1;p.score+=pts;
+        log(`🎉 ${p.name}がゴール！ ${S.finishCount}番目（+${pts}点）`);
+      }
+    }
+  }
+  render();
+  setTimeout(()=>{busy=false;nextTurn()},700);
+}
+function finish(){
+  S.over=true;
+  $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
+  $('roundTag').textContent='結果発表';
+  const ps=[...S.players].sort((a,b)=>b.score-a.score||a.finishRank-b.finishRank);
+  const top=ps[0];
+  const tied=ps.filter(p=>p.score===top.score);
+  $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
+  $('resTable').innerHTML='<tr><th>名前</th><th>合計点</th><th>ゴール順</th><th>お買い物</th></tr>'+
+    ps.map(p=>`<tr><td>${EMOJI[S.players.indexOf(p)]} ${p.name}</td><td>${p.score}点</td><td>${p.finishRank}番目</td><td>${p.shops.join('')||'なし'}</td></tr>`).join('');
+}
+document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+</script>
+</body>
+</html>

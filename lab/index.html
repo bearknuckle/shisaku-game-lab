@@ -172,6 +172,7 @@ h2.cat{scroll-margin-top:70px}
 <script>
 // ゲームを増やすときはここに1件追加する
 const GAMES=[
+{     id:'otsukai-race', name:'おつかいレース', icon:'🛒', color:'#d94f70',     desc:'サイコロをふって20マスの道をすすむ、おつかいすごろく。パン屋さん・牛乳屋さん・たまご屋さんに止まるとお買い物ゲットで+2点。犬に会うと1回休み、近道で+3、水たまりで−1。ゴール順位点とお買い物点の合計で勝負。ダッシュチケットは1回だけ、サイコロ2個ふれる。',     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども',     added:'2026-12-03', version:'0.1', updated:'2026-12-03', isNew:true   }
   {
     id:'pittari-truck', name:'ピッタリトラック', icon:'🚚', color:'#d98a1f',
     desc:'荷物カード3枚に全員がトラックカードを同時に出す運送ゲーム。数字が一番近い人が荷物をゲット。ぴったり一致でボーナス+2点。',
@@ -395,6 +396,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-03', id:'otsukai-race', version:'0.1', text:'新しく登場：サイコロをふっておつかいに行くすごろくレース'},
   {date:'2026-12-02', id:'pittari-truck', version:'0.1', text:'新しく登場：数字が一番近いトラックが荷物を運ぶ運送ゲーム'},
   {date:'2026-12-02', id:'saikoro-ryochi', version:'0.1', text:'新しく登場：サイコロの合計で領地を取る陣取りゲーム'},
   {date:'2026-12-01', id:'fes-booking', version:'0.3', text:'最初のラウンドの先手をランダムにしました。毎ゲーム先手が変わるので、席による有利不利がなくなります'},
