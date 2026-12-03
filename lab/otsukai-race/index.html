@@ -84,6 +84,7 @@
       <li>全員がゴールしたら終わり。<b>順位点＋お買い物点</b>の合計が一番高い人の勝ち。</li>
     </ol>
     <p class="sub">実物版のイメージ：すごろく盤・サイコロ1個・コマ4個・お買い物カード3枚だけで遊べます。</p>
+    <p class="sub hidden" id="recStart" style="text-align:center"></p>
     <div class="btns">
       <button data-cpu="1">CPU 1人とあそぶ</button>
       <button data-cpu="2">CPU 2人とあそぶ</button>
@@ -111,13 +112,14 @@
     <h2>結果</h2>
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
+    <p class="sub hidden" id="recResult" style="text-align:center"></p>
     <div class="btns">
       <button id="againBtn">もう一度あそぶ</button>
       <button class="sec" id="rulesBtn">ルールに戻る</button>
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おつかいレース v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おつかいレース v0.2</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -137,6 +139,11 @@ let S=null, busy=false;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 function roll(){return 1+Math.floor(Math.random()*6)}
+const REC_KEY='otsukai-race-record';
+function loadRec(){try{const r=JSON.parse(localStorage.getItem(REC_KEY));if(r&&typeof r.games==='number')return r}catch(e){}return null}
+function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r))}catch(e){}}
+function recText(r){return `📊 これまでの成績：あなた ${r.youWins}勝 ・ CPU ${r.cpuWins}勝${r.draws?` ・ 引き分け ${r.draws}回`:''}（全${r.games}回）`}
+function showRecStart(){const r=loadRec();const el=$('recStart');if(r&&r.games>0){el.textContent=recText(r);el.classList.remove('hidden')}else{el.classList.add('hidden')}}
 function startGame(cpuCount){
   S={players:[{name:'あなた',cpu:false,pos:0,score:0,shops:[],dashUsed:false,rest:false,finished:false,finishRank:0}],
      turn:0,finishCount:0,over:false};
@@ -289,10 +296,19 @@ function finish(){
   $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
   $('resTable').innerHTML='<tr><th>名前</th><th>合計点</th><th>ゴール順</th><th>お買い物</th></tr>'+
     ps.map(p=>`<tr><td>${EMOJI[S.players.indexOf(p)]} ${p.name}</td><td>${p.score}点</td><td>${p.finishRank}番目</td><td>${p.shops.join('')||'なし'}</td></tr>`).join('');
+  if(!S.recorded){
+    S.recorded=true;
+    const r=loadRec()||{games:0,youWins:0,cpuWins:0,draws:0};
+    r.games++;
+    if(tied.length>1)r.draws++;else if(top.cpu)r.cpuWins++;else r.youWins++;
+    saveRec(r);
+    const el=$('recResult');el.textContent=recText(r);el.classList.remove('hidden');
+  }
 }
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
-$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
-$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';showRecStart()};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';showRecStart()};
+showRecStart();
 </script>
 </body>
 </html>

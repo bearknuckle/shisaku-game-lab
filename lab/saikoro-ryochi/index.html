@@ -61,6 +61,9 @@
   .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
   .rules{font-size:14px;line-height:1.8;margin:0;padding-left:20px}
   .record{font-size:13px;color:var(--sub);text-align:center;margin-top:8px}
+  .lvl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .lvlbtn{background:#fff;color:var(--accent);border:2px solid var(--accent);padding:8px 16px;font-size:14px}
+  .lvlbtn.on{background:var(--accent);color:#fff}
   .big{font-size:44px;text-align:center;margin:8px 0 2px}
   .center{text-align:center}
 </style>
@@ -83,6 +86,12 @@
       <li>ボードが全部うまったら、領地の多い人の勝ち。同数なら数字の合計が多い人の勝ち。</li>
     </ol>
     <p class="sub">実物で遊ぶなら：領地カード9枚＋サイコロ2個＋色チップがあればOK。</p>
+    <div class="lvl">
+      <span class="sub">CPUのつよさ</span>
+      <button class="lvlbtn" id="lvlEasy" onclick="setLevel('easy')">🧸 やさしい</button>
+      <button class="lvlbtn" id="lvlNormal" onclick="setLevel('normal')">ふつう</button>
+    </div>
+    <p class="sub center" id="lvlDesc"></p>
     <div class="btns"><button id="startBtn" onclick="startGame()">ゲームスタート</button></div>
     <div class="record" id="startRecord"></div>
   </div>
@@ -91,7 +100,7 @@
   <div id="game" class="hidden">
     <div class="players">
       <div class="box me" id="meBox"><div class="nm"><span>🟢 あなた</span><span id="meCount">0</span></div><div class="det" id="meDetail">領地 0枚</div></div>
-      <div class="box cpu" id="cpuBox"><div class="nm"><span>🔴 CPUくま</span><span id="cpuCount">0</span></div><div class="det" id="cpuDetail">領地 0枚</div></div>
+      <div class="box cpu" id="cpuBox"><div class="nm"><span id="cpuName">🔴 CPUくま</span><span id="cpuCount">0</span></div><div class="det" id="cpuDetail">領地 0枚</div></div>
     </div>
     <p class="msg" id="msg">あなたの番です</p>
     <div class="board" id="board"></div>
@@ -134,11 +143,29 @@ function loadRecord(){
 function saveRecord(r){try{localStorage.setItem(KEY,JSON.stringify(r));}catch(e){}}
 function recordText(r){return `通算成績：${r.win}勝 ${r.lose}敗 ${r.draw}分け`;}
 
+const LEVEL_KEY='saikoro-ryochi-level';
+let level='normal';
+function loadLevel(){try{return localStorage.getItem(LEVEL_KEY)==='easy'?'easy':'normal';}catch(e){return 'normal';}}
+function setLevel(lv){
+  level=lv;
+  try{localStorage.setItem(LEVEL_KEY,lv);}catch(e){}
+  renderLevel();
+}
+function renderLevel(){
+  document.getElementById('lvlEasy').classList.toggle('on',level==='easy');
+  document.getElementById('lvlNormal').classList.toggle('on',level==='normal');
+  document.getElementById('lvlDesc').textContent=level==='easy'
+    ?'やさしいCPUくま：勝ち筋・ブロックを読まず、取れる領地からランダムに取るよ'
+    :'ふつう：勝ち筋・ブロックを読む、いつものCPUくま';
+  document.getElementById('cpuName').textContent=level==='easy'?'🔴 やさしいCPUくま':'🔴 CPUくま';
+}
+
 function showStart(){
   document.getElementById('start').classList.remove('hidden');
   document.getElementById('game').classList.add('hidden');
   document.getElementById('result').classList.add('hidden');
   document.getElementById('startRecord').textContent=recordText(loadRecord());
+  renderLevel();
 }
 
 function startGame(){
@@ -275,8 +302,11 @@ function cpuTurn(){
   },800);
 }
 
-// CPUのえらび方：勝てる手＞相手の3つそろいをふさぐ＞数字が大きい領地
+// CPUのえらび方：やさしいは読みなしでランダム、ふつうは 勝てる手＞相手の3つそろいをふさぐ＞数字が大きい領地
 function cpuChoose(cands){
+  if(level==='easy'){
+    return cands[Math.floor(Math.random()*cands.length)];
+  }
   for(const i of cands){
     S.board[i].owner='cpu';
     const win=lineWin('cpu');
@@ -333,6 +363,7 @@ function finish(winner){
   addLog(msg);
 }
 
+level=loadLevel();
 showStart();
 </script>
 </body>
