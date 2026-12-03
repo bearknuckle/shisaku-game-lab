@@ -82,6 +82,7 @@
       <li>🐕犬に会うと次の番は1回休み。🌸近道は+3マスすすむ。💧水たまりは1マスもどる。</li>
       <li><b>ダッシュチケット</b>は1回だけ使えるよ。使うとサイコロ2個ふって、合計で進める。</li>
       <li>全員がゴールしたら終わり。<b>順位点＋お買い物点</b>の合計が一番高い人の勝ち。</li>
+      <li>最初の番はランダムに決まります。</li>
     </ol>
     <p class="sub">実物版のイメージ：すごろく盤・サイコロ1個・コマ4個・お買い物カード3枚だけで遊べます。</p>
     <p class="sub hidden" id="recStart" style="text-align:center"></p>
@@ -119,7 +120,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おつかいレース v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おつかいレース v0.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -146,13 +147,14 @@ function recText(r){return `📊 これまでの成績：あなた ${r.youWins}�
 function showRecStart(){const r=loadRec();const el=$('recStart');if(r&&r.games>0){el.textContent=recText(r);el.classList.remove('hidden')}else{el.classList.add('hidden')}}
 function startGame(cpuCount){
   S={players:[{name:'あなた',cpu:false,pos:0,score:0,shops:[],dashUsed:false,rest:false,finished:false,finishRank:0}],
-     turn:0,finishCount:0,over:false};
+     turn:Math.floor(Math.random()*(cpuCount+1)),finishCount:0,over:false};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,pos:0,score:0,shops:[],dashUsed:false,rest:false,finished:false,finishRank:0});
   busy=false;
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';$('dice').textContent='🎲';
   $('roundTag').textContent='おつかいスタート！';
   log('おつかいレース、スタート！ ゴールは20マス先');
+  log(`スタートは${S.players[S.turn].name}から！（ランダム）`);
   render();
   nextTurn();
 }
