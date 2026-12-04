@@ -170,7 +170,7 @@ const GAMES=[
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
     desc:'毎ラウンド出るお酒に合うおつまみを出して、味の相性で得点を競うペアリングゲーム。誰かと同じおつまみを出すと品切れで0点。ベストペアなら+3点。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒',
-    added:'2026-12-04', version:'0.1', updated:'2026-12-04', isNew:true,
+    added:'2026-12-04', version:'0.2', updated:'2026-12-04', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
@@ -409,6 +409,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-04', id:'pairing-sakaba', version:'0.2', text:'バランス調整：★の目安を実際の得点に合わせ、ハイボールと梅酒のベストペアをいちばん点の高いおつまみに直しました'},
   {date:'2026-12-04', id:'pairing-sakaba', version:'0.1', text:'新しく登場：お酒に合うおつまみを出すペアリングゲーム。かぶると品切れ、ベストペアでボーナス'},
   {date:'2026-12-04', id:'aisho-king', version:'0.1', text:'新しく登場：カードに強さはなく、5属性の相性だけで王様を取り合うカードゲーム'},
   {date:'2026-12-04', id:'maze-mon', version:'0.1', text:'新しく登場：好きなモンスター8体でデッキを組んで戦うカードバトル。合成で弱いモンスターも育てられる'},

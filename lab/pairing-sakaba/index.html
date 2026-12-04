@@ -136,7 +136,7 @@
   </div>
 
   <div class="foot">酒カード8まいとおつまみカード18まいがあれば、そのままあそべます。お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペアリング酒場 v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペアリング酒場 v0.2</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -145,8 +145,8 @@ const DRINKS=[
   {name:'日本酒',icon:'🍶',tags:['すっきり','甘い'],best:'刺身'},
   {name:'赤ワイン',icon:'🍷',tags:['こってり','辛口'],best:'チーズ'},
   {name:'焼酎',icon:'🥃',tags:['すっきり','辛口'],best:'焼き鳥'},
-  {name:'ハイボール',icon:'🥃',tags:['すっきり','辛口'],best:'唐揚げ'},
-  {name:'梅酒',icon:'🍶',tags:['こってり','甘い'],best:'漬物'},
+  {name:'ハイボール',icon:'🥃',tags:['すっきり','辛口'],best:'漬物'},
+  {name:'梅酒',icon:'🍶',tags:['こってり','甘い'],best:'たこ焼き'},
   {name:'白ワイン',icon:'🥂',tags:['すっきり','甘い'],best:'カルパッチョ'},
   {name:'黒ビール',icon:'🍺',tags:['こってり','辛口'],best:'ソーセージ'},
 ];
@@ -275,7 +275,7 @@ function finish(){
   $('gameView').classList.add('hidden');
   $('resultView').classList.remove('hidden');
   $('roundTag').textContent='けっか';
-  $('stars').textContent=you.score>=30?'★★★':you.score>=22?'★★☆':'★☆☆';
+  $('stars').textContent=you.score>=25?'★★★':you.score>=18?'★★☆':'★☆☆';
   $('winner').textContent=win?'🎉 あなたのかち！ ペアリング名人！':tie?'🤝 ひきわけ！ 同点でした':'😢 CPUのかち… つぎは品切れに気をつけてね';
   let rows='<tr><th></th><th>合計点</th><th>最終ラウンド</th></tr>';
   S.players.forEach(p=>{
