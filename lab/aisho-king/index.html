@@ -88,7 +88,9 @@
     <span class="turn" id="turnLabel">あなたの番</span>
   </header>
 
-  <div class="panel concept">カードの強さは決まっていない。<br>強いのは、いまの王様に合うカードだけ。</div>
+  <div class="panel concept">カードの強さは決まっていない。<br>強いのは、いまの王様に合うカードだけ。
+    <div class="sub hidden" id="recordLine" style="margin-top:6px"></div>
+  </div>
 
   <div class="panel">
     <p class="msg" id="msg">王様に勝てるカードを出そう！</p>
@@ -133,6 +135,7 @@
     <div class="result">
       <div class="big" id="resultTitle"></div>
       <p id="resultDetail"></p>
+      <p class="sub hidden" id="recordResult"></p>
       <div class="btns"><button id="restartBtn">もう一度遊ぶ</button></div>
     </div>
   </div>
@@ -148,7 +151,7 @@
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ あいしょうキング v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ あいしょうキング v0.2</p>
 </div>
 
 <script>
@@ -191,6 +194,29 @@ function missingCount(pile){
   return ATTRS.filter(a=>!set.has(a.id)).length;
 }
 
+// 通算成績の保存（キー: aisho-king-record）
+const RECORD_KEY='aisho-king-record';
+function loadRecord(){
+  try{
+    const r=JSON.parse(localStorage.getItem(RECORD_KEY)||'null');
+    if(r && typeof r.games==='number') return {games:r.games|0, youWins:r.youWins|0, cpuWins:r.cpuWins|0, draws:r.draws|0};
+  }catch(e){}
+  return null;
+}
+function saveRecord(rec){
+  try{ localStorage.setItem(RECORD_KEY, JSON.stringify(rec)); }catch(e){}
+}
+function recordText(rec){
+  return '📊 通算成績：あなた '+rec.youWins+'勝 ・ CPU '+rec.cpuWins+'勝 ・ 引き分け '+rec.draws+'回（全'+rec.games+'回）';
+}
+function showRecord(){
+  const rec=loadRecord();
+  const line=document.getElementById('recordLine');
+  if(rec && rec.games>0){ line.textContent=recordText(rec); line.classList.remove('hidden'); }
+  else{ line.classList.add('hidden'); }
+  return rec;
+}
+
 let S=null;
 function init(){
   const cpuDeck=buildDeck();
@@ -199,10 +225,11 @@ function init(){
     king:king,
     pDeck:buildDeck(), pHand:[], pScore:[],
     cDeck:cpuDeck, cHand:[], cScore:[],
-    turn:'player', over:false, busy:false,
+    turn:'player', over:false, busy:false, recorded:false,
   };
   for(let i=0;i<5;i++){ S.pHand.push(S.pDeck.pop()); S.cHand.push(S.cDeck.pop()); }
   document.getElementById('resultPanel').classList.add('hidden');
+  showRecord();
   setMsg('👑 最初の王様は '+attrOf(S.king).icon+attrOf(S.king).name+'。勝てるカードを出そう！');
   render();
 }
@@ -323,6 +350,17 @@ function finish(){
     'あなた：得点山 '+S.pScore.length+'枚＋ボーナス '+pb+'点 ＝ <b>'+ps+'点</b><br>'
     +'CPU：得点山 '+S.cScore.length+'枚＋ボーナス '+cb+'点 ＝ <b>'+cs+'点</b><br>'
     +'<span class="sub">場に残った王様は得点に入りません</span>';
+  if(!S.recorded){
+    S.recorded=true;
+    const rec=loadRecord()||{games:0, youWins:0, cpuWins:0, draws:0};
+    rec.games++;
+    if(ps>cs) rec.youWins++; else if(ps<cs) rec.cpuWins++; else rec.draws++;
+    saveRecord(rec);
+    const rr=document.getElementById('recordResult');
+    rr.textContent=recordText(rec);
+    rr.classList.remove('hidden');
+    showRecord();
+  }
   document.getElementById('resultPanel').classList.remove('hidden');
   setMsg('ゲーム終了！');
   render();

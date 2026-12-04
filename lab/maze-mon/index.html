@@ -103,9 +103,20 @@
     <div class="deckinfo" id="deckInfo"></div>
     <div class="grid" id="cardGrid"></div>
     <div class="btns">
+      <button class="sec" id="zukanBtn">📖 モンスター図鑑</button>
       <button class="sec" id="randomBtn">おまかせ</button>
       <button class="sec" id="clearBtn">選びなおす</button>
       <button id="startBtn" disabled>このデッキで対戦開始</button>
+    </div>
+  </div>
+
+  <!-- モンスター図鑑 -->
+  <div class="panel hidden" id="zukanPanel">
+    <h2>📖 モンスター図鑑（全<span id="zukanCount"></span>種）</h2>
+    <p class="sub">特殊能力：<span id="zukanAbilities"></span></p>
+    <div id="zukanList"></div>
+    <div class="btns">
+      <button id="zukanCloseBtn">もどる</button>
     </div>
   </div>
 
@@ -152,7 +163,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.3</p>
 </div>
 
 <script>
@@ -280,6 +291,39 @@ function randomDeckIndices(cap){
   // どうしても見つからなければ安い順
   return [...POOL.keys()].sort((a,b)=>POOL[a].cost-POOL[b].cost).slice(0,DECK_SIZE);
 }
+
+// ===== モンスター図鑑（POOLから自動生成） =====
+function renderZukan(){
+  $("zukanCount").textContent=POOL.length;
+  $("zukanAbilities").textContent=Object.values(ABILITY_TEXT).join(" ／ ");
+  const attrs=[...new Set(POOL.map(c=>c.attr))];
+  const list=$("zukanList");
+  list.innerHTML="";
+  attrs.forEach(attr=>{
+    const h=document.createElement("h2");
+    h.style.cssText="font-size:14px;color:var(--accent);margin:12px 0 4px";
+    h.innerHTML=`<span class="attr ${attr}">${attr}</span> 属性`;
+    list.appendChild(h);
+    const g=document.createElement("div");
+    g.className="grid";
+    POOL.filter(c=>c.attr===attr).forEach(c=>{
+      const d=document.createElement("div");
+      d.className="mon";
+      d.innerHTML=monCardHTML(makeMon(c),{cost:true});
+      g.appendChild(d);
+    });
+    list.appendChild(g);
+  });
+}
+$("zukanBtn").onclick=()=>{
+  renderZukan();
+  $("buildPanel").classList.add("hidden");
+  $("zukanPanel").classList.remove("hidden");
+};
+$("zukanCloseBtn").onclick=()=>{
+  $("zukanPanel").classList.add("hidden");
+  $("buildPanel").classList.remove("hidden");
+};
 
 $("randomBtn").onclick=()=>{ selected=new Set(randomDeckIndices(COST_CAP)); renderBuild(); };
 $("clearBtn").onclick=()=>{ selected.clear(); renderBuild(); };

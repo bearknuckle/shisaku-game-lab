@@ -120,7 +120,12 @@ button{font-family:inherit;font-weight:700;border:none;border-radius:12px;cursor
     <div class="opts" id="cpuOpts"></div>
     </div>
     <div id="duoNote" style="display:none;font-size:13px;opacity:.85;line-height:1.6">ふたり対戦（回して遊ぶ）：1台のスマホを2人で回して遊びます。コールの前に、相手だけがあなたのカードを確認する画面をはさみます。自分のカードは最後まで自分には見えません。</div>
-    <div style="font-size:13px;opacity:.85;line-height:1.6">お冷💧を3杯ずつ持ってスタート。読みを外すと1杯失い、「ピッタリ乾杯！」を当てると1杯もらえる。だれかのお冷がなくなったら終了。残ったお冷がいちばん多い人の勝ち（同点のときはピッタリ・ダウト・コールの成功回数で決定）。</div>
+    <div>
+    <div style="font-weight:900">お冷の数</div>
+    <div class="opts" id="ohiyaOpts"></div>
+    <div style="font-size:12px;opacity:.75;margin:-2px 0 6px">2杯＝短時間でサクッと、3杯＝ふつう、5杯＝じっくり遊べます。</div>
+    </div>
+    <div style="font-size:13px;opacity:.85;line-height:1.6">お冷💧を<span id="ohiyaNum">3</span>杯ずつ持ってスタート。読みを外すと1杯失い、「ピッタリ乾杯！」を当てると1杯もらえる。だれかのお冷がなくなったら終了。残ったお冷がいちばん多い人の勝ち（同点のときはピッタリ・ダウト・コールの成功回数で決定）。</div>
     <div class="ctrl"><button class="btn ghost" id="ruleBtn2">📖 ルールを見る</button><button class="btn" id="startBtn">はじめる</button></div>
     <p class="note">🔞 このゲームはお酒を飲まなくても遊べます。飲みながら遊ぶときは<b>20歳以上</b>で、飲みすぎや一気飲みはやめましょう。ソフトドリンクでも楽しめます。</p>
   </section>
@@ -149,7 +154,7 @@ button{font-family:inherit;font-weight:700;border:none;border-radius:12px;cursor
     <div class="ctrl"><button class="btn" id="passBtn"></button></div>
   </section>
 
-  <p class="foot"><a href="../">← 試作ゲームラボに戻る</a> ・ ほろよいコール v0.6</p>
+  <p class="foot"><a href="../">← 試作ゲームラボに戻る</a> ・ ほろよいコール v0.7</p>
 </div>
 
 <div class="modal" id="rules">
@@ -192,7 +197,7 @@ const CPU_DEF=[
 ];
 const $=id=>document.getElementById(id);
 const isNum=v=>typeof v==='number';
-let nCpu=3, mode='solo'/* 多人数モード一時非表示：保存値によらずソロ固定（再表示時は localStorage 'horoyoi-mode' 参照に戻す） */, P=[], plate=0, cur=0, call=0, caller=-1, myBid=1, phase='idle', starter=0, round=0, timer=null, H=[];
+let nCpu=3, ohiya=(()=>{const v=parseInt(localStorage.getItem('horoyoi-call-ohiya'),10);return [2,3,5].includes(v)?v:3;})(), mode='solo'/* 多人数モード一時非表示：保存値によらずソロ固定（再表示時は localStorage 'horoyoi-mode' 参照に戻す） */, P=[], plate=0, cur=0, call=0, caller=-1, myBid=1, phase='idle', starter=0, round=0, timer=null, H=[];
 
 function fullDeck(){const d=[];DECK_DEF.forEach(([v,n])=>{for(let i=0;i<n;i++)d.push(v);});return d;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -261,10 +266,10 @@ function cpuMove(i){
 
 function setup(){
   if(mode==='duo'){
-    P=[{name:'プレイヤー1',lives:3,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0},{name:'プレイヤー2',lives:3,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}];
+    P=[{name:'プレイヤー1',lives:ohiya,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0},{name:'プレイヤー2',lives:ohiya,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}];
   }else{
-    P=[{name:'あなた',lives:3,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}];
-    CPU_DEF.slice(0,nCpu).forEach(c=>P.push({name:c.name,lives:3,cpu:c,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}));
+    P=[{name:'あなた',lives:ohiya,human:true,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}];
+    CPU_DEF.slice(0,nCpu).forEach(c=>P.push({name:c.name,lives:ohiya,cpu:c,card:0,say:'',exactHits:0,doubtWins:0,callerWins:0}));
   }
   starter=Math.floor(Math.random()*P.length);round=0;$('log').innerHTML='';
   $('start').style.display='none';$('result').style.display='none';$('game').style.display='block';
@@ -460,6 +465,13 @@ function applyModeUI(){
 applyModeUI();
 [2,3,4].forEach(n=>{const b=document.createElement('button');b.className='opt'+(n===nCpu?' on':'');b.textContent='CPU '+n+'人';
   b.onclick=()=>{nCpu=n;document.querySelectorAll('#cpuOpts .opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');};$('cpuOpts').appendChild(b);});
+[[2,'2杯（短め）'],[3,'3杯（ふつう）'],[5,'5杯（じっくり）']].forEach(([n,label])=>{const b=document.createElement('button');b.className='opt'+(n===ohiya?' on':'');b.textContent=label;b.dataset.n=n;
+  b.onclick=()=>{ohiya=n;localStorage.setItem('horoyoi-call-ohiya',String(n));applyOhiyaUI();};$('ohiyaOpts').appendChild(b);});
+function applyOhiyaUI(){
+  document.querySelectorAll('#ohiyaOpts .opt').forEach(b=>b.classList.toggle('on',Number(b.dataset.n)===ohiya));
+  $('ohiyaNum').textContent=ohiya;
+}
+applyOhiyaUI();
 $('startBtn').onclick=setup;
 const openR=()=>$('rules').classList.add('show');
 $('ruleBtn').onclick=openR;$('ruleBtn2').onclick=openR;
