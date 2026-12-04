@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まぜモン</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="まぜモン｜試作ゲームラボ">
+<meta property="og:description" content="好きなモンスター8体でデッキを組んで戦うカードバトル。合成（まぜる）で弱いモンスターも育てれば一線級になれる。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/maze-mon/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f3eefc; --panel:#ffffff; --line:#d9cdf2; --text:#33284d; --sub:#7a6f96;
+    --accent:#7a4fd0; --good:#3aa569; --warn:#b4552d;
+    --fire:#e2574c; --water:#3f8fd2; --grass:#4caf6d; --elec:#e0a81c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button:disabled{background:#c9c2dd;cursor:not-allowed}
+  button.sec:disabled{background:#fff;color:#c9c2dd;border-color:#c9c2dd}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  /* モンスターカード */
+  .mon{border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff;position:relative}
+  .mon .ic{font-size:34px;text-align:center;line-height:1.2}
+  .mon .nm{font-weight:bold;text-align:center;font-size:14px}
+  .mon .st{font-size:12px;text-align:center;color:var(--sub)}
+  .mon .ab{font-size:11px;text-align:center;color:var(--accent);min-height:1.3em}
+  .mon .cost{position:absolute;top:6px;right:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:bold;border-radius:999px;padding:1px 7px}
+  .attr{display:inline-block;font-size:11px;font-weight:bold;color:#fff;border-radius:999px;padding:0 8px}
+  .attr.ほのお{background:var(--fire)} .attr.みず{background:var(--water)}
+  .attr.くさ{background:var(--grass)} .attr.でんき{background:var(--elec)}
+  .hpbar{height:10px;background:#eee6f7;border-radius:999px;overflow:hidden;margin-top:4px}
+  .hpfill{height:100%;background:var(--good);border-radius:999px}
+  .hpfill.low{background:var(--warn)}
+  /* デッキ構築グリッド */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  .grid .mon{cursor:pointer}
+  .grid .mon.sel{border-color:var(--accent);background:#efe9fd;box-shadow:0 0 0 2px var(--accent) inset}
+  .grid .mon.fused-pick{border-color:var(--warn);background:#fdf0e9;box-shadow:0 0 0 2px var(--warn) inset}
+  .deckinfo{font-size:16px;font-weight:bold;text-align:center;margin:6px 0}
+  .deckinfo .over{color:var(--warn)}
+  /* バトル画面 */
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+  .vs .mark{font-size:20px;font-weight:bold;color:var(--accent);text-align:center}
+  .bench{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .bench .mon{width:86px;cursor:default}
+  .bench .mon.pick{cursor:pointer;border-color:var(--accent)}
+  .bench .mon.pick:hover{background:#efe9fd}
+  .bench .mon.dead{opacity:.35}
+  .bench .mon .ic{font-size:22px}
+  .bench .mon .nm{font-size:11px}
+  .bench .mon .st{font-size:10px}
+  .bench .mon .ab{display:none}
+  .log{background:#2e2450;color:#efeaff;border-radius:12px;padding:10px 12px;font-size:13px;min-height:96px;max-height:150px;overflow-y:auto;white-space:pre-line}
+  .remain{font-size:13px;color:var(--sub);text-align:center;margin-top:4px}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧬 まぜモン</h1>
+    <span class="round" id="stageLabel">デッキ構築</span>
+  </header>
+
+  <!-- ルール -->
+  <div class="panel" id="rulesPanel">
+    <h2>あそびかた</h2>
+    <ul class="rules">
+      <li>モンスター24種から<b>8体</b>選び、<b>合計コスト14以下</b>で自分のデッキを組む。</li>
+      <li>属性相性：ほのお→くさ→でんき→みず→ほのお の順に有利で、有利な相手へのダメージ+2。</li>
+      <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の8体を全部倒せば勝ち。</li>
+      <li>バトルに勝つと<b>合成（まぜる）</b>ができる：ベースのモンスターは名前と姿そのままに 攻撃+2・HP+4 され、もう1体の特殊能力を引き継ぐ（能力は最大2つ）。</li>
+      <li>トレーナー3人に全勝すればクリア。弱いモンスターでも、合成で育てれば一線級になれる。</li>
+      <li>※アナログ版では、合成は「カードを重ねて置く」ことで表します。</li>
+    </ul>
+  </div>
+
+  <!-- デッキ構築 -->
+  <div class="panel" id="buildPanel">
+    <h2>デッキを組もう（8体・合計コスト14まで）</h2>
+    <div class="deckinfo" id="deckInfo"></div>
+    <div class="grid" id="cardGrid"></div>
+    <div class="btns">
+      <button class="sec" id="randomBtn">おまかせ</button>
+      <button class="sec" id="clearBtn">選びなおす</button>
+      <button id="startBtn" disabled>このデッキで対戦開始</button>
+    </div>
+  </div>
+
+  <!-- バトル -->
+  <div class="panel hidden" id="battlePanel">
+    <p class="msg" id="battleMsg"></p>
+    <div class="vs">
+      <div>
+        <div class="remain" id="foeRemain"></div>
+        <div id="foeSlot"></div>
+      </div>
+      <div class="mark">VS</div>
+      <div>
+        <div class="remain" id="myRemain"></div>
+        <div id="mySlot"></div>
+      </div>
+    </div>
+    <div class="btns">
+      <button id="attackBtn">⚔️ こうげき</button>
+    </div>
+    <h2 style="font-size:14px;color:var(--accent);margin:12px 0 4px">自分の控えモンスター</h2>
+    <div class="bench" id="benchRow"></div>
+    <h2 style="font-size:14px;color:var(--accent);margin:12px 0 4px">バトルログ</h2>
+    <div class="log" id="logBox"></div>
+  </div>
+
+  <!-- 合成 -->
+  <div class="panel hidden" id="fusePanel">
+    <h2>🧬 合成（まぜる）</h2>
+    <p class="sub" id="fuseText">バトルに勝った！ まず<b>ベース</b>にするモンスターを1体、次に<b>まぜる相手</b>を1体選んでください。ベースは名前と姿そのままに 攻撃+2・HP+4 され、相手の特殊能力を引き継ぎます（能力は最大2つまで）。まぜた相手はチームを離れます。</p>
+    <div class="grid" id="fuseGrid"></div>
+    <div class="btns">
+      <button id="fuseBtn" disabled>合成する</button>
+      <button class="sec" id="fuseSkipBtn">合成しない</button>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div class="panel hidden" id="resultPanel">
+    <p class="msg" id="resultMsg"></p>
+    <div id="resultDeck"></div>
+    <div class="btns">
+      <button id="restartBtn">もう一度あそぶ</button>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.1</p>
+</div>
+
+<script>
+"use strict";
+// ===== カードプール（24種） =====
+// ability: power=常時攻撃+1 / heal=倒したときHP3回復 / first=出てきた最初の攻撃+2 / guard=受けるダメージ-1
+const ABILITY_TEXT={
+  power:"常時 攻撃+1",
+  heal:"倒すと HP3回復",
+  first:"最初の攻撃 +2",
+  guard:"受けるダメージ −1"
+};
+const POOL=[
+  // ほのお
+  {name:"ひのこドラゴン", icon:"🐉", attr:"ほのお", hp:10, atk:5, cost:4, ab:"first"},
+  {name:"ほのおリス",     icon:"🐿️", attr:"ほのお", hp:7,  atk:3, cost:2, ab:null},
+  {name:"ようがんトカゲ", icon:"🦎", attr:"ほのお", hp:12, atk:4, cost:4, ab:"guard"},
+  {name:"ひだねマウス",   icon:"🐭", attr:"ほのお", hp:6,  atk:2, cost:1, ab:null},
+  {name:"ばくえんライオン",icon:"🦁", attr:"ほのお", hp:13, atk:6, cost:5, ab:"power"},
+  {name:"こがらスズメ",   icon:"🐦", attr:"ほのお", hp:8,  atk:3, cost:2, ab:"heal"},
+  // みず
+  {name:"みずたまカメ",   icon:"🐢", attr:"みず", hp:14, atk:3, cost:3, ab:"guard"},
+  {name:"しずくペンギン", icon:"🐧", attr:"みず", hp:9,  atk:4, cost:3, ab:null},
+  {name:"なみのりアザラシ",icon:"🦭", attr:"みず", hp:10, atk:4, cost:3, ab:null},
+  {name:"ぽちゃんクラゲ", icon:"🪼", attr:"みず", hp:6,  atk:3, cost:2, ab:null},
+  {name:"うずしおサメ",   icon:"🦈", attr:"みず", hp:11, atk:6, cost:5, ab:"first"},
+  {name:"あわあわカニ",   icon:"🦀", attr:"みず", hp:8,  atk:2, cost:1, ab:null},
+  // くさ
+  {name:"はっぱモグラ",   icon:"🦔", attr:"くさ", hp:9,  atk:3, cost:2, ab:"heal"},
+  {name:"もりのシカ",     icon:"🦌", attr:"くさ", hp:11, atk:4, cost:3, ab:null},
+  {name:"つるへび",       icon:"🐍", attr:"くさ", hp:8,  atk:5, cost:3, ab:"power"},
+  {name:"どんぐりタヌキ", icon:"🦝", attr:"くさ", hp:10, atk:3, cost:2, ab:null},
+  {name:"きょだいカブト", icon:"🪲", attr:"くさ", hp:14, atk:5, cost:5, ab:"guard"},
+  {name:"わかばウサギ",   icon:"🐰", attr:"くさ", hp:7,  atk:2, cost:1, ab:null},
+  // でんき
+  {name:"ぴかりハムスター",icon:"🐹", attr:"でんき", hp:7,  atk:4, cost:2, ab:"first"},
+  {name:"らいめいオオカミ",icon:"🐺", attr:"でんき", hp:11, atk:5, cost:4, ab:"power"},
+  {name:"ビリビリさかな", icon:"🐠", attr:"でんき", hp:8,  atk:3, cost:2, ab:null},
+  {name:"かみなりトリ",   icon:"🦅", attr:"でんき", hp:9,  atk:5, cost:4, ab:"first"},
+  {name:"でんきコウモリ", icon:"🦇", attr:"でんき", hp:6,  atk:3, cost:1, ab:null},
+  {name:"ほうでんクモ",   icon:"🕷️", attr:"でんき", hp:12, atk:4, cost:4, ab:null}
+];
+// 属性相性: キーが、バリューの属性に有利
+const BEATS={"ほのお":"くさ","くさ":"でんき","でんき":"みず","みず":"ほのお"};
+const DECK_SIZE=8, COST_CAP=14;
+const TRAINERS=[
+  {name:"トレーナー みどり", cap:14},
+  {name:"トレーナー あおい", cap:16},
+  {name:"チャンピオン くま", cap:18}
+];
+
+// ===== 状態 =====
+let selected=new Set();       // デッキ構築中の選択（POOLのindex）
+let myTeam=[];                // バトル用インスタンス
+let foeTeam=[];
+let myActive=null, foeActive=null;
+let trainerIdx=0;
+let busy=false;               // 連打防止
+let fuseBase=null, fuseMate=null;
+
+const $=id=>document.getElementById(id);
+
+// モンスターのインスタンスを作る
+function makeMon(card){
+  return {
+    name:card.name, icon:card.icon, attr:card.attr,
+    maxHp:card.hp, hp:card.hp, atk:card.atk, cost:card.cost,
+    abs: card.ab ? [card.ab] : [],
+    firstUsed:false, fusions:0
+  };
+}
+function abText(m){
+  return m.abs.length ? m.abs.map(a=>ABILITY_TEXT[a]).join(" ／ ") : "能力なし";
+}
+function monCardHTML(m, opts){
+  opts=opts||{};
+  const pct=Math.max(0, Math.round(m.hp/m.maxHp*100));
+  const low = m.hp/m.maxHp<=0.3 ? " low":"";
+  return `<div class="ic">${m.icon}</div>
+    <div class="nm">${m.name}${m.fusions?` <span class="sub">合成×${m.fusions}</span>`:""}</div>
+    <div class="st"><span class="attr ${m.attr}">${m.attr}</span></div>
+    <div class="st">HP ${m.hp}/${m.maxHp} ・ 攻撃 ${m.atk}</div>
+    ${opts.bench?"":`<div class="hpbar"><div class="hpfill${low}" style="width:${pct}%"></div></div>`}
+    <div class="ab">${abText(m)}</div>
+    ${opts.cost?`<span class="cost">コスト${m.cost}</span>`:""}`;
+}
+
+// ===== デッキ構築 =====
+function renderBuild(){
+  const grid=$("cardGrid");
+  grid.innerHTML="";
+  POOL.forEach((c,i)=>{
+    const d=document.createElement("div");
+    d.className="mon"+(selected.has(i)?" sel":"");
+    d.innerHTML=monCardHTML(makeMon(c),{cost:true});
+    d.onclick=()=>{
+      if(selected.has(i)) selected.delete(i);
+      else{
+        if(selected.size>=DECK_SIZE){ flashDeckInfo("8体までしか選べません"); return; }
+        selected.add(i);
+      }
+      renderBuild();
+    };
+    grid.appendChild(d);
+  });
+  updateDeckInfo();
+}
+function totalCost(){ let s=0; selected.forEach(i=>s+=POOL[i].cost); return s; }
+function updateDeckInfo(){
+  const n=selected.size, c=totalCost();
+  const over=c>COST_CAP;
+  $("deckInfo").innerHTML=`選んだ数：${n} / ${DECK_SIZE}体　合計コスト：<span class="${over?"over":""}">${c}</span> / ${COST_CAP}${over?"（オーバー！）":""}`;
+  $("startBtn").disabled = !(n===DECK_SIZE && !over);
+}
+function flashDeckInfo(t){ $("deckInfo").innerHTML=t; setTimeout(updateDeckInfo,900); }
+
+function randomDeckIndices(cap){
+  // ランダムに8種・合計コスト<=cap の組み合わせを作る
+  for(let tries=0; tries<500; tries++){
+    const idx=[...POOL.keys()];
+    for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+    const pick=idx.slice(0,DECK_SIZE);
+    if(pick.reduce((s,i)=>s+POOL[i].cost,0)<=cap) return pick;
+  }
+  // どうしても見つからなければ安い順
+  return [...POOL.keys()].sort((a,b)=>POOL[a].cost-POOL[b].cost).slice(0,DECK_SIZE);
+}
+
+$("randomBtn").onclick=()=>{ selected=new Set(randomDeckIndices(COST_CAP)); renderBuild(); };
+$("clearBtn").onclick=()=>{ selected.clear(); renderBuild(); };
+$("startBtn").onclick=()=>{
+  myTeam=[...selected].map(i=>makeMon(POOL[i]));
+  trainerIdx=0;
+  $("buildPanel").classList.add("hidden");
+  $("rulesPanel").classList.add("hidden");
+  startBattle();
+};
+
+// ===== バトル =====
+function log(t){
+  const box=$("logBox");
+  box.textContent += (box.textContent?"\n":"")+t;
+  box.scrollTop=box.scrollHeight;
+}
+function aliveCount(team){ return team.filter(m=>m.hp>0).length; }
+
+function startBattle(){
+  const tr=TRAINERS[trainerIdx];
+  foeTeam=randomDeckIndices(tr.cap).map(i=>makeMon(POOL[i]));
+  myTeam.forEach(m=>{ m.hp=m.maxHp; m.firstUsed=false; });
+  foeTeam.forEach(m=>{ m.firstUsed=false; });
+  myActive=null; foeActive=null;
+  $("fusePanel").classList.add("hidden");
+  $("resultPanel").classList.add("hidden");
+  $("battlePanel").classList.remove("hidden");
+  $("stageLabel").textContent=`第${trainerIdx+1}戦 ／ ${tr.name}`;
+  $("logBox").textContent="";
+  log(`―― 第${trainerIdx+1}戦：${tr.name}（デッキの合計コスト上限 ${tr.cap}）――`);
+  foeActive=foeTeam[0];
+  log(`相手は ${foeActive.name} をくり出した！`);
+  $("battleMsg").textContent="最初に出すモンスターを選んでください";
+  renderBattle(true);
+}
+
+function renderBattle(pickMode){
+  // 相手
+  $("foeSlot").innerHTML = foeActive ? `<div class="mon">${monCardHTML(foeActive)}</div>` : "";
+  $("foeRemain").textContent=`相手の残り ${aliveCount(foeTeam)}体`;
+  // 自分
+  $("mySlot").innerHTML = myActive ? `<div class="mon">${monCardHTML(myActive)}</div>` : `<div class="mon"><div class="st" style="padding:18px 0">控えから選んでください</div></div>`;
+  $("myRemain").textContent=`自分の残り ${aliveCount(myTeam)}体`;
+  // 控え
+  const row=$("benchRow");
+  row.innerHTML="";
+  myTeam.forEach(m=>{
+    const d=document.createElement("div");
+    d.className="mon"+(m.hp<=0?" dead":"")+(pickMode&&m.hp>0&&m!==myActive?" pick":"");
+    d.innerHTML=monCardHTML(m,{bench:true});
+    if(pickMode&&m.hp>0&&m!==myActive){
+      d.onclick=()=>{ sendOut(m); };
+    }
+    row.appendChild(d);
+  });
+  $("attackBtn").disabled = pickMode || busy || !myActive || !foeActive;
+}
+
+function sendOut(m){
+  myActive=m;
+  m.firstUsed=false;
+  log(`いけっ、${m.name}！`);
+  // 先攻はランダム：交代直後は相手が先に攻撃してくることがある
+  renderBattle(false);
+  if(Math.random()<0.5 && foeActive && foeActive.hp>0){
+    busy=true; renderBattle(false);
+    setTimeout(()=>{ foeAttack(); busy=false; afterFoeMove(); }, 450);
+  }else{
+    $("battleMsg").textContent="あなたの番です。「こうげき」を押してください";
+  }
+}
+
+function calcDamage(attacker, defender){
+  let dmg=attacker.atk;
+  if(attacker.abs.includes("power")) dmg+=1;
+  if(attacker.abs.includes("first") && !attacker.firstUsed) dmg+=2;
+  let adv=false;
+  if(BEATS[attacker.attr]===defender.attr){ dmg+=2; adv=true; }
+  if(defender.abs.includes("guard")) dmg-=1;
+  if(dmg<1) dmg=1;
+  return {dmg, adv};
+}
+
+function doAttack(attacker, defender, isFoe){
+  const {dmg, adv}=calcDamage(attacker, defender);
+  const wasFirst = attacker.abs.includes("first") && !attacker.firstUsed;
+  attacker.firstUsed=true;
+  defender.hp=Math.max(0, defender.hp-dmg);
+  log(`${attacker.name} のこうげき！ ${defender.name} に ${dmg} ダメージ${adv?"（属性有利 +2）":""}${wasFirst?"（最初の攻撃 +2）":""}`);
+  if(defender.hp<=0){
+    log(`${defender.name} は倒れた！`);
+    if(attacker.abs.includes("heal") && attacker.hp>0){
+      const h=Math.min(3, attacker.maxHp-attacker.hp);
+      if(h>0){ attacker.hp+=h; log(`${attacker.name} は HPを ${h} 回復した`); }
+    }
+    return true; // 倒した
+  }
+  return false;
+}
+
+$("attackBtn").onclick=()=>{
+  if(busy||!myActive||!foeActive) return;
+  busy=true;
+  const killed=doAttack(myActive, foeActive, false);
+  if(killed){
+    if(aliveCount(foeTeam)===0){ renderBattle(false); setTimeout(winBattle, 500); return; }
+    foeActive=foeTeam.find(m=>m.hp>0);
+    foeActive.firstUsed=false;
+    log(`相手は ${foeActive.name} をくり出した！`);
+    busy=false;
+    renderBattle(false);
+    $("battleMsg").textContent="あなたの番です";
+    return;
+  }
+  renderBattle(false);
+  setTimeout(()=>{
+    const killed2=doAttack(foeActive, myActive, true);
+    if(killed2){
+      if(aliveCount(myTeam)===0){ renderBattle(false); setTimeout(loseBattle, 500); return; }
+      myActive=null;
+      busy=false;
+      $("battleMsg").textContent="次に出すモンスターを選んでください";
+      renderBattle(true);
+      return;
+    }
+    busy=false;
+    renderBattle(false);
+    $("battleMsg").textContent="あなたの番です";
+  }, 450);
+};
+
+function foeAttack(){
+  if(!foeActive||!myActive) return;
+  const killed=doAttack(foeActive, myActive, true);
+  if(killed){
+    if(aliveCount(myTeam)===0){ setTimeout(loseBattle, 400); return; }
+    myActive=null;
+    $("battleMsg").textContent="次に出すモンスターを選んでください";
+    renderBattle(true);
+  }
+}
+function afterFoeMove(){
+  if(!myActive){ renderBattle(true); return; }
+  renderBattle(false);
+  $("battleMsg").textContent="あなたの番です。「こうげき」を押してください";
+}
+
+// ===== 勝敗 =====
+function winBattle(){
+  busy=false;
+  if(trainerIdx>=TRAINERS.length-1){ showResult(true); return; }
+  $("battlePanel").classList.add("hidden");
+  showFuse();
+}
+function loseBattle(){
+  busy=false;
+  showResult(false);
+}
+
+// ===== 合成 =====
+function showFuse(){
+  fuseBase=null; fuseMate=null;
+  $("stageLabel").textContent="合成";
+  $("fusePanel").classList.remove("hidden");
+  renderFuse();
+}
+function renderFuse(){
+  const grid=$("fuseGrid");
+  grid.innerHTML="";
+  myTeam.forEach(m=>{
+    const d=document.createElement("div");
+    d.className="mon"+((fuseBase===m||fuseMate===m)?" fused-pick":"");
+    d.innerHTML=monCardHTML(m);
+    d.onclick=()=>{
+      if(fuseBase===m){ fuseBase=null; }
+      else if(fuseMate===m){ fuseMate=null; }
+      else if(!fuseBase){ fuseBase=m; }
+      else if(!fuseMate){ fuseMate=m; }
+      else { fuseMate=m; }
+      renderFuse();
+    };
+    grid.appendChild(d);
+  });
+  $("fuseBtn").disabled = !(fuseBase&&fuseMate);
+  $("fuseText").innerHTML = fuseBase&&fuseMate
+    ? `<b>${fuseBase.name}</b> に <b>${fuseMate.name}</b> をまぜます。${fuseBase.name} は 攻撃+2・HP+4 され、${fuseMate.name} の能力（${fuseMate.abs.length?fuseMate.abs.map(a=>ABILITY_TEXT[a]).join("・"):"能力なし"}）を引き継ぎます（能力は最大2つまで）。`
+    : `バトルに勝った！ まず<b>ベース</b>にするモンスターを1体、次に<b>まぜる相手</b>を1体選んでください。ベースは名前と姿そのままに 攻撃+2・HP+4 され、相手の特殊能力を引き継ぎます（能力は最大2つまで）。まぜた相手はチームを離れます。`;
+}
+$("fuseBtn").onclick=()=>{
+  if(!fuseBase||!fuseMate) return;
+  fuseBase.atk+=2;
+  fuseBase.maxHp+=4;
+  fuseBase.hp=fuseBase.maxHp;
+  fuseMate.abs.forEach(a=>{
+    if(fuseBase.abs.length<2 && !fuseBase.abs.includes(a)) fuseBase.abs.push(a);
+  });
+  fuseBase.fusions+=1;
+  myTeam=myTeam.filter(m=>m!==fuseMate);
+  trainerIdx++;
+  $("fusePanel").classList.add("hidden");
+  startBattle();
+};
+$("fuseSkipBtn").onclick=()=>{
+  trainerIdx++;
+  $("fusePanel").classList.add("hidden");
+  startBattle();
+};
+
+// ===== 結果 =====
+function showResult(won){
+  $("battlePanel").classList.add("hidden");
+  $("fusePanel").classList.add("hidden");
+  $("resultPanel").classList.remove("hidden");
+  $("stageLabel").textContent="結果";
+  $("resultMsg").textContent = won ? "🏆 全勝クリア！ あなたのデッキの勝利です！" : `第${trainerIdx+1}戦で敗北… でも、デッキを組み直せばまた戦えます`;
+  const list=myTeam.map(m=>`<div class="mon" style="margin-bottom:6px">${monCardHTML(m)}</div>`).join("");
+  $("resultDeck").innerHTML=`<h2 style="font-size:15px;color:var(--accent)">あなたのチーム（${myTeam.length}体）</h2>`+list;
+}
+$("restartBtn").onclick=()=>{
+  myTeam=[]; foeTeam=[]; myActive=null; foeActive=null; trainerIdx=0;
+  selected.clear();
+  $("resultPanel").classList.add("hidden");
+  $("buildPanel").classList.remove("hidden");
+  $("rulesPanel").classList.remove("hidden");
+  $("stageLabel").textContent="デッキ構築";
+  renderBuild();
+};
+
+renderBuild();
+</script>
+</body>
+</html>
