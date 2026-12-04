@@ -64,14 +64,14 @@
   .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
   .vs .mark{font-size:20px;font-weight:bold;color:var(--accent);text-align:center}
   .bench{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .bench .mon{width:86px;cursor:default}
+  .bench .mon{width:104px;cursor:default}
   .bench .mon.pick{cursor:pointer;border-color:var(--accent)}
   .bench .mon.pick:hover{background:#efe9fd}
   .bench .mon.dead{opacity:.35}
   .bench .mon .ic{font-size:22px}
   .bench .mon .nm{font-size:11px}
   .bench .mon .st{font-size:10px}
-  .bench .mon .ab{display:none}
+  .bench .mon .ab{display:block;font-size:10px;line-height:1.4;min-height:0}
   .log{background:#2e2450;color:#efeaff;border-radius:12px;padding:10px 12px;font-size:13px;min-height:96px;max-height:150px;overflow-y:auto;white-space:pre-line}
   .remain{font-size:13px;color:var(--sub);text-align:center;margin-top:4px}
   ul.rules{margin:6px 0;padding-left:20px;font-size:13px}
@@ -152,7 +152,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.2</p>
 </div>
 
 <script>
@@ -236,7 +236,7 @@ function monCardHTML(m, opts){
     <div class="st"><span class="attr ${m.attr}">${m.attr}</span></div>
     <div class="st">HP ${m.hp}/${m.maxHp} ・ 攻撃 ${m.atk}</div>
     ${opts.bench?"":`<div class="hpbar"><div class="hpfill${low}" style="width:${pct}%"></div></div>`}
-    <div class="ab">${abText(m)}</div>
+    <div class="ab">${opts.bench ? (m.abs.length ? m.abs.map(a=>ABILITY_TEXT[a]).join("<br>") : "能力なし") : abText(m)}</div>
     ${opts.cost?`<span class="cost">コスト${m.cost}</span>`:""}`;
 }
 
