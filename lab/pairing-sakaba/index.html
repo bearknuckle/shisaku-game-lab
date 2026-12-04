@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ペアリング酒場</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="ペアリング酒場｜試作ゲームラボ">
+<meta property="og:description" content="お酒カード8種とおつまみカード18種。毎ラウンド出るお酒に合うおつまみを出して、味の相性で得点を競うペアリングゲーム。誰かと同じおつまみを出すと品切れで0点。ベストペアなら+3点。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/pairing-sakaba/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f7efe2; --panel:#ffffff; --line:#e0cdb2; --text:#33261a; --sub:#8a7663;
+    --accent:#a85b1a; --good:#3a7d4f; --warn:#b4552d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:22px;margin:0}
+  .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 10px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button.modebtn{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  button.modebtn.on{background:var(--accent);color:#fff}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px}
+  .box .nm{font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
+  .box .nm .sc{color:var(--accent)}
+  .box .det{font-size:12px;color:var(--sub);margin-top:4px}
+  .box.me{border-color:var(--accent)}
+  .drink{text-align:center}
+  .drink .em{font-size:44px;display:block}
+  .drink .dn{font-size:20px;font-weight:bold}
+  .tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .tag{border:2px solid var(--accent);color:var(--accent);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:bold}
+  .hand{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .snack{border:2px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;background:#fff}
+  .snack .em{font-size:28px;display:block}
+  .snack .sn{font-weight:bold;font-size:15px;display:block;margin-top:2px}
+  .snack .tg{font-size:12px;color:var(--sub);margin-top:4px}
+  .snack:active{transform:scale(.97)}
+  .snack.used{opacity:.4;cursor:default}
+  .log{font-size:13px;line-height:1.7;max-height:180px;overflow-y:auto}
+  .log div{border-bottom:1px dashed var(--line);padding:2px 0}
+  .big{font-size:20px;font-weight:bold;text-align:center;margin:10px 0}
+  .stars{font-size:28px;text-align:center;letter-spacing:4px}
+  table.res{width:100%;border-collapse:collapse;font-size:14px}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:16px;line-height:1.7}
+  .back{font-size:13px;text-align:center;margin-top:8px}
+  .back a{color:var(--accent)}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.8}
+  .pickline{font-size:14px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍺 ペアリング酒場</h1>
+    <span class="round" id="roundTag">あそびかた</span>
+  </header>
+
+  <!-- あそびかた -->
+  <div id="rulesView" class="panel">
+    <h2>あそびかた</h2>
+    <ul class="rules">
+      <li>6ラウンド。毎ラウンド、お酒カード1まいがめくれます。</li>
+      <li>あなたとCPUは、手札のおつまみカード8まいから1まいずつ出します。</li>
+      <li>お酒の味（すっきり／こってり・甘い／辛口）と合うタグ1つにつき<b>+2点</b>。</li>
+      <li>そのお酒のベストペアのおつまみなら、さらに<b>+3点</b>。</li>
+      <li>誰かと同じおつまみを出すと「品切れ」！そのおつまみは<b>0点</b>になります。</li>
+      <li>6ラウンドの合計点で勝負します。</li>
+    </ul>
+    <p class="sub">お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</p>
+    <p class="sub" style="text-align:center;margin-bottom:0">CPUの人数をえらんでね（前回の設定を覚えています）</p>
+    <div class="btns" style="margin-top:6px">
+      <button class="modebtn" data-cpu="1">CPU 1人</button>
+      <button class="modebtn" data-cpu="2">CPU 2人</button>
+      <button class="modebtn" data-cpu="3">CPU 3人</button>
+    </div>
+    <p class="sub" id="bestLine" style="text-align:center"></p>
+    <div class="btns">
+      <button id="startBtn">ゲームをはじめる</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="gameView" class="hidden">
+    <div class="players" id="playersBox"></div>
+    <div class="panel drink">
+      <h2 style="text-align:left">本日のお酒 <span class="sub" id="roundNum"></span></h2>
+      <span class="em" id="drinkEm"></span>
+      <span class="dn" id="drinkName"></span>
+      <div class="tags" id="drinkTags"></div>
+      <p class="sub" style="margin:8px 0 0">この味に合うおつまみを1まい出してね</p>
+    </div>
+    <div class="panel">
+      <h2>あなたのおつまみ手札</h2>
+      <div class="hand" id="hand"></div>
+      <p class="pickline" id="pickLine"></p>
+    </div>
+    <div class="panel">
+      <h2>きろく</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- けっか -->
+  <div id="resultView" class="panel hidden">
+    <h2>けっか</h2>
+    <div class="stars" id="stars"></div>
+    <div class="big" id="winner"></div>
+    <table class="res" id="resTable"></table>
+    <p class="sub" id="bestResult" style="text-align:center"></p>
+    <div class="btns">
+      <button id="againBtn">もういちど</button>
+      <button class="sec" id="rulesBtn">あそびかた</button>
+    </div>
+  </div>
+
+  <div class="foot">酒カード8まいとおつまみカード18まいがあれば、そのままあそべます。お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</div>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペアリング酒場 v0.1</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const DRINKS=[
+  {name:'ビール',icon:'🍺',tags:['すっきり','辛口'],best:'枝豆'},
+  {name:'日本酒',icon:'🍶',tags:['すっきり','甘い'],best:'刺身'},
+  {name:'赤ワイン',icon:'🍷',tags:['こってり','辛口'],best:'チーズ'},
+  {name:'焼酎',icon:'🥃',tags:['すっきり','辛口'],best:'焼き鳥'},
+  {name:'ハイボール',icon:'🥃',tags:['すっきり','辛口'],best:'唐揚げ'},
+  {name:'梅酒',icon:'🍶',tags:['こってり','甘い'],best:'漬物'},
+  {name:'白ワイン',icon:'🥂',tags:['すっきり','甘い'],best:'カルパッチョ'},
+  {name:'黒ビール',icon:'🍺',tags:['こってり','辛口'],best:'ソーセージ'},
+];
+const SNACKS=[
+  {name:'枝豆',icon:'🫘',tags:['すっきり']},
+  {name:'刺身',icon:'🐟',tags:['すっきり','甘い']},
+  {name:'チーズ',icon:'🧀',tags:['こってり']},
+  {name:'焼き鳥',icon:'🍢',tags:['こってり','辛口']},
+  {name:'唐揚げ',icon:'🍗',tags:['こってり']},
+  {name:'漬物',icon:'🥒',tags:['すっきり','辛口']},
+  {name:'カルパッチョ',icon:'🐟',tags:['すっきり','甘い']},
+  {name:'ソーセージ',icon:'🌭',tags:['こってり','辛口']},
+  {name:'ポテトフライ',icon:'🍟',tags:['こってり','辛口']},
+  {name:'冷奴',icon:'🍶',tags:['すっきり']},
+  {name:'ミックスナッツ',icon:'🥜',tags:['辛口']},
+  {name:'たこ焼き',icon:'🐙',tags:['こってり','甘い']},
+  {name:'おでん',icon:'🍢',tags:['すっきり','甘い']},
+  {name:'ピクルス',icon:'🥒',tags:['すっきり','辛口']},
+  {name:'生ハム',icon:'🍖',tags:['こってり','辛口']},
+  {name:'大学芋',icon:'🍠',tags:['こってり','甘い']},
+  {name:'塩辛',icon:'🦑',tags:['辛口']},
+  {name:'だし巻き玉子',icon:'🍳',tags:['すっきり','甘い']},
+];
+const ROUNDS=6, HAND_N=8, CPU_SKILL=0.75;
+const CPU_KEY='pairing-sakaba-cpu', BEST_KEY='pairing-sakaba-best';
+const CPU_NAMES=['タカ','ミキ','ケン'];
+let cpuCount=2;
+try{const c=localStorage.getItem(CPU_KEY);if(c==='1'||c==='2'||c==='3')cpuCount=parseInt(c,10);}catch(e){}
+function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function bestScore(){const v=storeGet(BEST_KEY);return v===null?null:parseInt(v,10);}
+function paintCpu(){document.querySelectorAll('#rulesView .modebtn[data-cpu]').forEach(b=>b.classList.toggle('on',parseInt(b.dataset.cpu,10)===cpuCount));}
+document.querySelectorAll('#rulesView .modebtn[data-cpu]').forEach(b=>{
+  b.onclick=()=>{cpuCount=parseInt(b.dataset.cpu,10);storeSet(CPU_KEY,String(cpuCount));paintCpu();};
+});
+paintCpu();
+function showBest(){
+  const b=bestScore();
+  $('bestLine').textContent=b===null?'まだ記録がありません。合計点をのばして、ベストをめざそう！':`あなたのベスト合計点：${b}点`;
+}
+showBest();
+let S=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// おつまみの得点：合うタグ1つ+2点、ベストペアならさらに+3点
+function scoreSnack(drink,snack){
+  let p=0;
+  snack.tags.forEach(t=>{if(drink.tags.indexOf(t)>=0)p+=2;});
+  if(snack.name===drink.best)p+=3;
+  return p;
+}
+
+// CPUの選択：75%は一番点の高いおつまみ、25%はランダム
+function cpuPick(hand,drink){
+  if(!hand.length)return null;
+  if(Math.random()>CPU_SKILL)return hand[Math.floor(Math.random()*hand.length)];
+  let best=null,bestScore=-1;
+  hand.forEach(s=>{
+    const p=scoreSnack(drink,s);
+    if(p>bestScore||(p===bestScore&&Math.random()<0.5)){bestScore=p;best=s;}
+  });
+  return best;
+}
+
+function dealHand(){return shuffle(SNACKS.slice()).slice(0,HAND_N);}
+
+function startGame(ncpu){
+  if(ncpu)cpuCount=ncpu;
+  const drinks=shuffle(DRINKS.slice()).slice(0,ROUNDS);
+  const players=[{name:'あなた',isCPU:false,hand:dealHand(),score:0,last:null}];
+  for(let i=0;i<cpuCount;i++)players.push({name:'CPU '+CPU_NAMES[i],isCPU:true,hand:dealHand(),score:0,last:null});
+  S={drinks,players,round:0,over:false};
+  $('rulesView').classList.add('hidden');
+  $('resultView').classList.add('hidden');
+  $('gameView').classList.remove('hidden');
+  $('log').innerHTML='';
+  log('ゲームスタート！6ラウンドで合計点を競います');
+  render();
+}
+
+function log(t){
+  const d=document.createElement('div');
+  d.textContent=t;
+  $('log').prepend(d);
+}
+
+function playerPickSnack(i){
+  if(!S||S.over)return;
+  const you=S.players[0];
+  if(i<0||i>=you.hand.length)return;
+  const drink=S.drinks[S.round];
+  const picks=[];
+  const yourSnack=you.hand.splice(i,1)[0];
+  picks.push({p:you,snack:yourSnack});
+  for(let k=1;k<S.players.length;k++){
+    const cp=S.players[k];
+    const s=cpuPick(cp.hand,drink);
+    cp.hand.splice(cp.hand.indexOf(s),1);
+    picks.push({p:cp,snack:s});
+  }
+  // 同じおつまみを出した人は品切れ（0点）
+  const counts={};
+  picks.forEach(x=>{counts[x.snack.name]=(counts[x.snack.name]||0)+1;});
+  const lines=[];
+  picks.forEach(x=>{
+    const soldOut=counts[x.snack.name]>1;
+    const pts=soldOut?0:scoreSnack(drink,x.snack);
+    x.p.score+=pts;
+    x.p.last={snack:x.snack.name,pts,soldOut};
+    const tag=soldOut?'品切れで0点':(x.snack.name===drink.best?'ベストペア！':pts+'点');
+    lines.push(`${x.p.name}は「${x.snack.name}」→ ${tag}`);
+  });
+  log(`第${S.round+1}ラウンド「${drink.name}」：`+lines.join('／'));
+  S.round++;
+  if(S.round>=ROUNDS)finish();
+  else render();
+}
+
+function finish(){
+  S.over=true;
+  const you=S.players[0];
+  const max=Math.max.apply(null,S.players.map(p=>p.score));
+  const win=you.score===max&&S.players.filter(p=>p.score===max).length===1;
+  const tie=you.score===max;
+  $('gameView').classList.add('hidden');
+  $('resultView').classList.remove('hidden');
+  $('roundTag').textContent='けっか';
+  $('stars').textContent=you.score>=30?'★★★':you.score>=22?'★★☆':'★☆☆';
+  $('winner').textContent=win?'🎉 あなたのかち！ ペアリング名人！':tie?'🤝 ひきわけ！ 同点でした':'😢 CPUのかち… つぎは品切れに気をつけてね';
+  let rows='<tr><th></th><th>合計点</th><th>最終ラウンド</th></tr>';
+  S.players.forEach(p=>{
+    rows+=`<tr><td>${p.isCPU?'🤖 ':'🙂 '}${p.name}</td><td>${p.score}点</td><td>${p.last?`「${p.last.snack}」${p.last.soldOut?'（品切れ）':p.last.pts+'点'}`:'―'}</td></tr>`;
+  });
+  $('resTable').innerHTML=rows;
+  const prev=bestScore();
+  let bt='';
+  if(prev===null||you.score>prev){storeSet(BEST_KEY,String(you.score));bt='🎉 ベスト合計点更新！';}
+  else if(you.score===prev)bt='ベスト合計点とタイ！';
+  else bt=`ベスト合計点：${prev}点`;
+  $('bestResult').textContent=bt;
+}
+
+function render(){
+  if(!S)return;
+  $('roundTag').textContent=S.over?'けっか':`第${S.round+1}ラウンド`;
+  const drink=S.drinks[S.round];
+  $('roundNum').textContent=`（${S.round+1} / ${ROUNDS}）`;
+  $('drinkEm').textContent=drink.icon;
+  $('drinkName').textContent=drink.name;
+  $('drinkTags').innerHTML=drink.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  $('playersBox').innerHTML=S.players.map((p,i)=>
+    `<div class="box${i===0?' me':''}"><div class="nm"><span>${p.isCPU?'🤖 ':'🙂 '}${p.name}</span><span class="sc">${p.score}点</span></div><div class="det">${p.last?`前回「${p.last.snack}」${p.last.soldOut?'（品切れ）':p.last.pts+'点'}`:'まだ出していません'}・手札 ${p.hand.length}まい</div></div>`
+  ).join('');
+  const hd=$('hand');hd.innerHTML='';
+  S.players[0].hand.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='snack';
+    div.innerHTML=`<span class="em">${s.icon}</span><span class="sn">${s.name}</span><div class="tg">${s.tags.join('・')}</div>`;
+    div.onclick=()=>playerPickSnack(i);
+    hd.appendChild(div);
+  });
+  $('pickLine').textContent='おつまみを1まいタップしてね。みんなが同じものを出すと品切れになるよ';
+}
+
+$('startBtn').onclick=()=>startGame();
+$('againBtn').onclick=()=>startGame();
+$('rulesBtn').onclick=()=>{
+  $('resultView').classList.add('hidden');
+  $('rulesView').classList.remove('hidden');
+  $('roundTag').textContent='あそびかた';
+  showBest();
+};
+</script>
+</body>
+</html>
