@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あいしょうキング</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="あいしょうキング｜試作ゲームラボ">
+<meta property="og:description" content="カードに数値もレアもない、5属性の相性だけで王様を取り合うカードゲーム。強いのは、いまの王様に合うカードだけ。">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/aisho-king/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#fdf6e3; --panel:#ffffff; --line:#e6d9ae; --text:#3d3418; --sub:#8a7c4f;
+    --accent:#b8860b; --good:#3aa569; --bad:#b4552d;
+    --fire:#e2574c; --water:#3f8fd2; --grass:#4caf6d; --elec:#e0a81c; --earth:#9c6b30;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;margin:0 0 6px;text-align:center;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  .concept{text-align:center;font-weight:bold;font-size:15px}
+  /* 属性カード */
+  .card{border:3px solid var(--line);border-radius:12px;padding:8px 4px;background:#fff;text-align:center;min-width:64px}
+  .card .ic{font-size:30px;line-height:1.2}
+  .card .nm{font-weight:bold;font-size:13px}
+  .card.fire{border-color:var(--fire);background:#fdeceb}
+  .card.water{border-color:var(--water);background:#e9f3fb}
+  .card.grass{border-color:var(--grass);background:#eaf6ee}
+  .card.elec{border-color:var(--elec);background:#fdf6e0}
+  .card.earth{border-color:var(--earth);background:#f5eee3}
+  /* 王様 */
+  .kingwrap{display:flex;justify-content:center}
+  .king{border-width:4px;min-width:130px;padding:14px 10px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .king .ic{font-size:56px}
+  .king .nm{font-size:18px}
+  .king .crown{font-size:20px}
+  /* 手札 */
+  .hand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .hand .card{cursor:pointer;flex:1 1 90px;max-width:104px}
+  .hand .card:hover{transform:translateY(-3px)}
+  .hand .card.off{cursor:default;opacity:.55}
+  .hand .card.off:hover{transform:none}
+  .rel{display:inline-block;font-size:11px;font-weight:bold;border-radius:999px;padding:0 7px;margin-top:3px;color:#fff}
+  .rel.win{background:var(--good)} .rel.lose{background:var(--bad)} .rel.draw{background:#999}
+  .backs{display:flex;gap:6px;justify-content:center;font-size:22px}
+  /* スコア */
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .scorebox{border:2px solid var(--line);border-radius:12px;padding:8px}
+  .scorebox h3{margin:0 0 4px;font-size:14px}
+  .scorebox .pts{font-size:20px;font-weight:bold}
+  .chips{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+  .chip{font-size:15px;border:2px solid var(--line);border-radius:999px;padding:0 6px;opacity:.35;background:#fff}
+  .chip.got{opacity:1;border-color:var(--accent);background:#fdf6e0}
+  /* 相性表 */
+  .wheel{text-align:center;font-weight:bold;font-size:15px;margin-bottom:6px}
+  table.aisho{width:100%;border-collapse:collapse;font-size:13px}
+  table.aisho th,table.aisho td{border:1px solid var(--line);padding:4px 6px;text-align:left}
+  table.aisho th{background:#fdf6e0;white-space:nowrap}
+  .result{text-align:center}
+  .result .big{font-size:26px;font-weight:bold;margin:6px 0}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>👑 あいしょうキング</h1>
+    <span class="turn" id="turnLabel">あなたの番</span>
+  </header>
+
+  <div class="panel concept">カードの強さは決まっていない。<br>強いのは、いまの王様に合うカードだけ。</div>
+
+  <div class="panel">
+    <p class="msg" id="msg">王様に勝てるカードを出そう！</p>
+    <div class="kingwrap" id="kingWrap"></div>
+    <p class="sub" id="kingNote" style="text-align:center;margin:6px 0 0"></p>
+  </div>
+
+  <div class="panel">
+    <h2>得点</h2>
+    <div class="scores">
+      <div class="scorebox" id="pScoreBox"></div>
+      <div class="scorebox" id="cScoreBox"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="cpuPanel">
+    <h2>CPUの手札（<span id="cpuHandCount">5</span>枚）・山札 <span id="cpuDeckCount">9</span>枚</h2>
+    <div class="backs" id="cpuBacks"></div>
+  </div>
+
+  <div class="panel" id="handPanel">
+    <h2>あなたの手札（山札 <span id="pDeckCount">10</span>枚）</h2>
+    <div class="hand" id="hand"></div>
+    <p class="sub" id="handHint" style="text-align:center;margin:8px 0 0">カードをタップして出す</p>
+  </div>
+
+  <div class="panel">
+    <h2>相性の輪</h2>
+    <div class="wheel">🔥ほのお → 🌿くさ → ⚡でんき → 🪨つち → 💧みず → 🔥ほのお</div>
+    <p class="sub" style="text-align:center;margin:0 0 6px">→の方向の2つに勝ち、逆の2つに負ける。どの属性も2勝2敗で対等</p>
+    <table class="aisho">
+      <tr><th>🔥 ほのお</th><td>勝ち：🌿くさ・⚡でんき</td><td>負け：💧みず・🪨つち</td></tr>
+      <tr><th>🌿 くさ</th><td>勝ち：⚡でんき・🪨つち</td><td>負け：🔥ほのお・💧みず</td></tr>
+      <tr><th>⚡ でんき</th><td>勝ち：🪨つち・💧みず</td><td>負け：🌿くさ・🔥ほのお</td></tr>
+      <tr><th>🪨 つち</th><td>勝ち：💧みず・🔥ほのお</td><td>負け：⚡でんき・🌿くさ</td></tr>
+      <tr><th>💧 みず</th><td>勝ち：🔥ほのお・🌿くさ</td><td>負け：🪨つち・⚡でんき</td></tr>
+    </table>
+    <p class="sub" style="margin:6px 0 0">同じ属性どうしは引き分け（出したカードは捨て札になる）</p>
+  </div>
+
+  <div class="panel hidden" id="resultPanel">
+    <div class="result">
+      <div class="big" id="resultTitle"></div>
+      <p id="resultDetail"></p>
+      <div class="btns"><button id="restartBtn">もう一度遊ぶ</button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>ルール</h2>
+    <ul class="rules">
+      <li>カードは5属性×6枚の30枚だけ。数値もレアも能力差もなく、どのカードも絶対的には強くない</li>
+      <li>各プレイヤーは山札15枚（各属性3枚ずつ）を持ち、手札は5枚。最初の王様はCPUの山札の一番上</li>
+      <li>手番では手札から1枚出す。王様に勝てる相性なら、そのカードが新しい王様になり、倒した王様は自分の得点山へ。負け・引き分けなら出したカードは捨て札で、王様はそのまま</li>
+      <li>出したら山札から1枚引く。攻守は毎手番交代する</li>
+      <li>どちらかの山札と手札が尽きたら終了。得点＝得点山の枚数＋（全5属性が1枚以上揃えば+3点）。多い方の勝ち</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ あいしょうキング v0.1</p>
+</div>
+
+<script>
+'use strict';
+// 相性の輪: ほのお→くさ→でんき→つち→みず→ほのお（→方向の2つに勝ち、逆の2つに負け）
+const ATTRS=[
+  {id:'fire', name:'ほのお', icon:'🔥'},
+  {id:'grass', name:'くさ', icon:'🌿'},
+  {id:'elec', name:'でんき', icon:'⚡'},
+  {id:'earth', name:'つち', icon:'🪨'},
+  {id:'water', name:'みず', icon:'💧'},
+];
+const IDX={}; ATTRS.forEach((a,i)=>IDX[a.id]=i);
+function attrOf(id){return ATTRS[IDX[id]];}
+// a が b に対して win / lose / draw か（挑戦者 a、王様 b）
+function rel(a,b){
+  const d=(IDX[b]-IDX[a]+5)%5;
+  if(d===0) return 'draw';
+  if(d===1||d===2) return 'win';
+  return 'lose';
+}
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function buildDeck(){
+  const d=[];
+  ATTRS.forEach(a=>{for(let i=0;i<3;i++) d.push(a.id);});
+  return shuffle(d);
+}
+function scoreOf(pile){
+  let s=pile.length;
+  const set=new Set(pile);
+  if(ATTRS.every(a=>set.has(a.id))) s+=3;
+  return s;
+}
+function missingCount(pile){
+  const set=new Set(pile);
+  return ATTRS.filter(a=>!set.has(a.id)).length;
+}
+
+let S=null;
+function init(){
+  const cpuDeck=buildDeck();
+  const king=cpuDeck.pop(); // 最初の王様はCPUの山札の一番上から
+  S={
+    king:king,
+    pDeck:buildDeck(), pHand:[], pScore:[],
+    cDeck:cpuDeck, cHand:[], cScore:[],
+    turn:'player', over:false, busy:false,
+  };
+  for(let i=0;i<5;i++){ S.pHand.push(S.pDeck.pop()); S.cHand.push(S.cDeck.pop()); }
+  document.getElementById('resultPanel').classList.add('hidden');
+  setMsg('👑 最初の王様は '+attrOf(S.king).icon+attrOf(S.king).name+'。勝てるカードを出そう！');
+  render();
+}
+function setMsg(t){ document.getElementById('msg').textContent=t; }
+
+function cardHTML(id,extra){
+  const a=attrOf(id);
+  return '<div class="card '+a.id+(extra||'')+'"><div class="ic">'+a.icon+'</div><div class="nm">'+a.name+'</div></div>';
+}
+function scoreBoxHTML(title,pile,deck,hand){
+  const set=new Set(pile);
+  const chips=ATTRS.map(a=>'<span class="chip'+(set.has(a.id)?' got':'')+'">'+a.icon+'</span>').join('');
+  const miss=missingCount(pile);
+  const bonusTxt = miss===0 ? '全属性そろった！ボーナス+3点' : 'あと'+miss+'属性そろうとボーナス+3点';
+  return '<h3>'+title+'</h3>'
+    +'<div>得点山 <b>'+pile.length+'</b>枚 → <span class="pts">'+scoreOf(pile)+'点</span></div>'
+    +'<div class="chips">'+chips+'</div>'
+    +'<div class="sub">'+bonusTxt+'</div>'
+    +'<div class="sub">山札 '+deck+'枚・手札 '+hand+'枚</div>';
+}
+function render(){
+  // 王様
+  const k=attrOf(S.king);
+  document.getElementById('kingWrap').innerHTML=
+    '<div class="card king '+k.id+'"><div class="crown">👑 王様</div><div class="ic">'+k.icon+'</div><div class="nm">'+k.name+'</div></div>';
+  const beaters=ATTRS.filter(a=>rel(a.id,S.king)==='win').map(a=>a.icon+a.name).join('・');
+  document.getElementById('kingNote').textContent='この王様に勝てるのは '+beaters;
+  // 得点
+  document.getElementById('pScoreBox').innerHTML=scoreBoxHTML('あなた',S.pScore,S.pDeck.length,S.pHand.length);
+  document.getElementById('cScoreBox').innerHTML=scoreBoxHTML('CPU',S.cScore,S.cDeck.length,S.cHand.length);
+  // CPU手札（裏向き）
+  document.getElementById('cpuHandCount').textContent=S.cHand.length;
+  document.getElementById('cpuDeckCount').textContent=S.cDeck.length;
+  document.getElementById('cpuBacks').textContent='🂠'.repeat(Math.max(0,S.cHand.length));
+  // 自分の手札
+  document.getElementById('pDeckCount').textContent=S.pDeck.length;
+  const canPlay = S.turn==='player' && !S.over && !S.busy;
+  document.getElementById('hand').innerHTML=S.pHand.map((id,i)=>{
+    const r=rel(id,S.king);
+    const badge = r==='win' ? '<span class="rel win">勝てる</span>' : (r==='draw' ? '<span class="rel draw">引き分け</span>' : '<span class="rel lose">負ける</span>');
+    return '<div class="card '+id+(canPlay?'':' off')+'" data-i="'+i+'"><div class="ic">'+attrOf(id).icon+'</div><div class="nm">'+attrOf(id).name+'</div>'+badge+'</div>';
+  }).join('');
+  document.querySelectorAll('#hand .card').forEach(el=>{
+    el.addEventListener('click',()=>{ if(canPlay) playCard('player', Number(el.dataset.i)); });
+  });
+  document.getElementById('handHint').textContent = S.over ? 'ゲーム終了' : (canPlay ? 'カードをタップして出す' : 'CPUの番です…');
+  document.getElementById('turnLabel').textContent = S.over ? '終了' : (S.turn==='player' ? 'あなたの番' : 'CPUの番');
+}
+
+function playCard(side, idx){
+  const isP = side==='player';
+  const hand = isP ? S.pHand : S.cHand;
+  const deck = isP ? S.pDeck : S.cDeck;
+  const pile = isP ? S.pScore : S.cScore;
+  const who = isP ? 'あなた' : 'CPU';
+  const card = hand.splice(idx,1)[0];
+  const r = rel(card, S.king);
+  const ca = attrOf(card), ka = attrOf(S.king);
+  if(r==='win'){
+    pile.push(S.king);
+    S.king = card;
+    setMsg(who+'の '+ca.icon+ca.name+' が王様 '+ka.icon+ka.name+' を倒した！👑 新しい王様は '+ca.name+'。倒した王様は'+who+'の得点山へ');
+  }else if(r==='draw'){
+    setMsg(who+'の '+ca.icon+ca.name+' は王様と同じ属性で引き分け。カードは捨て札に');
+  }else{
+    setMsg(who+'の '+ca.icon+ca.name+' は王様 '+ka.icon+ka.name+' に負けた…。カードは捨て札に');
+  }
+  if(deck.length && hand.length<5) hand.push(deck.pop());
+  // 終了判定: どちらかの山札と手札が尽きたら終了
+  if((S.pDeck.length===0 && S.pHand.length===0) || (S.cDeck.length===0 && S.cHand.length===0)){
+    render();
+    finish();
+    return;
+  }
+  S.turn = isP ? 'cpu' : 'player';
+  render();
+  if(S.turn==='cpu' && !S.over){
+    S.busy=true; render();
+    setTimeout(()=>{ S.busy=false; cpuPlay(); }, 950);
+  }
+}
+
+function cpuPlay(){
+  if(S.over) return;
+  const hand=S.cHand;
+  // 王様に勝てるカードがあれば出す（得点山の属性揃いを進めるため、すでに得点山にある属性のカードから使う）
+  const winIdx=[];
+  hand.forEach((c,i)=>{ if(rel(c,S.king)==='win') winIdx.push(i); });
+  let pick;
+  if(winIdx.length){
+    winIdx.sort((x,y)=>{
+      const cx=S.cScore.filter(v=>v===hand[x]).length;
+      const cy=S.cScore.filter(v=>v===hand[y]).length;
+      return cy-cx;
+    });
+    pick=winIdx[0];
+  }else{
+    // 勝てるカードがない: 得点山にすでに多い属性のカードから捨てる
+    let best=-1; pick=0;
+    hand.forEach((c,i)=>{
+      const inPile=S.cScore.filter(v=>v===c).length;
+      const inHand=hand.filter(v=>v===c).length;
+      const s=inPile*10+inHand;
+      if(s>best){ best=s; pick=i; }
+    });
+  }
+  playCard('cpu', pick);
+}
+
+function finish(){
+  S.over=true;
+  const ps=scoreOf(S.pScore), cs=scoreOf(S.cScore);
+  const pb = missingCount(S.pScore)===0 ? 3 : 0;
+  const cb = missingCount(S.cScore)===0 ? 3 : 0;
+  const title = ps>cs ? '🎉 あなたの勝ち！' : (ps<cs ? 'CPUの勝ち…' : '引き分け');
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultDetail').innerHTML=
+    'あなた：得点山 '+S.pScore.length+'枚＋ボーナス '+pb+'点 ＝ <b>'+ps+'点</b><br>'
+    +'CPU：得点山 '+S.cScore.length+'枚＋ボーナス '+cb+'点 ＝ <b>'+cs+'点</b><br>'
+    +'<span class="sub">場に残った王様は得点に入りません</span>';
+  document.getElementById('resultPanel').classList.remove('hidden');
+  setMsg('ゲーム終了！');
+  render();
+}
+
+document.getElementById('restartBtn').addEventListener('click', init);
+init();
+</script>
+</body>
+</html>
