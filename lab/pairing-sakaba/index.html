@@ -68,6 +68,11 @@
   .back a{color:var(--accent)}
   ul.rules{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.8}
   .pickline{font-size:14px;text-align:center;margin-top:8px}
+  .zukan{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  .zukan .zt{font-size:14px;font-weight:bold;text-align:center;color:var(--accent)}
+  .zukan ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+  .zukan li{padding:2px 0;text-align:center}
+  .zukan li.locked{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -96,6 +101,7 @@
       <button class="modebtn" data-cpu="3">CPU 3人</button>
     </div>
     <p class="sub" id="bestLine" style="text-align:center"></p>
+    <div class="zukan" id="zukanBox"></div>
     <div class="btns">
       <button id="startBtn">ゲームをはじめる</button>
     </div>
@@ -129,6 +135,7 @@
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
     <p class="sub" id="bestResult" style="text-align:center"></p>
+    <p class="sub" id="zukanResult" style="text-align:center"></p>
     <div class="btns">
       <button id="againBtn">もういちど</button>
       <button class="sec" id="rulesBtn">あそびかた</button>
@@ -136,7 +143,7 @@
   </div>
 
   <div class="foot">酒カード8まいとおつまみカード18まいがあれば、そのままあそべます。お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペアリング酒場 v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペアリング酒場 v0.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -171,7 +178,7 @@ const SNACKS=[
   {name:'だし巻き玉子',icon:'🍳',tags:['すっきり','甘い']},
 ];
 const ROUNDS=6, HAND_N=8, CPU_SKILL=0.75;
-const CPU_KEY='pairing-sakaba-cpu', BEST_KEY='pairing-sakaba-best';
+const CPU_KEY='pairing-sakaba-cpu', BEST_KEY='pairing-sakaba-best', ZUKAN_KEY='pairing-sakaba-zukan';
 const CPU_NAMES=['タカ','ミキ','ケン'];
 let cpuCount=2;
 try{const c=localStorage.getItem(CPU_KEY);if(c==='1'||c==='2'||c==='3')cpuCount=parseInt(c,10);}catch(e){}
@@ -188,6 +195,29 @@ function showBest(){
   $('bestLine').textContent=b===null?'まだ記録がありません。合計点をのばして、ベストをめざそう！':`あなたのベスト合計点：${b}点`;
 }
 showBest();
+// ベストペア図鑑：達成した「お酒×ベストペアおつまみ」の組み合わせを保存する
+function pairKey(drink){return drink.name+'×'+drink.best;}
+function loadZukan(){
+  try{
+    const v=JSON.parse(storeGet(ZUKAN_KEY)||'[]');
+    if(!Array.isArray(v))return [];
+    const valid=DRINKS.map(pairKey);
+    return v.filter(k=>typeof k==='string'&&valid.indexOf(k)>=0);
+  }catch(e){return [];}
+}
+function saveZukan(list){storeSet(ZUKAN_KEY,JSON.stringify(list));}
+function snackIcon(name){const s=SNACKS.find(x=>x.name===name);return s?s.icon:'';}
+function showZukan(){
+  const got=loadZukan();
+  let html=`<div class="zt">📖 ベストペア図鑑：${got.length}種類／全${DRINKS.length}種類</div><ul>`;
+  DRINKS.forEach(d=>{
+    if(got.indexOf(pairKey(d))>=0)html+=`<li>${d.icon} ${d.name} × ${snackIcon(d.best)} ${d.best}</li>`;
+    else html+='<li class="locked">？？？ × ？？？</li>';
+  });
+  html+='</ul>';
+  $('zukanBox').innerHTML=html;
+}
+showZukan();
 let S=null;
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -219,7 +249,7 @@ function startGame(ncpu){
   const drinks=shuffle(DRINKS.slice()).slice(0,ROUNDS);
   const players=[{name:'あなた',isCPU:false,hand:dealHand(),score:0,last:null}];
   for(let i=0;i<cpuCount;i++)players.push({name:'CPU '+CPU_NAMES[i],isCPU:true,hand:dealHand(),score:0,last:null});
-  S={drinks,players,round:0,over:false};
+  S={drinks,players,round:0,over:false,newPairs:[]};
   $('rulesView').classList.add('hidden');
   $('resultView').classList.add('hidden');
   $('gameView').classList.remove('hidden');
@@ -252,6 +282,7 @@ function playerPickSnack(i){
   const counts={};
   picks.forEach(x=>{counts[x.snack.name]=(counts[x.snack.name]||0)+1;});
   const lines=[];
+  let newPair=null;
   picks.forEach(x=>{
     const soldOut=counts[x.snack.name]>1;
     const pts=soldOut?0:scoreSnack(drink,x.snack);
@@ -259,8 +290,15 @@ function playerPickSnack(i){
     x.p.last={snack:x.snack.name,pts,soldOut};
     const tag=soldOut?'品切れで0点':(x.snack.name===drink.best?'ベストペア！':pts+'点');
     lines.push(`${x.p.name}は「${x.snack.name}」→ ${tag}`);
+    // あなたのベストペア（品切れでないとき）だけを図鑑に記録する
+    if(x.p===S.players[0]&&!soldOut&&x.snack.name===drink.best){
+      const key=pairKey(drink);
+      const got=loadZukan();
+      if(got.indexOf(key)<0){got.push(key);saveZukan(got);newPair=key;S.newPairs.push(key);}
+    }
   });
   log(`第${S.round+1}ラウンド「${drink.name}」：`+lines.join('／'));
+  if(newPair)log(`📖 図鑑に新しいペア「${newPair}」が増えた！`);
   S.round++;
   if(S.round>=ROUNDS)finish();
   else render();
@@ -288,6 +326,8 @@ function finish(){
   else if(you.score===prev)bt='ベスト合計点とタイ！';
   else bt=`ベスト合計点：${prev}点`;
   $('bestResult').textContent=bt;
+  const zgot=loadZukan();
+  $('zukanResult').textContent=S.newPairs.length?`📖 図鑑に新しいペアが${S.newPairs.length}つ増えた！（${zgot.length}種類／全${DRINKS.length}種類）`:`📖 ベストペア図鑑：${zgot.length}種類／全${DRINKS.length}種類`;
 }
 
 function render(){
@@ -319,6 +359,7 @@ $('rulesBtn').onclick=()=>{
   $('rulesView').classList.remove('hidden');
   $('roundTag').textContent='あそびかた';
   showBest();
+  showZukan();
 };
 </script>
 </body>

@@ -51,8 +51,13 @@
   .cell .who{font-size:13px;margin-top:4px}
   .cell.me{background:#e8f5e9;border-color:var(--me)}
   .cell.cpu{background:#fdecea;border-color:var(--cpu)}
-  .cell.pick{cursor:pointer;border-color:var(--accent);box-shadow:0 0 0 3px rgba(121,85,72,.35)}
+  .cell.pick{cursor:pointer;background:#ffecb3;border-color:#f9a825;box-shadow:0 0 0 3px rgba(249,168,37,.6),0 0 16px rgba(249,168,37,.75);animation:pickGlow 1s ease-in-out infinite}
   .cell.pick:active{transform:scale(.96)}
+  .cell.pick .num{color:#e65100}
+  .cell.pick .who{color:#b26a00;font-weight:bold}
+  .cell.pick .who::before{content:"✨とれる"}
+  @keyframes pickGlow{0%,100%{box-shadow:0 0 0 3px rgba(249,168,37,.55),0 0 10px rgba(249,168,37,.55)}50%{box-shadow:0 0 0 4px rgba(249,168,37,.85),0 0 20px rgba(249,168,37,.95)}}
+  @media (prefers-reduced-motion: reduce){.cell.pick{animation:none}}
   .dice{display:flex;gap:10px;justify-content:center;align-items:center;margin:6px 0}
   .die{width:52px;height:52px;border-radius:12px;background:#fff;border:2px solid var(--line);
     display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold}
@@ -232,11 +237,11 @@ function rollDice(){
   document.getElementById('diceTotal').textContent=`合計 ${sum}`+(S.pickAny?'（ゾロ目！）':'');
   if(S.pickAny){
     addLog(`あなたは ${d1}・${d2} のゾロ目！好きな空き領地をえらべるよ`);
-    setMsg('ゾロ目！好きな空き領地をタップしてね');
+    setMsg('ゾロ目！光っている好きな空き領地をタップしてね');
   }else{
     addLog(`あなたは ${d1}・${d2}（合計 ${sum}）をふった`);
     const hit=S.board.some(c=>!c.owner&&c.num===sum);
-    if(hit){setMsg(`合計 ${sum} の領地をタップしてね`);}
+    if(hit){setMsg(`合計 ${sum} の領地（光っているところ）をタップしてね`);}
     else{setMsg(`合計 ${sum} の空き領地がないよ…パス`);addLog('合う空き領地がないのでパス');}
   }
   render();

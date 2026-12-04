@@ -85,9 +85,14 @@
       <li>全員、狙う荷物を1つ決めて、トラックカードを<b>1枚ずつ同時に出します</b>。</li>
       <li>その荷物を狙った人の中で、<b>数字が一番近い人</b>が荷物をゲット。差が同じなら、小さい数字のトラックの勝ち。まったく同じなら誰も取れず、荷物は残ります。</li>
       <li><b>ぴったり一致ならボーナス+2点</b>。使ったトラックは全員捨てて、5枚になるまで補充します。</li>
-      <li>荷物デッキ<b>24枚</b>がなくなったら終わり。合計点が一番高い人の勝ち。</li>
+      <li>荷物デッキ（通常モード24枚／短縮モード12枚）がなくなったら終わり。合計点が一番高い人の勝ち。</li>
     </ol>
     <p class="sub">実物版のイメージ：カード2種類（トラックカード＋荷物カード）だけで遊べます。</p>
+    <p class="sub" style="text-align:center;margin-bottom:0">モードをえらぶ</p>
+    <div class="btns" id="modeBtns">
+      <button data-mode="normal">通常モード（荷物24枚）</button>
+      <button data-mode="short">短縮モード（荷物12枚）</button>
+    </div>
     <div class="btns">
       <button data-cpu="1">CPU 1人とあそぶ</button>
       <button data-cpu="2">CPU 2人とあそぶ</button>
@@ -124,7 +129,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ピッタリトラック v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ピッタリトラック v0.2</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -176,7 +181,7 @@ function resolveRound(plays){
 }
 function startGame(cpuCount){
   S={truckDeck:mkTruckDeck(),truckDisc:[],
-     lugDeck:shuffle(Array.from({length:24},(_,i)=>(i%12)+1)),
+     lugDeck:(()=>{const d=shuffle(Array.from({length:24},(_,i)=>(i%12)+1));return gameMode==='short'?d.slice(0,12):d})(),
      field:[],round:1,over:false,
      players:[{name:'あなた',cpu:false,hand:[],taken:[],score:0}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,hand:[],taken:[],score:0});
@@ -234,6 +239,19 @@ function finish(){
   $('resTable').innerHTML='<tr><th>名前</th><th>合計点</th><th>荷物の数</th></tr>'+
     ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${p.score}点</td><td>${p.taken.length}個</td></tr>`).join('');
 }
+let gameMode='normal';
+try{gameMode=localStorage.getItem('pittari-truck-mode')==='short'?'short':'normal'}catch(e){}
+function renderMode(){
+  document.querySelectorAll('[data-mode]').forEach(b=>{
+    b.classList.toggle('sec',b.dataset.mode!==gameMode);
+  });
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  gameMode=b.dataset.mode;
+  try{localStorage.setItem('pittari-truck-mode',gameMode)}catch(e){}
+  renderMode();
+});
+renderMode();
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
 $('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
