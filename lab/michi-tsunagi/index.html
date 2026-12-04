@@ -94,7 +94,7 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
       <li>となりのタイルと接する辺は、道どうし・道なしどうしをそろえます（黄色＝そのまま置ける、青色↻＝回転すると置ける）。</li>
       <li>道は、行き止まり・T字・十字のタイル（まん中に丸があるタイル）で区切られます。盤の外に向いた道は、盤の端で行き止まり。</li>
       <li>道の両端がふさがって完成したら得点。道の中の<b>自分の色のタイル1枚につき1点</b>、<b>ふさいだ人はさらに+2点</b>。他の人の色のタイルの点はその人に入ります。</li>
-      <li>置けるタイルがないときは、手札を山札の下に戻して3枚引き直し、パス。盤がうまるか、タイルがなくなるか、全員が続けてパスしたら終了。いちばん点数の多い人の勝ち。同点の場合は、いちばん後の手番の人の勝ちです（先手有利をならすためのルール）。</li>
+      <li>置けるタイルがないときは、手札を山札の下に戻して3枚引き直し、パス。盤がうまるか、タイルがなくなるか、全員が続けてパスしたら終了。いちばん点数の多い人の勝ち。同点の場合は、ふさいだボーナスをのぞいた「タイルの点」が多い人の勝ち。それも同点なら、いちばん後の手番の人の勝ちです（先手有利をならすためのルール）。</li>
       <li>実物版のイメージ：タイルカード24枚と、自分の色を示すマーカー、得点チップだけのシンプルな作りです。</li>
     </ul>
   </div>
@@ -264,7 +264,7 @@ function chooseMove(who,hand){
 
 var COLORS={you:"#2f6fb5",cpu1:"#e0703a",cpu2:"#3c9a6a",cpu3:"#8a5fc0",start:"#8a7a5f",p2:"#e0703a"};
 var NAMES={you:"あなた",cpu1:"CPU 1",cpu2:"CPU 2",cpu3:"CPU 3",p2:"プレイヤー2"};
-var deck, players, turn, hands, cur, scores, placed, over, busy, passes, lastCell;
+var deck, players, turn, hands, cur, scores, tileScores, placed, over, busy, passes, lastCell;
 var duo=false, handedOver=false, handover=false;
 function isHuman(p){ return duo||p==="you"; }
 
@@ -295,11 +295,11 @@ function newGame(){
   players=["you"]; for(var i=1;i<=n;i++) players.push("cpu"+i);
   if(duo) players.push("p2");
   NAMES.you=duo?"プレイヤー1":"あなた";
-  scores={}; hands={};
+  scores={}; tileScores={}; hands={};
   resetBoard();
   deck=makeDeck();
   players.forEach(function(p){
-    scores[p]=0; hands[p]=[];
+    scores[p]=0; tileScores[p]=0; hands[p]=[];
     for(var k=0;k<3;k++){ var t=draw(); if(t) hands[p].push(t); }
   });
   cur=null; turn=0; placed=0; over=false; busy=false; passes=0; lastCell=-1;
@@ -440,6 +440,12 @@ function placeTile(x,y,who,tile){
   var t=draw(); if(t) h.push(t);
   var res=scoreRoads(who,true);
   Object.keys(res.gains).forEach(function(p){ scores[p]+=res.gains[p]; });
+  // 同点判定用に、ふさいだボーナスをのぞいた「タイルの点」を累計する
+  res.roads.forEach(function(r){
+    Object.keys(r.gains).forEach(function(p){
+      tileScores[p]=(tileScores[p]||0)+r.gains[p]-(p===who?CLOSE_BONUS:0);
+    });
+  });
   return res;
 }
 
@@ -487,8 +493,13 @@ function endGame(reason){
   el("handoverPanel").style.display="none";
   var order=players.slice().sort(function(a,b){return scores[b]-scores[a];});
   var top=scores[order[0]];
-  // 同点の場合はいちばん後の手番の人の勝ち（先手有利の調整）
+  // 同点の場合は「タイルの点」（ふさいだボーナスをのぞいた点）が多い人の勝ち。
+  // それも同点なら、いちばん後の手番の人の勝ち（先手有利の調整）
   var tied=players.filter(function(p){ return scores[p]===top; });
+  if(tied.length>1){
+    var bestTile=Math.max.apply(null,tied.map(function(p){ return tileScores[p]||0; }));
+    tied=tied.filter(function(p){ return (tileScores[p]||0)===bestTile; });
+  }
   var winners=[tied[tied.length-1]];
   var h=reason+"<br>";
   order.forEach(function(p,i){
