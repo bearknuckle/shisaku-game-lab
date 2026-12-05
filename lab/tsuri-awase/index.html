@@ -96,7 +96,7 @@
       <li>魚デッキ<b>12枚</b>がなくなったら終わり。魚の数が一番多い人の勝ち（同数なら、魚の数字の合計が大きい人）。</li>
     </ol>
     <ul>
-      <li>🪙 <b>金のルアー</b>：ルアーの山に1枚だけ入っている特別なカード。<b>1〜5の好きな数字</b>として使えます。</li>
+      <li>🪙 <b>金のルアー</b>：ルアーの山に1枚だけ入っている特別なカード。<b>1か2の好きな数字</b>として使えます。</li>
       <li>🌈 <b>ニジイロフィッシュ</b>：たまに現れる特別な魚（数字15）。釣ると<b>2匹分</b>になります。</li>
     </ul>
     <p class="sub">実物版のイメージ：カードだけ（道具カード3種＋魚カード）で遊べます。</p>
@@ -136,7 +136,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.4</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.5</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -171,9 +171,9 @@ function findCombos(p,target){
   const out=[];
   for(let i=0;i<p.hand[0].length;i++)for(let j=0;j<p.hand[1].length;j++)for(let k=0;k<p.hand[2].length;k++){
     const a=p.hand[0][i],b=p.hand[1][j],c=p.hand[2][k];
-    if(a===WILD){ // 金のルアー：1〜5の好きな数字になれる
+    if(a===WILD){ // 金のルアー：1か2の好きな数字になれる
       const need=target-b-c;
-      if(need>=1&&need<=5)out.push([i,j,k]);
+      if(need>=1&&need<=2)out.push([i,j,k]);
     }else if(a+b+c===target)out.push([i,j,k]);
   }
   return out;
@@ -250,7 +250,7 @@ function render(){
   $('fishBox').innerHTML=S.fish?`<div class="em">${S.fish.em}</div><div class="fn">${S.fish.name}</div><div><span class="num">数字 ${S.fish.num}</span></div>${S.fish.special?'<div><span class="sp">🌈 特別な魚！ 釣ると2匹分</span></div>':''}`:'';
   const me=S.players[0];
   const myTurn=S.turn===0&&!S.over;
-  $('tackle').innerHTML=TYPES.map((t,t2)=>`<div class="tgroup"><div class="tl">${t.ic} ${t.name}</div><div class="tcards">${me.hand[t2].map((v,i)=>(t2===0&&v===WILD)?`<div class="tcard gold${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">🪙</span>★<span class="wv">1〜5すきな数字</span></div>`:`<div class="tcard${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">${t.ic}</span>${v}</div>`).join('')}</div></div>`).join('');
+  $('tackle').innerHTML=TYPES.map((t,t2)=>`<div class="tgroup"><div class="tl">${t.ic} ${t.name}</div><div class="tcards">${me.hand[t2].map((v,i)=>(t2===0&&v===WILD)?`<div class="tcard gold${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">🪙</span>★<span class="wv">1か2すきな数字</span></div>`:`<div class="tcard${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">${t.ic}</span>${v}</div>`).join('')}</div></div>`).join('');
   if(myTurn){
     const combos=findCombos(me,S.fish.num);
     if(combos.length){
