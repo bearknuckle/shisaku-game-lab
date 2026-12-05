@@ -100,7 +100,7 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
   </div>
 </header>
 <main>
-  <p class="note"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルベースボール v0.6<br>選手カードを出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まります。<span class="tag">仮</span> の付いたルールは調整中です。</p>
+  <p class="note"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルベースボール v0.7<br>選手カードを出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まります。<span class="tag">仮</span> の付いたルールは調整中です。</p>
   <section class="panel on" id="p-game"><div id="game"></div></section>
   <section class="panel" id="p-rule">
     <div class="box"><h2>1打席の流れ</h2>
@@ -390,7 +390,7 @@ const PH=[['draw','ドロー'],['tactic','作戦タイム'],['main','メイン']
 function card(c,o={}){
   if(o.back)return `<div class="cd back" aria-label="裏向きのカード"></div>`;
   const cls=['cd',o.sel?'sel':'',o.dim||o.drop?'dim':'',o.drop?'drop':''].join(' ');
-  const body=c.kind==='s'?`<span class="k st">作戦</span><span class="n">${esc(c.name)}</span><span class="v">${{'強打':'攻撃 +2','好投':'守備 +2','盗塁':'一塁→二塁','盗塁阻止':'盗塁をアウト'}[c.name]}</span>`
+  const body=c.kind==='s'?`<span class="k st">作戦</span><span class="n">${esc(c.name)}</span><span class="v">${{'強打':'攻撃 +2','好投':'守備 +2','盗塁':'一塁→二塁','盗塁阻止':'盗塁をアウト','スクイズ':'三塁走者が還る'}[c.name]}</span>`
     :`<span class="k ${c.role}">${c.role==='bat'?'野手':'投手'}</span><span class="rk">${rank(c.role==='bat'?c.atk:c.def)}</span>${face(c.col,c.ear,28)}<span class="n">${esc(c.name)}</span><span class="v">攻<b>${c.atk}</b> 守<b>${c.def}</b></span>`;
   const body2=o.drop?body+'<span class="k" style="background:#d8423a">捨てる</span>':body;if(o.drop)return `<button class="${cls}" data-a="pick" data-u="${c.uid}">${body2}</button>`;
   return o.btn?`<button class="${cls}" data-a="pick" data-u="${c.uid}">${body}</button>`:`<div class="${cls}">${body}</div>`;
