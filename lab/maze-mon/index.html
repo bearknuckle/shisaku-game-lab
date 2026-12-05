@@ -38,6 +38,7 @@
   button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
   button:disabled{background:#c9c2dd;cursor:not-allowed}
   button.sec:disabled{background:#fff;color:#c9c2dd;border-color:#c9c2dd}
+  button.sec.sel{background:var(--accent);color:#fff}
   .back{font-size:13px;color:var(--sub);text-align:center}
   .back a{color:var(--accent)}
   /* モンスターカード */
@@ -88,18 +89,18 @@
   <div class="panel" id="rulesPanel">
     <h2>あそびかた</h2>
     <ul class="rules">
-      <li>モンスター24種から<b>8体</b>選び、<b>合計コスト14以下</b>で自分のデッキを組む。</li>
+      <li>モンスター28種から<b>8体</b>選び、<b>合計コスト17以下</b>で自分のデッキを組む。</li>
       <li>属性相性：ほのお→くさ→でんき→みず→ほのお の順に有利で、有利な相手へのダメージ+2。</li>
       <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の8体を全部倒せば勝ち。</li>
-      <li>バトルに勝つと、<b>倒した相手の中から1体を吸収して合成（まぜる）</b>ができる：ベースのモンスターは名前と姿そのままに 攻撃+2・HP+4 され、その相手の特殊能力を引き継ぐ（能力は最大2つ）。味方は減らない。</li>
+      <li>バトルに勝つと、<b>倒した相手の中から1体を吸収して合成（まぜる）</b>ができる：育て方は<b>攻撃特化（攻撃+4・HP+2）</b>か<b>HP特化（攻撃+1・HP+10）</b>を選べる。ベースと相手の特殊能力が違うと、能力同士が<b>合体</b>して1つの合体能力になる（組み合わせは6通り）。味方は減らない。</li>
       <li>トレーナー3人に全勝すればクリア。弱いモンスターでも、合成で育てれば一線級になれる。</li>
-      <li>※アナログ版では、吸収は「倒した相手のカードを自分のモンスターの下に重ねて置く」ことで表します。</li>
+      <li>※アナログ版では、吸収は「倒した相手のカードを自分のモンスターの下に重ねて置く」ことで表します。合体能力は、重ねた2枚の能力を見る組み合わせ表（1枚）で確認します。</li>
     </ul>
   </div>
 
   <!-- デッキ構築 -->
   <div class="panel" id="buildPanel">
-    <h2>デッキを組もう（8体・合計コスト14まで）</h2>
+    <h2>デッキを組もう（8体・合計コスト17まで）</h2>
     <div class="deckinfo" id="deckInfo"></div>
     <div class="grid" id="cardGrid"></div>
     <div class="btns">
@@ -151,6 +152,11 @@
     <div class="grid" id="fuseGrid"></div>
     <h2 style="font-size:14px;margin:10px 0 4px">吸収する相手（倒したモンスター）</h2>
     <div class="grid" id="absorbGrid"></div>
+    <h2 style="font-size:14px;margin:10px 0 4px">育て方（どちらか選ぶ）</h2>
+    <div class="btns" style="margin-top:2px">
+      <button class="sec" id="modeAtkBtn">⚔️ 攻撃特化（攻撃+4・HP+2）</button>
+      <button class="sec" id="modeHpBtn">🛡️ HP特化（攻撃+1・HP+10）</button>
+    </div>
     <div class="btns">
       <button id="fuseBtn" disabled>吸収して合成する</button>
       <button class="sec" id="fuseSkipBtn">合成しない</button>
@@ -166,19 +172,36 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.4</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.5</p>
 </div>
 
 <script>
 "use strict";
-// ===== カードプール（24種） =====
+// ===== カードプール（28種） =====
 // ability: power=常時攻撃+1 / heal=倒したときHP3回復 / first=出てきた最初の攻撃+2 / guard=受けるダメージ-1
 const ABILITY_TEXT={
   power:"常時 攻撃+1",
   heal:"倒すと HP3回復",
   first:"最初の攻撃 +2",
-  guard:"受けるダメージ −1"
+  guard:"受けるダメージ −1",
+  m_burst:"合体能力バースト：攻撃+1・最初の攻撃 +3",
+  m_drain:"合体能力ドレイン：攻撃+1・倒すと HP4回復",
+  m_iron:"合体能力こうてつ：攻撃+1・受けるダメージ −1",
+  m_rushheal:"合体能力さきがけヒール：最初の攻撃 +2・倒すと HP3回復",
+  m_guardheal:"合体能力まもりヒール：受けるダメージ −1・倒すと HP3回復",
+  m_counter:"合体能力カウンター：最初の攻撃 +2・受けるダメージ −1"
 };
+// 合体表（能力×能力→合体能力）と、合体能力が持つ元の性質
+const MUTATE={"first|power":"m_burst","heal|power":"m_drain","guard|power":"m_iron","first|heal":"m_rushheal","guard|heal":"m_guardheal","first|guard":"m_counter"};
+const AB_TRAITS={m_burst:["power","first"],m_drain:["power","heal"],m_iron:["power","guard"],m_rushheal:["first","heal"],m_guardheal:["guard","heal"],m_counter:["first","guard"]};
+function hasTrait(m,trait){ return m.abs.some(a=> a===trait || (AB_TRAITS[a]&&AB_TRAITS[a].includes(trait))); }
+function predictMutant(base,mate){
+  if(!base||!mate) return null;
+  if(base.abs.length!==1||mate.abs.length!==1) return null;
+  const a=base.abs[0], b=mate.abs[0];
+  if(a===b||AB_TRAITS[a]||AB_TRAITS[b]) return null;
+  return MUTATE[[a,b].sort().join("|")]||null;
+}
 const POOL=[
   // ほのお
   {name:"ひのこドラゴン", icon:"🐉", attr:"ほのお", hp:10, atk:5, cost:4, ab:"first"},
@@ -187,6 +210,7 @@ const POOL=[
   {name:"ひだねマウス",   icon:"🐭", attr:"ほのお", hp:6,  atk:2, cost:1, ab:null},
   {name:"ばくえんライオン",icon:"🦁", attr:"ほのお", hp:13, atk:6, cost:5, ab:"power"},
   {name:"こがらスズメ",   icon:"🐦", attr:"ほのお", hp:8,  atk:3, cost:2, ab:"heal"},
+  {name:"まぐまタイガー", icon:"🐯", attr:"ほのお", hp:14, atk:7, cost:6, ab:"power"},
   // みず
   {name:"みずたまカメ",   icon:"🐢", attr:"みず", hp:14, atk:3, cost:3, ab:"guard"},
   {name:"しずくペンギン", icon:"🐧", attr:"みず", hp:9,  atk:4, cost:3, ab:null},
@@ -194,6 +218,7 @@ const POOL=[
   {name:"ぽちゃんクラゲ", icon:"🪼", attr:"みず", hp:6,  atk:3, cost:2, ab:null},
   {name:"うずしおサメ",   icon:"🦈", attr:"みず", hp:11, atk:6, cost:5, ab:"first"},
   {name:"あわあわカニ",   icon:"🦀", attr:"みず", hp:8,  atk:2, cost:1, ab:null},
+  {name:"たいかいクジラ", icon:"🐳", attr:"みず", hp:17, atk:6, cost:6, ab:"guard"},
   // くさ
   {name:"はっぱモグラ",   icon:"🦔", attr:"くさ", hp:9,  atk:3, cost:2, ab:"heal"},
   {name:"もりのシカ",     icon:"🦌", attr:"くさ", hp:11, atk:4, cost:3, ab:null},
@@ -201,21 +226,23 @@ const POOL=[
   {name:"どんぐりタヌキ", icon:"🦝", attr:"くさ", hp:10, atk:3, cost:2, ab:null},
   {name:"きょだいカブト", icon:"🪲", attr:"くさ", hp:14, atk:5, cost:5, ab:"guard"},
   {name:"わかばウサギ",   icon:"🐰", attr:"くさ", hp:7,  atk:2, cost:1, ab:null},
+  {name:"ジャングルゾウ", icon:"🐘", attr:"くさ", hp:16, atk:6, cost:6, ab:"heal"},
   // でんき
   {name:"ぴかりハムスター",icon:"🐹", attr:"でんき", hp:7,  atk:4, cost:2, ab:"first"},
   {name:"らいめいオオカミ",icon:"🐺", attr:"でんき", hp:11, atk:5, cost:4, ab:"power"},
   {name:"ビリビリさかな", icon:"🐠", attr:"でんき", hp:8,  atk:3, cost:2, ab:null},
   {name:"かみなりトリ",   icon:"🦅", attr:"でんき", hp:9,  atk:5, cost:4, ab:"first"},
   {name:"でんきコウモリ", icon:"🦇", attr:"でんき", hp:6,  atk:3, cost:1, ab:null},
-  {name:"ほうでんクモ",   icon:"🕷️", attr:"でんき", hp:12, atk:4, cost:4, ab:null}
+  {name:"ほうでんクモ",   icon:"🕷️", attr:"でんき", hp:12, atk:4, cost:4, ab:null},
+  {name:"らいげきチーター",icon:"🐆", attr:"でんき", hp:13, atk:7, cost:6, ab:"first"}
 ];
 // 属性相性: キーが、バリューの属性に有利
 const BEATS={"ほのお":"くさ","くさ":"でんき","でんき":"みず","みず":"ほのお"};
-const DECK_SIZE=8, COST_CAP=14;
+const DECK_SIZE=8, COST_CAP=17;
 const TRAINERS=[
-  {name:"トレーナー みどり", cap:14},
-  {name:"トレーナー あおい", cap:16},
-  {name:"チャンピオン くま", cap:18}
+  {name:"トレーナー みどり", cap:17},
+  {name:"トレーナー あおい", cap:19},
+  {name:"チャンピオン くま", cap:21}
 ];
 
 // ===== 状態 =====
@@ -225,7 +252,7 @@ let foeTeam=[];
 let myActive=null, foeActive=null;
 let trainerIdx=0;
 let busy=false;               // 連打防止
-let fuseBase=null, fuseMate=null;
+let fuseBase=null, fuseMate=null, fuseMode=null;
 
 const $=id=>document.getElementById(id);
 
@@ -402,25 +429,25 @@ function sendOut(m){
 
 function calcDamage(attacker, defender){
   let dmg=attacker.atk;
-  if(attacker.abs.includes("power")) dmg+=1;
-  if(attacker.abs.includes("first") && !attacker.firstUsed) dmg+=2;
+  if(hasTrait(attacker,"power")) dmg+=1;
+  if(hasTrait(attacker,"first") && !attacker.firstUsed) dmg+= attacker.abs.includes("m_burst")?3:2;
   let adv=false;
   if(BEATS[attacker.attr]===defender.attr){ dmg+=2; adv=true; }
-  if(defender.abs.includes("guard")) dmg-=1;
+  if(hasTrait(defender,"guard")) dmg-=1;
   if(dmg<1) dmg=1;
   return {dmg, adv};
 }
 
 function doAttack(attacker, defender, isFoe){
   const {dmg, adv}=calcDamage(attacker, defender);
-  const wasFirst = attacker.abs.includes("first") && !attacker.firstUsed;
+  const wasFirst = hasTrait(attacker,"first") && !attacker.firstUsed;
   attacker.firstUsed=true;
   defender.hp=Math.max(0, defender.hp-dmg);
   log(`${attacker.name} のこうげき！ ${defender.name} に ${dmg} ダメージ${adv?"（属性有利 +2）":""}${wasFirst?"（最初の攻撃 +2）":""}`);
   if(defender.hp<=0){
     log(`${defender.name} は倒れた！`);
-    if(attacker.abs.includes("heal") && attacker.hp>0){
-      const h=Math.min(3, attacker.maxHp-attacker.hp);
+    if(hasTrait(attacker,"heal") && attacker.hp>0){
+      const h=Math.min(attacker.abs.includes("m_drain")?4:3, attacker.maxHp-attacker.hp);
       if(h>0){ attacker.hp+=h; log(`${attacker.name} は HPを ${h} 回復した`); }
     }
     return true; // 倒した
@@ -489,7 +516,7 @@ function loseBattle(){
 
 // ===== 合成 =====
 function showFuse(){
-  fuseBase=null; fuseMate=null;
+  fuseBase=null; fuseMate=null; fuseMode=null;
   $("stageLabel").textContent="吸収・合成";
   $("fusePanel").classList.remove("hidden");
   renderFuse();
@@ -519,19 +546,33 @@ function renderFuse(){
     };
     ag.appendChild(d);
   });
-  $("fuseBtn").disabled = !(fuseBase&&fuseMate);
-  $("fuseText").innerHTML = fuseBase&&fuseMate
-    ? `<b>${fuseBase.name}</b> が <b>${fuseMate.name}</b> を吸収します。${fuseBase.name} は 攻撃+2・HP+4 され、${fuseMate.name} の能力（${fuseMate.abs.length?fuseMate.abs.map(a=>ABILITY_TEXT[a]).join("・"):"能力なし"}）を引き継ぎます（能力は最大2つまで）。味方は減りません。`
-    : `バトルに勝った！ まず<b>ベース</b>にする自分のモンスターを1体、次に<b>吸収する相手</b>（倒したモンスター）を1体選んでください。ベースは名前と姿そのままに 攻撃+2・HP+4 され、相手の特殊能力を引き継ぎます（能力は最大2つまで）。味方は減りません。`;
+  $("modeAtkBtn").className = "sec"+(fuseMode==="atk"?" sel":"");
+  $("modeHpBtn").className = "sec"+(fuseMode==="hp"?" sel":"");
+  $("fuseBtn").disabled = !(fuseBase&&fuseMate&&fuseMode);
+  if(fuseBase&&fuseMate){
+    const mut=predictMutant(fuseBase,fuseMate);
+    const gain = fuseMode==="atk" ? "攻撃+4・HP+2" : fuseMode==="hp" ? "攻撃+1・HP+10" : "（育て方を選んでください）";
+    $("fuseText").innerHTML = `<b>${fuseBase.name}</b> が <b>${fuseMate.name}</b> を吸収します。${fuseBase.name} は ${gain} されます。` +
+      (mut ? `能力同士が合体して <b>${ABILITY_TEXT[mut]}</b> になります！`
+           : `${fuseMate.name} の能力（${fuseMate.abs.length?fuseMate.abs.map(a=>ABILITY_TEXT[a]).join("・"):"能力なし"}）を引き継ぎます（能力は最大2つまで）。`);
+  }else{
+    $("fuseText").innerHTML = `バトルに勝った！ まず<b>ベース</b>にする自分のモンスターを1体、次に<b>吸収する相手</b>（倒したモンスター）を1体選び、最後に<b>育て方</b>を選んでください。ベースと相手の特殊能力が違うと、能力同士が合体します。味方は減りません。`;
+  }
 }
+$("modeAtkBtn").onclick=()=>{ fuseMode="atk"; renderFuse(); };
+$("modeHpBtn").onclick=()=>{ fuseMode="hp"; renderFuse(); };
 $("fuseBtn").onclick=()=>{
-  if(!fuseBase||!fuseMate) return;
-  fuseBase.atk+=2;
-  fuseBase.maxHp+=4;
+  if(!fuseBase||!fuseMate||!fuseMode) return;
+  if(fuseMode==="atk"){ fuseBase.atk+=4; fuseBase.maxHp+=2; }
+  else { fuseBase.atk+=1; fuseBase.maxHp+=10; }
   fuseBase.hp=fuseBase.maxHp;
-  fuseMate.abs.forEach(a=>{
-    if(fuseBase.abs.length<2 && !fuseBase.abs.includes(a)) fuseBase.abs.push(a);
-  });
+  const mut=predictMutant(fuseBase,fuseMate);
+  if(mut){ fuseBase.abs=[mut]; }
+  else{
+    fuseMate.abs.forEach(a=>{
+      if(fuseBase.abs.length<2 && !hasTrait(fuseBase,a)) fuseBase.abs.push(a);
+    });
+  }
   fuseBase.fusions+=1;
   // 吸収なので味方は減らない（fuseMateは倒した相手）
   trainerIdx++;
