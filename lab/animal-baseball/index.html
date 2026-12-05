@@ -75,7 +75,7 @@ button:focus-visible,.cd:focus-visible{outline:3px solid var(--gold);outline-off
 .ob{min-height:40px;font-size:14px;background:var(--board2)!important;color:var(--chalk)!important}
 .ord{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .ol{list-style:none;margin:6px 0;padding:0;font-size:14px}.ol li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:3px 4px;border-radius:6px}
-.ol li span:first-child{font-weight:800;color:var(--muted);text-align:right}.ol small{display:block;font-size:12px;color:var(--muted)}.ol em{font-style:normal;font-size:12px;font-weight:800;color:var(--red)}.ol li.nx{background:light-dark(#fff1c4,#3c3416)}
+.ol li span:first-child{font-weight:800;color:var(--muted);text-align:right}.ol small{display:block;font-size:12px;color:var(--muted)}.ol small.st{color:var(--ink)}.ol em{font-style:normal;font-size:12px;font-weight:800;color:var(--red)}.ol li.nx{background:light-dark(#fff1c4,#3c3416)}
 @media(max-width:560px){.ord{grid-template-columns:minmax(0,1fr)}}
 .log{margin-top:12px;font-size:14px;max-height:220px;overflow:auto;background:var(--card);border-radius:12px;padding:8px 12px;border:1px solid var(--line)}
 .log p{margin:2px 0}
@@ -107,7 +107,7 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
     <div class="box"><h2>1打席の流れ</h2>
       <ol>
         <li><b>ドロー</b>：おたがい手札が6枚になるまで引く。攻撃側は投手カードが4枚以上、守備側は野手カードが4枚以上あれば、手札をぜんぶ引き直せる。選手カードが1枚もないときも引き直せる <span class="tag">仮</span></li>
-        <li><b>作戦タイム</b>：作戦カードを自分の作戦ゾーンに裏向きで置く（ゾーンは3枚まで。使うまで残る）。いらなくなったゾーンのカードは捨てられる <span class="tag">仮</span></li>
+        <li><b>作戦タイム</b>：作戦カードを自分の作戦ゾーンに裏向きで置く（ゾーンは3枚まで。使うまで残る）。いらなくなったゾーンのカードは捨てられる。手札に持てる作戦カードは2枚までで、3枚目を引いたらそのまま捨て札になる <span class="tag">仮</span></li>
         <li><b>メイン</b>：手札から選手カードを1枚、裏向きでプレイゾーンに出す。攻撃側はカードの<b>攻</b>、守備側は<b>守</b>が足される。</li>
         <li><b>作戦実行</b>：作戦ゾーンのカードを好きなだけ表にして使う。</li>
         <li><b>判定</b>：攻撃力合計−守備力合計の差で、<b>打者のバッティング表</b>を引いて結果が決まる。</li>
@@ -127,6 +127,8 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
         <li><b>好投</b>（守備）：守備力 +2</li>
         <li><b>盗塁</b>（攻撃）：一塁走者が二塁へ（二塁が空いているとき）</li>
         <li><b>盗塁阻止</b>（守備）：ゾーンに置いておくと、相手の盗塁を自動でアウトにする</li>
+        <li><b>敬遠</b>（守備）：打者を勝負せずに一塁へ歩かせる（押し出しあり）。相手のスクイズも無効になる</li>
+        <li><b>前進守備</b>（守備）：三塁に走者がいるとき使える。外野フライでは三塁走者が還れず、スクイズは攻撃力が守備力より2以上大きくないと成功しない。そのかわり凡打は安打になる</li>
         <li><b>スクイズ</b>（攻撃）：三塁走者がいて、アウトが2つ未満のとき使える。攻撃力合計が守備力合計以上なら成功：三塁走者が還って1点、打者はアウト、他の走者は1つ進む。負けると三塁走者がアウト、打者は一塁へ</li>
       </ul>
     </div>
@@ -137,6 +139,12 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
         <li>マウンドにいる投手と同じ投手カードを出すとコンボ +1。交代すると、コンボになるカードも変わる。</li>
       </ul>
     </div>
+    <div class="box"><h2>代打</h2>
+      <p>攻撃側の打席の前（ドロー）に、控えの選手を代打に送れる。代わった選手はその打順に入り、元の選手は戻れない。控えは各チーム3人。</p>
+    </div>
+    <div class="box"><h2>投手の特殊能力</h2>
+      <p>投手も1人1つ能力を持っています：速球派（差が0なら三振）、制球力（選球眼で四球にさせない）、打たせて取る（凡打が併殺に）、タフ（疲れにくい）。</p>
+    </div>
     <div class="box"><h2>打者の特殊能力</h2>
       <p>打者は1人1つ能力を持っています（「チーム」タブで確認できます）。攻撃力が上がるものと、表を引いたあとの結果が変わるものがあります。</p>
     </div>
@@ -145,8 +153,10 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
         <li>安打・二塁打・三塁打は、走者も打者と同じ数だけ進む。本塁打は全員ホームイン。</li>
         <li>外野フライは、アウトが3つ目でなければ三塁走者が還る。犠打は打者アウトで走者が1つ進む。</li>
         <li>併殺は一塁走者がいてアウトが1つ以下のとき2アウト。それ以外は1アウト。</li>
-        <li>山札が切れたら捨て札を混ぜて山札にする。DHあり。代打はまだ入っていない。</li>
+        <li>山札が切れたら捨て札を混ぜて山札にする。DHあり。</li>
         <li>決められた回が終わってリードしていれば勝ち。同点なら3回まで延長し、それでも同点なら引き分け。</li>
+        <li>7回以上の試合では、5回以降のイニングの終わりに10点差以上ついていればコールドゲーム。</li>
+        <li>場面モード：9回の決まった場面から始まり、その回が終わったところで勝ち負けが決まる（通算成績には数えない）。</li>
       </ul>
     </div>
   </section>
@@ -162,16 +172,19 @@ const TBL={
   speed:  ['凡打','内F','三振','犠打','安打','安打','二塁打','三塁打','三塁打'],
   balance:['併殺','凡打','内F','三振','外F','安打','二塁打','三塁打','本塁打']
 };
-const SHORT={'四球':'四','併殺':'併','凡打':'凡','内F':'内飛','外F':'外飛','三振':'振','犠打':'犠','安打':'安','二塁打':'二','三塁打':'三','本塁打':'本'};
+const SHORT={'敬遠':'敬','四球':'四','併殺':'併','凡打':'凡','内F':'内飛','外F':'外飛','三振':'振','犠打':'犠','安打':'安','二塁打':'二','三塁打':'三','本塁打':'本'};
 const HITS=['安打','二塁打','三塁打','本塁打'];
 const TYPE={power:'長打',contact:'巧打',speed:'俊足',balance:'万能'};
 const ABIL={
   lead:['切り込み隊長','アウトが0のとき攻+1'],chance:['チャンスに強い','二塁か三塁に走者がいると攻+1'],
   clutch:['勝負強い','最終回からは攻+1'],speed:['快足','併殺が内野安打（安打）になる'],
   eye:['選球眼','三振が四球になる'],pull:['怪力','外野フライが二塁打になる'],bunt:['バント職人','走者がいるとき凡打が犠打になる']};
+const PAB={
+  fast:['速球派','差が0のとき三振になる'],control:['制球力','選球眼で四球にさせない'],
+  sinker:['打たせて取る','凡打が併殺になる（一塁走者がいてアウト1以下のとき）'],tough:['タフ','疲れるまでの人数が3人多い']};
 const STA=[21,12,12];// 9回のとき。短い試合は回数に合わせて減らす
 const staFor=(i,N)=>Math.max([9,5,5][i],Math.round(STA[i]*N/9));// 投手が疲れるまでの打者数（先発・中継ぎ・中継ぎ）
-// [名前, 動物, 守備位置, 攻, 守, 表, 色, 耳, 能力]
+// [名前, 動物, 守備位置, 攻, 守, 表, 色, 耳, 能力]　投手：[名前, 動物, 攻, 守, 色, 耳, 能力]　控え：代打用
 const TEAMS=[
  {name:'もりのクマーズ',short:'クマ',col:'#8a5a32',bat:[
   ['ちょろ','リス','中',7,5,'speed','#c98a4b','round','lead'],['ぴょん太','ウサギ','二',6,5,'contact','#e9e2d6','long','bunt'],
@@ -179,14 +192,16 @@ const TEAMS=[
   ['ドドン','イノシシ','三',8,3,'power','#6d5443','point','clutch'],['ぽん','タヌキ','左',7,4,'balance','#9b7c5c','round','eye'],
   ['しかお','シカ','右',7,4,'speed','#b9844f','long','speed'],['むっく','アナグマ','捕',6,6,'contact','#7d7a72','round','eye'],
   ['ガオ','オオカミ','DH',8,3,'power','#8f97a0','point','chance']],
-  pit:[['ホー助','フクロウ',2,8,'#a07a52','point'],['のんびり','カメ',2,7,'#6c9a5b','none'],['チクリ','ハリネズミ',3,7,'#9a8670','round']]},
+  pit:[['ホー助','フクロウ',2,8,'#a07a52','point','fast'],['のんびり','カメ',2,8,'#6c9a5b','none','tough'],['チクリ','ハリネズミ',3,8,'#9a8670','round','sinker']],
+  bench:[['ブル','ウシ','控',9,2,'power','#4a3b33','point','pull'],['モグ','モグラ','控',7,3,'contact','#5a4d48','none','chance'],['キキ','サル','控',6,4,'speed','#b07848','round','lead']]},
  {name:'うみのペンギンズ',short:'ペン',col:'#2f5f8a',bat:[
   ['かもめ丸','カモメ','中',7,5,'speed','#eef0f2','none','lead'],['らっこ','ラッコ','遊',6,6,'contact','#8b6a50','round','bunt'],
   ['ごま','アザラシ','右',8,4,'balance','#b8bec4','none','chance'],['キバ','セイウチ','一',9,3,'power','#a5774f','none','pull'],
   ['クロ','シャチ','左',8,4,'power','#2a2f36','none','clutch'],['ペン','ペンギン','三',7,4,'balance','#30363e','none','eye'],
   ['うそ吉','カワウソ','二',6,5,'speed','#7b5a3e','round','speed'],['ハサミ','カニ','捕',6,6,'contact','#d6553f','point','bunt'],
   ['はっちゃん','タコ','DH',7,3,'power','#e07a8a','none','clutch']],
-  pit:[['キュー','イルカ',2,8,'#6fa2c9','none'],['ドーン','クジラ',2,7,'#3f6c96','none'],['ふわり','クラゲ',3,7,'#c7a6e0','none']]}
+  pit:[['キュー','イルカ',2,8,'#6fa2c9','none','control'],['ドーン','クジラ',2,8,'#3f6c96','none','sinker'],['ふわり','クラゲ',3,8,'#c7a6e0','none','tough']],
+  bench:[['トド','トド','控',9,2,'power','#6e5a48','none','clutch'],['ぷくぷく','フグ','控',7,3,'contact','#d9c27a','none','chance'],['すいすい','トビウオ','控',6,4,'speed','#7fa6c8','none','lead']]}
 ];
 const rank=v=>v>=9?'S':v>=8?'A':v>=7?'B':'C';
 function face(c,ear,s=40){
@@ -198,33 +213,50 @@ function face(c,ear,s=40){
 let uid=0;
 function buildTeam(t,ti){
   const bat=t.bat.map((b,i)=>({id:`${ti}b${i}`,name:b[0],ani:b[1],pos:b[2],atk:b[3],def:b[4],tbl:b[5],col:b[6],ear:b[7],ab:b[8]}));
-  const pit=t.pit.map((p,i)=>({id:`${ti}p${i}`,name:p[0],ani:p[1],pos:'投',atk:+p[2],def:p[3],col:p[4],ear:p[5],sta:STA[i],faced:0,done:false}));
+  const pit=t.pit.map((p,i)=>({id:`${ti}p${i}`,name:p[0],ani:p[1],pos:'投',atk:+p[2],def:p[3],col:p[4],ear:p[5],ab:p[6],sta:STA[i],faced:0,done:false}));
+  const bench=t.bench.map((b,i)=>({id:`${ti}h${i}`,name:b[0],ani:b[1],pos:b[2],atk:b[3],def:b[4],tbl:b[5],col:b[6],ear:b[7],ab:b[8],used:false}));
+  bat.concat(bench).forEach(b=>b.st={ab:0,h:0,hr:0,rbi:0});
   const deck=[];
   const pc=(pl,role)=>({uid:uid++,kind:'p',role,pid:pl.id,name:pl.name,ani:pl.ani,atk:pl.atk,def:pl.def,col:pl.col,ear:pl.ear});
   bat.forEach(b=>deck.push(pc(b,'bat')));
   [...bat].sort((a,b)=>b.atk-a.atk).slice(0,4).forEach(b=>deck.push(pc(b,'bat')));
   [4,4,3].forEach((n,i)=>{for(let k=0;k<n;k++)deck.push(pc(pit[i],'pit'))});
-  [['強打',2],['好投',2],['盗塁',1],['盗塁阻止',1],['スクイズ',1]].forEach(([s,n])=>{for(let k=0;k<n;k++)deck.push({uid:uid++,kind:'s',name:s})});
-  return {name:t.name,short:t.short,col:t.col,bat,pit,pi:0,order:0,deck:shuffle(deck),hand:[],disc:[],zone:[]};
+  [['強打',2],['好投',2],['盗塁',1],['盗塁阻止',1],['スクイズ',1],['敬遠',1],['前進守備',1]].forEach(([s,n])=>{for(let k=0;k<n;k++)deck.push({uid:uid++,kind:'s',name:s})});
+  return {name:t.name,short:t.short,col:t.col,bat,pit,bench,pi:0,order:0,deck:shuffle(deck),hand:[],disc:[],zone:[]};
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function draw(T){while(T.hand.length<6){if(!T.deck.length){if(!T.disc.length)break;T.deck=shuffle(T.disc);T.disc=[];log(`${T.short}：山札が切れたので捨て札を混ぜ直した`)}T.hand.push(T.deck.pop())}}
+function draw(T){let guard=0;while(T.hand.length<6&&guard++<80){if(!T.deck.length){if(!T.disc.length)break;T.deck=shuffle(T.disc);T.disc=[];log(`${T.short}：山札が切れたので捨て札を混ぜ直した`)}const c=T.deck.pop();if(c.kind==='s'&&T.hand.filter(x=>x.kind==='s').length>=2){T.disc.push(c);continue}T.hand.push(c)}}// 手札の作戦カードは2枚まで（3枚目は引いたら捨て札）
 function redraw(T){T.deck.push(...T.hand);T.hand=[];if(T.deck.length<12){T.deck.push(...T.disc);T.disc=[]}shuffle(T.deck);draw(T)}
 const noP=T=>!T.hand.some(c=>c.kind==='p');
 const cnt=(T,r)=>T.hand.filter(c=>c.kind==='p'&&c.role===r).length;
 const canRe=(T,isOff)=>cnt(T,isOff?'pit':'bat')>=4||cnt(T,'bat')+cnt(T,'pit')===0;
 
-let G=null,opt={you:0,first:0,inn:3};
+let G=null,opt={you:0,first:0,inn:3,mode:'normal'};
+// 場面モード：you=あなたが先攻(0)か後攻(1)か、top=表か、sc=[先攻,後攻]の点、bs=走者のいる塁、ord=打者（打順の番号）、goal=説明
+const SCEN={
+  sayonara:{name:'サヨナラのチャンス',you:1,top:false,sc:[3,1],bs:[1],outs:1,ord:3,goal:'9回裏・2点差・二塁に走者・1アウト。逆転できたらサヨナラ勝ち、同点で終われば引き分け。'},
+  pinch:{name:'最終回のピンチ',you:1,top:true,sc:[2,3],bs:[0,1,2],outs:1,ord:3,goal:'9回表・1点リード・満塁・1アウト。リードを守り切れば勝ち、同点で終われば引き分け。'},
+  gyakuten:{name:'逆転の満塁',you:0,top:true,sc:[1,4],bs:[0,1,2],outs:0,ord:2,goal:'9回表・3点差・満塁・ノーアウト。この回で逆転できたら勝ち、同点なら引き分け。'}
+};
 const off=()=>G.teams[G.top?0:1],dfn=()=>G.teams[G.top?1:0];
 const isYou=T=>G.teams[G.you]===T;
 function log(t){if(G){G.log.unshift(t);if(G.log.length>60)G.log.pop()}}
 
 function newGame(){
-  uid=0;const you=opt.you,a=opt.first===0?you:1-you;// a = 先攻のチーム
+  uid=0;const sc=SCEN[opt.mode];const first=sc?(sc.you===0?0:1):opt.first;const you=opt.you,a=first===0?you:1-you;// a = 先攻のチーム
   const T=[buildTeam(TEAMS[a],0),buildTeam(TEAMS[1-a],1)];
   G={teams:T,you:a===you?0:1,N:opt.inn,inning:1,top:true,outs:0,bases:[null,null,null],score:[0,0],line:[[],[]],phase:'draw',sel:new Set(),play:{},used:{off:[],def:[]},steal:null,res:null,over:null,log:[],canRe:false};
-  for(const t of T)t.pit.forEach((q,i)=>q.sta=staFor(i,G.N));
-  log(`プレイボール！ ${T[0].name}（先攻）対 ${T[1].name}（後攻）`);
+  if(sc)G.N=9;
+  for(const t of T)t.pit.forEach((q,i)=>{q.sta=staFor(i,G.N)+(q.ab==='tough'?3:0)});
+  if(sc){
+    G.scen=opt.mode;G.inning=9;G.top=sc.top;G.outs=sc.outs;G.score=[...sc.sc];
+    for(let ti=0;ti<2;ti++){G.line[ti]=Array(8).fill(0);G.line[ti][2]=sc.sc[ti]}
+    if(!sc.top)G.line[0][8]=0;
+    const O=off();O.order=sc.ord;const D=dfn();D.order=0;if(!sc.top)G.teams[0].order=4;
+    sc.bs.forEach((bi,k)=>{G.bases[bi]=O.bat[(sc.ord-1-k+9)%9]});
+    D.pit[D.pi].faced=Math.max(0,D.pit[D.pi].sta-3);
+    log(`場面モード「${sc.name}」：${sc.goal}`);
+  }else log(`プレイボール！ ${T[0].name}（先攻）対 ${T[1].name}（後攻）`);
   startAB();
 }
 function startAB(){
@@ -232,11 +264,12 @@ function startAB(){
   const O=off(),D=dfn();draw(O);draw(D);
   for(const T of [O,D]){if(!isYou(T)&&canRe(T,T===O)){redraw(T);log(`${T.short}：手札を引き直した`)}
     for(let k=0;k<3&&noP(T)&&isYou(T);k++){redraw(T);log('あなた：選手カードがないので自動で引き直した')}}
+  if(!isYou(O))cpuPinch(O);
   if(!isYou(D)){const p=D.pit[D.pi],r=relievers(D);if(r.length&&(fat(p)>=1&&(G.bases.some(Boolean)||fat(p)>=2)))relief(D,r[0])}
-  const Y=G.teams[G.you];G.canRe=canRe(Y,Y===O);G.drop=new Set();G.pickRel=false;
+  const Y=G.teams[G.you];G.canRe=canRe(Y,Y===O);G.drop=new Set();G.pickRel=false;G.pickPH=false;
   render();
 }
-function cpuTactic(T){for(const c of [...T.zone])if(T.zone.length>=3&&(c.name==='盗塁'||c.name==='盗塁阻止')){T.zone.splice(T.zone.indexOf(c),1);T.disc.push(c);break}
+function cpuTactic(T){for(const c of [...T.zone])if(T.zone.length>=3&&T.hand.some(h=>h.kind==='s')&&['盗塁','盗塁阻止','前進守備','敬遠','スクイズ'].includes(c.name)){T.zone.splice(T.zone.indexOf(c),1);T.disc.push(c);break}
   for(const c of [...T.hand])if(c.kind==='s'&&T.zone.length<3){T.zone.push(c);T.hand.splice(T.hand.indexOf(c),1)}}
 function cpuMain(T,isOff){
   const ps=T.hand.filter(c=>c.kind==='p');if(!ps.length)return null;
@@ -251,19 +284,29 @@ function cpuExec(T,isOff){
     if(isOff&&c.name==='盗塁'&&canSteal()&&G.outs<2&&Math.random()<.6)u.push(c);
     if(isOff&&c.name==='スクイズ'&&canSqueeze()){const mi=G.teams.indexOf(T);if(G.score[mi]-G.score[1-mi]<=1&&Math.random()<.8)u.push(c)}
     if(!isOff&&c.name==='好投'&&(G.bases.some(Boolean)||G.inning>=G.N||Math.random()<.5))u.push(c);
+    if(!isOff&&c.name==='前進守備'&&G.bases[2]&&G.outs<2&&late()&&close(T))u.push(c);
+    if(!isOff&&c.name==='敬遠'&&!G.bases[0]&&(G.bases[1]||G.bases[2])&&late()&&close(T)){const b=off().bat[off().order];if(b.atk>=8||b.ab==='chance')u.push(c)}
   }
   return u;
 }
 const canSteal=()=>G.bases[0]&&!G.bases[1];
+const late=()=>G.inning>=Math.max(2,G.N-2);
+const close=T=>{const mi=G.teams.indexOf(T);return Math.abs(G.score[mi]-G.score[1-mi])<=2};
+const benchLeft=T=>T.bench.filter(h=>!h.used);
+function pinch(T,h){const old=T.bat[T.order];h.used=true;h.pos=old.pos;T.bat[T.order]=h;log(`${T.short}：代打 ${old.name} → ${h.name}`)}
+function cpuPinch(T){const b=T.bat[T.order],h=benchLeft(T).sort((x,y)=>y.atk-x.atk)[0];
+  if(h&&h.atk>b.atk&&late()&&(G.bases[1]||G.bases[2])&&close(T))pinch(T,h)}
 const canSqueeze=()=>!!G.bases[2]&&G.outs<2;
 const fat=p=>p.faced<p.sta?0:1;
 const relievers=T=>T.pit.filter((q,i)=>i!==T.pi&&!q.done);
 function relief(T,q){const old=T.pit[T.pi];old.done=true;T.pi=T.pit.indexOf(q);log(`${T.short}：投手交代 ${old.name} → ${q.name}`)}
-function usable(c,isOff){return isOff?(c.name==='強打'||(c.name==='盗塁'&&canSteal())||(c.name==='スクイズ'&&canSqueeze())):c.name==='好投'}
+function usable(c,isOff){return isOff?(c.name==='強打'||(c.name==='盗塁'&&canSteal())||(c.name==='スクイズ'&&canSqueeze())):(c.name==='好投'||c.name==='敬遠'||(c.name==='前進守備'&&!!G.bases[2]))}
 
 function act(a,arg){
   const O=off(),D=dfn(),Y=G.teams[G.you],yOff=Y===O;
   if(a==='order'){G.showOrder=!G.showOrder;render();return}
+  if(a==='phmenu'){G.pickPH=!G.pickPH;render();return}
+  if(a==='pinch'){const h=Y.bench[arg];if(Y===O&&G.phase==='draw'&&h&&!h.used)pinch(Y,h);G.pickPH=false;render();return}
   if(a==='relmenu'){G.pickRel=!G.pickRel;render();return}
   if(a==='relief'){const q=Y.pit[arg];if(Y===D&&G.phase==='draw'&&q&&!q.done&&arg!==Y.pi){relief(Y,q)}G.pickRel=false;render();return}
   if(a==='redraw'){redraw(Y);G.canRe=false;log(`あなた：手札を引き直した`);render();return}
@@ -309,6 +352,7 @@ function judge(){
   const ab=b.ab;
   if((ab==='lead'&&G.outs===0)||(ab==='chance'&&(G.bases[1]||G.bases[2]))||(ab==='clutch'&&G.inning>=G.N))A.push([ABIL[ab][0],1]);
   if(fat(p))Df.push(['疲れ',-fat(p)]);
+  const ibb=ud.includes('敬遠'),fwd=ud.includes('前進守備');
   const sa=A.reduce((s,x)=>s+x[1],0),sd=Df.reduce((s,x)=>s+x[1],0),diff=sa-sd,idx=Math.max(-4,Math.min(4,diff))+4;
   let pre='';
   if(uo.includes('盗塁')&&canSteal()){
@@ -318,20 +362,25 @@ function judge(){
     log(`${O.short}：${pre}`);
   }
   let result=G.outs>=3?null:TBL[b.tbl][idx],runs=0,conv='';
-  const sqz=uo.includes('スクイズ')&&canSqueeze();
-  if(sqz){p.faced++;
-    if(diff>=0){result='スクイズ成功';runs=1;G.bases[2]=null;G.outs++;
+  const sqz=!ibb&&uo.includes('スクイズ')&&canSqueeze();
+  if(result&&ibb){result='敬遠';runs=apply('四球',b);p.faced++}
+  else if(sqz){p.faced++;
+    if(diff>=(fwd?2:0)){result='スクイズ成功';runs=1;G.bases[2]=null;G.outs++;
       for(let i=1;i>=0;i--)if(G.bases[i]){G.bases[i+1]=G.bases[i];G.bases[i]=null}}
     else{result='スクイズ失敗';G.bases[2]=null;G.outs++;const B=G.bases;
       if(B[0]){if(B[1])B[2]=B[1];B[1]=B[0]}B[0]=b}
   }
-  else if(result){const r0=result;
-    if(ab==='speed'&&r0==='併殺')result='安打';
-    if(ab==='eye'&&r0==='三振')result='四球';
-    if(ab==='pull'&&r0==='外F')result='二塁打';
-    if(ab==='bunt'&&r0==='凡打'&&G.bases.some(Boolean))result='犠打';
-    if(result!==r0)conv=`${ABIL[ab][0]}：${r0} → ${result}`;
-    runs=apply(result,b);p.faced++}
+  else if(result){const cv=[];let r=result;const chg=(who,to)=>{cv.push(`${who}：${r} → ${to}`);r=to};
+    if(p.ab==='fast'&&diff===0&&r!=='三振')chg(PAB.fast[0],'三振');
+    if(p.ab==='sinker'&&r==='凡打'&&G.bases[0]&&G.outs<=1)chg(PAB.sinker[0],'併殺');
+    if(fwd&&r==='凡打')chg('前進守備','安打');
+    if(ab==='speed'&&r==='併殺')chg(ABIL[ab][0],'安打');
+    if(ab==='eye'&&r==='三振'){if(p.ab==='control')cv.push(`${PAB.control[0]}：選球眼を打ち消した`);else chg(ABIL[ab][0],'四球')}
+    if(ab==='pull'&&r==='外F')chg(ABIL[ab][0],'二塁打');
+    if(ab==='bunt'&&r==='凡打'&&G.bases.some(Boolean))chg(ABIL[ab][0],'犠打');
+    result=r;conv=cv.join('／');G.fwd=fwd;
+    runs=apply(result,b);G.fwd=false;p.faced++}
+  if(result){const st=b.st;if(!['敬遠','四球','犠打','スクイズ成功'].includes(result))st.ab++;if(HITS.includes(result))st.h++;if(result==='本塁打')st.hr++;st.rbi+=runs}
   for(const c of [pl.off,pl.def])if(c)(c===pl.off?O:D).disc.push(c);
   const ti=G.top?0:1;G.line[ti][G.inning-1]=(G.line[ti][G.inning-1]||0)+runs;G.score[ti]+=runs;
   G.res={A,Df,sa,sd,diff,idx,result,runs,pre,conv,change:G.outs>=3,b};
@@ -348,7 +397,7 @@ function apply(r,b){
   if(r==='併殺'&&B[0]&&G.outs<=1){G.outs+=2;B[0]=null;return 0}
   G.outs++;
   if(G.outs>=3)return 0;
-  if(r==='外F'&&B[2]){B[2]=null;runs=1}
+  if(r==='外F'&&B[2]&&!G.fwd){B[2]=null;runs=1}
   if(r==='犠打')adv(1);
   return runs;
 }
@@ -359,7 +408,7 @@ function changeSide(){
 const REC_KEY='animal-baseball-record';
 function loadRec(){try{const r=JSON.parse(localStorage.getItem(REC_KEY));if(r&&typeof r==='object')return {w:+r.w||0,l:+r.l||0,d:+r.d||0,streak:+r.streak||0}}catch(e){}return {w:0,l:0,d:0,streak:0}}
 function recordResult(){
-  if(!G||!G.over||G.recorded)return;G.recorded=true;
+  if(!G||!G.over||G.recorded||G.scen)return;G.recorded=true;
   const rec=loadRec();
   if(G.over.txt==='あなたの勝ち！'){rec.w++;rec.streak++}
   else if(G.over.txt==='あなたの負け…'){rec.l++;rec.streak=0}
@@ -373,14 +422,24 @@ function recLine(){
 function checkEnd(){
   const [a,h]=G.score,last=G.inning>=G.N;
   let end=null;
-  if(!G.top&&last&&h>a)end='サヨナラ';
+  if(G.scen){
+    const yi=G.you,ys=G.score[yi],os=G.score[1-yi],sc=SCEN[G.scen];
+    if(!G.top&&h>a)end='サヨナラ';
+    else if(G.outs>=3)end='試合終了';
+    if(end){G.over={end,txt:ys===os?'引き分け':ys>os?'あなたの勝ち！':'あなたの負け…',scen:sc.name};log(`${sc.name}：${end}　${G.teams[0].short} ${a} - ${h} ${G.teams[1].short}`)}
+    return;
+  }
+  const called=G.inning>=5&&G.N>5&&!last;
+  if(called&&!G.top&&h-a>=10)end='コールド';
+  else if(called&&G.outs>=3&&(G.top?h-a>=10:Math.abs(a-h)>=10))end='コールド';
+  else if(!G.top&&last&&h>a)end='サヨナラ';
   else if(G.outs>=3&&last){
     if(G.top&&h>a)end='試合終了';
     else if(!G.top&&a!==h)end='試合終了';
     else if(!G.top&&G.inning>=G.N+3)end='引き分け';
   }
   if(end){
-    const yi=G.you,ys=G.score[yi],os=G.score[1-yi];
+    const yi=G.you,ys=G.score[yi],os=G.score[1-yi];if(end==='コールド')log('10点差でコールドゲーム');
     G.over={end,txt:a===h?'引き分け':ys>os?'あなたの勝ち！':'あなたの負け…'};
     recordResult();
     log(`${end}：${G.teams[0].short} ${a} - ${h} ${G.teams[1].short}`);
@@ -391,7 +450,7 @@ const PH=[['draw','ドロー'],['tactic','作戦タイム'],['main','メイン']
 function card(c,o={}){
   if(o.back)return `<div class="cd back" aria-label="裏向きのカード"></div>`;
   const cls=['cd',o.sel?'sel':'',o.dim||o.drop?'dim':'',o.drop?'drop':''].join(' ');
-  const body=c.kind==='s'?`<span class="k st">作戦</span><span class="n">${esc(c.name)}</span><span class="v">${{'強打':'攻撃 +2','好投':'守備 +2','盗塁':'一塁→二塁','盗塁阻止':'盗塁をアウト','スクイズ':'三塁走者が還る'}[c.name]}</span>`
+  const body=c.kind==='s'?`<span class="k st">作戦</span><span class="n">${esc(c.name)}</span><span class="v">${{'強打':'攻撃 +2','好投':'守備 +2','盗塁':'一塁→二塁','盗塁阻止':'盗塁をアウト','スクイズ':'三塁走者が還る','敬遠':'打者を一塁へ','前進守備':'三塁走者を還さない'}[c.name]}</span>`
     :`<span class="k ${c.role}">${c.role==='bat'?'野手':'投手'}</span><span class="rk">${rank(c.role==='bat'?c.atk:c.def)}</span>${face(c.col,c.ear,28)}<span class="n">${esc(c.name)}</span><span class="v">攻<b>${c.atk}</b> 守<b>${c.def}</b></span>`;
   const body2=o.drop?body+'<span class="k" style="background:#d8423a">捨てる</span>':body;if(o.drop)return `<button class="${cls}" data-a="pick" data-u="${c.uid}">${body2}</button>`;
   return o.btn?`<button class="${cls}" data-a="pick" data-u="${c.uid}">${body}</button>`:`<div class="${cls}">${body}</div>`;
@@ -405,9 +464,12 @@ function render(){
   if(!G){root.innerHTML=`<div class="box start"><h2>試合の準備</h2>
     <label for="o-you">あなたのチーム</label><select id="o-you">${TEAMS.map((t,i)=>`<option value="${i}" ${opt.you===i?'selected':''}>${t.name}</option>`).join('')}</select>
     <label for="o-first">先攻・後攻</label><select id="o-first"><option value="0" ${opt.first===0?'selected':''}>先攻</option><option value="1" ${opt.first===1?'selected':''}>後攻</option></select>
+    <label for="o-mode">モード</label><select id="o-mode"><option value="normal" ${opt.mode==='normal'?'selected':''}>ふつうの試合</option>${Object.entries(SCEN).map(([k,v])=>`<option value="${k}" ${opt.mode===k?'selected':''}>場面：${v.name}</option>`).join('')}</select>
+    <p class="note" id="o-goal">${SCEN[opt.mode]?esc(SCEN[opt.mode].goal)+'（先攻・後攻とイニングは場面で決まります）':'先攻・後攻とイニングを選んで1試合遊びます。'}</p>
     <label for="o-inn">イニング</label><select id="o-inn">${[3,5,9].map(n=>`<option value="${n}" ${opt.inn===n?'selected':''}>${n}回</option>`).join('')}</select>
     ${recLine()}<div class="btns" style="margin-top:14px"><button class="a" id="go">プレイボール</button></div></div>`;
-    $('#go').onclick=()=>{opt={you:+$('#o-you').value,first:+$('#o-first').value,inn:+$('#o-inn').value};newGame()};return}
+    $('#o-mode').onchange=()=>{const v=$('#o-mode').value;$('#o-goal').textContent=SCEN[v]?SCEN[v].goal+'（先攻・後攻とイニングは場面で決まります）':'先攻・後攻とイニングを選んで1試合遊びます。'};
+    $('#go').onclick=()=>{opt={you:+$('#o-you').value,first:+$('#o-first').value,inn:+$('#o-inn').value,mode:$('#o-mode').value};newGame()};return}
   const O=off(),D=dfn(),Y=G.teams[G.you],C=G.teams[1-G.you],yOff=Y===O,b=O.bat[O.order],p=D.pit[D.pi],R=G.res;
   const cols=Math.max(G.N,G.inning);
   const sb=`<div class="sb"><table><tr><th></th>${Array.from({length:cols},(_,i)=>`<th>${i+1}</th>`).join('')}<th>計</th></tr>${G.teams.map((T,ti)=>`<tr><td>${esc(T.short)}${isYou(T)?'（あなた）':''}</td>${Array.from({length:cols},(_,i)=>{const v=G.line[ti][i];const cur=i===G.inning-1&&(G.top?ti===0:ti===1)&&!G.over;return `<td class="${cur?'cur':''}">${v??(i<G.inning-1||(i===G.inning-1&&ti===0&&!G.top)?0:'')}</td>`}).join('')}<td class="r">${G.score[ti]}</td></tr>`).join('')}</table>
@@ -415,23 +477,25 @@ function render(){
   const btRow=b2=>`<div class="bt">${TBL[b2.tbl].map((r,i)=>`<div class="${HITS.includes(r)?'hit':''} ${R&&R.result&&R.b===b2&&R.idx===i?'on':''}"><b>${i-4>0?'+':''}${i-4}</b>${SHORT[r]}</div>`).join('')}</div>`;
   const shownB=R?R.b:b;
   const field=`<div class="field">
-    <div class="pc"><div class="who">${face(shownB.col,shownB.ear)}<div><div class="nm">${esc(shownB.name)}</div><div class="sub">${esc(shownB.ani)}・${shownB.pos}・${TYPE[shownB.tbl]}</div></div></div><div>攻 <span class="stat">${shownB.atk}</span></div><div class="sub"><b>${ABIL[shownB.ab][0]}</b>：${ABIL[shownB.ab][1]}</div>${btRow(shownB)}</div>
+    <div class="pc"><div class="who">${face(shownB.col,shownB.ear)}<div><div class="nm">${esc(shownB.name)}</div><div class="sub">${esc(shownB.ani)}・${shownB.pos}・${TYPE[shownB.tbl]}・今日 ${shownB.st.ab}打数${shownB.st.h}安打</div></div></div><div>攻 <span class="stat">${shownB.atk}</span></div><div class="sub"><b>${ABIL[shownB.ab][0]}</b>：${ABIL[shownB.ab][1]}</div>${btRow(shownB)}</div>
     ${dia()}
-    <div class="pc"><div class="who">${face(p.col,p.ear)}<div><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.ani)}・投手</div></div></div><div>守 <span class="stat">${p.def}</span>${fat(p)?` <b style="color:var(--red)">疲れ −${fat(p)}</b>`:''}</div><div class="sub">${fat(p)?'疲れています':`あと${p.sta-p.faced}人で疲れる`}</div><div class="sub">次の打者：${esc(O.bat[O.order].name)}（${O.order+1}番）</div></div></div>`;
+    <div class="pc"><div class="who">${face(p.col,p.ear)}<div><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.ani)}・投手</div></div></div><div class="sub"><b>${PAB[p.ab][0]}</b>：${PAB[p.ab][1]}</div><div>守 <span class="stat">${p.def}</span>${fat(p)?` <b style="color:var(--red)">疲れ −${fat(p)}</b>`:''}</div><div class="sub">${fat(p)?'疲れています':`あと${p.sta-p.faced}人で疲れる`}</div><div class="sub">次の打者：${esc(O.bat[O.order].name)}（${O.order+1}番）</div></div></div>`;
   let msg='',btn='';
   const zoneCnt=Y.zone.length;
   if(G.phase==='draw'){msg=`手札を6枚にしました。${G.canRe?(cnt(Y,'bat')+cnt(Y,'pit')===0?'選手カードが1枚もないので、手札をぜんぶ引き直せます。':yOff?'投手カードが4枚以上あるので、手札をぜんぶ引き直せます。':'野手カードが4枚以上あるので、手札をぜんぶ引き直せます。'):''}`;
     const rl=!yOff?relievers(Y):[];if(rl.length)msg+=' 守備の前なので投手交代ができます（一度代えた投手は戻せません）。';
-    btn=`${G.canRe?'<button class="a s" data-a="redraw">引き直す</button>':''}${rl.length?'<button class="a s" data-a="relmenu">投手交代</button>':''}<button class="a" data-a="next">次へ</button>`;
+    const ph=yOff?benchLeft(Y):[];if(ph.length)msg+=` 代打を送れます（${esc(b.name)}と交代。代えた選手は戻せません）。`;
+    btn=`${G.canRe?'<button class="a s" data-a="redraw">引き直す</button>':''}${rl.length?'<button class="a s" data-a="relmenu">投手交代</button>':''}${ph.length?'<button class="a s" data-a="phmenu">代打</button>':''}<button class="a" data-a="next">次へ</button>`;
+    if(G.pickPH&&ph.length)btn+=`<div class="btns" style="width:100%">${ph.map(h=>`<button class="a s" data-a="pinch" data-u="${Y.bench.indexOf(h)}">${esc(h.name)}（攻${h.atk}・${ABIL[h.ab][0]}）</button>`).join('')}</div>`;
     if(G.pickRel&&rl.length)btn+=`<div class="btns" style="width:100%">${rl.map(q=>`<button class="a s" data-a="relief" data-u="${Y.pit.indexOf(q)}">${esc(q.name)}（守${q.def}）にする</button>`).join('')}</div>`}
   if(G.phase==='tactic'){const has=Y.hand.some(c=>c.kind==='s');msg=(has?`作戦ゾーンに置く作戦カードを選んでください（ゾーンは3枚まで、いま${zoneCnt}枚）。`:'手札に作戦カードがありません。')+(zoneCnt?' ゾーンのカードをタップすると捨てられます。':'');btn=`<button class="a" data-a="next">${G.sel.size||G.drop.size?[G.sel.size?`${G.sel.size}枚置く`:'',G.drop.size?`${G.drop.size}枚捨てる`:''].filter(Boolean).join('・')+'：次へ':'このまま次へ'}</button>`}
   if(G.phase==='main'){const has=Y.hand.some(c=>c.kind==='p');msg=yOff?'攻撃に使う選手カードを1枚選んでください。カードの「攻」が足されます。打者と同じ選手ならコンボ+1。':'守備に使う選手カードを1枚選んでください。カードの「守」が足されます。投手と同じ選手ならコンボ+1。';if(!has)msg='手札に選手カードがありません。';btn=`<button class="a" data-a="next" ${has&&!G.sel.size?'disabled':''}>${has?'このカードで勝負':'出さずに進む'}</button>`}
-  if(G.phase==='exec'){const u=Y.zone.filter(c=>usable(c,yOff));msg=u.length?'使う作戦カードを選んでください（複数可）。':'いま使える作戦カードはありません。';if(!yOff&&Y.zone.some(c=>c.name==='盗塁阻止'))msg+=' 盗塁阻止は相手が盗塁したとき自動で使われます。';btn=`<button class="a" data-a="next">判定へ</button>`}
+  if(G.phase==='exec'){const u=Y.zone.filter(c=>usable(c,yOff));msg=u.length?'使う作戦カードを選んでください（複数可）。':'いま使える作戦カードはありません。';if(!yOff&&Y.zone.some(c=>c.name==='盗塁阻止'))msg+=' 盗塁阻止は相手が盗塁したとき自動で使われます。';if(!yOff&&Y.zone.some(c=>c.name==='前進守備')&&!G.bases[2])msg+=' 前進守備は三塁に走者がいるときだけ使えます。';btn=`<button class="a" data-a="next">判定へ</button>`}
   let res='';
   if(G.phase==='result'&&R){
     res=`<div class="res">${R.pre?`<div><b>${esc(R.pre)}</b></div>`:''}${R.conv?`<div><b>${esc(R.conv)}</b></div>`:''}<div class="big">${R.result?esc(R.result):'3アウト'}${R.runs?`　${R.runs}点`:''}</div>
     ${R.result?`<div class="calc">攻撃 ${R.A.map(x=>`${esc(x[0])} ${x[1]}`).join(' ＋ ')} ＝ <b>${R.sa}</b><br>守備 ${R.Df.map(x=>`${esc(x[0])} ${x[1]}`).join(' ＋ ')} ＝ <b>${R.sd}</b><br>差 <b>${R.diff>0?'+':''}${R.diff}</b>${R.diff!==R.idx-4?`（表の端 ${R.idx-4>0?'+':''}${R.idx-4} を使用）`:''}　相手が出したカード：${esc((yOff?G.play.def:G.play.off)?.name||'なし')}${(yOff?G.used.def:G.used.off).length?`／作戦：${(yOff?G.used.def:G.used.off).map(c=>esc(c.name)).join('・')}`:''}</div>`:''}</div>`;
-    if(G.over){msg='';btn=`<button class="a" data-a="new">もう一度</button>`;res+=`<div class="res"><div class="big">${esc(G.over.txt)}</div><div>${esc(G.over.end)}　${esc(G.teams[0].short)} ${G.score[0]} - ${G.score[1]} ${esc(G.teams[1].short)}</div></div>`}
+    if(G.over){msg='';btn=`<button class="a" data-a="new">もう一度</button>`;res+=`<div class="res"><div class="big">${esc(G.over.txt)}</div><div>${G.over.scen?esc(G.over.scen)+'　':''}${esc(G.over.end)}　${esc(G.teams[0].short)} ${G.score[0]} - ${G.score[1]} ${esc(G.teams[1].short)}</div></div>`}
     else{msg=R.change?'3アウト、チェンジです。':'';btn=`<button class="a" data-a="next">${R.change?'攻守交代':'次の打者へ'}</button>`}
   }
   const cur=PH.findIndex(x=>x[0]===G.phase);
@@ -447,12 +511,13 @@ function orderView(){
   const O=off();
   return `<div class="ord">${G.teams.map(T=>{const atBat=T===O,nx=T.order;
     return `<div class="pc"><div class="nm">${esc(T.short)}${isYou(T)?'（あなた）':''}${atBat?' <span class="tag">攻撃中</span>':''}</div>
-    <ol class="ol">${T.bat.map((b,i)=>`<li class="${i===nx?'nx':''}"><span>${i+1}</span><span>${esc(b.name)}<small>${b.pos}・攻${b.atk}・${ABIL[b.ab][0]}</small></span><em>${i===nx?(atBat&&!G.res?'打席':'次'):''}</em></li>`).join('')}</ol>
-    <div class="sub">${T.pit.map((q,i)=>`${esc(q.name)} 守${q.def}${i===T.pi?(fat(q)?'（登板中・疲れ）':'（登板中）'):q.done?'（交代済み）':'（控え）'}`).join('／')}</div></div>`}).join('')}</div>`;
+    <ol class="ol">${T.bat.map((b,i)=>`<li class="${i===nx?'nx':''}"><span>${i+1}</span><span>${esc(b.name)}<small>${b.pos}・攻${b.atk}・${ABIL[b.ab][0]}</small><small class="st">今日 ${b.st.ab}打数${b.st.h}安打${b.st.hr?`・${b.st.hr}本塁打`:''}${b.st.rbi?`・${b.st.rbi}打点`:''}</small></span><em>${i===nx?(atBat&&!G.res?'打席':'次'):''}</em></li>`).join('')}</ol>
+    <div class="sub">控え：${T.bench.map(h=>`${esc(h.name)} 攻${h.atk}${h.used?'（出場）':''}`).join('／')}</div>
+    <div class="sub">${T.pit.map((q,i)=>`${esc(q.name)} 守${q.def}・${PAB[q.ab][0]}${i===T.pi?(fat(q)?'（登板中・疲れ）':'（登板中）'):q.done?'（交代済み）':'（控え）'}`).join('／')}</div></div>`}).join('')}</div>`;
 }
 function teamsView(){
   $('#teams').innerHTML=TEAMS.map((t,ti)=>{const T=buildTeam(t,ti);return `<div class="box"><h2>${esc(t.name)}</h2><div class="scroll"><table class="ro"><tr><th>打順</th><th>選手</th><th>守</th><th>攻</th><th>守</th><th>型</th><th>能力</th>${[-4,-3,-2,-1,0,1,2,3,4].map(n=>`<th>${n>0?'+':''}${n}</th>`).join('')}</tr>${T.bat.map((b,i)=>`<tr><td>${i+1}</td><td>${esc(b.name)}（${esc(b.ani)}）</td><td>${b.pos}</td><td>${b.atk}</td><td>${b.def}</td><td>${TYPE[b.tbl]}</td><td>${ABIL[b.ab][0]}</td>${TBL[b.tbl].map(r=>`<td>${SHORT[r]}</td>`).join('')}</tr>`).join('')}</table></div>
-    <p class="note">投手：${T.pit.map((p,i)=>`${esc(p.name)}（${esc(p.ani)}）守${p.def}・9回で${STA[i]}人／3回で${staFor(i,3)}人で疲れる${i?'':'・先発'}`).join('／')}<br>山札31枚：野手カード13・投手カード11・作戦カード7</p></div>`}).join('')+`<div class="box"><h2>表の見かた</h2><p>四＝四球、安＝安打、二＝二塁打、三＝三塁打、本＝本塁打、犠＝犠打、振＝三振、内飛・外飛＝内野・外野フライ、凡＝凡打、併＝併殺。</p><p>${Object.values(ABIL).map(a=>`<b>${a[0]}</b>：${a[1]}`).join('<br>')}</p></div>`;
+    <p class="note">投手：${T.pit.map((p,i)=>`${esc(p.name)}（${esc(p.ani)}）守${p.def}・${PAB[p.ab][0]}・9回で${STA[i]+(p.ab==='tough'?3:0)}人／3回で${staFor(i,3)+(p.ab==='tough'?3:0)}人で疲れる${i?'':'・先発'}`).join('／')}<br>控え（代打）：${T.bench.map(h=>`${esc(h.name)}（${esc(h.ani)}）攻${h.atk}・${TYPE[h.tbl]}・${ABIL[h.ab][0]}`).join('／')}<br>山札33枚：野手カード13・投手カード11・作戦カード9</p></div>`}).join('')+`<div class="box"><h2>表の見かた</h2><p>四＝四球、安＝安打、二＝二塁打、三＝三塁打、本＝本塁打、犠＝犠打、振＝三振、内飛・外飛＝内野・外野フライ、凡＝凡打、併＝併殺。</p><p>${Object.values(ABIL).map(a=>`<b>${a[0]}</b>：${a[1]}`).join('<br>')}</p><h2>投手の能力</h2><p>${Object.values(PAB).map(a=>`<b>${a[0]}</b>：${a[1]}`).join('<br>')}</p></div>`;
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('.tab');if(t){document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));return}
