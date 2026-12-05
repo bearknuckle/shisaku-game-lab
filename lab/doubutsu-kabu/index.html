@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>アニマル株</title>
 <!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
-<!-- 姉妹版あり: ルールや動きを変えたら せーの株（../seeno-kabu/） にも同じ変更を入れること -->
+<!-- せーの株から生まれた子ども向け版。今後は別路線で育てるので、せーの株側とは同期しない -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="アニマル株｜試作ゲームラボ">
-<meta property="og:description" content="どうぶつたちの取引所で、全員が「せーの」で同時に注文。買いが集まると群れが押し寄せて値上がりし、動いた後の値段で成立する。持ち株は切り株、配当は実り、倒産すると伐採されて新芽から再上場。中身は本物の株取引ルール、見た目は動物。">
+<meta property="og:description" content="どうぶつたちの取引所で、全員が「せーの」で同時に かう・うる。買いが集まると群れが押し寄せて値上がりし、動いた後の値段で成立する。持ち株は切り株、配当は実り、倒産すると伐採されて新芽から再上場。中身は本物の株取引ルール、見た目は動物。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/doubutsu-kabu/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -113,32 +113,41 @@
 <body>
 <main>
   <h1>アニマル株</h1>
-  <p class="tag" id="tagLine">どうぶつたちの取引所。みんなの注文で株価が決まる、読み合いの株ゲーム（CPU 3匹と対戦・5〜15分）</p>
+  <p class="tag" id="tagLine">どうぶつたちの取引所。みんなの「かう・うる」で ねだん（株価）が決まる、読み合いの株ゲーム（CPU 3匹と対戦・5〜15分）</p>
 
   <!-- タイトル -->
   <section id="title">
     <div class="panel">
       <h2>ルール</h2>
+      <p style="margin:0 0 8px"><b>はじめての3ステップ</b>　①げんきをこっそり見る　②せーの！で かう・うる　③まとめの日に実りをもらう</p>
       <ol class="rules">
-        <li>銘柄は <b>🦦カワウソ水産・🐻クマのハチミツ製菓・🐰ウサギのカブ農園</b> の3社。株価は全部 <b>5</b> から。あなた（🐿️リス）は <b>30コイン</b> で始めます。</li>
+        <li>会社は <b>🦦カワウソ水産・🐻クマのハチミツ製菓・🐰ウサギのカブ農園</b> の3社。ねだん（株価）は全部 <b>5</b> から。あなた（🐿️リス）は <b>30コイン</b> で始めます。</li>
         <li>ライバルは <b>🐆チーター</b>（情報が入るとすぐ動く）、<b>🐢カメ</b>（割安な株をコツコツ買う）、<b>🐑ヒツジ</b>（みんなが買った株に乗っかる）。</li>
-        <li>各社には裏向きの<b>業績カード</b>（−3／−1／+1／+3 のどれか）があり、あなたは<b>1社だけ</b>こっそり見られます。CPUもそれぞれ1社ずつ知っています。</li>
-        <li>毎ラウンド、全員が「銘柄」と「買う／売る／見送り」を1つ選び、<b>せーの</b>で公開。</li>
-        <li>買いが集まると群れが押し寄せ、売りが重なると逃げ出します。銘柄ごとに <b>買いの数 − 売りの数</b> だけ株価が動き（1〜10。じっくりモードは1〜20）、<b>動いた後の値段</b>で全員の注文が成立します。1注文は1株。</li>
-        <li>期のはじめに<b>景気カード</b>を1枚めくります（好景気・不景気・ブーム・不祥事・大型受注・平穏）。</li>
-        <li>買った株は、会社の下に<b>切り株</b>🪵として並びます。会社の木は株価が上がると茂り、下がるとしおれます。</li>
-        <li>売り買いの代わりに<b>調べる</b>（2コイン）を選ぶと、ほかの会社の業績も見られます。</li>
-        <li>6ラウンド後に業績カードを公開。<b>株価 + 業績</b> が最終株価になり、株を換金してお金が一番多い人の勝ち。</li>
+        <li>各社には裏向きの<b>げんきカード</b>（業績：会社の元気 −3／−1／+1／+3 のどれか）があり、あなたは<b>1社だけ</b>こっそり見られます。CPUもそれぞれ1社ずつ知っています。</li>
+        <li>毎ラウンド、全員が「会社」と「かう／うる／見送り」を1つ選び、<b>せーの</b>で公開。</li>
+        <li>買いが集まると群れが押し寄せ、売りが重なると逃げ出します。会社ごとに <b>買いの数 − 売りの数</b> だけ ねだん が動き（1〜10。じっくりモードは1〜20）、<b>動いた後の値段</b>で全員の「かう・うる」が決まります。1回は1株だけ。</li>
+        <li>期のはじめに<b>お天気カード</b>を1枚めくります（はれ☀️・あめ🌧️・たいよう🌞・かみなり⚡・にじ🌈・くもり☁️）。</li>
+        <li>買った株は、会社の下に<b>切り株</b>🪵として並びます。会社の木は ねだん が上がると茂り、下がるとしおれます。</li>
+        <li>売り買いの代わりに<b>調べる</b>（2コイン）を選ぶと、ほかの会社のげんきも見られます。</li>
+        <li>6ラウンド後にげんきカードを公開。<b>ねだん + げんき</b> がさいごのねだんになり、切り株をコインに換えて、お金が一番多い人の勝ち。</li>
       </ol>
     </div>
     <div class="panel">
       <h2>じっくりモードの追加ルール</h2>
       <ul class="rules" style="padding-left:20px;margin:0">
         <li>6ラウンドを<b>1期</b>として、<b>3期</b>くり返します。</li>
-        <li>株価の上限は<b>20</b>。持ち株とお金は<b>次の期へ持ち越し</b>。決算後の株価が次の期のスタート価格です。</li>
-        <li><b>配当：</b>業績がプラスの会社は決算で実がなり（🐟さかな・🍯ハチミツ・🥬カブ）、1株につき業績と同じ数のコインがもらえます。</li>
-        <li><b>倒産：</b>決算で株価が0になった会社は伐採🪓され、その株は紙くずに。次の期に切り株から新芽🌱が出て、新しい会社として5から再上場します。</li>
-        <li>業績カードは期ごとに配り直し。知っている会社も入れ替わります。</li>
+        <li>ねだんの上限は<b>20</b>。切り株（持ち株）とお金は<b>次の期へ持ち越し</b>。まとめの日の後のねだんが、次の期のスタートのねだんです。</li>
+        <li><b>実り（配当）：</b>げんきがプラスの会社は、まとめの日（決算）に実がなり（🐟さかな・🍯ハチミツ・🥬カブ）、切り株1つにつき げんき と同じ数のコインがもらえます。</li>
+        <li><b>伐採（倒産）：</b>まとめの日に ねだん が0になった会社は伐採🪓され、その切り株は紙くずに。次の期に切り株から新芽🌱が出て、新しい会社として5から始まります。</li>
+        <li>げんきカードは期ごとに配り直し。知っている会社も入れ替わります。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>ことば</h2>
+      <ul class="rules" style="padding-left:20px;margin:0">
+        <li><b>株価（かぶか）：</b>会社のいまのねだん。人気が出ると上がり、人気がなくなると下がります。</li>
+        <li><b>配当（はいとう）：</b>会社が元気なとき、まとめの日にもらえる実り（コイン）のこと。</li>
+        <li><b>倒産（とうさん）：</b>会社のねだんが0になること。木は伐採され、切り株は紙くずになります。</li>
       </ul>
     </div>
     <div id="resumeBox" class="hidden" style="margin-bottom:8px">
@@ -164,7 +173,7 @@
   <section id="game" class="hidden">
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <h2 style="margin:0"><a href="../" style="text-decoration:none;color:inherit" aria-label="ラボに戻る">⌂</a> 株価ボード</h2>
+        <h2 style="margin:0"><a href="../" style="text-decoration:none;color:inherit" aria-label="ラボに戻る">⌂</a> ねだんボード <small style="font-size:12px;color:var(--sub)">（株価）</small></h2>
         <span class="round" id="roundLbl"></span>
       </div>
       <div id="eventBox"></div>
@@ -176,7 +185,7 @@
     </div>
 
     <div class="panel" id="orderPanel">
-      <h2 id="orderTitle">あなたの注文</h2>
+      <h2 id="orderTitle">あなたの かう・うる</h2>
       <div class="pick" id="pick"></div>
       <div class="act">
         <button class="buy" data-a="buy">買う</button>
@@ -189,7 +198,7 @@
     </div>
 
     <div class="panel hidden" id="revealPanel">
-      <h2>注文公開</h2>
+      <h2>みんなの かう・うる</h2>
       <div class="reveal" id="reveal"></div>
       <div class="hint" id="moveTxt" style="margin-top:8px"></div>
       <button class="primary hidden" id="nextBtn">次のラウンドへ</button>
@@ -212,7 +221,7 @@
       <div style="font-size:40px">📱</div>
       <div class="win" id="handTitle">プレイヤー1に渡してください</div>
       <p class="hint" id="handSub"></p>
-      <button class="primary" id="handBtn">注文する</button>
+      <button class="primary" id="handBtn">かう／うるを決める</button>
     </div>
     <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
   </section>
@@ -220,7 +229,7 @@
   <!-- 結果 -->
   <section id="result" class="hidden">
     <div class="panel">
-      <h2 id="settleTitle">決算発表</h2>
+      <h2 id="settleTitle">まとめの日 <small style="font-size:12px;color:var(--sub)">（決算）</small></h2>
       <table id="finalStocks"></table>
       <div id="divs" class="hint" style="margin-top:8px"></div>
     </div>
@@ -290,14 +299,14 @@ function startPeriod(){
   if(S.duo)showHandover();
   save('round');
 }
-/* ---------- 景気カード（期のはじめに1枚） ---------- */
+/* ---------- お天気カード（期のはじめに1枚） ---------- */
 const EVENTS=[
-  {id:'boom',  icon:'☀️',name:'好景気',   w:3, txt:()=>'全社の株価 +1'},
-  {id:'slump', icon:'🌧️',name:'不景気',   w:3, txt:()=>'全社の株価 −1'},
-  {id:'fad',   icon:'🔥',name:'ブーム',   w:2, one:true, txt:t=>`${L(t)}の株価 +2`},
-  {id:'scandal',icon:'💣',name:'不祥事', w:2, one:true, txt:t=>`${L(t)}の株価 −2`},
-  {id:'order', icon:'📦',name:'大型受注', w:2, one:true, txt:t=>`${L(t)}の業績 +2（決算で効く・みんなが知っている）`},
-  {id:'calm',  icon:'🍵',name:'平穏',     w:2, txt:()=>'何も起きない'},
+  {id:'boom',  icon:'☀️',name:'はれ',   w:3, txt:()=>'全社のねだん +1'},
+  {id:'slump', icon:'🌧️',name:'あめ',   w:3, txt:()=>'全社のねだん −1'},
+  {id:'fad',   icon:'🌞',name:'たいよう',   w:2, one:true, txt:t=>`${L(t)}のねだん +2`},
+  {id:'scandal',icon:'⚡',name:'かみなり', w:2, one:true, txt:t=>`${L(t)}のねだん −2`},
+  {id:'order', icon:'🌈',name:'にじ', w:2, one:true, txt:t=>`${L(t)}のげんき +2（まとめの日に効く・みんなが知っている）`},
+  {id:'calm',  icon:'☁️',name:'くもり',     w:2, txt:()=>'何も起きない'},
 ];
 function drawEvent(){
   const tot=EVENTS.reduce((t,e)=>t+e.w,0); let x=Math.random()*tot, ev=EVENTS[0];
@@ -311,17 +320,17 @@ function drawEvent(){
   S.bonus={A:0,B:0,C:0};
   if(ev.id==='order'){S.bonus[t]=2;S.earn[t]+=2;}
   S.event={icon:ev.icon,name:ev.name,txt:ev.txt(t),target:t};
-  // 見た目だけ：カブ農園に出たブーム・不祥事は呼び名を変える（効果はせーの株と同じ）
-  if(t==='C'&&ev.id==='fad')S.event={...S.event,icon:'🍲',name:'ブーム（カブ鍋ブーム）'};
-  if(t==='C'&&ev.id==='scandal')S.event={...S.event,icon:'🥬',name:'不祥事（カブの大豊作で値くずれ）'};
+  // 見た目だけ：カブ農園に出た たいよう・かみなり は呼び名を変える（効果はそのまま）
+  if(t==='C'&&ev.id==='fad')S.event={...S.event,icon:'🌞',name:'たいよう（カブ鍋が大人気）'};
+  if(t==='C'&&ev.id==='scandal')S.event={...S.event,icon:'⚡',name:'かみなり（カブの大豊作で値くずれ）'};
   NAMES.forEach(n=>S.prev[n]=S.price[n]-before[n]);
   if(NAMES.some(n=>S.price[n]!==before[n]))NAMES.forEach(n=>S.hist[n].push(S.price[n]));
-  S.log.push(`${S.event.icon} 景気カード「${S.event.name}」：${S.event.txt}`);
+  S.log.push(`${S.event.icon} お天気カード「${S.event.name}」：${S.event.txt}`);
   S.showEvent=true;
 }
 function eventBanner(){
   const e=S.event; if(!e)return '';
-  return `<div class="event${S.showEvent?' pop':''}"><span class="ei">${e.icon}</span><div><b>景気カード：${e.name}</b><br><small>${e.txt}</small></div></div>`;
+  return `<div class="event${S.showEvent?' pop':''}"><span class="ei">${e.icon}</span><div><b>お天気カード：${e.name}</b><br><small>${e.txt}</small></div></div>`;
 }
 const isLastRound=()=>S.round===ROUNDS;
 const maxP=()=>S.maxP||(S.longRules?20:10);
@@ -347,7 +356,7 @@ function cpuOrder(p,idx){
   const divChance=isLastRound()&&!isFinal(); // 配当前の駆け込み
   NAMES.forEach(s=>{
     const known=kn(p,s), v=S.earn[s];
-    const pub=(S.bonus&&S.bonus[s])||0; // 大型受注はみんな知っている
+    const pub=(S.bonus&&S.bonus[s])||0; // にじ（大型受注）はみんな知っている
     const fair=known?S.base[s]+v:S.base[s]+pub; // その人が思う適正価格
     const gap=fair-pr[s];
     if(idx===0){ // ハヤミ
@@ -396,17 +405,17 @@ function render(){
   $('stocks').innerHTML=NAMES.map(n=>{
     const d=S.prev[n];
     const bn=(S.bonus&&S.bonus[n])||0;
-    const memo=!me?(bn?`業績 ？${sgn(bn)}`:'業績 ？'):kn(me,n)?`業績メモ：<b style="color:${S.earn[n]>0?'var(--buy)':'var(--sell)'}">${sgn(S.earn[n])}</b>`:(bn?`業績 ？${sgn(bn)}`:'業績 ？');
+    const memo=!me?(bn?`げんき ？${sgn(bn)}`:'げんき ？'):kn(me,n)?`げんきメモ：<b style="color:${S.earn[n]>0?'var(--buy)':'var(--sell)'}">${sgn(S.earn[n])}</b>`:(bn?`げんき ？${sgn(bn)}`:'げんき ？');
     return `<div class="stock" style="border-color:${COLORS[n]}">
-      <div class="tree"><span class="ani">${ICO[n]}</span>${treeOf(n)}</div><div class="nm" style="color:${COLORS[n]}">${LBL[n]}</div>${S.replant&&S.replant.includes(n)?'<div class="sprout">🌱 新芽から再上場</div>':''}
+      <div class="tree"><span class="ani">${ICO[n]}</span>${treeOf(n)}</div><div class="nm" style="color:${COLORS[n]}">${LBL[n]}</div>${S.replant&&S.replant.includes(n)?'<div class="sprout">🌱 新芽の新しい会社</div>':''}
       <div class="pr">${S.price[n]}</div>
       <div class="dl ${d>0?'up':d<0?'down':''}">${S.round>1||d?(d>0?'▲'+d:d<0?'▼'+(-d):'±0'):''}</div>
       ${spark(n)}
       <div class="memo">${memo}</div>
       <div class="stumps">${me?stumps(me.sh[n]):""}</div></div>`}).join('');
-  $('orderTitle').textContent=S.duo?(me?me.name+'の注文':'注文公開中'):'あなたの注文';
+  $('orderTitle').textContent=S.duo?(me?me.name+'の かう・うる':'公開中'):'あなたの かう・うる';
   $('me').innerHTML=me?`<span>所持金 <b>${me.cash}</b></span>`+NAMES.map(n=>`<span>${SHORT[n]} <b>${me.sh[n]}</b>株</span>`).join('')+
-    `<span>評価額 <b>${worth(me)}</b></span>`:'<span>せーの！ 全員の注文を公開中</span>';
+    `<span>評価額 <b>${worth(me)}</b></span>`:'<span>せーの！ 全員の かう・うる を公開中</span>';
   if(me){
   $('pick').innerHTML=NAMES.map(n=>`<button data-s="${n}" class="${S.pick===n?'on':''}" style="${S.pick===n?'background:'+COLORS[n]+';border-color:'+COLORS[n]:'color:'+COLORS[n]}">${ICO[n]}<br><small style="font-size:12px">${SHORT[n]}</small></button>`).join('');
   $('pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pick=b.dataset.s;if(S.act==='pass')S.act=null;render()});
@@ -416,16 +425,16 @@ function render(){
     b.onclick=()=>{S.act=a;if(a==='pass')S.pick=null;render()};
   });
   let h='';
-  if(!S.act&&!S.pick)h='銘柄を選んでから、買う・売るを選んでください。';
+  if(!S.act&&!S.pick)h='会社を選んでから、かう・うるを選んでください。';
   else if(S.pick&&!S.act){
-    if(kn(me,S.pick)&&me.knows!==S.pick)h=`${L(S.pick)}の業績は調べてあります。`;
+    if(kn(me,S.pick)&&me.knows!==S.pick)h=`${L(S.pick)}のげんきは調べてあります。`;
     else if(!legal(me,S.pick,'buy'))h=`お金が足りないので${L(S.pick)}は買えません。`;
-    else h='動いた後の値段で成立します。みんなと同じ注文だと不利になるかも？';
+    else h='動いた後の値段で決まります。みんなと同じだと不利になるかも？';
   }
   else if(S.act==='pass')h='今回は様子を見ます。';
   else if(S.act==='buy')h=`${L(S.pick)}を1株買います。値上がり後に払えないと不成立になります。`;
   else if(S.act==='sell')h=`${L(S.pick)}を1株売ります。`;
-  else if(S.act==='peek')h=`${PEEK_COST}コイン払って${L(S.pick)}の業績を調べます。この回は売り買いできません（ほかの人には「調べもの」とだけ見えます）。`;
+  else if(S.act==='peek')h=`${PEEK_COST}コイン払って${L(S.pick)}のげんきを調べます。この回は売り買いできません（ほかの人には「調べもの」とだけ見えます）。`;
   $('hint').textContent=h;
   $('goBtn').disabled=!(S.act==='pass'||(S.act&&S.pick));
   }
@@ -438,7 +447,7 @@ function render(){
 function treeOf(n){
   const p=S.price[n], r=p/maxP();
   const e=p<=2?'🍂':p<=4?'🌱':p<=7?'🌿':'🌳';
-  return `<span class="tr" title="株価が上がると木が育つ" style="font-size:${Math.round(12+r*10)}px">${e}</span>`;
+  return `<span class="tr" title="ねだんが上がると木が育つ" style="font-size:${Math.round(12+r*10)}px">${e}</span>`;
 }
 // 持ち株＝切り株
 function stumps(k){
@@ -455,7 +464,7 @@ function spark(n){
   const line=pts.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
   const marks=(S.marks||[]).filter(m=>m>=from).map(m=>`<line x1="${x(m-from)}" x2="${x(m-from)}" y1="2" y2="${HH-2}" stroke="var(--line)" stroke-dasharray="2 2"/>`).join('');
   const last=pts.length-1;
-  return `<svg class="spark" viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" aria-label="${L(n)}の株価の動き">
+  return `<svg class="spark" viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" aria-label="${L(n)}のねだんの動き">
     <line x1="0" x2="${W}" y1="${y(S.base?S.base[n]:START_PRICE)}" y2="${y(S.base?S.base[n]:START_PRICE)}" stroke="var(--line)"/>
     ${marks}
     <path d="${line}" fill="none" stroke="${COLORS[n]}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
@@ -489,7 +498,7 @@ function resolveOrders(orders){
     const p=S.players[i];
     if(o.act==='buy'){const c=S.price[o.stock]; if(p.cash>=c){p.cash-=c;p.sh[o.stock]++;return `${c}で購入`} return '資金不足で不成立'}
     if(o.act==='sell'){const c=S.price[o.stock]; p.sh[o.stock]--;p.cash+=c;return `${c}で売却`}
-    if(o.act==='peek'){p.cash-=PEEK_COST;(p.extra=p.extra||[]).push(o.stock);return S.duo?'調べました':(i===0?`業績は <b>${sgn(S.earn[o.stock])}</b>`:'')}
+    if(o.act==='peek'){p.cash-=PEEK_COST;(p.extra=p.extra||[]).push(o.stock);return S.duo?'調べました':(i===0?`げんきは <b>${sgn(S.earn[o.stock])}</b>`:'')}
     return '';
   });
   // 表示
@@ -504,7 +513,7 @@ function resolveOrders(orders){
     S.round++;
     save('round');
     render();
-    $('nextBtn').textContent=S.round>ROUNDS?(S.periods>1||S.period>1?`第${S.period}期の決算発表へ`:'決算発表へ'):'次のラウンドへ';
+    $('nextBtn').textContent=S.round>ROUNDS?(S.periods>1||S.period>1?`第${S.period}期のまとめの日へ`:'まとめの日へ'):'次のラウンドへ';
     $('nextBtn').classList.remove('hidden');
   },250*rows.length+300);
 }
@@ -545,14 +554,14 @@ function finish(){
   const lost={};
   broke.forEach(n=>{lost[n]=S.players.map(p=>p.sh[n]); S.players.forEach(p=>p.sh[n]=0);});
   $('game').classList.add('hidden');$('result').classList.remove('hidden');
-  $('settleTitle').textContent=many?`第${S.period}期 決算発表`:'決算発表';
-  $('finalStocks').innerHTML=`<tr><th class="l">銘柄</th><th>市場の株価</th><th>業績</th><th>決算後</th></tr>`+
-    NAMES.map(n=>`<tr><td class="l"><b style="color:${COLORS[n]}">${L(n)}</b></td><td>${mkt[n]}</td><td class="${S.earn[n]>0?'up':'down'}"><b>${sgn(S.earn[n])}</b></td><td><b>${S.price[n]}</b>${broke.includes(n)?' <span class="chip" style="background:var(--ink)">倒産</span>':''}</td></tr>`).join('');
+  $('settleTitle').textContent=many?`第${S.period}期 まとめの日（決算）`:'まとめの日（決算）';
+  $('finalStocks').innerHTML=`<tr><th class="l">会社</th><th>いまのねだん（株価）</th><th>げんき</th><th>まとめの日の後</th></tr>`+
+    NAMES.map(n=>`<tr><td class="l"><b style="color:${COLORS[n]}">${L(n)}</b></td><td>${mkt[n]}</td><td class="${S.earn[n]>0?'up':'down'}"><b>${sgn(S.earn[n])}</b></td><td><b>${S.price[n]}</b>${broke.includes(n)?' <span class="chip" style="background:var(--ink)">伐採（倒産）</span>':''}</td></tr>`).join('');
   const notes=[];
   if(multi)notes.push('🌳 実がなりました（配当）：'+(divLines.length?divLines.join('、'):'なし'));
   broke.forEach(n=>{
     const who=S.players.filter((p,i)=>lost[n][i]>0).map((p,i)=>p.name);
-    notes.push(`🪓 ${L(n)}が倒産して伐採されました。`+(who.length?who.join('・')+'の切り株（持ち株）は紙くずに。':'')+(final?'':'次の期は切り株から新芽🌱が出て、新しい会社として5から再上場します。'));
+    notes.push(`🪓 ${L(n)}が伐採されました（倒産）。`+(who.length?who.join('・')+'の切り株（持ち株）は紙くずに。':'')+(final?'':'次の期は切り株から新芽🌱が出て、新しい会社として5から始まります。'));
   });
   $('divs').innerHTML=notes.join('<br>');
   S.pastEarn.push({...S.earn});
@@ -564,19 +573,19 @@ function finish(){
   }
   else if(final) $('winTxt').innerHTML=(many?`<small style="font-size:13px;color:var(--sub);display:block">${S.period}期を終えて</small>`:'')+(iWin?'あなたの勝ち！':`${ranked[0].p.name}の勝ち`);
   else $('winTxt').textContent=`第${S.period}期を終えての順位`+(ranked[0].p.cpu?'':'（あなたが首位！）');
-  $('finalPlayers').innerHTML=`<tr><th class="l">順位</th><th class="l">名前</th><th>知っていた業績</th>${multi?'<th>配当計</th>':''}<th>${final?'最終資産':'評価額'}</th></tr>`+
+  $('finalPlayers').innerHTML=`<tr><th class="l">順位</th><th class="l">名前</th><th>知っていたげんき</th>${multi?'<th>実り（配当）</th>':''}<th>${final?'最終資産':'評価額'}</th></tr>`+
     ranked.map((r,i)=>`<tr><td class="l">${i+1}</td><td class="l">${r.p.name}</td><td>${knownList(r.p).map(s=>`${L(s)} ${sgn(S.earn[s])}`).join('<br>')}</td>${multi?`<td>${r.p.div}</td>`:''}<td><b>${r.v}</b></td></tr>`).join('');
   // ふりかえり
   const tips=[];
   const hot=NAMES.reduce((a,n)=>mkt[n]-S.base[n]>mkt[a]-S.base[a]?n:a,'A');
-  if(S.earn[hot]<0&&mkt[hot]>S.base[hot])tips.push(`この期いちばん買われた<b>${L(hot)}</b>は業績が${sgn(S.earn[hot])}。人気で上がった株価と本当の価値はズレることがあります。`);
+  if(S.earn[hot]<0&&mkt[hot]>S.base[hot])tips.push(`この期いちばん買われた<b>${L(hot)}</b>は げんき が${sgn(S.earn[hot])}。人気で上がった ねだん と本当の価値はズレることがあります。`);
   const cheap=NAMES.reduce((a,n)=>mkt[n]-S.base[n]<mkt[a]-S.base[a]?n:a,'A');
-  if(S.earn[cheap]>0&&cheap!==hot)tips.push(`人気がなかった<b>${L(cheap)}</b>は業績が${sgn(S.earn[cheap])}。みんなが見落とした株が「割安株」です。`);
-  if(multi&&divLines.length)tips.push('業績の良い会社を決算まで持っていると配当がもらえます。売り買いの差額で稼ぐのが「投機」、持ち続けて配当を受け取るのが「投資」に近い考え方です。');
+  if(S.earn[cheap]>0&&cheap!==hot)tips.push(`人気がなかった<b>${L(cheap)}</b>は げんき が${sgn(S.earn[cheap])}。みんなが見落とした株が「割安株」です。`);
+  if(multi&&divLines.length)tips.push('げんきの良い会社をまとめの日まで持っていると実り（配当）がもらえます。売り買いの差額で稼ぐのが「投機」、持ち続けて配当を受け取るのが「投資」に近い考え方です。');
   const peekers=S.players.filter(p=>(p.extra||[]).length).map(p=>p.name);
   if(peekers.length)tips.push(`${peekers.join('・')}が情報を買いました。会社を調べるにもお金と時間がかかります。プロの投資家も、情報にお金を払って判断の精度を上げています。`);
-  if(broke.length)tips.push('会社が倒産すると株の価値はなくなります。1社に集中せず分けて持つ「分散投資」は、このリスクを減らすための考え方です。');
-  if(!tips.length||!final&&tips.length<2)tips.push('みんなが同じ株を買うと、自分も値上がり後の高い値段で買うことになります。これが「需給で株価が動く」ということです。');
+  if(broke.length)tips.push('会社が倒産（とうさん）すると切り株の価値はなくなります。1社に集中せず分けて持つ「分散投資」は、このリスクを減らすための考え方です。');
+  if(!tips.length||!final&&tips.length<2)tips.push('みんなが同じ株を買うと、自分も値上がり後の高い値段で買うことになります。これが「みんなの かう・うる で ねだん（株価）が動く」ということです。');
   $('lesson').innerHTML='<b>ふりかえり</b><br>'+tips.join('<br>');
   $('nextPeriodBtn').textContent=final?`続けて第${S.period+1}期へ`:`第${S.period+1}期へ`;
   $('againBtn').classList.toggle('hidden',!final);
@@ -606,7 +615,7 @@ function showHandover(){
   $('game').classList.add('hidden');$('result').classList.add('hidden');$('handover').classList.remove('hidden');
   $('handTitle').textContent=`${PICO_CUR[S.turn]} ${p.name}に渡してください`;
   $('handSub').textContent='前のプレイヤーの情報は隠れています。受け取った人だけが見てください。';
-  $('handBtn').textContent=`${p.name}です・注文する`;
+  $('handBtn').textContent=`${p.name}です・かう／うるを決める`;
   window.scrollTo({top:0});
 }
 $('handBtn').onclick=()=>{$('handover').classList.add('hidden');$('game').classList.remove('hidden');resetOrderUI();render();window.scrollTo({top:0})};
@@ -620,8 +629,8 @@ function setMode(m){
   try{localStorage.setItem(MODE_KEY,m)}catch(e){}
   $('modeSoloBtn').classList.toggle('on',m==='solo');
   $('modeDuoBtn').classList.toggle('on',m==='duo');
-  $('modeHint').textContent=m==='duo'?'ふたりで対戦：CPUは入りません。スマホを回して、順番にこっそり注文し、せーので公開します。':'ひとりで：CPU 3匹（チーター・カメ・ヒツジ）と対戦します。';
-  $('tagLine').textContent=m==='duo'?'どうぶつたちの取引所。みんなの注文で株価が決まる、読み合いの株ゲーム（ふたり対戦・スマホを回して遊ぶ）':'どうぶつたちの取引所。みんなの注文で株価が決まる、読み合いの株ゲーム（CPU 3匹と対戦・5〜15分）';
+  $('modeHint').textContent=m==='duo'?'ふたりで対戦：CPUは入りません。スマホを回して、順番にこっそり「かう・うる」を決めて、せーので公開します。':'ひとりで：CPU 3匹（チーター・カメ・ヒツジ）と対戦します。';
+  $('tagLine').textContent=m==='duo'?'どうぶつたちの取引所。みんなの「かう・うる」で ねだん（株価）が決まる、読み合いの株ゲーム（ふたり対戦・スマホを回して遊ぶ）':'どうぶつたちの取引所。みんなの「かう・うる」で ねだん（株価）が決まる、読み合いの株ゲーム（CPU 3匹と対戦・5〜15分）';
 }
 $('modeSoloBtn').onclick=()=>setMode('solo');
 $('modeDuoBtn').onclick=()=>setMode('duo');
@@ -641,7 +650,7 @@ function showResume(){
   $('resumeBox').classList.toggle('hidden',!d);
   if(!d)return;
   const T=d.S, me=T.players[0];
-  const where=d.phase==='settle'?`第${T.period+1}期のはじめ`:(T.round>ROUNDS?`第${T.period}期の決算`:`第${T.period}期・ラウンド${T.round}`);
+  const where=d.phase==='settle'?`第${T.period+1}期のはじめ`:(T.round>ROUNDS?`第${T.period}期のまとめの日`:`第${T.period}期・ラウンド${T.round}`);
   const v=me.cash+NAMES.reduce((t,n)=>t+me.sh[n]*T.price[n],0);
   $('resumeBtn').innerHTML=`つづきから<small style="display:block;font-weight:400;font-size:12px;opacity:.85">${T.longRules?'じっくり':'さくっと'}・${where}から（あなたの評価額 ${v}）</small>`;
 }
