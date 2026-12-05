@@ -68,7 +68,6 @@
   .rules ol,.rules ul{margin:6px 0;padding-left:22px}
   .rules li{margin-bottom:4px}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "株主総会", "item": "https://kuma-music.onrender.com/lab/kabunushi-sokai/"}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -123,7 +122,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.2</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -140,14 +139,14 @@ const DECK=[
   {co:0,title:'配当を出す',yes:{dP:-10,div:30},no:{dP:10,div:0},yesText:'可決：株主全員に1株あたり¥30の配当。株価−¥10',noText:'否決：配当なし。株価+¥10'},
   {co:1,title:'新工場を建てる',yes:{dP:40,div:0},no:{dP:-10,div:0},yesText:'可決：株価+¥40',noText:'否決：株価−¥10'},
   {co:2,title:'新商品を発売する',yes:{dP:30,div:0},no:{dP:-20,div:0},yesText:'可決：株価+¥30',noText:'否決：株価−¥20'},
-  {co:0,title:'社長を交代する',yes:{dP:20,div:0},no:{dP:-10,div:0},yesText:'可決：株価+¥20',noText:'否決：株価−¥10'},
+  {co:0,title:'社長を交代する',yes:{dP:-10,div:0},no:{dP:-20,div:0},yesText:'可決：株価−¥10（交代で混乱）',noText:'否決：株価−¥20（現体制のまま低迷）'},
   {co:1,title:'自社株買いをする',yes:{dP:30,div:0},no:{dP:-10,div:0},yesText:'可決：株価+¥30',noText:'否決：株価−¥10'},
   {co:2,title:'海外へ進出する',yes:{dP:60,div:0},no:{dP:-10,div:0},yesText:'可決：株価+¥60',noText:'否決：株価−¥10'},
   {co:0,title:'不祥事を公表する',yes:{dP:-30,div:0},no:{dP:20,div:0},yesText:'可決：株価−¥30（正直に公表）',noText:'否決：株価+¥20（ひとまず隠す）'},
   {co:1,title:'環境投資をする',yes:{dP:10,div:10},no:{dP:-10,div:0},yesText:'可決：株主全員に1株あたり¥10の配当。株価+¥10',noText:'否決：株価−¥10'},
   {co:2,title:'増資をする',yes:{dP:-20,div:0,bonus:1},no:{dP:10,div:0},yesText:'可決：株主全員に1株追加でもらえる。株価−¥20',noText:'否決：株価+¥10'},
   {co:0,title:'他社を買収する',yes:{dP:50,div:0},no:{dP:-20,div:0},yesText:'可決：株価+¥50',noText:'否決：株価−¥20'},
-  {co:1,title:'値下げセールをする',yes:{dP:20,div:0},no:{dP:-10,div:0},yesText:'可決：株価+¥20',noText:'否決：株価−¥10'},
+  {co:1,title:'値下げセールをする',yes:{dP:-20,div:0},no:{dP:-10,div:0},yesText:'可決：株価−¥20（利益を圧迫）',noText:'否決：株価−¥10（客離れで減収）'},
   {co:2,title:'本社を移転する',yes:{dP:10,div:0},no:{dP:-10,div:0},yesText:'可決：株価+¥10',noText:'否決：株価−¥10'},
 ];
 let S=null, phase='trade';
@@ -156,23 +155,25 @@ function curProp(){return S.props[S.round-1]}
 function cpuGain(p,eff){return p.shares[curProp().co]*eff.dP+p.shares[curProp().co]*(eff.div||0)}
 function cpuTrade(p){
   const pr=curProp(), ci=pr.co, price=S.prices[ci];
-  // 議案が会社にとって良いか（可決時の株価変化＋配当で判断）
+  // 議案の良い結論（可決・否決のどちらが株主にとって得か）で判断
   const yesGain=(pr.yes.dP||0)+(pr.yes.div||0);
   const noGain=(pr.no.dP||0)+(pr.no.div||0);
-  const good=yesGain>noGain;
-  // 性格：堅実は1株まで、積極は2株まで、気まぐれは半分ランダム
-  let maxN=p.style==='calm'?1:2;
+  // 性格：堅実・積極は2株まで、気まぐれは半分ランダム
+  let maxN=2;
   if(p.style==='wild'&&Math.random()<0.5)return;
   if(p.style==='wild'&&Math.random()<0.3){ // たまに逆張り
     if(p.cash>=price&&p.shares[ci]===0){p.cash-=price;p.shares[ci]+=1;log(`${p.name}：${COS[ci].name}を1株買った`)}
     return;
   }
   if(Math.random()<0.15)return; // たまに動かない
-  if(good&&p.cash>=price){
-    const n=p.style==='bold'?(Math.random()<0.7?2:1):Math.min(maxN,Math.floor(p.cash/price));
-    p.cash-=n*price; p.shares[ci]+=n;
-    log(`${p.name}：${COS[ci].name}を${n}株買った`);
-  }else if(!good&&p.shares[ci]>0){
+  // 賛成が得なら2株、反対が得なら1株買う。どちらも損なら売る
+  if(yesGain>noGain&&yesGain>0){
+    const want=p.style==='bold'?(Math.random()<0.7?2:1):2;
+    const n=Math.min(want,Math.floor(p.cash/price));
+    if(n>0){p.cash-=n*price;p.shares[ci]+=n;log(`${p.name}：${COS[ci].name}を${n}株買った`)}
+  }else if(noGain>yesGain&&noGain>0){
+    if(p.cash>=price){p.cash-=price;p.shares[ci]+=1;log(`${p.name}：${COS[ci].name}を1株買った`)}
+  }else if(Math.max(yesGain,noGain)<0&&p.shares[ci]>0){
     const n=Math.min(maxN,p.shares[ci]);
     p.cash+=n*price; p.shares[ci]-=n;
     log(`${p.name}：${COS[ci].name}を${n}株売った`);
