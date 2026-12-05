@@ -74,7 +74,6 @@
   .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:10px}
   .back{text-align:center;margin:14px 0 0;font-size:13px}.back a{color:var(--accent)}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "おやつわけっこ", "item": "https://kuma-music.onrender.com/lab/oyatsu-wakekko/"}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -90,7 +89,7 @@
       <li>おやつカードを<b>4まい</b>めくります。</li>
       <li><b>わける人</b>が、4まいを<b>2つのおさら</b>にわけます（4まいと0まいでもOK）。</li>
       <li><b>えらぶ人</b>が、すきなほうのおさらをもらいます。のこったおさらは、わけた人のもの。</li>
-      <li>わける人とえらぶ人を<b>こうたい</b>して、ぜんぶで<b>6かい</b>やります。</li>
+      <li>わける人とえらぶ人を<b>こうたい</b>して、ぜんぶで<b><span id="rulesRounds">6</span>かい</b>やります。</li>
     </ol>
     <div class="kinds">🍫チョコ　🍪クッキー　🍬あめ　🍩ドーナツ</div>
     <p><b>てんすう</b></p>
@@ -99,6 +98,11 @@
       <li>おやつの<b>しゅるいごと</b>に、まい数がおおいほうが「<b>○○はかせ</b>」で <b>+3点</b>。同じまい数ならどちらももらえません。</li>
     </ul>
     <p class="sub">コツ：じぶんがわけるときは「どっちをとられても、まあいいか」と思えるようにわけよう。</p>
+    <p style="text-align:center;margin:10px 0 0"><b>ゲームのかいすう</b></p>
+    <div class="btns" style="margin-top:6px">
+      <button class="sec" id="rounds3Btn">3かい（短め）</button>
+      <button class="sec" id="rounds6Btn">6かい（通常）</button>
+    </div>
     <div class="btns">
       <button id="startBtn">あそぶ（CPUとたいせん）</button>
       <button class="sec" id="duoBtn" style="display:none">ふたりでたいせん</button>
@@ -144,7 +148,7 @@
   </div>
 
   <div class="foot">紙のカード24まい（4しゅるい×★1・1・2・2・3・3）で、2人でそのままあそべます</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おやつわけっこ v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おやつわけっこ v0.5</p>
 </div>
 <script>
 const KINDS=[
@@ -154,7 +158,10 @@ const KINDS=[
   {id:'donut',e:'🍩',n:'ドーナツ'},
 ];
 const KIND=Object.fromEntries(KINDS.map(k=>[k.id,k]));
-const ROUNDS=6, PER=4, BONUS=3;
+const PER=4, BONUS=3;
+const ROUNDS_KEY='oyatsu-wakekko-rounds';
+function loadRounds(){try{const v=parseInt(localStorage.getItem(ROUNDS_KEY),10);return (v===3||v===6)?v:6;}catch(e){return 6;}}
+let ROUNDS=loadRounds();
 let S=null;
 const $=id=>document.getElementById(id);
 
@@ -341,6 +348,19 @@ function finish(){
   $('resTable').innerHTML=rows;
   $('winner').textContent=ys>cs?`🎉 ${nameOf('you')}のかち！`:ys<cs?`🎉 ${nameOf('cpu')}のかち！`:'🤝 ひきわけ！';
 }
+function paintRounds(){
+  $('rounds3Btn').className=ROUNDS===3?'':'sec';
+  $('rounds6Btn').className=ROUNDS===6?'':'sec';
+  $('rulesRounds').textContent=ROUNDS;
+}
+function setRounds(v){
+  ROUNDS=v;
+  try{localStorage.setItem(ROUNDS_KEY,String(v));}catch(e){}
+  paintRounds();
+}
+$('rounds3Btn').onclick=()=>setRounds(3);
+$('rounds6Btn').onclick=()=>setRounds(6);
+paintRounds();
 $('startBtn').onclick=()=>start('solo');
 $('duoBtn').onclick=()=>start('duo');
 $('againBtn').onclick=()=>start(S?S.mode:'solo');

@@ -195,7 +195,7 @@ const GAMES=[
     id:'kabunushi-sokai', name:'株主総会', icon:'🗳️', color:'#455a64',
     desc:'3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、6つの議案を終えたとき一番お金を持っている人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株',
-    added:'2026-12-05', version:'0.2', updated:'2026-12-05', isNew:true
+    added:'2026-12-05', version:'0.3', updated:'2026-12-05', isNew:true
   },
   {
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
@@ -214,7 +214,7 @@ const GAMES=[
     id:'maze-mon', name:'まぜモン', icon:'🧬', color:'#7a4fd0',
     desc:'モンスター28種から8体を選び、合計コスト17以下で自分のデッキを組んで戦うカードバトル。属性相性と特殊能力を活かしてトレーナー3人に挑む。バトルに勝つと倒した相手を吸収して合成（まぜる）ができ、育て方は攻撃特化かHP特化を選べる。ベースと相手の能力が違うと、能力同士が合体して合体能力になる。味方は減らない。弱いモンスターでも育てれば一線級になれる。',
     players:'1人（CPU対戦）', time:'5〜10分', genre:'ボドゲ',
-    added:'2026-12-04', version:'0.5', updated:'2026-12-05', isNew:true
+    added:'2026-12-04', version:'0.6', updated:'2026-12-05', isNew:true
   },
 {     id:'otsukai-race', name:'おつかいレース', icon:'🛒', color:'#d94f70',     desc:'サイコロをふって20マスの道をすすむ、おつかいすごろく。パン屋さん・牛乳屋さん・たまご屋さんに止まるとお買い物ゲットで+2点。犬に会うと1回休み、近道で+3、水たまりで−1。ゴール順位点とお買い物点の合計で勝負。ダッシュチケットは1回だけ、サイコロ2個ふれる。',     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども',     added:'2026-12-03', version:'0.3', updated:'2026-12-04', isNew:true   },
   {
@@ -263,7 +263,7 @@ const GAMES=[
   {
     id:'animal-dodgeball', name:'アニマルドッジボール', icon:'🏐', color:'#359e57',
     desc:'どうぶつ7匹ずつ（内野4・外野3）のドッジボール対決。投げる役と当てる相手を選んでサイコロで勝負。試合開始はサイコロのジャンプボールで先攻決定。守備はキャッチ／よけるの選択制。画面を挟んで向かい合う2人対戦モードつき、外野から当てれば内野に戻れる。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ',
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'アニマル',
     added:'2026-11-28', version:'1.7', updated:'2026-11-29', isNew:true
   },
   {
@@ -296,7 +296,7 @@ const GAMES=[
   {
     id:'animal-baseball', name:'アニマルベースボール', icon:'🐻', color:'#1b4a30',
     desc:'動物チームのカード野球。選手カードを裏向きで出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まる。強打・好投・盗塁の作戦カードでCPUと1試合。',
-    players:'1人（CPU 1人）', time:'10〜20分', genre:'スポーツ', added:'2026-11-25', version:'0.7', updated:'2026-12-06', isNew:true
+    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', added:'2026-11-25', version:'0.7', updated:'2026-12-06', isNew:true
   },
   {
     id:'michi-tsunagi', name:'みちつなぎ', icon:'🛤️', color:'#2e7d6b',
@@ -317,7 +317,7 @@ const GAMES=[
   {
     id:'oyatsu-wakekko', name:'おやつわけっこ', icon:'🍪', color:'#e8743b',
     desc:'ひとりがおやつカード4まいを2つのおさらにわけて、もうひとりがすきなほうをえらぶ。のこったおさらはわけた人のもの。わける番とえらぶ番をこうたいして6かい。★の数に加えて、しゅるいごとにまい数がおおいと「はかせ」で+3点。「どっちをとられてもいいわけ方」を考えるのがカギ。',
-    players:'1人（CPU 1人）', time:'5分', genre:'こども', added:'2026-11-24', version:'0.4', updated:'2026-11-29', isNew:true
+    players:'1人（CPU 1人）', time:'5分', genre:'こども', added:'2026-11-24', version:'0.5', updated:'2026-12-05', isNew:true
   },
   {
     id:'pk-shootout', name:'PKシュート対決', icon:'⚽', color:'#1a6b2e',
@@ -380,7 +380,7 @@ const GAMES=[
   {
     id:'seeno-doubutsu', name:'アニマルえさとり', icon:'🐘', color:'#e0892f',
     desc:'全員で「せーの」と同時にどうぶつカードを出して、えさを取りあう。次の回のえさも見えているので、強いどうぶつの使いどころを読み合う。一番強いどうぶつがえさをゲット、どろだんごは一番弱いどうぶつが引き取る。ネズミが出るとゾウはこわくて最弱に。同じどうぶつ同士は「なかよし」で勝負からぬけて、えさは次の回にもちこし。9回勝負で、えさの合計点が一番高い人の勝ち。',
-    players:'1人（CPU 2人）', time:'5分', genre:'こども', added:'2026-11-20', version:'0.5', updated:'2026-12-06', isNew:true
+    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', added:'2026-11-20', version:'0.5', updated:'2026-12-06', isNew:true
   },
   {
     id:'draft-kaigi', name:'ドラフト会議', icon:'🎫', color:'#1e3560',
@@ -426,7 +426,7 @@ const GAMES=[
   {
     id:'doubutsu-kabu', name:'アニマル株', icon:'🦦', color:'#3f8f5a',
     desc:'せーの株から生まれた、子ども向けの株入門版。舞台はどうぶつたちの取引所。カワウソ水産・クマのハチミツ製菓・ウサギのカブ農園の株を、チーター・カメ・ヒツジと「せーの」で かう・うる。言葉は子ども向け：ねだん（株価）はお天気カードで動き、まとめの日（決算）に実り（配当）がもらえる。持ち株は切り株、倒産すると伐採されて新芽から始まる。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'こども', added:'2026-11-19', version:'0.8', updated:'2026-12-06', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'アニマル', added:'2026-11-19', version:'0.8', updated:'2026-12-06', isNew:true
   },
   {
     id:'seeno-kabu', name:'せーの株', icon:'🫴', color:'#c8951e',
@@ -441,6 +441,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-05', id:'kabunushi-sokai', version:'0.3', text:'結果画面に「議事録」を追加。6議案の可決／否決と株価の動きを一覧で振り返れるようにしました'},
+  {date:'2026-12-05', id:'maze-mon', version:'0.6', text:'デッキの保存に対応。作ったデッキが自動で保存され、次回開いたときにそのまま復元されます'},
+  {date:'2026-12-05', id:'oyatsu-wakekko', version:'0.5', text:'ゲームの回数を3かい（短め）／6かい（通常）から選べるようにしました'},
   {date:'2026-12-06', id:'doubutsu-kabu', version:'0.8', text:'子ども向けに言葉をやさしくしました：株価は「ねだん」、業績は「げんきカード」、景気カードはお天気（はれ・あめ・たいよう・かみなり・にじ・くもり）に。本物の言葉も小さく併記しています'},
   {date:'2026-12-06', id:'seeno-doubutsu', version:'0.5', text:'名前を「アニマルえさとり」に変更しました（中身は同じです）'},
   {date:'2026-12-06', id:'doubutsu-kabu', version:'0.7', text:'名前を「アニマル株」に変更しました（中身は同じです）'},
@@ -750,6 +753,7 @@ const CATS=[
   {id:'スポーツ',label:'スポーツのゲーム',icon:'⚾'},
   {id:'こども',label:'こどものゲーム',icon:'🧸'},
   {id:'ボドゲ',label:'ボドゲのゲーム',icon:'🎲'},
+  {id:'アニマル',label:'アニマルのゲーム',icon:'🐾'},
 ];
 let cur='すべて';
 let curTime='all';const openCats={};

@@ -77,7 +77,6 @@
   .remain{font-size:13px;color:var(--sub);text-align:center;margin-top:4px}
   ul.rules{margin:6px 0;padding-left:20px;font-size:13px}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "まぜモン", "item": "https://kuma-music.onrender.com/lab/maze-mon/"}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -91,6 +90,7 @@
     <h2>あそびかた</h2>
     <ul class="rules">
       <li>モンスター28種から<b>8体</b>選び、<b>合計コスト17以下</b>で自分のデッキを組む。</li>
+      <li>組んだデッキは自動で保存され、次回開いたときや「もう一度あそぶ」のときに復元されます（変えれば保存も更新されます）。</li>
       <li>属性相性：ほのお→くさ→でんき→みず→ほのお の順に有利で、有利な相手へのダメージ+2。</li>
       <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の8体を全部倒せば勝ち。</li>
       <li>バトルに勝つと、<b>倒した相手の中から1体を吸収して合成（まぜる）</b>ができる：育て方は<b>攻撃特化（攻撃+4・HP+2）</b>か<b>HP特化（攻撃+1・HP+10）</b>を選べる。ベースと相手の特殊能力が違うと、能力同士が<b>合体</b>して1つの合体能力になる（組み合わせは6通り）。味方は減らない。</li>
@@ -173,7 +173,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.5</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.6</p>
 </div>
 
 <script>
@@ -282,6 +282,30 @@ function monCardHTML(m, opts){
     ${opts.cost?`<span class="cost">コスト${m.cost}</span>`:""}`;
 }
 
+// ===== デッキの保存（前回のデッキを自動で復元） =====
+const DECK_KEY='maze-mon-deck';
+function saveDeck(){
+  try{ localStorage.setItem(DECK_KEY, JSON.stringify([...selected].map(i=>POOL[i].name))); }catch(e){}
+}
+function loadDeck(){
+  try{
+    const raw=localStorage.getItem(DECK_KEY);
+    if(!raw) return false;
+    const names=JSON.parse(raw);
+    if(!Array.isArray(names)) return false;
+    const idx=[];
+    names.forEach(n=>{
+      const i=POOL.findIndex(c=>c.name===n);
+      if(i>=0 && !idx.includes(i)) idx.push(i);
+    });
+    const picked=idx.slice(0,DECK_SIZE);
+    while(picked.length && picked.reduce((s,i)=>s+POOL[i].cost,0)>COST_CAP) picked.pop();
+    if(!picked.length) return false;
+    selected=new Set(picked);
+    return true;
+  }catch(e){ return false; }
+}
+
 // ===== デッキ構築 =====
 function renderBuild(){
   const grid=$("cardGrid");
@@ -296,6 +320,7 @@ function renderBuild(){
         if(selected.size>=DECK_SIZE){ flashDeckInfo("8体までしか選べません"); return; }
         selected.add(i);
       }
+      saveDeck();
       renderBuild();
     };
     grid.appendChild(d);
@@ -356,9 +381,10 @@ $("zukanCloseBtn").onclick=()=>{
   $("buildPanel").classList.remove("hidden");
 };
 
-$("randomBtn").onclick=()=>{ selected=new Set(randomDeckIndices(COST_CAP)); renderBuild(); };
-$("clearBtn").onclick=()=>{ selected.clear(); renderBuild(); };
+$("randomBtn").onclick=()=>{ selected=new Set(randomDeckIndices(COST_CAP)); saveDeck(); renderBuild(); };
+$("clearBtn").onclick=()=>{ selected.clear(); saveDeck(); renderBuild(); };
 $("startBtn").onclick=()=>{
+  saveDeck();
   myTeam=[...selected].map(i=>makeMon(POOL[i]));
   trainerIdx=0;
   $("buildPanel").classList.add("hidden");
@@ -598,7 +624,7 @@ function showResult(won){
 }
 $("restartBtn").onclick=()=>{
   myTeam=[]; foeTeam=[]; myActive=null; foeActive=null; trainerIdx=0;
-  selected.clear();
+  if(!loadDeck()) selected.clear();
   $("resultPanel").classList.add("hidden");
   $("buildPanel").classList.remove("hidden");
   $("rulesPanel").classList.remove("hidden");
@@ -606,7 +632,9 @@ $("restartBtn").onclick=()=>{
   renderBuild();
 };
 
+const restoredDeck=loadDeck();
 renderBuild();
+if(restoredDeck) flashDeckInfo("前回のデッキを復元しました");
 </script>
 </body>
 </html>

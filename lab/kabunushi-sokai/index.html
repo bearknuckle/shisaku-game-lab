@@ -57,6 +57,9 @@
   .prop .e{font-size:13px;margin-top:4px}
   .votes{font-size:14px}
   .votes div{padding:3px 0;border-bottom:1px dashed var(--line)}
+  .minutes{font-size:13px;margin-top:14px}
+  .minutes h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .minutes div{padding:4px 0;border-bottom:1px dashed var(--line)}
   .log{font-size:13px;max-height:150px;overflow:auto}
   .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
   table.res{width:100%;border-collapse:collapse;font-size:15px}
@@ -116,13 +119,14 @@
     <h2>結果</h2>
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
+    <div class="minutes hidden" id="minutesBox"></div>
     <div class="btns">
       <button id="againBtn">もう一度あそぶ</button>
       <button class="sec" id="rulesBtn">ルールに戻る</button>
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -191,7 +195,7 @@ function cpuVote(p){
   return v;
 }
 function startGame(cpuCount){
-  S={prices:[100,100,100],round:1,over:false,
+  S={prices:[100,100,100],round:1,over:false,minutes:[],
      props:shuffle(DECK.slice()).slice(0,6),
      players:[{name:'あなた',cpu:false,cash:1000,shares:[0,0,0]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,cash:1000,shares:[0,0,0],style:['calm','bold','wild'][i]});
@@ -260,6 +264,7 @@ function doVote(yes){
     `<div><b>賛成 ${y}票 ／ 反対 ${n}票</b></div>`;
   const passed=y>n;
   const eff=passed?pr.yes:pr.no;
+  const priceBefore=S.prices[ci];
   S.prices[ci]=Math.max(10,S.prices[ci]+eff.dP);
   let divMsg='';
   if(eff.div){
@@ -269,6 +274,7 @@ function doVote(yes){
     S.players.forEach(p=>{if(p.shares[ci]>0)p.shares[ci]+=eff.bonus});
     divMsg+='株主全員に1株追加 ';
   }
+  S.minutes.push({round:S.round,co:ci,title:pr.title,passed,y,n,before:priceBefore,after:S.prices[ci],div:eff.div||0,bonus:eff.bonus||0});
   log(`第${S.round}号議案「${pr.title}」は${passed?'可決':'否決'}（賛成${y}：反対${n}）。${COS[ci].name}の株価は${fmt(S.prices[ci])}に。${divMsg}`);
   $('msg').textContent=`${passed?'可決！':'否決！'} ${COS[ci].name}の株価は${fmt(S.prices[ci])}に`;
   phase='result'; render();
@@ -287,6 +293,21 @@ function finish(){
       const sv=p.shares.reduce((s,n,i)=>s+n*S.prices[i],0);
       return `<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${fmt(p.cash)}</td><td>${fmt(sv)}</td><td><b>${fmt(assets(p))}</b></td></tr>`;
     }).join('');
+  const mb=$('minutesBox');
+  if(S.minutes&&S.minutes.length){
+    mb.innerHTML='<h2>📋 議事録</h2>'+S.minutes.map(m=>{
+      const d=m.after-m.before;
+      const dTxt=d>0?`+${fmt(d)}`:d<0?`−${fmt(-d)}`:'±¥0';
+      let extra='';
+      if(m.div)extra+=` ／ 配当 1株あたり${fmt(m.div)}`;
+      if(m.bonus)extra+=` ／ 株主に${m.bonus}株追加`;
+      return `<div>第${m.round}号議案 ${COS[m.co].icon}${COS[m.co].name}「${m.title}」→ <b>${m.passed?'🟢 可決':'🔴 否決'}</b>（賛成${m.y}票：反対${m.n}票）<br>株価 ${fmt(m.before)} → ${fmt(m.after)}（${dTxt}）${extra}</div>`;
+    }).join('');
+    mb.classList.remove('hidden');
+  }else{
+    mb.innerHTML='';
+    mb.classList.add('hidden');
+  }
 }
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
 $('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
