@@ -22,6 +22,8 @@ app = Flask(__name__)
 
 LAB_ORIGINS = {o.strip() for o in os.getenv(
     "LAB_ORIGINS", "https://game-lab-oj9t.onrender.com").split(",") if o.strip()}
+# 2026-12 から公開アドレスは KUMA MUSIC 公式サイトの中（/lab/）。新しいアドレスからの記録も常に許可
+LAB_ORIGINS |= {"https://kuma-music.onrender.com", "https://game-lab-oj9t.onrender.com"}
 ID_CHARS = set(string.ascii_lowercase + string.digits + "-")
 HASH_KEY = "lab:plays"
 MAX_GAMES = 200

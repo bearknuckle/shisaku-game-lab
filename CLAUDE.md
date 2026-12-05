@@ -1,6 +1,6 @@
 # 試作ゲームラボ 作業ルール
 
-このリポジトリ（`bearknuckle/shisaku-game-lab`）は「試作ゲームラボ」（https://game-lab-oj9t.onrender.com）の置き場。
+このリポジトリ（`bearknuckle/shisaku-game-lab`）は「試作ゲームラボ」の置き場。公開アドレスは **https://kuma-music.onrender.com/lab/**（2026-12〜。KUMA MUSIC 公式サイトの Render のリライトで、Render の静的サイト `game-lab`＝https://game-lab-oj9t.onrender.com の中身をそのまま表示している。旧アドレスで開くと各ページの先頭のスクリプトで新アドレスへ移動する）。
 複数の会話から同時に更新されるので、**他の人の変更を消さない**ことを最優先にする。
 
 ## 構成
@@ -24,6 +24,7 @@
 - `<!-- 試作ゲームラボ: ... -->` のコメントと、その下の OG タグ（`og:title` `og:image` など）
 - `icon.svg` / `apple-touch-icon.png` を読む `<link rel="icon">` `<link rel="apple-touch-icon">`
 - 「← 試作ゲームラボに戻る」（または ⌂）など `href="../"` のリンク
+- `<head>` 直後の「公開アドレスは KUMA MUSIC 公式サイトの中」のスクリプト（旧アドレスからの移動）。OG タグなどのアドレスは `https://kuma-music.onrender.com/lab/` を使う。サイト内のリンクは `../` のような相対パスで書き、`/` から始まるパスは使わない（/lab の下で動かなくなるため）
 - カンパイ！の 20歳以上・飲みすぎ注意の一文
 - YouTube の埋め込み動画は常に字幕なし：URL の `cc_load_policy=0&enablejsapi=1` と、`</body>` の前の「YouTube の字幕は常にオフ」のスクリプト（新しく動画を埋め込むときも同じものを入れる）
 

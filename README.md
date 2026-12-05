@@ -2,7 +2,7 @@
 
 試作ゲームを、ブラウザですぐ遊べるサイトです。
 
-- 公開サイト：https://game-lab-oj9t.onrender.com/
+- 公開サイト：https://kuma-music.onrender.com/lab/ （KUMA MUSIC 公式サイトの中。旧アドレス https://game-lab-oj9t.onrender.com/ は自動で新アドレスへ移動）
 - カテゴリ：株・音楽・お酒・こども・ボドゲ のゲーム
 
 ## 構成
