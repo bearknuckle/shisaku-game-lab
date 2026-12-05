@@ -56,6 +56,9 @@
   .tcard .ic{font-size:17px}
   .tcard.tap{cursor:pointer;border-color:var(--accent)}
   .tcard.tap:active{transform:scale(.95)}
+  .tcard.gold{background:linear-gradient(135deg,#ffe98a,#ffc61a);border-color:#d48806;color:#7a4d00;box-shadow:0 0 8px rgba(255,183,0,.65)}
+  .tcard .wv{font-size:9px;font-weight:normal;line-height:1.1}
+  .fish .sp{display:inline-block;background:linear-gradient(90deg,#ff8a8a,#ffd76e,#8affa1,#7ec8ff,#c99aff);color:#333;font-weight:bold;border-radius:999px;padding:2px 14px;font-size:14px;margin-top:6px}
   .log{font-size:13px;max-height:160px;overflow:auto}
   .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
   table.res{width:100%;border-collapse:collapse;font-size:15px}
@@ -91,6 +94,10 @@
       <li>全員が2周しても釣れなければ、魚は逃げて次の魚が出ます。魚が替わるたび、先手は次の人に交代します。</li>
       <li>魚デッキ<b>12枚</b>がなくなったら終わり。魚の数が一番多い人の勝ち（同数なら、魚の数字の合計が大きい人）。</li>
     </ol>
+    <ul>
+      <li>🪙 <b>金のルアー</b>：ルアーの山に1枚だけ入っている特別なカード。<b>1〜5の好きな数字</b>として使えます。</li>
+      <li>🌈 <b>ニジイロフィッシュ</b>：たまに現れる特別な魚（数字15）。釣ると<b>2匹分</b>になります。</li>
+    </ul>
     <p class="sub">実物版のイメージ：カードだけ（道具カード3種＋魚カード）で遊べます。</p>
     <div class="btns">
       <button data-cpu="1">CPU 1人とあそぶ</button>
@@ -128,13 +135,18 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.4</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const TYPES=[{name:'ルアー',ic:'🪝'},{name:'釣り竿',ic:'🎣'},{name:'えさ',ic:'🪱'}];
 const FISHDEF=[[4,'メダカ','🐟'],[5,'アジ','🐟'],[6,'イワシ','🐟'],[7,'サンマ','🐟'],[8,'サバ','🐠'],[9,'タイ','🐠'],[10,'スズキ','🐟'],[11,'ブリ','🐟'],[12,'ヒラメ','🐟'],[13,'マグロ','🐟'],[14,'イシダイ','🐡'],[15,'ジンベエザメ','🦈']];
+// 特別な魚：ニジイロフィッシュ（数字15・釣ると2匹分）。図鑑には13種目として載せるが、出現はレア（下の startGame 参照）
+const RAINBOW={num:15,name:'ニジイロフィッシュ',em:'🌈',special:2};
+const FISHALL=FISHDEF.concat([[RAINBOW.num,RAINBOW.name,RAINBOW.em]]);
+const WILD=0; // 金のルアー（手札では数字0で表すワイルドカード）
 let S=null;
+function fishCount(p){return p.fish.reduce((s,f)=>s+(f.special||1),0)}
 // 釣った魚図鑑（あなたが釣った魚だけを保存）
 const ZUKAN_KEY='tsuri-awase-zukan';
 function loadZukan(){try{const z=JSON.parse(localStorage.getItem(ZUKAN_KEY));if(Array.isArray(z))return z.filter(n=>typeof n==='string')}catch(e){}return[]}
@@ -142,8 +154,8 @@ function saveZukan(z){try{localStorage.setItem(ZUKAN_KEY,JSON.stringify(z))}catc
 function renderZukan(){
   const z=loadZukan();
   const got=new Set(z);
-  $('zukanBox').innerHTML=`<h2 style="margin-top:16px">🐠 つった魚ずかん（${z.length}種類／全${FISHDEF.length}種類）</h2>`+
-    `<div class="zukan">${FISHDEF.map(f=>got.has(f[1])?`<span class="zk got">${f[2]} ${f[1]}</span>`:`<span class="zk miss">？？？</span>`).join('')}</div>`+
+  $('zukanBox').innerHTML=`<h2 style="margin-top:16px">🐠 つった魚ずかん（${z.length}種類／全${FISHALL.length}種類）</h2>`+
+    `<div class="zukan">${FISHALL.map(f=>got.has(f[1])?`<span class="zk got">${f[2]} ${f[1]}</span>`:`<span class="zk miss">？？？</span>`).join('')}</div>`+
     (z.length?'':'<p class="sub">魚を釣ると、ここに名前が増えていきます。</p>');
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -156,14 +168,19 @@ function drawCard(p,t){
 function refill(p){for(let t=0;t<3;t++)while(p.hand[t].length<2)drawCard(p,t)}
 function findCombos(p,target){
   const out=[];
-  for(let i=0;i<p.hand[0].length;i++)for(let j=0;j<p.hand[1].length;j++)for(let k=0;k<p.hand[2].length;k++)
-    if(p.hand[0][i]+p.hand[1][j]+p.hand[2][k]===target)out.push([i,j,k]);
+  for(let i=0;i<p.hand[0].length;i++)for(let j=0;j<p.hand[1].length;j++)for(let k=0;k<p.hand[2].length;k++){
+    const a=p.hand[0][i],b=p.hand[1][j],c=p.hand[2][k];
+    if(a===WILD){ // 金のルアー：1〜5の好きな数字になれる
+      const need=target-b-c;
+      if(need>=1&&need<=5)out.push([i,j,k]);
+    }else if(a+b+c===target)out.push([i,j,k]);
+  }
   return out;
 }
 function applyCatch(p,combo){
   for(let t=0;t<3;t++){S.disc[t].push(p.hand[t][combo[t]]);p.hand[t].splice(combo[t],1)}
   p.fish.push(S.fish);
-  log(`${p.name}：${S.fish.name}（${S.fish.num}）を釣った！ 🎉`);
+  log(S.fish.special?`${p.name}：🌈 ${S.fish.name}（${S.fish.num}）を釣った！ 🎉 特別な魚で2匹分！`:`${p.name}：${S.fish.name}（${S.fish.num}）を釣った！ 🎉`);
   if(!p.cpu){
     const z=loadZukan();
     if(!z.includes(S.fish.name)){
@@ -187,19 +204,23 @@ function applySwap(p,t,idx){
 function cpuAct(p){
   const combos=findCombos(p,S.fish.num);
   if(combos.length){applyCatch(p,combos[Math.floor(Math.random()*combos.length)]);return}
-  // 交換：同じ数字が重なっているカードを優先して捨てる
+  // 交換：同じ数字が重なっているカードを優先して捨てる（金のルアーは捨てない）
   let bt=0,bi=0,best=-1;
   for(let t=0;t<3;t++)for(let i=0;i<p.hand[t].length;i++){
     const v=p.hand[t][i];
     const dup=p.hand[t].filter(x=>x===v).length-1;
-    const score=dup*2+Math.random();
+    const score=dup*2+Math.random()-(v===WILD?100:0);
     if(score>best){best=score;bt=t;bi=i}
   }
   applySwap(p,bt,bi);
 }
 function startGame(cpuCount){
-  S={decks:[mkDeck(),mkDeck(),mkDeck()],disc:[[],[],[]],
-     fishDeck:shuffle(FISHDEF.map(f=>({num:f[0],name:f[1],em:f[2]}))),
+  const lureDeck=mkDeck();lureDeck.push(WILD);shuffle(lureDeck); // ルアーの山に金のルアーを1枚だけ混ぜる
+  const fd=shuffle(FISHDEF.map(f=>({num:f[0],name:f[1],em:f[2]})));
+  // ニジイロフィッシュはレア出現：約1/4のゲームで、魚デッキの1枚と入れ替わる（必ずは出ない）
+  if(Math.random()<0.25)fd[Math.floor(Math.random()*fd.length)]={num:RAINBOW.num,name:RAINBOW.name,em:RAINBOW.em,special:RAINBOW.special};
+  S={decks:[lureDeck,mkDeck(),mkDeck()],disc:[[],[],[]],
+     fishDeck:fd,
      fish:null,turn:0,passes:0,over:false,fishNo:0,curFish:null,newFish:[],
      players:[{name:'あなた',cpu:false,hand:[[],[],[]],fish:[]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,hand:[[],[],[]],fish:[]});
@@ -224,17 +245,17 @@ function render(){
   if(!S)return;
   const left=S.fishDeck.length+(S.fish?1:0);
   $('roundTag').textContent=`魚 あと${left}枚`;
-  $('playersBox').innerHTML=S.players.map((p,i)=>`<div class="box${p.cpu?'':' me'}${i===S.turn?' turn':''}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${p.fish.length}匹</span></div><div class="det">${p.fish.map(f=>f.em+f.num).join(' ')||'まだ釣れていない'}</div></div>`).join('');
-  $('fishBox').innerHTML=S.fish?`<div class="em">${S.fish.em}</div><div class="fn">${S.fish.name}</div><div><span class="num">数字 ${S.fish.num}</span></div>`:'';
+  $('playersBox').innerHTML=S.players.map((p,i)=>`<div class="box${p.cpu?'':' me'}${i===S.turn?' turn':''}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${fishCount(p)}匹</span></div><div class="det">${p.fish.map(f=>f.em+f.num).join(' ')||'まだ釣れていない'}</div></div>`).join('');
+  $('fishBox').innerHTML=S.fish?`<div class="em">${S.fish.em}</div><div class="fn">${S.fish.name}</div><div><span class="num">数字 ${S.fish.num}</span></div>${S.fish.special?'<div><span class="sp">🌈 特別な魚！ 釣ると2匹分</span></div>':''}`:'';
   const me=S.players[0];
   const myTurn=S.turn===0&&!S.over;
-  $('tackle').innerHTML=TYPES.map((t,t2)=>`<div class="tgroup"><div class="tl">${t.ic} ${t.name}</div><div class="tcards">${me.hand[t2].map((v,i)=>`<div class="tcard${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">${t.ic}</span>${v}</div>`).join('')}</div></div>`).join('');
+  $('tackle').innerHTML=TYPES.map((t,t2)=>`<div class="tgroup"><div class="tl">${t.ic} ${t.name}</div><div class="tcards">${me.hand[t2].map((v,i)=>(t2===0&&v===WILD)?`<div class="tcard gold${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">🪙</span>★<span class="wv">1〜5すきな数字</span></div>`:`<div class="tcard${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">${t.ic}</span>${v}</div>`).join('')}</div></div>`).join('');
   if(myTurn){
     const combos=findCombos(me,S.fish.num);
     if(combos.length){
       $('msg').textContent='釣れる組み合わせがあります！';
       $('hint').textContent='組み合わせを選んで釣るか、手札1枚を交換できます';
-      $('actBtns').innerHTML=combos.map((c,ci)=>`<button data-combo="${ci}">🎣 ${c.map((ix,t)=>TYPES[t].ic+me.hand[t][ix]).join('＋')} で釣る</button>`).join('');
+      $('actBtns').innerHTML=combos.map((c,ci)=>`<button data-combo="${ci}">🎣 ${c.map((ix,t)=>{const v=me.hand[t][ix];return (t===0&&v===WILD)?'🪙金のルアー→'+(S.fish.num-me.hand[1][c[1]]-me.hand[2][c[2]]):TYPES[t].ic+v}).join('＋')} で釣る</button>`).join('');
       document.querySelectorAll('[data-combo]').forEach(b=>b.onclick=()=>{applyCatch(me,combos[+b.dataset.combo]);advance()});
     }else{
       $('msg').textContent='あなたの番：ぴったり合いません';
@@ -262,13 +283,13 @@ function finish(){
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='結果発表';
   const score=p=>p.fish.reduce((s,f)=>s+f.num,0);
-  const ps=[...S.players].sort((a,b)=>b.fish.length-a.fish.length||score(b)-score(a));
+  const ps=[...S.players].sort((a,b)=>fishCount(b)-fishCount(a)||score(b)-score(a));
   const top=ps[0];
-  const tied=ps.filter(p=>p.fish.length===top.fish.length&&score(p)===score(top));
+  const tied=ps.filter(p=>fishCount(p)===fishCount(top)&&score(p)===score(top));
   $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
-  $('newFishBox').innerHTML=(S.newFish&&S.newFish.length)?`<div class="newfish">🆕 新しい魚を釣った！ ${S.newFish.join('・')}<br>図鑑は ${loadZukan().length}種類／全${FISHDEF.length}種類 になりました</div>`:'';
+  $('newFishBox').innerHTML=(S.newFish&&S.newFish.length)?`<div class="newfish">🆕 新しい魚を釣った！ ${S.newFish.join('・')}<br>図鑑は ${loadZukan().length}種類／全${FISHALL.length}種類 になりました</div>`:'';
   $('resTable').innerHTML='<tr><th>名前</th><th>魚の数</th><th>数字の合計</th></tr>'+
-    ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${p.fish.length}匹</td><td>${score(p)}</td></tr>`).join('');
+    ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${fishCount(p)}匹${p.fish.some(f=>f.special)?'<br><span class="sub">🌈は2匹分で計算</span>':''}</td><td>${score(p)}</td></tr>`).join('');
   log('魚デッキが空になりました。結果発表！');
 }
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
