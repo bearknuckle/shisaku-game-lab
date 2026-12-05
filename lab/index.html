@@ -117,6 +117,10 @@ h2.cat{border-bottom:0;padding-bottom:0;margin-bottom:12px}
 .hero-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hero-play{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:12px;background:var(--liquid);color:#fff;font-weight:800;font-size:15px}
 a.hero:hover{border-color:var(--accent)}
+/* イチオシ（目玉コンテンツ）：GAMES で featured:true のゲームを今日の新作の上に出す */
+.hero.feature{border:2px solid #d9a521}
+.hero.feature::before{background:#d9a521}
+.hero.feature .hero-label,.hero.feature .hero-play{background:#c98f0f}
 .filters{position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -16px 14px;padding:10px 16px;
   background:rgba(20,18,28,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
 .filters::-webkit-scrollbar{display:none}
@@ -157,6 +161,7 @@ h2.cat{scroll-margin-top:70px}
     <p class="lead">ブラウザですぐ遊べる試作ゲームの置き場です。スマホでもそのまま遊べます。</p>
     <a class="jump-services" href="#related-services">公式ホームページへ ↓</a>
   </header>
+  <div id="feature"></div>
   <div id="hero"></div>
   <div id="updates"></div>
   <div class="filters" id="filters"></div>
@@ -321,8 +326,9 @@ const GAMES=[
   },
   {
     id:'kakusu-dice', name:'画数ダイス', icon:'🎲', color:'#2f5d8a',
-    desc:'場の3枚の漢字カードから1枚を選んでサイコロを振り、合計が画数と合えば獲得（場のもう1枚と合わせた画数でも2枚まとめて獲得）。得点は取ったカードの画数の合計で、カードを取るとコインが1枚もらえます。11画以上のカードへの挑戦では振り直しができ、取ると特典ダイスも付きます。ネタ枠『鬱』『龘』を取れば即勝利。',
-    players:'1人（CPU 1〜5人）', time:'5〜10分', genre:'ボドゲ', added:'2026-11-23', version:'1.9', updated:'2026-12-06', isNew:true
+    desc:'場の3枚の漢字カードから1枚を選んでサイコロを振り、合計が画数とぴったり合えば獲得。場のもう1枚と合わせた画数でも2枚まとめて取れます。得点は取ったカードの画数の合計で、もらったコインでサイコロを増やせば大きい漢字も狙えます。ネタ枠『鬱』『龘』を取れば即勝利。',
+    pitch:'サイコロの合計で漢字の画数をぴったり当てる、ルールはそれだけのダイスゲーム。サイコロを増やして大きい漢字を狙おう。',
+    players:'1人（CPU 1〜5人）', time:'5〜10分', genre:'ボドゲ', added:'2026-11-23', version:'2.0', updated:'2026-12-06', isNew:true, featured:true
   },
   {
     id:'sakagura-sugoroku', name:'銘柄サイコロ', icon:'🍶', color:'#1c2b4a',
@@ -435,6 +441,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-06', id:'kakusu-dice', version:'2.0', text:'ルールをシンプルに：おしい！ボーナス・振り直し・特典ダイス・ヴァリアントをなくし、ダイスは一律1コインに。ラボのイチオシとしてホームのいちばん上で紹介'},
   {date:'2026-12-06', id:'animal-baseball', version:'0.7', text:'守備の作戦（敬遠・前進守備）、投手の能力、代打、コールドゲーム、今日の打撃成績、9回の場面から始める「場面モード」を追加'},
   {date:'2026-12-06', id:'area-kabu', version:'0.6', text:'バランス調整：増資でもらえる株を1株→2株にしました。増資する人がもっと得をするので、タダ乗りだけでは勝ちにくくなります'},
   {date:'2026-12-06', id:'tsuri-awase', version:'0.5', text:'バランス調整：金のルアーでなれる数字を1〜5→1か2にしました（持った人が強すぎたため）'},
@@ -834,6 +841,21 @@ function renderHero(){
     <div class="hero-foot"><span class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span></span><span class="hero-play">遊ぶ</span></div>`;
   box.appendChild(a);
 }
+// イチオシ（目玉コンテンツ）
+function renderFeature(){
+  const box=document.getElementById('feature');if(!box)return;
+  const g=GAMES.find(x=>x.featured);if(!g){box.innerHTML='';return;}
+  const c=CATS.find(x=>x.id===g.genre);
+  box.innerHTML='';
+  const a=document.createElement('a');a.className='hero feature';a.href=g.url||(g.id+'/');
+  a.addEventListener('click',()=>recordPlay(g.id));
+  a.innerHTML=`<span class="hero-label">🌟 イチオシ<small>試作ゲームラボの看板ゲーム</small></span>
+    <div class="hero-main"><div class="icon" style="background:${g.color}">${g.icon}</div>
+    <div><p class="hero-name">${g.name}</p><span class="hero-cat">${c?c.icon+' '+c.label:''}</span></div></div>
+    <p class="desc">${g.pitch||g.desc}</p>
+    <div class="hero-foot"><span class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span></span><span class="hero-play">遊ぶ</span></div>`;
+  box.appendChild(a);
+}
 function render(){
   const cats=CATS.filter(c=>GAMES.some(g=>g.genre===c.id));
   const f=document.getElementById('filters');f.innerHTML='';
@@ -888,6 +910,7 @@ function render(){
 document.getElementById('reset').onclick=()=>{savePlays({});PLAYS={};render();};
 window.addEventListener('pageshow',()=>{PLAYS=loadPlays();render();});
 render();
+renderFeature();
 renderHero();
 renderUpdates();
 loadGlobal();
