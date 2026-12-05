@@ -129,7 +129,26 @@ h2.cat{scroll-margin-top:70px}
 .desc-more.show{display:inline-block}
 .game .meta:first-of-type{margin-top:4px}
 </style>
-<style>/* 公式ホームページへのカード1枚：ほどよい幅で中央に */#related-services .links{grid-template-columns:minmax(0,420px)!important;justify-content:center}</style>
+<style>/* 公式ホームページへのカード1枚：ほどよい幅で中央に */#related-services .links{grid-template-columns:minmax(0,420px)!important;justify-content:center}
+/* ===== 改善：NEW/更新の自動表示・カテゴリ4本まで・最近遊んだゲームのチップ・時間で絞り込み ===== */
+.tag.upd{background:#3d7bff}
+.timefilter{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-6px 0 14px;padding:2px 0}
+.timefilter::-webkit-scrollbar{display:none}
+.timefilter button{flex:none;min-height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--dim);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.timefilter button.on{color:#fff;border-color:#a06bff;background:rgba(160,107,255,.18)}
+.chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin-bottom:6px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:10px;max-width:230px;padding:8px 14px 8px 8px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:inherit;text-decoration:none}
+.chip:hover{border-color:var(--accent)}
+.chip-icon{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:22px}
+.chip-text{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.chip-text b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-text small{font-size:11px;color:var(--dim)}
+.cat-more{display:block;width:100%;margin:12px 0 4px;min-height:46px;border-radius:14px;border:1px dashed var(--line);background:rgba(255,255,255,.03);color:#c8b6ff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.cat-more:hover{border-color:#a06bff}
+.empty-note{color:var(--dim);text-align:center;padding:30px 0}
+:focus-visible{outline:3px solid #a06bff;outline-offset:2px}
+</style>
 </head>
 <body>
 <main>
@@ -141,6 +160,7 @@ h2.cat{scroll-margin-top:70px}
   <div id="hero"></div>
   <div id="updates"></div>
   <div class="filters" id="filters"></div>
+  <div class="timefilter" id="timefilter" role="group" aria-label="遊べる時間で絞り込む"></div>
   <div class="grid" id="grid"></div>
   <footer>ゲームは随時追加予定<br><button id="reset">遊んだ記録をリセット</button></footer>
   <section class="theme">
@@ -718,6 +738,7 @@ const CATS=[
   {id:'ボドゲ',label:'ボドゲのゲーム',icon:'🎲'},
 ];
 let cur='すべて';
+let curTime='all';const openCats={};
 // 遊んだ記録（この端末のブラウザだけに保存）
 const PKEY='lab-plays';
 function loadPlays(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{};}catch(e){return {};}}
@@ -747,12 +768,36 @@ function byPlay(a,b){
   if(pa)return -1;if(pb)return 1;
   return b.added.localeCompare(a.added);
 }
+// NEW（追加から3日以内）・更新（3日以内に更新）は日付から自動で付ける
+function daysSince(d){return Math.floor((Date.parse(todayJST())-Date.parse(d))/864e5);}
+function badgeFor(g){
+  if(g.added&&daysSince(g.added)<=2)return '<span class="tag">NEW</span>';
+  if(g.updated&&daysSince(g.updated)<=2)return '<span class="tag upd">更新</span>';
+  return '';
+}
+// 遊べる時間（「5〜10分」なら最大10分として扱う）
+function maxMinutes(g){const n=(String(g.time).split('／')[0].match(/\d+/g)||[]).map(Number);return n.length?Math.max(...n):99;}
+const TIMES=[{id:'all',label:'すべて',ok:()=>true},{id:'5',label:'⚡ 5分でサクッと',ok:m=>m<=5},{id:'10',label:'⏱ 10分まで',ok:m=>m<=10},{id:'long',label:'☕ じっくり',ok:m=>m>10}];
+function timeOk(g){const t=TIMES.find(x=>x.id===curTime)||TIMES[0];return t.ok(maxMinutes(g));}
+function renderTimeFilter(){
+  const box=document.getElementById('timefilter');if(!box)return;box.innerHTML='';
+  TIMES.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t.label;
+    b.setAttribute('aria-pressed',curTime===t.id);if(curTime===t.id)b.className='on';
+    b.onclick=()=>{curTime=t.id;render();};box.appendChild(b);});
+}
+// 最近遊んだゲーム（小さなチップで横に並べる）
+function chip(g){
+  const a=document.createElement('a');a.className='chip';a.href=g.url||(g.id+'/');
+  a.addEventListener('click',()=>recordPlay(g.id));
+  a.innerHTML=`<span class="chip-icon" style="background:${g.color}">${g.icon}</span><span class="chip-text"><b>${g.name}</b><small>${ago(PLAYS[g.id].last)}</small></span>`;
+  return a;
+}
 function card(g){
   const a=document.createElement('a');a.className='game';a.href=g.url||(g.id+'/');
   a.addEventListener('click',()=>recordPlay(g.id));
   const pl=PLAYS[g.id];
   a.innerHTML=`<div class="icon" style="background:${g.color}">${g.icon}</div>
-    <div class="body"><div class="name">${g.name}${g.badge?`<span class="tag" style="background:#3a3550">${g.badge}</span>`:''}${g.isNew&&!pl?'<span class="tag">NEW</span>':''}</div>
+    <div class="body"><div class="name">${g.name}${g.badge?`<span class="tag" style="background:#3a3550">${g.badge}</span>`:''}${badgeFor(g)}</div>
     <div class="desc">${g.desc}</div><button class="desc-more" type="button" aria-expanded="false">続きを読む</button>
     <div class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span>${g.version?`<span>🧪 v${g.version}・${md(g.updated)}更新</span>`:''}</div>${GLOBAL[g.id]?`<div class="meta hot">🔥 みんなで ${GLOBAL[g.id]}回</div>`:''}${pl?`<div class="meta played">🕘 ${ago(pl.last)}に遊んだ · ${pl.n}回</div>`:''}${g.note?`<div class="meta" style="margin-top:4px">ℹ️ ${g.note}</div>`:''}</div>`;
   const more=a.querySelector('.desc-more');
@@ -796,7 +841,14 @@ function render(){
     if(c.id===cur)b.className='on';
     b.onclick=()=>{cur=c.id;render();const top=document.getElementById('grid').getBoundingClientRect().top+scrollY-f.offsetHeight-8;if(scrollY>top)scrollTo({top,behavior:'smooth'});};f.appendChild(b);
   });
+  renderTimeFilter();
   const root=document.getElementById('grid');root.innerHTML='';root.className='';
+  const recent=GAMES.filter(g=>PLAYS[g.id]).sort(byPlay).slice(0,8);
+  if(cur==='すべて'&&recent.length){
+    const h=document.createElement('h2');h.className='cat';h.textContent='🕘 最近遊んだゲーム';root.appendChild(h);
+    const row=document.createElement('div');row.className='chips';
+    recent.forEach(g=>row.appendChild(chip(g)));root.appendChild(row);
+  }
   const hot=GAMES.filter(g=>GLOBAL[g.id]).sort(byPop).slice(0,3);
   if(cur==='すべて'&&hot.length){
     const h=document.createElement('h2');h.className='cat';h.textContent='🔥 最近の人気';root.appendChild(h);
@@ -804,19 +856,24 @@ function render(){
     const grid=document.createElement('div');grid.className='grid';
     hot.forEach(g=>grid.appendChild(card(g)));root.appendChild(grid);
   }
-  const recent=GAMES.filter(g=>PLAYS[g.id]).sort(byPlay).slice(0,3);
-  if(cur==='すべて'&&recent.length){
-    const h=document.createElement('h2');h.className='cat';h.textContent='🕘 最近遊んだゲーム';root.appendChild(h);
-    const grid=document.createElement('div');grid.className='grid';
-    recent.forEach(g=>grid.appendChild(card(g)));root.appendChild(grid);
-  }
+  let shown=0;
   cats.filter(c=>cur==='すべて'||c.id===cur).forEach(c=>{
-    const h=document.createElement('h2');h.className='cat';h.textContent=c.icon+' '+c.label;root.appendChild(h);
+    const list=GAMES.filter(g=>g.genre===c.id&&timeOk(g)).sort(byPop);
+    if(!list.length)return;shown+=list.length;
+    const h=document.createElement('h2');h.className='cat';h.id='cat-'+c.id;h.textContent=c.icon+' '+c.label;root.appendChild(h);
     if(c.note){const n=document.createElement('p');n.className='catnote';n.textContent=c.note;root.appendChild(n);}
     const grid=document.createElement('div');grid.className='grid';
-    GAMES.filter(g=>g.genre===c.id).sort(byPop).forEach(g=>grid.appendChild(card(g)));
+    // 「すべて」では各カテゴリ4本まで。残りは「もっと見る」で開く
+    const limit=(cur==='すべて'&&!openCats[c.id])?4:list.length;
+    list.slice(0,limit).forEach(g=>grid.appendChild(card(g)));
     root.appendChild(grid);
+    if(list.length>limit){
+      const m=document.createElement('button');m.type='button';m.className='cat-more';
+      m.textContent=`もっと見る（${c.label} 全${list.length}本）`;
+      m.onclick=()=>{openCats[c.id]=true;render();};root.appendChild(m);
+    }
   });
+  if(!shown){const e=document.createElement('p');e.className='empty-note';e.textContent='この時間で遊べるゲームはありません。ほかの時間を選んでください';root.appendChild(e);}
   if(cur==='すべて'){
     const grid=document.createElement('div');grid.className='grid';grid.style.marginTop='24px';
     const s=document.createElement('div');s.className='game soon';
