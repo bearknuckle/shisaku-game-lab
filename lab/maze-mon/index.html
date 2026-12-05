@@ -91,9 +91,9 @@
       <li>モンスター24種から<b>8体</b>選び、<b>合計コスト14以下</b>で自分のデッキを組む。</li>
       <li>属性相性：ほのお→くさ→でんき→みず→ほのお の順に有利で、有利な相手へのダメージ+2。</li>
       <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の8体を全部倒せば勝ち。</li>
-      <li>バトルに勝つと<b>合成（まぜる）</b>ができる：ベースのモンスターは名前と姿そのままに 攻撃+2・HP+4 され、もう1体の特殊能力を引き継ぐ（能力は最大2つ）。</li>
+      <li>バトルに勝つと、<b>倒した相手の中から1体を吸収して合成（まぜる）</b>ができる：ベースのモンスターは名前と姿そのままに 攻撃+2・HP+4 され、その相手の特殊能力を引き継ぐ（能力は最大2つ）。味方は減らない。</li>
       <li>トレーナー3人に全勝すればクリア。弱いモンスターでも、合成で育てれば一線級になれる。</li>
-      <li>※アナログ版では、合成は「カードを重ねて置く」ことで表します。</li>
+      <li>※アナログ版では、吸収は「倒した相手のカードを自分のモンスターの下に重ねて置く」ことで表します。</li>
     </ul>
   </div>
 
@@ -145,11 +145,14 @@
 
   <!-- 合成 -->
   <div class="panel hidden" id="fusePanel">
-    <h2>🧬 合成（まぜる）</h2>
-    <p class="sub" id="fuseText">バトルに勝った！ まず<b>ベース</b>にするモンスターを1体、次に<b>まぜる相手</b>を1体選んでください。ベースは名前と姿そのままに 攻撃+2・HP+4 され、相手の特殊能力を引き継ぎます（能力は最大2つまで）。まぜた相手はチームを離れます。</p>
+    <h2>🧬 吸収・合成（まぜる）</h2>
+    <p class="sub" id="fuseText">バトルに勝った！ まず<b>ベース</b>にする自分のモンスターを1体、次に<b>吸収する相手</b>（倒したモンスター）を1体選んでください。ベースは名前と姿そのままに 攻撃+2・HP+4 され、相手の特殊能力を引き継ぎます（能力は最大2つまで）。味方は減りません。</p>
+    <h2 style="font-size:14px;margin:10px 0 4px">ベース（自分のモンスター）</h2>
     <div class="grid" id="fuseGrid"></div>
+    <h2 style="font-size:14px;margin:10px 0 4px">吸収する相手（倒したモンスター）</h2>
+    <div class="grid" id="absorbGrid"></div>
     <div class="btns">
-      <button id="fuseBtn" disabled>合成する</button>
+      <button id="fuseBtn" disabled>吸収して合成する</button>
       <button class="sec" id="fuseSkipBtn">合成しない</button>
     </div>
   </div>
@@ -163,7 +166,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.4</p>
 </div>
 
 <script>
@@ -487,7 +490,7 @@ function loseBattle(){
 // ===== 合成 =====
 function showFuse(){
   fuseBase=null; fuseMate=null;
-  $("stageLabel").textContent="合成";
+  $("stageLabel").textContent="吸収・合成";
   $("fusePanel").classList.remove("hidden");
   renderFuse();
 }
@@ -496,22 +499,30 @@ function renderFuse(){
   grid.innerHTML="";
   myTeam.forEach(m=>{
     const d=document.createElement("div");
-    d.className="mon"+((fuseBase===m||fuseMate===m)?" fused-pick":"");
+    d.className="mon"+(fuseBase===m?" fused-pick":"");
     d.innerHTML=monCardHTML(m);
     d.onclick=()=>{
-      if(fuseBase===m){ fuseBase=null; }
-      else if(fuseMate===m){ fuseMate=null; }
-      else if(!fuseBase){ fuseBase=m; }
-      else if(!fuseMate){ fuseMate=m; }
-      else { fuseMate=m; }
+      fuseBase = (fuseBase===m) ? null : m;
       renderFuse();
     };
     grid.appendChild(d);
   });
+  const ag=$("absorbGrid");
+  ag.innerHTML="";
+  foeTeam.forEach(m=>{
+    const d=document.createElement("div");
+    d.className="mon"+(fuseMate===m?" fused-pick":"");
+    d.innerHTML=monCardHTML(m);
+    d.onclick=()=>{
+      fuseMate = (fuseMate===m) ? null : m;
+      renderFuse();
+    };
+    ag.appendChild(d);
+  });
   $("fuseBtn").disabled = !(fuseBase&&fuseMate);
   $("fuseText").innerHTML = fuseBase&&fuseMate
-    ? `<b>${fuseBase.name}</b> に <b>${fuseMate.name}</b> をまぜます。${fuseBase.name} は 攻撃+2・HP+4 され、${fuseMate.name} の能力（${fuseMate.abs.length?fuseMate.abs.map(a=>ABILITY_TEXT[a]).join("・"):"能力なし"}）を引き継ぎます（能力は最大2つまで）。`
-    : `バトルに勝った！ まず<b>ベース</b>にするモンスターを1体、次に<b>まぜる相手</b>を1体選んでください。ベースは名前と姿そのままに 攻撃+2・HP+4 され、相手の特殊能力を引き継ぎます（能力は最大2つまで）。まぜた相手はチームを離れます。`;
+    ? `<b>${fuseBase.name}</b> が <b>${fuseMate.name}</b> を吸収します。${fuseBase.name} は 攻撃+2・HP+4 され、${fuseMate.name} の能力（${fuseMate.abs.length?fuseMate.abs.map(a=>ABILITY_TEXT[a]).join("・"):"能力なし"}）を引き継ぎます（能力は最大2つまで）。味方は減りません。`
+    : `バトルに勝った！ まず<b>ベース</b>にする自分のモンスターを1体、次に<b>吸収する相手</b>（倒したモンスター）を1体選んでください。ベースは名前と姿そのままに 攻撃+2・HP+4 され、相手の特殊能力を引き継ぎます（能力は最大2つまで）。味方は減りません。`;
 }
 $("fuseBtn").onclick=()=>{
   if(!fuseBase||!fuseMate) return;
@@ -522,7 +533,7 @@ $("fuseBtn").onclick=()=>{
     if(fuseBase.abs.length<2 && !fuseBase.abs.includes(a)) fuseBase.abs.push(a);
   });
   fuseBase.fusions+=1;
-  myTeam=myTeam.filter(m=>m!==fuseMate);
+  // 吸収なので味方は減らない（fuseMateは倒した相手）
   trainerIdx++;
   $("fusePanel").classList.add("hidden");
   startBattle();
