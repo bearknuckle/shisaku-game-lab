@@ -25,6 +25,7 @@
 - `icon.svg` / `apple-touch-icon.png` を読む `<link rel="icon">` `<link rel="apple-touch-icon">`
 - 「← 試作ゲームラボに戻る」（または ⌂）など `href="../"` のリンク
 - `<head>` 直後の「公開アドレスは KUMA MUSIC 公式サイトの中」のスクリプト（旧アドレスからの移動）。OG タグなどのアドレスは `https://kuma-music.onrender.com/lab/` を使う。サイト内のリンクは `../` のような相対パスで書き、`/` から始まるパスは使わない（/lab の下で動かなくなるため）
+- `</head>` の前のパンくずリストのデータ（`"BreadcrumbList"`：KUMA MUSIC ＞ 試作ゲームラボ ＞ ゲーム名）。新しいゲームにも入れる（名前とアドレス `https://kuma-music.onrender.com/lab/<ゲームID>/` だけ変える）
 - カンパイ！の 20歳以上・飲みすぎ注意の一文
 - YouTube の埋め込み動画は常に字幕なし：URL の `cc_load_policy=0&enablejsapi=1` と、`</body>` の前の「YouTube の字幕は常にオフ」のスクリプト（新しく動画を埋め込むときも同じものを入れる）
 
