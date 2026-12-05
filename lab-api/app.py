@@ -2,6 +2,7 @@
 
 POST /api/plays/<game_id>  回数を1増やす
 GET  /api/plays            全ゲームの回数を返す
+GET/POST /api/setori-rank  セトリ職人 KUMA MUSIC版「今日の公演」のランキング
 GET  /api/kuma-subs        KUMA MUSIC（トピックチャンネル）のサブスク曲の動画ID・再生リストIDを返す（ジュークボックス用）
 
 REDIS_URL があれば Render Key Value に保存、なければプロセス内メモリ。
@@ -304,6 +305,135 @@ def yt_info():
         except Exception:
             app.logger.exception("yt-info failed")
     return jsonify({"info": {i: _info_cache[i] for i in ids if i in _info_cache}, "api": True})
+
+
+# ===== セトリ職人 KUMA MUSIC版：今日の公演ランキング =====
+# 1日ごとに、端末（client）ごとのベスト点だけを残す。3日で自動的に消える
+import datetime
+import unicodedata
+
+RANK_TTL = 3 * 24 * 60 * 60
+RANK_MAX_ENTRIES = 3000
+RANK_POST_PER_IP = 40
+_rank = {}
+_rank_ip = {}
+JST = datetime.timezone(datetime.timedelta(hours=9))
+
+
+def _rank_dates():
+    today = datetime.datetime.now(JST).date()
+    return {today.isoformat(), (today - datetime.timedelta(days=1)).isoformat()}
+
+
+def _clean(text, limit):
+    text = unicodedata.normalize("NFKC", str(text or ""))
+    text = "".join(ch for ch in text if unicodedata.category(ch)[0] not in "C")
+    return text.strip()[:limit]
+
+
+def _rank_entries(date):
+    s = store()
+    if s is not None:
+        raw = s.hgetall("setori:rank:" + date)
+    else:
+        with _lock:
+            raw = dict(_rank.get(date, {}))
+    out = []
+    for cid, v in raw.items():
+        try:
+            e = json.loads(v)
+            out.append({"cid": cid, "name": e["name"], "score": int(e["score"]), "title": e.get("title", ""), "at": e.get("at", 0)})
+        except Exception:
+            continue
+    out.sort(key=lambda e: (-e["score"], e["at"]))
+    return out
+
+
+@app.get("/api/setori-rank")
+def setori_rank_get():
+    date = request.args.get("date", "")
+    cid = request.args.get("cid", "")
+    if date not in _rank_dates():
+        return jsonify({"ok": False, "top": [], "count": 0})
+    try:
+        entries = _rank_entries(date)
+    except Exception:
+        app.logger.exception("rank read failed")
+        return jsonify({"ok": False, "top": [], "count": 0})
+    mine = None
+    for i, e in enumerate(entries):
+        if cid and e["cid"] == cid:
+            mine = {"rank": i + 1, "score": e["score"]}
+            break
+    top = [{"name": e["name"], "score": e["score"], "title": e["title"]} for e in entries[:20]]
+    return jsonify({"ok": True, "top": top, "count": len(entries), "mine": mine})
+
+
+@app.post("/api/setori-rank")
+def setori_rank_post():
+    if request.headers.get("Origin", "") not in LAB_ORIGINS:
+        abort(403)
+    try:
+        body = json.loads(request.get_data(as_text=True) or "{}")
+    except Exception:
+        abort(400)
+    date = str(body.get("date", ""))
+    cid = str(body.get("cid", ""))
+    try:
+        score = int(body.get("score"))
+    except Exception:
+        abort(400)
+    if date not in _rank_dates() or not re.fullmatch(r"[A-Za-z0-9]{8,32}", cid) or not -50 <= score <= 300:
+        abort(400)
+    name = _clean(body.get("name"), 12) or "名無しの職人"
+    title = _clean(body.get("title"), 24)
+    ip = (request.headers.get("X-Forwarded-For", "") or request.remote_addr or "").split(",")[0].strip()
+    key = "setori:rank:" + date
+    entry = json.dumps({"name": name, "score": score, "title": title, "at": time.time()}, ensure_ascii=False)
+    try:
+        s = store()
+        if s is not None:
+            ipkey = "setori:rankip:" + date + ":" + ip
+            n = s.incr(ipkey)
+            s.expire(ipkey, RANK_TTL)
+            if n > RANK_POST_PER_IP:
+                abort(429)
+            old = s.hget(key, cid)
+            if old is None and s.hlen(key) >= RANK_MAX_ENTRIES:
+                abort(429)
+            if old is None or json.loads(old)["score"] < score:
+                s.hset(key, cid, entry)
+            elif json.loads(old)["name"] != name:
+                e = json.loads(old); e["name"] = name
+                s.hset(key, cid, json.dumps(e, ensure_ascii=False))
+            s.expire(key, RANK_TTL)
+        else:
+            with _lock:
+                for d in list(_rank):
+                    if d not in _rank_dates():
+                        _rank.pop(d, None)
+                k = date + ":" + ip
+                _rank_ip[k] = _rank_ip.get(k, 0) + 1
+                if _rank_ip[k] > RANK_POST_PER_IP:
+                    abort(429)
+                board = _rank.setdefault(date, {})
+                old = board.get(cid)
+                if old is None and len(board) >= RANK_MAX_ENTRIES:
+                    abort(429)
+                if old is None or json.loads(old)["score"] < score:
+                    board[cid] = entry
+                elif json.loads(old)["name"] != name:
+                    e = json.loads(old); e["name"] = name
+                    board[cid] = json.dumps(e, ensure_ascii=False)
+    except Exception as e:
+        if getattr(e, "code", None) in (403, 429):
+            raise
+        app.logger.exception("rank write failed")
+        return jsonify({"ok": False})
+    entries = _rank_entries(date)
+    rank = next((i + 1 for i, e in enumerate(entries) if e["cid"] == cid), None)
+    best = next((e["score"] for e in entries if e["cid"] == cid), score)
+    return jsonify({"ok": True, "rank": rank, "count": len(entries), "best": best})
 
 
 @app.get("/healthz")

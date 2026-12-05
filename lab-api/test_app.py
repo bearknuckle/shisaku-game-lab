@@ -47,3 +47,28 @@ def test_iso_seconds():
 def test_yt_info_without_key(monkeypatch):
     monkeypatch.delenv("YOUTUBE_API_KEY", raising=False)
     assert c().get("/api/yt-info?ids=AAAAAAAAAAA").get_json() == {"info": {}, "api": False}
+
+
+def _today():
+    import datetime
+    return datetime.datetime.now(m.JST).date().isoformat()
+
+
+def test_setori_rank():
+    m._rank.clear(); m._rank_ip.clear()
+    t = c()
+    o = {"Origin": "https://kuma-music.onrender.com"}
+    import json
+    d = _today()
+    post = lambda body, h=o: t.post("/api/setori-rank", data=json.dumps(body), headers=h)
+    assert post({"date": d, "cid": "abcdefgh12", "name": "くま", "score": 30, "title": "熱狂"}).get_json()["rank"] == 1
+    assert post({"date": d, "cid": "zzzzzzzz99", "name": "", "score": 40}).get_json()["rank"] == 1
+    r = post({"date": d, "cid": "abcdefgh12", "name": "くま", "score": 20}).get_json()
+    assert r["rank"] == 2 and r["best"] == 30
+    g = t.get("/api/setori-rank?date=" + d + "&cid=abcdefgh12").get_json()
+    assert [e["score"] for e in g["top"]] == [40, 30] and g["top"][0]["name"] == "名無しの職人"
+    assert g["mine"] == {"rank": 2, "score": 30}
+    assert post({"date": "2000-01-01", "cid": "abcdefgh12", "score": 1}).status_code == 400
+    assert post({"date": d, "cid": "x", "score": 1}).status_code == 400
+    assert post({"date": d, "cid": "abcdefgh12", "score": 999}).status_code == 400
+    assert post({"date": d, "cid": "abcdefgh12", "score": 1}, {"Origin": "https://x.example"}).status_code == 403
