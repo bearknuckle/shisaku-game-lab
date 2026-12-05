@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script><link rel="canonical" href="https://kuma-music.onrender.com/lab/">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>試作ゲームラボ</title>
@@ -9,8 +9,8 @@
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="試作ゲームラボ">
 <meta property="og:description" content="試作ゲームを、ブラウザですぐ遊べる。">
-<meta property="og:url" content="https://kuma-music.onrender.com/lab/">
-<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:url" content="https://game-lab-oj9t.onrender.com/">
+<meta property="og:image" content="https://game-lab-oj9t.onrender.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -166,6 +166,12 @@ h2.cat{scroll-margin-top:70px}
 <script>
 // ゲームを増やすときはここに1件追加する
 const GAMES=[
+  {
+    id:'kabunushi-sokai', name:'株主総会', icon:'🗳️', color:'#455a64',
+    desc:'3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、6つの議案を終えたとき一番お金を持っている人の勝ち。',
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株',
+    added:'2026-12-05', version:'0.1', updated:'2026-12-05', isNew:true
+  },
   {
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
     desc:'毎ラウンド出るお酒に合うおつまみを出して、味の相性で得点を競うペアリングゲーム。誰かと同じおつまみを出すと品切れで0点。ベストペアなら+3点。',
@@ -409,6 +415,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-05', id:'kabunushi-sokai', version:'0.1', text:'新しく登場：3社の株主になって議案に投票する株ゲーム'},
   {date:'2026-12-05', id:'tsuri-awase', version:'0.4', text:'特別なカード2種を追加：金のルアー（1〜5の好きな数字になるワイルド、山札に1枚だけ）と、虹色の魚「ニジイロフィッシュ」（数字15・釣ると2匹分、図鑑にも追加）'},
   {date:'2026-12-05', id:'maze-mon', version:'0.5', text:'コスト6モンスター4種を追加（全28種）。合成で攻撃特化／HP特化を選べるようになり、能力同士が合体して合体能力（6通り）になるようにしました。デッキの合計コスト上限は17に上げました'},
   {date:'2026-12-05', id:'maze-mon', version:'0.4', text:'倒した相手を吸収して合成できるようにしました。味方を犠牲にせず、倒したモンスターの能力を引き継げます'},
