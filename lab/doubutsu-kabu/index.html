@@ -107,6 +107,7 @@
   .stumps small{font-size:11px;color:var(--sub)}
   .sprout{font-size:11px;color:#3f8f5a;font-weight:800}
   .win{font-size:20px;font-weight:800;text-align:center;margin:6px 0 10px}
+  .whys{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.8}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "アニマル株", "item": "https://kuma-music.onrender.com/lab/doubutsu-kabu/"}]}</script>
 </head>
@@ -324,8 +325,10 @@ function drawEvent(){
   if(t==='C'&&ev.id==='fad')S.event={...S.event,icon:'🌞',name:'たいよう（カブ鍋が大人気）'};
   if(t==='C'&&ev.id==='scandal')S.event={...S.event,icon:'⚡',name:'かみなり（カブの大豊作で値くずれ）'};
   NAMES.forEach(n=>S.prev[n]=S.price[n]-before[n]);
-  if(NAMES.some(n=>S.price[n]!==before[n]))NAMES.forEach(n=>S.hist[n].push(S.price[n]));
-  S.log.push(`${S.event.icon} お天気カード「${S.event.name}」：${S.event.txt}`);
+  const evMoved=NAMES.some(n=>S.price[n]!==before[n]);
+  if(evMoved)NAMES.forEach(n=>S.hist[n].push(S.price[n]));
+  const evWhy={boom:'はれで みんな元気だから上がったよ',slump:'あめで みんなしょんぼりだから下がったよ',fad:'たいようみたいに大人気だから上がったよ',scandal:'かみなりで みんなびっくりして下がったよ'}[ev.id]||'';
+  S.log.push(`${S.event.icon} お天気カード「${S.event.name}」：${S.event.txt}`+(evMoved&&evWhy?`（${evWhy}）`:''));
   S.showEvent=true;
 }
 function eventBanner(){
@@ -508,7 +511,7 @@ function resolveOrders(orders){
   const rows=[...document.querySelectorAll('.rv')];
   rows.forEach((r,i)=>setTimeout(()=>r.classList.add('show'),250*i+100));
   setTimeout(()=>{
-    $('moveTxt').innerHTML=herd(orders,before);
+    $('moveTxt').innerHTML=herd(orders,before)+`<div class="whys">${NAMES.map(n=>`<div>${ICO[n]} ${SHORT[n]}：${whyRound(n,orders,before)}</div>`).join('')}</div>`;
     S.log.push(`R${S.round}：`+orders.map((o,i)=>`${S.players[i].name} ${o.act==='pass'?'見送り':o.act==='peek'?'調べもの':SHORT[o.stock]+(o.act==='buy'?'買':'売')}`).join('、')+` ／ `+NAMES.map(n=>`${SHORT[n]}${S.price[n]}`).join(' '));
     S.round++;
     save('round');
@@ -518,6 +521,16 @@ function resolveOrders(orders){
   },250*rows.length+300);
 }
 
+// ねだんが動いた理由（実際の買う・売る人数と動きから作る）
+function whyRound(n,orders,before){
+  const buy=orders.filter(o=>o.stock===n&&o.act==='buy').length;
+  const sell=orders.filter(o=>o.stock===n&&o.act==='sell').length;
+  const d=S.price[n]-before[n], cnt=`買いたい人${buy}人・売りたい人${sell}人`;
+  if(d>0)return `${cnt} → 買いたい人が多かったから上がったよ`;
+  if(d<0)return `${cnt} → 売りたい人が多かったから下がったよ`;
+  if(buy===sell)return `${cnt} → 同じくらいだったから そのまま`;
+  return buy>sell?`${cnt} → 買いたい人が多かったけど、ねだんが一番上で そのまま`:`${cnt} → 売りたい人が多かったけど、ねだんが一番下で そのまま`;
+}
 // 群れの演出：買った動物は押し寄せ、売った動物は逃げていく
 function herd(orders,before){
   const rows=NAMES.map(n=>{
@@ -558,6 +571,13 @@ function finish(){
   $('finalStocks').innerHTML=`<tr><th class="l">会社</th><th>いまのねだん（株価）</th><th>げんき</th><th>まとめの日の後</th></tr>`+
     NAMES.map(n=>`<tr><td class="l"><b style="color:${COLORS[n]}">${L(n)}</b></td><td>${mkt[n]}</td><td class="${S.earn[n]>0?'up':'down'}"><b>${sgn(S.earn[n])}</b></td><td><b>${S.price[n]}</b>${broke.includes(n)?' <span class="chip" style="background:var(--ink)">伐採（倒産）</span>':''}</td></tr>`).join('');
   const notes=[];
+  NAMES.forEach(n=>{
+    const e=S.earn[n], raw=mkt[n]+e;
+    let w=e>0?`げんきが +${e} だったから上がったよ`:e<0?(raw<=0?`げんきが ${e} だったから下がって、ねだんが0になったよ`:`げんきが ${e} だったから下がったよ`):'げんきが 0 だったから そのまま';
+    if((S.bonus&&S.bonus[n])>0)w+=`（にじの +${S.bonus[n]} も入っているよ）`;
+    if(multi)w+=e>0?' 実りも出たよ':' 実りはなかったよ';
+    notes.push(`${ICO[n]} ${SHORT[n]}：${w}`);
+  });
   if(multi)notes.push('🌳 実がなりました（配当）：'+(divLines.length?divLines.join('、'):'なし'));
   broke.forEach(n=>{
     const who=S.players.filter((p,i)=>lost[n][i]>0).map((p,i)=>p.name);
