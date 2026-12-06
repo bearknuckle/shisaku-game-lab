@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アニマルパレード</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="アニマルパレード｜試作ゲームラボ">
+<meta property="og:description" content="場の3枚から1枚選んで、自分の行列の右はしに並べるドラフトゲーム。同じどうぶつを隣り合わせたり、大きさの階段を作ったりして得点を競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/animal-parade/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#eef7e8;--panel:#fff;--line:#cfe3bd;--text:#33401f;--sub:#71805a;--accent:#4c8c3f;--accent2:#e08a2e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 8px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .pool{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .card{border:3px solid var(--line);border-radius:14px;background:#fff;text-align:center;padding:10px 6px;width:104px}
+  .card .ic{font-size:44px;line-height:1.2}
+  .card .nm{font-weight:bold}
+  .card .sz{display:inline-block;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:13px;font-weight:bold;margin-top:3px}
+  button.card{cursor:pointer;font:inherit;color:inherit}
+  button.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+  button.card:disabled{cursor:default;opacity:.55;transform:none}
+  .parade{display:flex;gap:6px;flex-wrap:wrap;min-height:76px;align-items:stretch}
+  .mini{border:2px solid var(--line);border-radius:10px;background:#fff;text-align:center;padding:5px 2px;width:62px}
+  .mini .ic{font-size:28px;line-height:1.2}
+  .mini .nm{font-size:11px;font-weight:bold}
+  .mini .sz{font-size:11px;color:var(--sub);font-weight:bold}
+  .empty{color:var(--sub);font-size:13px;align-self:center}
+  .score{font-weight:bold;color:var(--accent2)}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  .result{text-align:center}
+  .result .big{font-size:26px;font-weight:bold;margin:6px 0}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  .hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "アニマルパレード", "item": "https://kuma-music.onrender.com/lab/animal-parade/"}]}</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐾 アニマルパレード</h1>
+    <div class="turn" id="turn">1 / 8 回目</div>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">場の3枚から1枚選んでね</p>
+    <div class="pool" id="pool"></div>
+    <p class="sub" style="text-align:center">選んだどうぶつは、自分の行列の右はしに並びます。先に取る人は回ごとに交代し、最後の1枚はお休みです。</p>
+  </div>
+
+  <div class="panel">
+    <h2>あなたの行列 <span class="score" id="myScore">0点</span></h2>
+    <div class="parade" id="myParade"></div>
+    <p class="sub" id="myDetail"></p>
+  </div>
+
+  <div class="panel">
+    <h2>CPUの行列 <span class="score" id="cpuScore">0点</span></h2>
+    <div class="parade" id="cpuParade"></div>
+    <p class="sub" id="cpuDetail"></p>
+  </div>
+
+  <div class="panel result hidden" id="result">
+    <div class="big" id="resultText"></div>
+    <p id="resultDetail"></p>
+    <div class="btns"><button class="btn" id="again">もう一回遊ぶ</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>遊び方</h2>
+    <ul class="rules">
+      <li>全8回。毎回、場に3枚出ます。先に取る人は交代で、2・4・6回目はCPUが先、最後の8回目はあなたが先に1枚取って、自分の行列の右はしに並べます。</li>
+      <li>あとの人は残った2枚から1枚取り、最後の1枚はその回お休み（捨て札）です。</li>
+      <li>同じどうぶつが隣り合うと、その組ごとに <b>+3点</b>。</li>
+      <li>大きさがちょうど1つ大きくなる並び（例：2→3）ごとに <b>+2点</b>。</li>
+      <li>同じどうぶつが合計3匹以上いると、その種類ごとに <b>+4点</b>。</li>
+      <li>5種類すべてそろうと <b>+5点</b>。8回終わって点の多い人の勝ちです。</li>
+      <li>カードは5種類×6枚＝30枚だけ。並べ直しはできないので、右はしに何が来るか考えて選ぼう。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルパレード v0.1</p>
+</div>
+
+<script>
+"use strict";
+const ANIMALS=[
+  {id:"mouse", name:"ねずみ", icon:"🐭", size:1},
+  {id:"rabbit",name:"うさぎ", icon:"🐰", size:2},
+  {id:"cat",   name:"ねこ",   icon:"🐱", size:3},
+  {id:"dog",   name:"いぬ",   icon:"🐶", size:4},
+  {id:"bear",  name:"くま",   icon:"🐻", size:5}
+];
+const ROUNDS=8, COPIES=6;
+let deck=[], pool=[], mine=[], cpu=[], round=1, busy=false, over=false;
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function scoreOf(row){
+  let pair=0, stair=0;
+  for(let i=1;i<row.length;i++){
+    if(row[i].id===row[i-1].id) pair+=3;
+    else if(row[i].size===row[i-1].size+1) stair+=2;
+  }
+  const counts={};
+  row.forEach(c=>{counts[c.id]=(counts[c.id]||0)+1;});
+  let trio=0;
+  Object.values(counts).forEach(n=>{if(n>=3) trio+=4;});
+  const kinds=Object.keys(counts).length;
+  const allKinds=(kinds===ANIMALS.length)?5:0;
+  return {total:pair+stair+trio+allKinds, pair, stair, trio, allKinds, kinds};
+}
+function detailText(row){
+  const s=scoreOf(row);
+  if(row.length===0) return "まだ並んでいません";
+  const parts=[];
+  if(s.pair) parts.push("おとなり同士 +"+s.pair);
+  if(s.stair) parts.push("大きさの階段 +"+s.stair);
+  if(s.trio) parts.push("3匹以上 +"+s.trio);
+  if(s.allKinds) parts.push("5種類そろった +"+s.allKinds);
+  parts.push(s.kinds+" / 5種類");
+  return parts.join(" ・ ");
+}
+function cardHTML(c, cls){
+  return '<div class="ic">'+c.icon+'</div><div class="nm">'+c.name+'</div><div class="sz">大きさ '+c.size+'</div>';
+}
+function render(){
+  document.getElementById("turn").textContent=over?"おわり":(round+" / "+ROUNDS+" 回目");
+  const poolEl=document.getElementById("pool");
+  poolEl.innerHTML="";
+  pool.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="card"; b.type="button"; b.innerHTML=cardHTML(c);
+    b.disabled=busy||over;
+    b.setAttribute("aria-label",c.name+"（大きさ"+c.size+"）を選ぶ");
+    b.addEventListener("click",()=>pick(i));
+    poolEl.appendChild(b);
+  });
+  [["myParade",mine],["cpuParade",cpu]].forEach(([id,row])=>{
+    const el=document.getElementById(id);
+    el.innerHTML=row.length?row.map(c=>'<div class="mini"><div class="ic">'+c.icon+'</div><div class="nm">'+c.name+'</div><div class="sz">大きさ '+c.size+'</div></div>').join(""):'<span class="empty">まだ並んでいません</span>';
+  });
+  document.getElementById("myScore").textContent=scoreOf(mine).total+"点";
+  document.getElementById("cpuScore").textContent=scoreOf(cpu).total+"点";
+  document.getElementById("myDetail").textContent=detailText(mine);
+  document.getElementById("cpuDetail").textContent=detailText(cpu);
+}
+function cpuChoose(rest){
+  // CPUは、自分の行列に足したときの点の増え方が一番大きいカードを選ぶ（同点はランダム）
+  let best=-Infinity, cands=[];
+  const base=scoreOf(cpu).total;
+  rest.forEach((c,i)=>{
+    const gain=scoreOf(cpu.concat([c])).total-base;
+    // 少しだけ先読み：種類が増えるカードをほんの少し好む
+    const kinds=new Set(cpu.map(x=>x.id)).size;
+    const bonus=cpu.some(x=>x.id===c.id)?0:0.4;
+    const v=gain+bonus;
+    if(v>best){best=v;cands=[i];}else if(v===best){cands.push(i);}
+  });
+  return cands[Math.floor(Math.random()*cands.length)];
+}
+function nextRound(cpuCard){
+  if(round>=ROUNDS){
+    over=true; busy=false; pool=[];
+    document.getElementById("msg").textContent="パレード完成！";
+    render(); showResult();
+  }else{
+    round++;
+    pool=deck.splice(0,3);
+    if(round%2===0&&round<ROUNDS){
+      // 2・4・6回目はCPUが先に取る（最後の回はあなたが先）
+      busy=true;
+      document.getElementById("msg").textContent="この回はCPUが先に取るよ…";
+      render();
+      setTimeout(()=>{
+        const ci=cpuChoose(pool);
+        const c=pool[ci];
+        cpu.push(c);
+        pool=pool.filter((_,j)=>j!==ci);
+        busy=false;
+        document.getElementById("msg").textContent="CPUは"+c.icon+" "+c.name+"を取った。残り2枚から選んでね";
+        render();
+      },750);
+    }else{
+      busy=false;
+      document.getElementById("msg").textContent=(cpuCard?"CPUは"+cpuCard.icon+" "+cpuCard.name+"を取った。":"")+"次はどれにする？";
+      render();
+    }
+  }
+}
+function pick(i){
+  if(busy||over) return;
+  busy=true;
+  const chosen=pool[i];
+  const rest=pool.filter((_,j)=>j!==i);
+  mine.push(chosen);
+  pool=[];
+  if(round%2===0&&round<ROUNDS){
+    // CPUは先に取り済み。残り1枚はお休み
+    document.getElementById("msg").textContent="あなたは"+chosen.icon+" "+chosen.name+"を選んだ！";
+    render();
+    setTimeout(()=>nextRound(null),450);
+  }else{
+    document.getElementById("msg").textContent="あなたは"+chosen.icon+" "+chosen.name+"を選んだ！ CPUが考え中…";
+    render();
+    setTimeout(()=>{
+      const ci=cpuChoose(rest);
+      const cpuCard=rest[ci];
+      cpu.push(cpuCard);
+      nextRound(cpuCard);
+    },650);
+  }
+}
+function showResult(){
+  const m=scoreOf(mine).total, c=scoreOf(cpu).total;
+  const el=document.getElementById("result");
+  el.classList.remove("hidden");
+  document.getElementById("resultText").textContent=
+    m>c?"🎉 あなたの勝ち！":(m<c?"CPUの勝ち":"引き分け！");
+  document.getElementById("resultDetail").textContent="あなた "+m+"点 ・ CPU "+c+"点";
+  el.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function start(){
+  deck=[];
+  ANIMALS.forEach(a=>{for(let i=0;i<COPIES;i++) deck.push(a);});
+  shuffle(deck);
+  mine=[]; cpu=[]; round=1; busy=false; over=false;
+  pool=deck.splice(0,3);
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("msg").textContent="場の3枚から1枚選んでね";
+  render();
+}
+document.getElementById("again").addEventListener("click",start);
+start();
+</script>
+</body>
+</html>
