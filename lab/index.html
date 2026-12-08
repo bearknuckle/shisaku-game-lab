@@ -133,7 +133,7 @@ h2.cat{scroll-margin-top:70px}
 .desc-more.show{display:inline-block}
 .game .meta:first-of-type{margin-top:4px}
 </style>
-<style>/* 公式ホームページへのカード1枚：ほどよい幅で中央に */#related-services .links{grid-template-columns:minmax(0,420px)!important;justify-content:center}
+<style>
 /* ===== 改善：NEW/更新の自動表示・カテゴリ4本まで・最近遊んだゲームのチップ・時間で絞り込み ===== */
 .tag.upd{background:#3d7bff}
 .timefilter{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-6px 0 14px;padding:2px 0}
@@ -153,14 +153,14 @@ h2.cat{scroll-margin-top:70px}
 .empty-note{color:var(--dim);text-align:center;padding:30px 0}
 :focus-visible{outline:3px solid #a06bff;outline-offset:2px}
 </style>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
 </head>
 <body>
 <main>
   <header>
     <h1><img src="icon.svg" alt="" class="logo"> 試作ゲームラボ</h1>
     <p class="lead">ブラウザですぐ遊べる試作ゲームの置き場です。スマホでもそのまま遊べます。</p>
-    <a class="jump-services" href="#related-services">公式ホームページへ ↓</a>
-  </header>
+    </header>
   <div id="feature"></div>
   <div id="hero"></div>
   <div id="updates"></div>
@@ -182,11 +182,6 @@ h2.cat{scroll-margin-top:70px}
       </div>
     </div>
   </section>
-  <nav class="service-links" id="related-services" aria-label="KUMA MUSIC 公式ホームページ">
-    <div class="links">
-      <a href="https://kuma-music.onrender.com/"><img src="services/kuma-music.jpg" alt="KUMA MUSIC 公式サイト" width="1200" height="630" loading="lazy"><span class="svc-meta"><span class="svc-domain">kuma-music.onrender.com</span><span class="svc-name">KUMA MUSIC 公式サイト</span><small>ボードゲーム×AI音楽。「好き」を曲にする</small></span></a>
-    </div>
-  </nav>
 </main>
 <script>
 // ゲームを増やすときはここに1件追加する
