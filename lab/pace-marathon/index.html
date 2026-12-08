@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ペース配分マラソン</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="ペース配分マラソン｜試作ゲームラボ">
+<meta property="og:description" content="8区間のコースを、4枚のペースカードを内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。8区間後、一番前にいる人の勝ち。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/pace-marathon/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#1d1a16; --panel:#2a251f; --panel2:#352e26; --line:#4a4035;
+    --text:#f6f0e8; --sub:#c2b5a3; --accent:#e67e22; --gold:#f2c14e; --red:#e4572e; --green:#5cb87a; --blue:#4a90d9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:22px;margin:0;letter-spacing:.06em}
+  h1 small{display:block;font-size:11px;color:var(--sub);letter-spacing:0;font-weight:normal}
+  .round{background:var(--accent);color:#1b1b1b;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px;color:var(--gold)}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px}
+  button.main{background:var(--accent);color:#1b1b1b;border-color:var(--accent);font-weight:bold}
+  button.ghost.on{border-color:var(--gold);color:var(--gold);font-weight:bold}
+  button:disabled{opacity:.35;cursor:not-allowed}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .course{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+  .leg{background:var(--panel2);border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 0;font-size:11px;color:var(--sub)}
+  .leg b{display:block;font-size:18px;line-height:1.3}
+  .leg.now{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+  .leg.done{opacity:.4}
+  .runner{display:grid;grid-template-columns:76px 1fr 64px;align-items:center;gap:6px;margin:6px 0;font-size:13px}
+  .runner .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{position:relative;height:24px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)}
+  .bar .pos{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:18px;transition:left .5s}
+  .runner .st{text-align:right;font-size:12px;color:var(--sub)}
+  .runner .st b{color:var(--text);font-size:14px}
+  .tag{display:inline-block;font-size:10px;background:var(--blue);color:#fff;border-radius:6px;padding:0 4px;margin-left:2px;vertical-align:middle}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .card{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--text);min-height:92px}
+  .card .ic{font-size:22px}
+  .card .t{font-weight:bold;font-size:14px}
+  .card .d{font-size:11px;color:var(--sub);line-height:1.35;text-align:center}
+  .card.sel{border-color:var(--gold);background:#4a3c22}
+  .msg{font-size:14px;margin-bottom:8px}
+  table.res{width:100%;border-collapse:collapse;font-size:13px}
+  table.res td,table.res th{padding:4px;border-bottom:1px solid var(--line);text-align:center}
+  table.res th{color:var(--sub);font-weight:normal;font-size:11px}
+  .log{font-size:12px;color:var(--sub);max-height:140px;overflow:auto}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+  .modal h2{margin:0 0 8px;font-size:18px;color:var(--gold)}
+  .modal ul{padding-left:20px;margin:6px 0;font-size:14px}
+  .modal li{margin:3px 0}
+  .small{font-size:12px;color:var(--sub)}
+  .hidden{display:none!important}
+  .back{font-size:12px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--gold)}
+  select{font:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px}
+  .rank1{color:var(--gold);font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "ペース配分マラソン", "item": "https://kuma-music.onrender.com/lab/pace-marathon/"}]}</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ペース配分マラソン<small>マラソンのゲーム</small></h1>
+    <div class="round" id="round">スタート前</div>
+  </header>
+
+  <!-- 設定 -->
+  <div class="panel" id="setup">
+    <h2>対戦モード</h2>
+    <div class="btns" style="margin-top:0">
+      <button class="ghost on" id="modeSolo">ひとりで（CPU対戦）</button>
+      <button class="ghost" id="modeMulti">みんなで（スマホを回して遊ぶ）</button>
+    </div>
+    <div id="soloOpt" style="margin-top:10px">CPUの人数：
+      <select id="cpuN"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
+    </div>
+    <div id="multiOpt" class="hidden" style="margin-top:10px">遊ぶ人数：
+      <select id="humN"><option value="2" selected>2人</option><option value="3">3人</option><option value="4">4人</option></select>
+      <div class="small">ペースは交代で内緒に選び、全員そろったら一斉に公開します。</div>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート</button>
+      <button id="rulesBtn">ルールを見る</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="game" class="hidden">
+    <div class="panel">
+      <h2>コース（8区間）</h2>
+      <div class="course" id="course"></div>
+      <div class="small" style="margin-top:6px">⛰️上り：はやい・スパートの体力が+1　⬇️下り：ゆっくりでも2マス進む</div>
+    </div>
+    <div class="panel">
+      <h2>選手</h2>
+      <div id="runners"></div>
+      <div class="small"><span class="tag">風</span>＝前に誰かいるので風よけ中（はやい・スパートの体力が1少ない）</div>
+    </div>
+    <div class="panel" id="choosePanel">
+      <h2 id="chooseTitle">ペースカードを選ぶ</h2>
+      <div class="msg" id="chooseMsg"></div>
+      <div class="cards" id="cards"></div>
+      <div class="btns"><button class="main" id="goBtn" disabled>このペースで走る</button></div>
+    </div>
+    <div class="panel hidden" id="resultPanel">
+      <h2 id="resTitle">区間の結果</h2>
+      <table class="res" id="resTable"></table>
+      <div class="btns"><button class="main" id="nextBtn">次の区間へ</button></div>
+    </div>
+    <div class="panel">
+      <h2>レース記録</h2>
+      <div class="log" id="log"></div>
+      <div class="btns"><button id="rulesBtn2">ルール</button><button id="quitBtn">最初の画面へ</button></div>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペース配分マラソン v0.1</p>
+</div>
+
+<!-- ルール -->
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>ルール（3分で読めます）</h2>
+    <ul>
+      <li>コースは8区間。上り・下り・平地が見えています。8区間を走り終えたとき、<b>一番前にいる人の勝ち</b>。</li>
+      <li>はじめの体力は<b>10</b>。各区間で、4枚のペースカードから1枚を<b>内緒で</b>選び、一斉に出します。</li>
+      <li>🚶 ゆっくり：1マス・体力+1<br>🏃 ふつう：2マス・体力0<br>💨 はやい：3マス・体力−2<br>🔥 スパート：4マス・体力−4</li>
+      <li><b>風よけ</b>：区間のはじめに自分より前に誰かいれば、はやい・スパートの体力が1少なくなります。</li>
+      <li>⛰️<b>上り</b>：はやい・スパートの体力が+1。⬇️<b>下り</b>：ゆっくりでも2マス進めます。</li>
+      <li>体力が足りないカードは出せません（体力は0より下になりません）。</li>
+      <li>同じマスでゴールしたら、体力が多く残っている人が上。それも同じなら同着。</li>
+    </ul>
+    <p class="small">紙で遊ぶとき：各自4枚のペースカードと体力メモ、コースは区間カード8枚（平地4・上り2・下り2）を並べて、コマを紙のマス目で進めます。</p>
+    <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
+  </div>
+</div>
+
+<!-- 交代 -->
+<div class="overlay" id="passOv">
+  <div class="modal" style="text-align:center">
+    <h2 id="passTitle">次の人へ</h2>
+    <p id="passMsg">スマホを渡してください。</p>
+    <div class="btns" style="justify-content:center"><button class="main" id="passOk">準備できた</button></div>
+  </div>
+</div>
+
+<!-- 最終結果 -->
+<div class="overlay" id="endOv">
+  <div class="modal">
+    <h2 id="endTitle">ゴール！</h2>
+    <table class="res" id="endTable"></table>
+    <div class="btns"><button class="main" id="againBtn">もう一度走る</button><button id="endClose">コースを見る</button></div>
+  </div>
+</div>
+
+<script>
+const PACES=[
+  {k:'slow', ic:'🚶', name:'ゆっくり', mv:1, cost:-1},
+  {k:'norm', ic:'🏃', name:'ふつう',   mv:2, cost:0},
+  {k:'fast', ic:'💨', name:'はやい',   mv:3, cost:2},
+  {k:'sprint',ic:'🔥',name:'スパート', mv:4, cost:4},
+];
+const TERR={flat:{ic:'➖',nm:'平地'},up:{ic:'⛰️',nm:'上り'},down:{ic:'⬇️',nm:'下り'}};
+const RUN_IC=['🧡','💙','💚','💜'];
+const START_ST=10, LEGS=8;
+const $=id=>document.getElementById(id);
+
+let mode='solo', S=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// 区間・選手の状態から、カードの移動量と体力の変化を出す（紙でも同じ計算）
+function effect(p, pace, leg, drafting){
+  let mv=pace.mv, cost=pace.cost;
+  if(pace.cost>0){ if(drafting) cost-=1; if(S.course[leg]==='up') cost+=1; }
+  if(pace.k==='slow' && S.course[leg]==='down') mv=2;
+  return {mv, cost};
+}
+function isDrafting(i){ const me=S.players[i].pos; return S.players.some((q,j)=>j!==i && q.pos>me); }
+function canUse(i,pace){ const e=effect(S.players[i],pace,S.leg,isDrafting(i)); return e.cost<=S.players[i].st; }
+
+function newGame(){
+  const players=[];
+  if(mode==='solo'){
+    players.push({name:'あなた',cpu:false});
+    const n=+$('cpuN').value;
+    for(let i=0;i<n;i++) players.push({name:'CPU'+(i+1),cpu:true});
+  }else{
+    const n=+$('humN').value;
+    for(let i=0;i<n;i++) players.push({name:'選手'+(i+1),cpu:false});
+  }
+  players.forEach((p,i)=>{p.pos=0;p.st=START_ST;p.ic=RUN_IC[i];p.choice=null;p.hist=[];});
+  S={players, course:shuffle(['flat','flat','flat','flat','up','up','down','down']), leg:0, turn:0, phase:'choose', log:[]};
+  $('setup').classList.add('hidden'); $('game').classList.remove('hidden');
+  $('log').innerHTML='';
+  startLeg();
+}
+
+function startLeg(){
+  S.players.forEach(p=>p.choice=null);
+  S.turn=0;
+  $('resultPanel').classList.add('hidden');
+  render();
+  nextChooser();
+}
+function humans(){return S.players.map((p,i)=>i).filter(i=>!S.players[i].cpu);}
+function nextChooser(){
+  const hs=humans();
+  if(S.turn>=hs.length){ resolveLeg(); return; }
+  const i=hs[S.turn];
+  if(hs.length>1){
+    $('passTitle').textContent=S.players[i].ic+' '+S.players[i].name+' の番';
+    $('passMsg').textContent='第'+(S.leg+1)+'区間。'+S.players[i].name+' にスマホを渡してください。ほかの人は見ないでね。';
+    $('choosePanel').classList.add('hidden');
+    $('passOv').classList.add('show');
+  }else showChoose(i);
+}
+function showChoose(i){
+  S.cur=i; S.sel=null;
+  const p=S.players[i], dr=isDrafting(i);
+  $('choosePanel').classList.remove('hidden');
+  $('chooseTitle').textContent=(humans().length>1? p.ic+' '+p.name+'：':'')+'ペースカードを選ぶ';
+  $('chooseMsg').innerHTML='第'+(S.leg+1)+'区間は <b>'+TERR[S.course[S.leg]].ic+TERR[S.course[S.leg]].nm+'</b>。体力 <b>'+p.st+'</b>'+(dr?'・<span class="tag">風</span>風よけ中':'');
+  const box=$('cards'); box.innerHTML='';
+  PACES.forEach(pc=>{
+    const e=effect(p,pc,S.leg,dr);
+    const b=document.createElement('button');
+    b.className='card'; b.dataset.k=pc.k;
+    b.innerHTML='<span class="ic">'+pc.ic+'</span><span class="t">'+pc.name+'</span><span class="d">'+e.mv+'マス<br>体力'+(e.cost<0?'+'+(-e.cost):e.cost===0?'±0':'−'+e.cost)+'</span>';
+    b.disabled=e.cost>p.st;
+    b.onclick=()=>{S.sel=pc.k;[...box.children].forEach(c=>c.classList.toggle('sel',c.dataset.k===pc.k));$('goBtn').disabled=false;};
+    box.appendChild(b);
+  });
+  $('goBtn').disabled=true;
+}
+$('goBtn').onclick=()=>{
+  if(S.sel==null) return;
+  S.players[S.cur].choice=S.sel;
+  S.turn++;
+  $('choosePanel').classList.add('hidden');
+  nextChooser();
+};
+$('passOk').onclick=()=>{ $('passOv').classList.remove('show'); showChoose(humans()[S.turn]); };
+
+// CPU：残り区間と体力から「体力1あたりの価値」を見積もって選ぶ
+function cpuChoose(i){
+  const p=S.players[i], dr=isDrafting(i), left=LEGS-S.leg;
+  let v = left<=1 ? 0 : Math.min(1.6, Math.max(0.25, (left*1.6)/(p.st+1)));
+  let best=null,bs=-1e9;
+  PACES.forEach(pc=>{
+    const e=effect(p,pc,S.leg,dr);
+    if(e.cost>p.st) return;
+    const s=e.mv - e.cost*v*0.6 + Math.random()*0.8;
+    if(s>bs){bs=s;best=pc.k;}
+  });
+  return best||'slow';
+}
+
+function resolveLeg(){
+  const leg=S.leg;
+  S.players.forEach((p,i)=>{ if(p.cpu) p.choice=cpuChoose(i); });
+  const drafts=S.players.map((p,i)=>isDrafting(i));
+  const rows=[];
+  S.players.forEach((p,i)=>{
+    const pc=PACES.find(x=>x.k===p.choice);
+    const e=effect(p,pc,leg,drafts[i]);
+    p.pos+=e.mv; p.st=Math.min(99,p.st-e.cost);
+    p.hist.push(pc.ic);
+    rows.push({p,pc,e,dr:drafts[i]});
+  });
+  S.log.unshift('第'+(leg+1)+'区間（'+TERR[S.course[leg]].nm+'）：'+rows.map(r=>r.p.name+' '+r.pc.ic+r.pc.name+'→'+r.p.pos+'マス').join('、'));
+  $('log').innerHTML=S.log.map(t=>'<div>'+t+'</div>').join('');
+  let h='<tr><th>選手</th><th>ペース</th><th>進む</th><th>体力</th><th>位置</th></tr>';
+  rows.forEach(r=>{h+='<tr><td>'+r.p.ic+r.p.name+'</td><td>'+r.pc.ic+r.pc.name+(r.dr?'<span class="tag">風</span>':'')+'</td><td>+'+r.e.mv+'</td><td>'+(r.e.cost<=0?'+'+(-r.e.cost):'−'+r.e.cost)+' → '+r.p.st+'</td><td>'+r.p.pos+'</td></tr>';});
+  $('resTable').innerHTML=h;
+  $('resTitle').textContent='第'+(leg+1)+'区間の結果';
+  S.leg++;
+  $('nextBtn').textContent= S.leg>=LEGS ? '結果を見る' : '次の区間へ';
+  $('resultPanel').classList.remove('hidden');
+  render();
+}
+$('nextBtn').onclick=()=>{ if(S.leg>=LEGS) showEnd(); else startLeg(); };
+
+function ranking(){
+  return S.players.slice().sort((a,b)=> b.pos-a.pos || b.st-a.st);
+}
+function showEnd(){
+  const r=ranking();
+  let h='<tr><th>順位</th><th>選手</th><th>位置</th><th>残り体力</th><th>ペース</th></tr>', rank=0, prev=null;
+  r.forEach((p,k)=>{ if(!prev||prev.pos!==p.pos||prev.st!==p.st) rank=k+1; prev=p;
+    h+='<tr class="'+(rank===1?'rank1':'')+'"><td>'+rank+'位</td><td>'+p.ic+p.name+'</td><td>'+p.pos+'</td><td>'+p.st+'</td><td style="font-size:11px">'+p.hist.join('')+'</td></tr>'; });
+  $('endTable').innerHTML=h;
+  const winners=r.filter(p=>p.pos===r[0].pos&&p.st===r[0].st);
+  let t;
+  if(winners.length>1) t='同着！ '+winners.map(p=>p.name).join('・');
+  else if(mode==='solo') t= winners[0].cpu ? winners[0].name+' の優勝…' : '優勝！おめでとう';
+  else t=winners[0].ic+winners[0].name+' の優勝！';
+  $('endTitle').textContent='ゴール！ '+t;
+  $('resultPanel').classList.add('hidden');
+  $('endOv').classList.add('show');
+}
+$('againBtn').onclick=()=>{ $('endOv').classList.remove('show'); newGame(); };
+$('endClose').onclick=()=>{ $('endOv').classList.remove('show'); };
+
+function render(){
+  $('round').textContent = S.leg>=LEGS ? 'ゴール' : '第'+(S.leg+1)+'/'+LEGS+'区間';
+  $('course').innerHTML=S.course.map((c,i)=>'<div class="leg '+(i===S.leg?'now':i<S.leg?'done':'')+'"><b>'+TERR[c].ic+'</b>'+(i+1)+'</div>').join('');
+  const maxPos=Math.max(28, ...S.players.map(p=>p.pos));
+  $('runners').innerHTML=S.players.map((p,i)=>{
+    const dr=S.leg<LEGS && isDrafting(i);
+    return '<div class="runner"><div class="nm">'+p.ic+p.name+'</div><div class="bar"><span class="pos" style="left:'+(4+92*p.pos/maxPos)+'%">🏃</span></div><div class="st">'+p.pos+'マス<br>体力<b>'+p.st+'</b>'+(dr?'<span class="tag">風</span>':'')+'</div></div>';
+  }).join('');
+}
+
+// 画面の操作
+function setMode(m){mode=m;$('modeSolo').classList.toggle('on',m==='solo');$('modeMulti').classList.toggle('on',m==='multi');$('soloOpt').classList.toggle('hidden',m!=='solo');$('multiOpt').classList.toggle('hidden',m!=='multi');}
+$('modeSolo').onclick=()=>setMode('solo');
+$('modeMulti').onclick=()=>setMode('multi');
+$('startBtn').onclick=newGame;
+const openRules=()=>$('rulesOv').classList.add('show');
+$('rulesBtn').onclick=openRules; $('rulesBtn2').onclick=openRules;
+$('rulesClose').onclick=()=>{$('rulesOv').classList.remove('show');try{localStorage.setItem('pace-marathon-rules','1');}catch(e){}};
+$('quitBtn').onclick=()=>{ $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); $('round').textContent='スタート前'; };
+try{ if(!localStorage.getItem('pace-marathon-rules')) openRules(); }catch(e){ openRules(); }
+</script>
+</body>
+</html>
