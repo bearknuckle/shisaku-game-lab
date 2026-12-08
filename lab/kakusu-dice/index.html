@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="画数ダイス｜試作ゲームラボ">
-<meta property="og:description" content="場の漢字カードを1枚選んで「この字は○画！」と宣言し、サイコロを1個ずつ振って合計をぴったり合わせる漢字ゲーム。超えたら失敗、宣言が本当の画数と合っていれば獲得。同じ部首を3枚集めるとボーナス。外れたカードは画数が見えたまま場に残り、次の人のチャンスに。かんたんルールと本格ルールあり。">
+<meta property="og:description" content="場の漢字カードを1枚選んで「この字は○画！」と宣言し、サイコロを1個ずつ振って合計をぴったり合わせる漢字ゲーム。超えたら失敗、宣言が本当の画数と合っていれば獲得。外れたカードは画数が見えたまま場に残り、次の人のチャンスに。かんたんルールと本格ルールあり。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/kakusu-dice/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -128,7 +128,6 @@
   .modes label{border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);cursor:pointer;font-weight:700}
   .modes label:has(input:checked){border-color:var(--accent);background:var(--soft2)}
   .modes small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-  .fcard .bushu{margin-top:4px;font-size:11.5px;font-weight:800;color:#fff;background:#7a5a2f;border-radius:999px;padding:1px 9px}
   .fcard .failmark{position:absolute;top:5px;left:7px;font-size:11px;font-weight:800;color:var(--red)}
   .fcard.revealed{border-color:var(--red)}
   .fcard .corner.hide{display:none}
@@ -140,8 +139,6 @@
   .tray{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
   .totalline{text-align:center;font-size:18px;font-weight:800}
   .totalline .tgt{color:var(--accent)}
-  .bushulist{font-size:12px;color:var(--muted);margin-top:4px}
-  .bushulist b{color:var(--gold)}
 </style>
 <script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
 </head>
@@ -150,7 +147,7 @@
   <div class="headwrap">
     <div class="brand">試作ゲームラボ</div>
     <h1>🎲 画数ダイス</h1>
-    <p>場の漢字カードを1枚選んで「この字は○画！」と宣言し、サイコロを1個ずつ振って合計を宣言の数にぴったり合わせよう。超えたら失敗。最後にカードを裏返して、宣言が本当の画数と合っていれば獲得。同じ部首を3枚集めるとボーナス。外れたカードは画数が見えたまま場に残るので、次の人のチャンスになります。</p>
+    <p>場の漢字カードを1枚選んで「この字は○画！」と宣言し、サイコロを1個ずつ振って合計を宣言の数にぴったり合わせよう。超えたら失敗。最後にカードを裏返して、宣言が本当の画数と合っていれば獲得。外れたカードは画数が見えたまま場に残るので、次の人のチャンスになります。</p>
     <div class="badges">
       <span class="badge">人数 <strong>2〜6人（あなた＋CPU）</strong></span>
       <span class="badge">時間 <strong>5〜15分</strong></span>
@@ -226,7 +223,6 @@
     <div id="aimControls">
       <div class="actions">
         <button class="btn" id="pairBtn" style="display:none">この2枚で挑戦（2枚どり）</button>
-        <button class="btn sub" id="refreshBtn">🔄 リフレッシュ（1コイン）</button>
         <button class="btn sub" id="buyBtn">🎲 6面ダイスを買う</button>
       </div>
     </div>
@@ -254,20 +250,16 @@
     <h2>遊び方</h2>
     <h3 style="font-size:15px;margin:6px 0">かんたんルール（まずはこちら）</h3>
     <ul>
-      <li>みんな6面ダイスを3個持ってスタート。場には漢字カードが3枚。画数はカードの裏に書いてあり、表からは見えません。</li>
-      <li>自分の番になったら、場から1枚選んで「この字は○画！」と<strong>宣言</strong>します。</li>
-      <li>サイコロを<strong>1個ずつ</strong>振って合計を足していきます。宣言の数にぴったりになったら成功、超えたら失敗。足りないまま振るダイスがなくなっても失敗です。</li>
-      <li>🔃 <strong>ひっくり返し</strong>：1回の挑戦で1回だけ、最後に振ったサイコロを裏返せます（6面なら1⇔6・2⇔5・3⇔4）。超えてしまったときの立て直しや、ぴったりに合わせるのに使おう。</li>
-      <li>成功したらカードを裏返します。宣言が<strong>本当の画数と合っていれば獲得</strong>。合っていなければ失敗です。</li>
-      <li>失敗したカードは画数が見えるように表を上にして場に残ります。次の人はその画数を見て挑戦できます（横取りのチャンス）。2回失敗したカードは捨て札になります。</li>
-      <li>得点は取ったカードの画数の合計。<strong>同じ部首のカードを3枚</strong>集めるごとに＋5点（部首はカードに書いてあります）。</li>
-      <li>手番の順番はラウンドごとに1つずれます。ラウンド数は人数で変わり（2人10／3人8／4人7／5人6／6人5）、山札が尽きたらそのラウンドで終了。得点が一番多い人の勝ちです。</li>
+      <li>場の漢字カードを1枚選んで「この字は○画！」と<strong>宣言</strong>します（画数はカードの裏にあって見えません）。</li>
+      <li>6面ダイス（3個）を<strong>1個ずつ</strong>振って足していき、宣言の数に<strong>ぴったり</strong>なら成功。超えたり、ダイスが尽きて足りなかったら失敗。</li>
+      <li>🔃 1回の挑戦で1回だけ、最後に振ったダイスを<strong>裏返せます</strong>（1⇔6・2⇔5・3⇔4）。</li>
+      <li>成功したらカードを裏返し、宣言が本当の画数と合っていれば獲得。失敗したカードは画数を見せたまま場に残り、次の人のチャンスに（2回失敗で捨て札）。</li>
+      <li>得点は取ったカードの画数の合計。いちばん多い人の勝ち！</li>
     </ul>
     <h3 style="font-size:15px;margin:10px 0 6px">本格ルール（かんたんルールに足すもの）</h3>
     <ul>
-      <li>スタートは6面ダイス2個とコイン2枚。カードを取るとコインが1枚もらえます。</li>
-      <li>挑戦の前に、コイン1枚で<strong>6面ダイスを1個買う</strong>（5個まで）か、<strong>場の3枚を入れ替える</strong>ことができます。ダイスが多いほど大きい漢字（＝高得点）を狙えます。</li>
-      <li>🃏 <strong>2枚どり</strong>：場の2枚を選んで、2枚の画数の合計を宣言して挑戦できます。成功すれば2枚まとめて獲得。</li>
+      <li>スタートは6面ダイス2個とコイン2枚。カードを1枚取るとコインが1枚もらえ、コイン1枚で<strong>6面ダイスを1個買えます</strong>（5個まで）。</li>
+      <li>🃏 <strong>2枚どり</strong>：場の2枚の画数の合計を宣言して挑戦できます。成功すれば2枚まとめて獲得。</li>
       <li>✨ ネタ枠『鬱』『龘』（ネタ枠ON）：取ったら即勝利。</li>
     </ul>
   </section>
@@ -278,7 +270,7 @@
 <script id="game-logic">
 'use strict';
 /* ===== 画数ダイス v2.0 純粋ロジック ===== */
-/* [漢字, 画数, 部首]。部首は同じ部首を3枚集めるボーナス用（その字の正式な部首） */
+/* [漢字, 画数, 部首]。部首は参考データ（今のルールでは使っていない） */
 const DECK = [
   ['手',4,'手'],['日',4,'日'],['月',4,'月'],['木',4,'木'],['火',4,'火'],['水',4,'水'],['中',4,'丨'],['太',4,'大'],['牛',4,'牛'],
   ['田',5,'田'],['目',5,'目'],['白',5,'白'],['石',5,'石'],['生',5,'生'],['本',5,'木'],['立',5,'立'],['玉',5,'玉'],
@@ -299,12 +291,9 @@ const DECK = [
   ['鬱',29,'鬯'],['龘',48,'龍']
 ];
 const JOKE_KANJI = new Set(['鬱','龘']);
-const BUSHU_NAME = {'木':'木（きへん）','日':'日（ひへん）','水':'水（さんずい）','雨':'雨（あめかんむり）','金':'金（かねへん）','艹':'艹（くさかんむり）','田':'田（た）','言':'言（ごんべん）','宀':'宀（うかんむり）'};
-function bushuLabel(b){ return BUSHU_NAME[b] || b; }
-const SET_SIZE = 3, SET_BONUS = 5;
 const MAX_DICE = 5;
 const ROUNDS_BY_PLAYERS = {2:10, 3:8, 4:7, 5:6, 6:5};
-const FIELD_SIZE = 3, REFRESH_COST = 1, FAIL_LIMIT = 2;
+const FIELD_SIZE = 3, FAIL_LIMIT = 2;
 
 function shuffle(a, rng){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function makeDeck(rng, mode, jokeRule){
@@ -317,9 +306,7 @@ function makeDeck(rng, mode, jokeRule){
   return shuffle(cards, rng);
 }
 function newPlayer(mode){ return {dice: mode==='full' ? [6,6] : [6,6,6], coins: mode==='full' ? 2 : 0, won: []}; }
-function bushuCounts(pl){ const m={}; pl.won.forEach(c=>{ if(!c.joke) m[c.bushu]=(m[c.bushu]||0)+1; }); return m; }
-function setBonusOf(pl){ return Object.values(bushuCounts(pl)).reduce((s,n)=>s+Math.floor(n/SET_SIZE)*SET_BONUS,0); }
-function scoreOf(pl){ return pl.won.reduce((s,c)=>s+c.strokes,0) + setBonusOf(pl); }
+function scoreOf(pl){ return pl.won.reduce((s,c)=>s+c.strokes,0); }
 function diePrice(pl){ return 1; }
 function rollDie(f, rng){ return 1+Math.floor(rng()*f); }
 
@@ -353,9 +340,7 @@ function flipIsBetter(rest, need, f, v){
   return seqBest(rest, need-flipValue(f,v), false).p > seqBest(rest, need-v, true).p + 1e-12;
 }
 function gainFor(pl, cards){
-  const before = scoreOf(pl);
-  const tmp = {won: pl.won.concat(cards)};
-  return scoreOf(tmp) - before;
+  return cards.reduce((s,c)=>s+c.strokes,0);
 }
 
 /* ===== 画面 ===== */
@@ -374,16 +359,13 @@ function refillField(){ while(S.field.length<FIELD_SIZE && S.deck.length) S.fiel
 function renderPlayers(){
   const g=$('playersGrid'); g.innerHTML='';
   S.players.forEach((pl,i)=>{
-    const counts=bushuCounts(pl);
-    const near=Object.entries(counts).filter(([,n])=>n%SET_SIZE===SET_SIZE-1).map(([b])=>b);
     const d=document.createElement('div');
     d.className='pcard'+(!S.over&&S.turnSeat===i?' active':'');
     d.innerHTML='<div class="who"><span>'+playerName(i)+'</span><span class="score">'+scoreOf(pl)+'点</span></div>'
-      +'<div class="meta">🃏 所持カード '+pl.won.length+'枚'+(setBonusOf(pl)?'（部首ボーナス +'+setBonusOf(pl)+'）':'')+'</div>'
+      +'<div class="meta">🃏 所持カード '+pl.won.length+'枚</div>'
       +(S.mode==='full'?'<div class="meta">🪙 コイン '+pl.coins+'枚</div>':'')
       +'<div class="diceown">所持ダイス：'+pl.dice.map(f=>f+'面').join('・')+'</div>'
-      +'<div class="wonlist">'+pl.won.map(c=>'<span>'+c.kanji+'<i class="sc">'+c.strokes+'</i></span>').join('')+'</div>'
-      +(near.length?'<div class="bushulist">あと1枚で部首ボーナス：<b>'+near.map(bushuLabel).join('・')+'</b></div>':'');
+      +'<div class="wonlist">'+pl.won.map(c=>'<span>'+c.kanji+'<i class="sc">'+c.strokes+'</i></span>').join('')+'</div>';
     g.appendChild(d);
   });
 }
@@ -398,7 +380,7 @@ function renderField(){
     d.innerHTML=(c.fails?'<div class="failmark">はずれ×'+c.fails+'</div>':'')
       +'<div class="kanji">'+c.kanji+'</div>'
       +'<div class="strokes">'+(showStrokes?c.strokes+'画':'画数は ？')+'</div>'
-      +(c.joke?'<div class="band">✨ ネタ枠 ✨</div>':'<div class="bushu">部首 '+c.bushu+'</div>')
+      +(c.joke?'<div class="band">✨ ネタ枠 ✨</div>':'')
       +(c.joke?'<div class="bonus">✨ 取れば即勝利！</div>':'');
     if(pickable) d.addEventListener('click',()=>pickCard(i));
     d.setAttribute('role', pickable?'button':'img');
@@ -430,7 +412,6 @@ function renderAll(){
   if(human && S.mode==='full'){
     const pl=S.players[0];
     $('pairBtn').style.display = S.sel.length===2 ? '' : 'none';
-    $('refreshBtn').disabled = !(pl.coins>=REFRESH_COST && S.deck.length>0);
     const full=pl.dice.length>=MAX_DICE, price=diePrice(pl);
     $('buyBtn').disabled = full || pl.coins<price;
     $('buyBtn').textContent = full ? '🎲 ダイスは5個まで' : '🎲 6面ダイスを買う（1コイン）';
@@ -517,7 +498,7 @@ function resolve(seat, tot, matched){
     if(S.mode==='full'){
       pl.coins+=cards.length;
     }
-    text='🎉 '+name+'は'+cards.map(cardLabel).join('と')+'を獲得！（+'+gain+'点'+(gain>trueSum?'・部首ボーナス':'')+'）'; cls='good';
+    text='🎉 '+name+'は'+cards.map(cardLabel).join('と')+'を獲得！（+'+gain+'点）'; cls='good';
   }else{
     let why;
     if(matched) why='合計は宣言どおり'+tot+'。でも裏返すと本当は'+trueSum+'画で、宣言ミス';
@@ -557,11 +538,6 @@ async function cpuTurn(seat){
   await wait(700);
   if(S.mode==='full'){
     while(pl.dice.length<MAX_DICE && pl.coins>=diePrice(pl)){ const pr=diePrice(pl); pl.coins-=pr; pl.dice.push(6); log('🛒 '+playerName(seat)+'は6面ダイスを'+pr+'コインで買った'); }
-    let plan=cpuPlan(pl);
-    if(plan && plan.val<2 && pl.coins>=REFRESH_COST && S.deck.length){
-      pl.coins-=REFRESH_COST; S.field.forEach(c=>{ if(!c.revealed) S.deck.unshift(c); });
-      S.field=[]; refillField(); log('🔄 '+playerName(seat)+'は場をリフレッシュした'); renderAll(); await wait(600);
-    }
   }
   const plan=cpuPlan(pl);
   if(!plan){ $('cpuNote').style.display='none'; afterTurn(); return; }
@@ -644,7 +620,7 @@ function endGame(reason, seat, jokeCard){
   const youWon = reason==='joke' ? seat===0 : (ranks[0].i===0 && ranks.filter(r=>r.sc===ranks[0].sc).length===1);
   const bm=recordBest(youWon);
   $('winLabel').textContent=win;
-  $('standings').innerHTML=ranks.map((r,k)=>'<div class="srow'+(r.sc===ranks[0].sc?' top':'')+'"><span>'+(k+1)+'位 '+playerName(r.i)+'</span><span>'+r.sc+'点'+(setBonusOf(S.players[r.i])?'（部首+'+setBonusOf(S.players[r.i])+'）':'')+'</span></div>').join('');
+  $('standings').innerHTML=ranks.map((r,k)=>'<div class="srow'+(r.sc===ranks[0].sc?' top':'')+'"><span>'+(k+1)+'位 '+playerName(r.i)+'</span><span>'+r.sc+'点</span></div>').join('');
   $('endReason').textContent=({deck:'山札が尽きたので終了',rounds:'全ラウンド終了',empty:'場のカードがなくなったので終了',joke:''}[reason]||'')+(bm?'　'+bm:'');
   $('finalWon').innerHTML='<div style="font-size:13px;color:var(--muted)">あなたが取った漢字：'+(S.players[0].won.map(c=>c.kanji+'('+c.strokes+')').join('　')||'なし')+'</div>';
   $('resultPanel').style.display='';
@@ -675,11 +651,6 @@ $('flipBtn').addEventListener('click',()=>{
 });
 $('stopBtn').addEventListener('click',()=>{ const tot=S.rolls.reduce((s,r)=>s+r.v,0); resolve(0,tot,false); });
 $('giveupBtn').addEventListener('click',()=>{ const tot=S.rolls.reduce((s,r)=>s+r.v,0); resolve(0,tot,false); });
-$('refreshBtn').addEventListener('click',()=>{
-  const pl=S.players[0]; if(pl.coins<REFRESH_COST||!S.deck.length) return;
-  pl.coins-=REFRESH_COST; S.field.forEach(c=>{ if(!c.revealed) S.deck.unshift(c); }); S.field=[]; S.sel=[]; refillField();
-  log('🔄 あなたは場をリフレッシュした（残り '+pl.coins+'コイン）'); setMsg('🔄 場のカードを入れ替えました'); renderAll();
-});
 $('buyBtn').addEventListener('click',()=>{
   const pl=S.players[0]; const pr=diePrice(pl); if(pl.dice.length>=MAX_DICE||pl.coins<pr) return;
   pl.coins-=pr; pl.dice.push(6); log('🛒 あなたは6面ダイスを'+pr+'コインで買った'); renderAll();
