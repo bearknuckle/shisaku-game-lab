@@ -99,7 +99,7 @@
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルパレード v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルパレード v0.2</p>
 </div>
 
 <script>
@@ -167,16 +167,22 @@ function render(){
   document.getElementById("myDetail").textContent=detailText(mine);
   document.getElementById("cpuDetail").textContent=detailText(cpu);
 }
-function cpuChoose(rest){
+function cpuChoose(rest, first){
   // CPUは、自分の行列に足したときの点の増え方が一番大きいカードを選ぶ（同点はランダム）
   let best=-Infinity, cands=[];
   const base=scoreOf(cpu).total;
+  const myBase=scoreOf(mine).total;
   rest.forEach((c,i)=>{
     const gain=scoreOf(cpu.concat([c])).total-base;
     // 少しだけ先読み：種類が増えるカードをほんの少し好む
-    const kinds=new Set(cpu.map(x=>x.id)).size;
     const bonus=cpu.some(x=>x.id===c.id)?0:0.4;
-    const v=gain+bonus;
+    // CPUが先に取る回は、残したカードで相手が得する分も半分だけ考える
+    let deny=0;
+    if(first){
+      const others=rest.filter((_,j)=>j!==i);
+      deny=0.5*Math.max(...others.map(o=>scoreOf(mine.concat([o])).total-myBase));
+    }
+    const v=gain+bonus-deny;
     if(v>best){best=v;cands=[i];}else if(v===best){cands.push(i);}
   });
   return cands[Math.floor(Math.random()*cands.length)];
@@ -195,7 +201,7 @@ function nextRound(cpuCard){
       document.getElementById("msg").textContent="この回はCPUが先に取るよ…";
       render();
       setTimeout(()=>{
-        const ci=cpuChoose(pool);
+        const ci=cpuChoose(pool,true);
         const c=pool[ci];
         cpu.push(c);
         pool=pool.filter((_,j)=>j!==ci);
