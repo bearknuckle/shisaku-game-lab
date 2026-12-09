@@ -335,7 +335,7 @@ const GAMES=[
     id:'kakusu-dice', name:'画数ダイス', icon:'🎲', color:'#2f5d8a',
     desc:'漢字カードを選んで「この字は○画！」と宣言し、サイコロを1個ずつ振って合計をぴったり合わせる。超えたら失敗、宣言が本当の画数と合えば獲得。外れたカードは画数が見えたまま残り、次の人のチャンスに。かんたんルールと本格ルールあり。',
     pitch:'「この字は○画！」と宣言して、サイコロを1個ずつ振ってぴったり合わせる漢字ゲーム。数えられるかどうかも勝負のうち。',
-    players:'1人（CPU 1〜5人）', time:'5〜15分', genre:'ボドゲ', added:'2026-11-23', version:'2.2', updated:'2026-12-08', isNew:true, featured:true
+    players:'1人（CPU 1〜5人）', time:'5〜15分', genre:'ボドゲ', added:'2026-11-23', version:'2.3', updated:'2026-12-10', isNew:true, featured:true
   },
   {
     id:'sakagura-sugoroku', name:'銘柄サイコロ', icon:'🍶', color:'#1c2b4a',
@@ -448,6 +448,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-10', id:'kakusu-dice', version:'2.3', text:'もっとシンプルに：コインとダイスの購入をなくし、本格ルールは最初から6面ダイス5個で。「ここでやめる」ボタンもなくし、スマホでは場のカードが画面の上のほうに1列で並ぶように'},
   {date:'2026-12-08', id:'animal-baseball', version:'0.8', text:'毎打席の狙い球の読み合い、二塁走者の本塁突入、ブルペン準備、守備の名手、試合前の好調・不調を追加'},
   {date:'2026-12-08', id:'kakusu-dice', version:'2.2', text:'もっとシンプルに：部首ボーナスとリフレッシュをなくし、遊び方の説明を短く（かんたんルールは5行）'},
   {date:'2026-12-08', id:'pace-marathon', version:'0.1', text:'新しく登場：ペースカードを内緒で出し合い、体力と風よけをやりくりして走るマラソンゲーム'},

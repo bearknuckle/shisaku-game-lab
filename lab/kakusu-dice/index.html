@@ -58,7 +58,7 @@
   .deckinfo.low{background:var(--goldbg);color:var(--red)}
   .roundsleft{font-size:19px;font-weight:800;color:#fff;background:var(--accent);padding:5px 16px;border-radius:999px}
   .orderline{font-size:12.5px;color:var(--muted);margin-top:8px}
-  .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   .pcard{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}
   .pcard.active{outline:2px solid var(--accent);background:var(--panel)}
   .pcard .who{font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
@@ -69,11 +69,13 @@
   .wonlist span{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:1px 15px 1px 7px;font-size:13px}
   .wonlist span .sc{position:absolute;top:1px;right:4px;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted)}
   .wonlist span small{color:var(--muted);font-size:11px}
+  .setwrap{margin-top:12px;font-size:13.5px}
+  .setwrap summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
   .settings{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13.5px}
   .settings select{font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
   .settings label{cursor:pointer}
   .settings .note{font-size:12px;color:var(--muted)}
-  .settings .bestline{flex-basis:100%;font-size:13.5px;font-weight:700;color:var(--gold,#b8860b)}
+  .bestline{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--gold,#b8860b)}
   .fieldarea{display:flex;gap:12px;align-items:stretch;justify-content:center;flex-wrap:wrap;padding:8px 0}
   .fcard{position:relative;width:118px;min-height:158px;border-radius:12px;background:linear-gradient(160deg,#fffdf6,#fdf3d3);border:2px solid #d8c39a;color:#4a3a22;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(90,55,10,.15);padding:8px 4px;text-align:center}
   .fcard .corner{position:absolute;top:5px;right:8px;font-size:11px;font-weight:700;color:#a68a54}
@@ -120,6 +122,13 @@
   .rules li{margin:4px 0}
   .msg{font-size:16px;font-weight:700;text-align:center;min-height:28px;margin:4px 0}
   .msg.good{color:var(--green)} .msg.bad{color:var(--red)}
+  @media (max-width:520px){
+    .fieldarea{flex-wrap:nowrap;gap:8px}
+    .fcard{width:auto;flex:1 1 0;max-width:118px;min-height:132px}
+    .fcard .kanji{font-size:46px}
+    .fcard .bonus{font-size:10.5px;padding:2px 6px}
+    .pcard{padding:10px}
+  }
   .decknote{text-align:center;font-size:13.5px;font-weight:700;color:var(--red);min-height:22px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "画数ダイス", "item": "https://kuma-music.onrender.com/lab/kakusu-dice/"}]}</script>
@@ -165,10 +174,12 @@
     </div>
     <div class="orderline" id="orderLabel"></div>
     <div class="players" id="playersGrid" style="margin-top:12px"></div>
+    <details class="setwrap" id="setWrap">
+    <summary>⚙ ルール・人数を変える</summary>
     <div class="settings">
       <div class="modes" role="radiogroup" aria-label="ルール">
         <label><input type="radio" name="mode" value="easy" checked> かんたんルール<small>6面ダイス3個で、選ぶ→宣言→振るだけ</small></label>
-        <label><input type="radio" name="mode" value="full"> 本格ルール<small>コインでダイスを増やす・2枚どり・ネタ枠</small></label>
+        <label><input type="radio" name="mode" value="full"> 本格ルール<small>ダイス5個・2枚どり・ネタ枠</small></label>
       </div>
       <label>人数
         <select id="playerCountSel">
@@ -182,8 +193,9 @@
       <label id="jokeWrap"><input type="checkbox" id="jokeRuleChk" checked> ✨ <strong>ネタ枠</strong>（本格ルールのみ）：『鬱』『龘』を取ったら即勝利</label>
       <button class="btn sub" id="startBtn">この設定で対戦開始</button>
       <span class="note">設定は対戦開始時に反映されます</span>
-      <div class="bestline" id="bestLine" style="display:none"></div>
     </div>
+    </details>
+    <div class="bestline" id="bestLine" style="display:none"></div>
   </section>
 
   <section class="panel" id="playPanel">
@@ -215,7 +227,6 @@
       <div class="tray" id="tray"></div>
       <div class="actions">
         <button class="btn" id="flipBtn">🔃 最後のダイスを裏返す</button>
-        <button class="btn sub" id="stopBtn">ここでやめる</button>
         <button class="btn sub" id="giveupBtn" style="display:none">あきらめる</button>
       </div>
     </div>
@@ -223,7 +234,6 @@
     <div id="aimControls">
       <div class="actions">
         <button class="btn" id="pairBtn" style="display:none">この2枚で挑戦（2枚どり）</button>
-        <button class="btn sub" id="buyBtn">🎲 6面ダイスを買う</button>
       </div>
     </div>
     <div id="cpuNote" style="display:none;text-align:center;font-size:14px;color:var(--muted)">CPUが考え中…</div>
@@ -258,7 +268,7 @@
     </ul>
     <h3 style="font-size:15px;margin:10px 0 6px">本格ルール（かんたんルールに足すもの）</h3>
     <ul>
-      <li>スタートは6面ダイス2個とコイン2枚。カードを1枚取るとコインが1枚もらえ、コイン1枚で<strong>6面ダイスを1個買えます</strong>（5個まで）。</li>
+      <li>6面ダイスは<strong>5個</strong>使えます。</li>
       <li>🃏 <strong>2枚どり</strong>：場の2枚の画数の合計を宣言して挑戦できます。成功すれば2枚まとめて獲得。</li>
       <li>✨ ネタ枠『鬱』『龘』（ネタ枠ON）：取ったら即勝利。</li>
     </ul>
@@ -269,7 +279,7 @@
 
 <script id="game-logic">
 'use strict';
-/* ===== 画数ダイス v2.0 純粋ロジック ===== */
+/* ===== 画数ダイス v2.3 純粋ロジック ===== */
 /* [漢字, 画数, 部首]。部首は参考データ（今のルールでは使っていない） */
 const DECK = [
   ['手',4,'手'],['日',4,'日'],['月',4,'月'],['木',4,'木'],['火',4,'火'],['水',4,'水'],['中',4,'丨'],['太',4,'大'],['牛',4,'牛'],
@@ -291,7 +301,6 @@ const DECK = [
   ['鬱',29,'鬯'],['龘',48,'龍']
 ];
 const JOKE_KANJI = new Set(['鬱','龘']);
-const MAX_DICE = 5;
 const ROUNDS_BY_PLAYERS = {2:10, 3:8, 4:7, 5:6, 6:5};
 const FIELD_SIZE = 3, FAIL_LIMIT = 2;
 
@@ -305,9 +314,8 @@ function makeDeck(rng, mode, jokeRule){
     });
   return shuffle(cards, rng);
 }
-function newPlayer(mode){ return {dice: mode==='full' ? [6,6] : [6,6,6], coins: mode==='full' ? 2 : 0, won: []}; }
+function newPlayer(mode){ return {dice: mode==='full' ? [6,6,6,6,6] : [6,6,6], won: []}; }
 function scoreOf(pl){ return pl.won.reduce((s,c)=>s+c.strokes,0); }
-function diePrice(pl){ return 1; }
 function rollDie(f, rng){ return 1+Math.floor(rng()*f); }
 
 /* 1個ずつ振って「ぴったり need」にできる確率と、最初に振るべきダイス（最善の順番） */
@@ -363,8 +371,7 @@ function renderPlayers(){
     d.className='pcard'+(!S.over&&S.turnSeat===i?' active':'');
     d.innerHTML='<div class="who"><span>'+playerName(i)+'</span><span class="score">'+scoreOf(pl)+'点</span></div>'
       +'<div class="meta">🃏 所持カード '+pl.won.length+'枚</div>'
-      +(S.mode==='full'?'<div class="meta">🪙 コイン '+pl.coins+'枚</div>':'')
-      +'<div class="diceown">所持ダイス：'+pl.dice.map(f=>f+'面').join('・')+'</div>'
+      +'<div class="diceown">🎲 6面ダイス '+pl.dice.length+'個</div>'
       +'<div class="wonlist">'+pl.won.map(c=>'<span>'+c.kanji+'<i class="sc">'+c.strokes+'</i></span>').join('')+'</div>';
     g.appendChild(d);
   });
@@ -410,11 +417,7 @@ function renderAll(){
   $('declareBox').style.display = human && S.phase==='declare' ? '' : 'none';
   $('rollBox').style.display = human && (S.phase==='roll'||S.phase==='bust') ? '' : 'none';
   if(human && S.mode==='full'){
-    const pl=S.players[0];
     $('pairBtn').style.display = S.sel.length===2 ? '' : 'none';
-    const full=pl.dice.length>=MAX_DICE, price=diePrice(pl);
-    $('buyBtn').disabled = full || pl.coins<price;
-    $('buyBtn').textContent = full ? '🎲 ダイスは5個まで' : '🎲 6面ダイスを買う（1コイン）';
   }
   if(human && S.phase==='declare') renderDeclare();
   if(human && (S.phase==='roll'||S.phase==='bust')) renderRoll();
@@ -433,6 +436,7 @@ function toDeclare(){
   const known=cards.every(c=>c.revealed);
   S.declared = known ? cards.reduce((s,c)=>s+c.strokes,0) : (S.declared||8);
   S.phase='declare'; setMsg(''); renderAll();
+  try{ $('declareBox').scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){}
 }
 function renderDeclare(){
   const cards=S.sel.map(i=>S.field[i]);
@@ -463,7 +467,6 @@ function renderRoll(){
   const last=S.rolls[S.rolls.length-1];
   $('flipBtn').style.display = (!S.flipUsed && last) ? '' : 'none';
   if(last) $('flipBtn').textContent='🔃 最後のダイスを裏返す（'+last.v+'→'+flipValue(last.f,last.v)+'）';
-  $('stopBtn').style.display = S.phase==='roll' ? '' : 'none';
   $('giveupBtn').style.display = S.phase==='bust' ? '' : 'none';
 }
 function humanRollOne(i){
@@ -495,9 +498,6 @@ function resolve(seat, tot, matched){
     const gain=gainFor(pl,cards);
     idxs.forEach(i=>S.field.splice(i,1));
     cards.forEach(c=>{ c.revealed=true; pl.won.push(c); });
-    if(S.mode==='full'){
-      pl.coins+=cards.length;
-    }
     text='🎉 '+name+'は'+cards.map(cardLabel).join('と')+'を獲得！（+'+gain+'点）'; cls='good';
   }else{
     let why;
@@ -536,9 +536,6 @@ async function cpuTurn(seat){
   const pl=S.players[seat];
   $('cpuNote').style.display=''; $('cpuRoll').innerHTML='';
   await wait(700);
-  if(S.mode==='full'){
-    while(pl.dice.length<MAX_DICE && pl.coins>=diePrice(pl)){ const pr=diePrice(pl); pl.coins-=pr; pl.dice.push(6); log('🛒 '+playerName(seat)+'は6面ダイスを'+pr+'コインで買った'); }
-  }
   const plan=cpuPlan(pl);
   if(!plan){ $('cpuNote').style.display='none'; afterTurn(); return; }
   S.sel=plan.idxs.slice();
@@ -634,7 +631,7 @@ function init(){
   S={mode, jokeRule, numPlayers:n, roundsTotal:ROUNDS_BY_PLAYERS[n], deck:makeDeck(rng,mode,jokeRule), field:[], deckOut:false,
      players:Array.from({length:n},()=>newPlayer(mode)), round:1, order:[], orderIdx:0, turnSeat:0,
      sel:[], showIdx:[], phase:'aim', declared:8, rolls:[], left:[], over:false};
-  $('resultPanel').style.display='none'; $('log').innerHTML=''; setMsg('');
+  $('resultPanel').style.display='none'; $('log').innerHTML=''; setMsg(''); $('setWrap').open=false;
   log('対戦開始（'+(mode==='full'?'本格ルール':'かんたんルール')+'・'+n+'人・全'+S.roundsTotal+'ラウンド）');
   startRound();
 }
@@ -649,12 +646,7 @@ $('flipBtn').addEventListener('click',()=>{
   const o=r.v; r.v=flipValue(r.f,r.v); S.flipUsed=true; log('🔃 あなたは'+r.f+'面を裏返した（'+o+'→'+r.v+'）');
   S.phase='roll'; setMsg(''); checkProgress(0);
 });
-$('stopBtn').addEventListener('click',()=>{ const tot=S.rolls.reduce((s,r)=>s+r.v,0); resolve(0,tot,false); });
 $('giveupBtn').addEventListener('click',()=>{ const tot=S.rolls.reduce((s,r)=>s+r.v,0); resolve(0,tot,false); });
-$('buyBtn').addEventListener('click',()=>{
-  const pl=S.players[0]; const pr=diePrice(pl); if(pl.dice.length>=MAX_DICE||pl.coins<pr) return;
-  pl.coins-=pr; pl.dice.push(6); log('🛒 あなたは6面ダイスを'+pr+'コインで買った'); renderAll();
-});
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{ $('jokeWrap').style.opacity = document.querySelector('input[name=mode]:checked').value==='full'?1:.5; }));
 $('jokeWrap').style.opacity=.5;
 $('againBtn').addEventListener('click',init);
