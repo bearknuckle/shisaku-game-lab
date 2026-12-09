@@ -23,7 +23,7 @@
    IDEA: 球場そのもの。上がスコアボード、まん中がグラウンド、手前がベンチ（手札）
    PICTURE: ダイヤモンドと、打者・投手の動物カード（顔はSVG）
    COLOUR and TYPE: 芝の緑・スコアボードの深緑・白線・ボールの赤。Dela Gothic One＋M PLUS Rounded
-   LAYOUT: 1カラム。スコア→グラウンド→フェーズ操作→作戦ゾーン→手札→記録 */
+   LAYOUT: 1カラム。スコア→グラウンド→フェーズ操作→作戦カード→手札→記録 */
 :root{color-scheme:light dark;--bg:light-dark(#eef3e6,#0f1a12);--ink:light-dark(#1c2a1f,#e8f0e4);--muted:light-dark(#5c6e5f,#9fb3a2);--board:#123522;--board2:#1b4a30;--turf:light-dark(#4f9a4a,#2f6b33);--turf2:light-dark(#5aa954,#357639);--dirt:light-dark(#c9955d,#8f6438);--chalk:#f7f4ea;--red:#d8423a;--gold:#f2c14e;--card:light-dark(#fffdf6,#1a2a1e);--line:light-dark(#d4dccb,#2c4231)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -63,7 +63,7 @@ button:focus-visible,.cd:focus-visible{outline:3px solid var(--gold);outline-off
 .res{margin:8px 0;padding:10px;border-radius:12px;background:light-dark(#f4f7ef,#16251a)}
 .res .big{font-size:clamp(30px,8vw,44px);color:var(--red)}
 .calc{font-size:14px;font-variant-numeric:tabular-nums}
-.zone{margin-top:10px}.zone h3{font-size:14px;margin:0 0 4px;color:var(--muted)}
+.zone{margin-top:10px}.full{color:var(--red)}.zone h3{font-size:14px;margin:0 0 4px;color:var(--muted)}
 .row{display:flex;gap:6px;flex-wrap:wrap}
 .cd{width:92px;min-height:104px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:6px;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:2px}
 .cd .k{font-size:11px;font-weight:800;border-radius:6px;padding:0 5px;align-self:flex-start;color:#fff}
@@ -103,15 +103,14 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
   </div>
 </header>
 <main>
-  <p class="note"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルベースボール v0.8<br>選手カードを出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まります。<span class="tag">仮</span> の付いたルールは調整中です。</p>
+  <p class="note"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルベースボール v0.9<br>選手カードを出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まります。<span class="tag">仮</span> の付いたルールは調整中です。</p>
   <section class="panel on" id="p-game"><div id="game"></div></section>
   <section class="panel" id="p-rule">
     <div class="box"><h2>1打席の流れ</h2>
       <ol>
-        <li><b>ドロー</b>：おたがい手札が6枚になるまで引く。攻撃側は投手カードが4枚以上、守備側は野手カードが4枚以上あれば、手札をぜんぶ引き直せる。選手カードが1枚もないときも引き直せる <span class="tag">仮</span></li>
-        <li><b>作戦タイム</b>：作戦カードを自分の作戦ゾーンに裏向きで置く（ゾーンは3枚まで。使うまで残る）。いらなくなったゾーンのカードは捨てられる。手札に持てる作戦カードは2枚までで、3枚目を引いたらそのまま捨て札になる <span class="tag">仮</span></li>
+        <li><b>ドロー</b>：おたがい選手カードが6枚になるまで山札から引く。途中で引いた作戦カードは手元に持つ（<b>作戦カードは3枚まで</b>。満杯のときに引いた作戦カードは捨て札）。いらない作戦カードはこのとき捨てられる。攻撃側は投手カードが4枚以上、守備側は野手カードが4枚以上あれば、選手カードをぜんぶ引き直せる <span class="tag">仮</span></li>
         <li><b>メイン</b>：手札から選手カードを1枚、裏向きでプレイゾーンに出す。攻撃側はカードの<b>攻</b>、守備側は<b>守</b>が足される。同時に、攻撃側は<b>狙い球</b>、守備側は<b>球種</b>（直球か変化球）を裏向きで選ぶ。</li>
-        <li><b>作戦実行</b>：作戦ゾーンのカードを好きなだけ表にして使う。</li>
+        <li><b>作戦実行</b>：手元の作戦カードを好きなだけ表にして使う。</li>
         <li><b>判定</b>：攻撃力合計−守備力合計の差で、<b>打者のバッティング表</b>を引いて結果が決まる。</li>
       </ol>
     </div>
@@ -128,7 +127,7 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
         <li><b>強打</b>（攻撃）：攻撃力 +2</li>
         <li><b>好投</b>（守備）：守備力 +2</li>
         <li><b>盗塁</b>（攻撃）：一塁走者が二塁へ（二塁が空いているとき）</li>
-        <li><b>盗塁阻止</b>（守備）：ゾーンに置いておくと、相手の盗塁を自動でアウトにする</li>
+        <li><b>盗塁阻止</b>（守備）：手元に持っておくと、相手の盗塁を自動でアウトにする</li>
         <li><b>敬遠</b>（守備）：打者を勝負せずに一塁へ歩かせる（押し出しあり）。相手のスクイズも無効になる</li>
         <li><b>前進守備</b>（守備）：三塁に走者がいるとき使える。外野フライでは三塁走者が還れず、スクイズは攻撃力が守備力より2以上大きくないと成功しない。そのかわり凡打は安打になる</li>
         <li><b>スクイズ</b>（攻撃）：三塁走者がいて、アウトが2つ未満のとき使える。攻撃力合計が守備力合計以上なら成功：三塁走者が還って1点、打者はアウト、他の走者は1つ進む。負けると三塁走者がアウト、打者は一塁へ</li>
@@ -237,7 +236,7 @@ function buildTeam(t,ti){
   return {name:t.name,short:t.short,col:t.col,bat,pit,bench,warm:false,glove:{id:best.id,used:false},pi:0,order:0,deck:shuffle(deck),hand:[],disc:[],zone:[]};
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function draw(T){let guard=0;while(T.hand.length<6&&guard++<80){if(!T.deck.length){if(!T.disc.length)break;T.deck=shuffle(T.disc);T.disc=[];log(`${T.short}：山札が切れたので捨て札を混ぜ直した`)}const c=T.deck.pop();if(c.kind==='s'&&T.hand.filter(x=>x.kind==='s').length>=2){T.disc.push(c);continue}T.hand.push(c)}}// 手札の作戦カードは2枚まで（3枚目は引いたら捨て札）
+function draw(T){let guard=0;while(T.hand.length<6&&guard++<80){if(!T.deck.length){if(!T.disc.length)break;T.deck=shuffle(T.disc);T.disc=[];log(`${T.short}：山札が切れたので捨て札を混ぜ直した`)}const c=T.deck.pop();if(c.kind==='s'){if(T.zone.length>=3)T.disc.push(c);else T.zone.push(c);continue}T.hand.push(c)}}// 選手カードは6枚まで引く。作戦カードは手元（zone）に3枚まで（満杯なら捨て札）
 function redraw(T){T.deck.push(...T.hand);T.hand=[];if(T.deck.length<12){T.deck.push(...T.disc);T.disc=[]}shuffle(T.deck);draw(T)}
 const noP=T=>!T.hand.some(c=>c.kind==='p');
 const cnt=(T,r)=>T.hand.filter(c=>c.kind==='p'&&c.role===r).length;
@@ -275,8 +274,8 @@ function newGame(){
 }
 function startAB(){
   G.phase='draw';G.sel.clear();G.play={};G.used={off:[],def:[]};G.res=null;G.steal=null;
-  const O=off(),D=dfn();draw(O);draw(D);
-  for(const T of [O,D]){if(!isYou(T)&&canRe(T,T===O)){redraw(T);log(`${T.short}：手札を引き直した`)}
+  const O=off(),D=dfn();for(const T of [O,D])if(!isYou(T))cpuDiscard(T);draw(O);draw(D);
+  for(const T of [O,D]){if(!isYou(T)&&canRe(T,T===O)){redraw(T);log(`${T.short}：選手カードを引き直した`)}
     for(let k=0;k<3&&noP(T)&&isYou(T);k++){redraw(T);log('あなた：選手カードがないので自動で引き直した')}}
   if(!isYou(O))cpuPinch(O);
   if(!isYou(D)){const p=D.pit[D.pi],r=relievers(D);if(r.length&&!D.warm&&p.sta-p.faced<=2){D.warm=true;log(`${D.short}：ブルペンで投手が準備を始めた`)}}
@@ -284,8 +283,8 @@ function startAB(){
   const Y=G.teams[G.you];G.canRe=canRe(Y,Y===O);G.drop=new Set();G.pickRel=false;G.pickPH=false;G.myPitch=null;G.pitch={};G.send=false;G.gloveOn=false;G.sendRes='';G.gloveRes='';
   render();
 }
-function cpuTactic(T){for(const c of [...T.zone])if(T.zone.length>=3&&T.hand.some(h=>h.kind==='s')&&['盗塁','盗塁阻止','前進守備','敬遠','スクイズ'].includes(c.name)){T.zone.splice(T.zone.indexOf(c),1);T.disc.push(c);break}
-  for(const c of [...T.hand])if(c.kind==='s'&&T.zone.length<3){T.zone.push(c);T.hand.splice(T.hand.indexOf(c),1)}}
+function cpuDiscard(T){if(T.zone.length<3)return;// 作戦カードが満杯なら、場面を選ぶカードを1枚捨てて次の作戦カードに備える
+  for(const n of ['前進守備','敬遠','スクイズ','盗塁','盗塁阻止']){const c=T.zone.find(x=>x.name===n);if(c){T.zone.splice(T.zone.indexOf(c),1);T.disc.push(c);log(`${T.short}：作戦カード「${n}」を捨てた`);return}}}
 function cpuMain(T,isOff){
   const ps=T.hand.filter(c=>c.kind==='p');if(!ps.length)return null;
   const me=isOff?off().bat[off().order]:dfn().pit[dfn().pi];
@@ -329,21 +328,18 @@ function act(a,arg){
   if(a==='pinch'){const h=Y.bench[arg];if(Y===O&&G.phase==='draw'&&h&&!h.used)pinch(Y,h);G.pickPH=false;render();return}
   if(a==='relmenu'){G.pickRel=!G.pickRel;render();return}
   if(a==='relief'){const q=Y.pit[arg];if(Y===D&&G.phase==='draw'&&q&&!q.done&&arg!==Y.pi){relief(Y,q)}G.pickRel=false;render();return}
-  if(a==='redraw'){redraw(Y);G.canRe=false;log(`あなた：手札を引き直した`);render();return}
+  if(a==='redraw'){redraw(Y);G.canRe=false;log(`あなた：選手カードを引き直した`);render();return}
   if(a==='pick'){
     const c=Y.hand.find(x=>x.uid===arg)||Y.zone.find(x=>x.uid===arg);if(!c)return;
-    if(G.phase==='tactic'&&Y.zone.includes(c)){G.drop.has(c.uid)?G.drop.delete(c.uid):G.drop.add(c.uid);for(const id of [...G.sel])if(Y.zone.length-G.drop.size+G.sel.size>3)G.sel.delete(id)}
-    else if(G.phase==='tactic'&&c.kind==='s'&&Y.hand.includes(c)){if(G.sel.has(c.uid))G.sel.delete(c.uid);else if(Y.zone.length-G.drop.size+G.sel.size<3)G.sel.add(c.uid)}
+    if(G.phase==='draw'&&Y.zone.includes(c)){G.drop.has(c.uid)?G.drop.delete(c.uid):G.drop.add(c.uid)}
     else if(G.phase==='main'&&c.kind==='p'&&Y.hand.includes(c)){G.sel.clear();G.sel.add(c.uid)}
     else if(G.phase==='exec'&&Y.zone.includes(c)&&usable(c,yOff)){G.sel.has(c.uid)?G.sel.delete(c.uid):G.sel.add(c.uid)}
     render();return;
   }
   if(a==='next'){
-    if(G.phase==='draw'){G.phase='tactic';G.sel.clear()}
-    else if(G.phase==='tactic'){
-      for(const id of G.drop){const c=Y.zone.find(x=>x.uid===id);Y.zone.splice(Y.zone.indexOf(c),1);Y.disc.push(c);log(`あなた：作戦ゾーンの${c.name}を捨てた`)}G.drop.clear();
-      for(const id of G.sel){const c=Y.hand.find(x=>x.uid===id);Y.zone.push(c);Y.hand.splice(Y.hand.indexOf(c),1)}
-      cpuTactic(Y===O?D:O);G.sel.clear();G.phase='main';
+    if(G.phase==='draw'){
+      for(const id of G.drop){const c=Y.zone.find(x=>x.uid===id);if(!c)continue;Y.zone.splice(Y.zone.indexOf(c),1);Y.disc.push(c);log(`あなた：作戦カード「${c.name}」を捨てた`)}G.drop.clear();
+      G.sel.clear();G.phase='main';
     }else if(G.phase==='main'){
       const id=[...G.sel][0],c=Y.hand.find(x=>x.uid===id)||null;
       if(c)Y.hand.splice(Y.hand.indexOf(c),1);
@@ -481,7 +477,7 @@ function checkEnd(){
   }
 }
 /* ---------- 描画 ---------- */
-const PH=[['draw','ドロー'],['tactic','作戦タイム'],['main','メイン'],['exec','作戦実行'],['result','判定']];
+const PH=[['draw','ドロー'],['main','メイン'],['exec','作戦実行'],['result','判定']];
 function card(c,o={}){
   if(o.back)return `<div class="cd back" aria-label="裏向きのカード"></div>`;
   const cls=['cd',o.sel?'sel':'',o.dim||o.drop?'dim':'',o.drop?'drop':''].join(' ');
@@ -516,15 +512,15 @@ function render(){
     ${dia()}
     <div class="pc"><div class="who">${face(p.col,p.ear)}<div><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.ani)}・投手</div></div></div><div class="sub"><b>${PAB[p.ab][0]}</b>：${PAB[p.ab][1]}</div><div>守 <span class="stat">${p.def}</span>${fat(p)?` <b style="color:var(--red)">疲れ −${fat(p)}</b>`:''}</div><div class="sub">${fat(p)?'疲れています':`あと${p.sta-p.faced}人で疲れる`}</div><div class="sub">次の打者：${esc(O.bat[O.order].name)}（${O.order+1}番）</div></div></div>`;
   let msg='',btn='';
-  const zoneCnt=Y.zone.length;
-  if(G.phase==='draw'){msg=`手札を6枚にしました。${G.canRe?(cnt(Y,'bat')+cnt(Y,'pit')===0?'選手カードが1枚もないので、手札をぜんぶ引き直せます。':yOff?'投手カードが4枚以上あるので、手札をぜんぶ引き直せます。':'野手カードが4枚以上あるので、手札をぜんぶ引き直せます。'):''}`;
+  const fits=c=>usable(c,yOff)||(!yOff&&c.name==='盗塁阻止');// いまの攻守で意味のある作戦カード
+  if(G.phase==='draw'){msg=`選手カードを6枚にしました。${G.canRe?(cnt(Y,'bat')+cnt(Y,'pit')===0?'選手カードが1枚もないので、ぜんぶ引き直せます。':yOff?'投手カードが4枚以上あるので、選手カードをぜんぶ引き直せます。':'野手カードが4枚以上あるので、選手カードをぜんぶ引き直せます。'):''}`;
+    if(Y.zone.length>=3)msg=`<b class="full">作戦カードが3枚で満杯です。</b>このままだと次に引いた作戦カードは捨て札になります。いま使えないカード（暗いカード）など、いらないカードをタップすると捨てられます。 `+msg;
     const rl=!yOff?relievers(Y):[];if(rl.length)msg+=' 守備の前なので投手交代ができます（一度代えた投手は戻せません）。';
     const ph=yOff?benchLeft(Y):[];if(ph.length)msg+=` 代打を送れます（${esc(b.name)}と交代。代えた選手は戻せません）。`;
     if(rl.length)msg+=Y.warm?' ブルペンの準備ができています。':' 準備せずに交代すると、最初の打者に守備−1。';
-    btn=`${G.canRe?'<button class="a s" data-a="redraw">引き直す</button>':''}${rl.length&&!Y.warm?'<button class="a s" data-a="warm">ブルペン準備</button>':''}${rl.length?'<button class="a s" data-a="relmenu">投手交代</button>':''}${ph.length?'<button class="a s" data-a="phmenu">代打</button>':''}<button class="a" data-a="next">次へ</button>`;
+    btn=`${G.canRe?'<button class="a s" data-a="redraw">引き直す</button>':''}${rl.length&&!Y.warm?'<button class="a s" data-a="warm">ブルペン準備</button>':''}${rl.length?'<button class="a s" data-a="relmenu">投手交代</button>':''}${ph.length?'<button class="a s" data-a="phmenu">代打</button>':''}<button class="a" data-a="next">${G.drop.size?`${G.drop.size}枚捨てて次へ`:'次へ'}</button>`;
     if(G.pickPH&&ph.length)btn+=`<div class="btns" style="width:100%">${ph.map(h=>`<button class="a s" data-a="pinch" data-u="${Y.bench.indexOf(h)}">${esc(h.name)}（攻${h.atk}・${ABIL[h.ab][0]}）</button>`).join('')}</div>`;
     if(G.pickRel&&rl.length)btn+=`<div class="btns" style="width:100%">${rl.map(q=>`<button class="a s" data-a="relief" data-u="${Y.pit.indexOf(q)}">${esc(q.name)}（守${q.def}）にする</button>`).join('')}</div>`}
-  if(G.phase==='tactic'){const has=Y.hand.some(c=>c.kind==='s');msg=(has?`作戦ゾーンに置く作戦カードを選んでください（ゾーンは3枚まで、いま${zoneCnt}枚）。`:'手札に作戦カードがありません。')+(zoneCnt?' ゾーンのカードをタップすると捨てられます。':'');btn=`<button class="a" data-a="next">${G.sel.size||G.drop.size?[G.sel.size?`${G.sel.size}枚置く`:'',G.drop.size?`${G.drop.size}枚捨てる`:''].filter(Boolean).join('・')+'：次へ':'このまま次へ'}</button>`}
   if(G.phase==='main'){const has=Y.hand.some(c=>c.kind==='p');msg=yOff?'攻撃に使う選手カードを1枚選んでください。カードの「攻」が足されます。打者と同じ選手ならコンボ+1。':'守備に使う選手カードを1枚選んでください。カードの「守」が足されます。投手と同じ選手ならコンボ+1。';if(!has)msg='手札に選手カードがありません。';msg+=yOff?' 狙い球も選んでください（当たれば攻撃+1、外れると守備+1）。':' 球種も選んでください（打者に読まれると攻撃+1、外せば守備+1）。';
     btn=`<div class="btns" style="width:100%">${['直球','変化球'].map((t,i)=>`<button class="a s pt${G.myPitch===i?' on':''}" data-a="pitch" data-u="${i}" aria-pressed="${G.myPitch===i}">${yOff?'狙い球':'球種'}：${t}</button>`).join('')}</div><button class="a" data-a="next" ${(has&&!G.sel.size)||G.myPitch==null?'disabled':''}>${has?'このカードで勝負':'出さずに進む'}</button>`}
   if(G.phase==='exec'){const u=Y.zone.filter(c=>usable(c,yOff));msg=u.length?'使う作戦カードを選んでください（複数可）。':'いま使える作戦カードはありません。';if(!yOff&&Y.zone.some(c=>c.name==='盗塁阻止'))msg+=' 盗塁阻止は相手が盗塁したとき自動で使われます。';if(!yOff&&Y.zone.some(c=>c.name==='前進守備')&&!G.bases[2])msg+=' 前進守備は三塁に走者がいるときだけ使えます。';
@@ -541,11 +537,11 @@ function render(){
   }
   const cur=PH.findIndex(x=>x[0]===G.phase);
   const phase=`<div class="phase"><div class="steps">${PH.map((x,i)=>`<span class="${i===cur?'now':''}">${x[1]}</span>`).join('')}</div><h2>${PH[cur][1]}</h2>${res}<p class="msg">${msg}</p><div class="btns">${btn}</div></div>`;
-  const pickHand=c=>(G.phase==='tactic'&&c.kind==='s')||(G.phase==='main'&&c.kind==='p');
+  const pickHand=c=>G.phase==='main'&&c.kind==='p';
   const playZone=G.phase==='exec'&&(yOff?G.play.off:G.play.def);
-  const zones=`<div class="zone"><h3>相手（${esc(C.short)}）の作戦ゾーン ${C.zone.length}/3・手札 ${C.hand.length}枚・山札 ${C.deck.length}枚</h3><div class="row">${C.zone.map(()=>card(null,{back:true})).join('')||'<span class="note">なし</span>'}</div></div>
-    <div class="zone"><h3>あなたの作戦ゾーン ${Y.zone.length}/3${playZone?`・プレイゾーン：${esc(playZone.name)}`:''}</h3><div class="row">${Y.zone.map(c=>card(c,{btn:G.phase==='exec'||G.phase==='tactic',sel:G.sel.has(c.uid),drop:G.phase==='tactic'&&G.drop.has(c.uid),dim:G.phase==='exec'&&!usable(c,yOff)})).join('')||'<span class="note">なし</span>'}</div></div>
-    <div class="zone"><h3>あなたの手札 ${Y.hand.length}枚・山札 ${Y.deck.length}枚・捨て札 ${Y.disc.length}枚</h3><div class="row">${Y.hand.map(c=>card(c,{btn:pickHand(c),sel:G.sel.has(c.uid),dim:(G.phase==='tactic'||G.phase==='main')&&!pickHand(c)})).join('')}</div></div>`;
+  const zones=`<div class="zone"><h3>相手（${esc(C.short)}）の作戦カード ${C.zone.length}/3・選手カード ${C.hand.length}枚・山札 ${C.deck.length}枚</h3><div class="row">${C.zone.map(()=>card(null,{back:true})).join('')||'<span class="note">なし</span>'}</div></div>
+    <div class="zone"><h3>あなたの作戦カード ${Y.zone.length}/3${Y.zone.length>=3?'（満杯）':''}${playZone?`・プレイゾーン：${esc(playZone.name)}`:''}</h3><div class="row">${Y.zone.map(c=>card(c,{btn:G.phase==='exec'||G.phase==='draw',sel:G.sel.has(c.uid),drop:G.phase==='draw'&&G.drop.has(c.uid),dim:(G.phase==='exec'&&!usable(c,yOff))||(G.phase==='draw'&&!fits(c))})).join('')||'<span class="note">なし</span>'}</div></div>
+    <div class="zone"><h3>あなたの選手カード ${Y.hand.length}枚・山札 ${Y.deck.length}枚・捨て札 ${Y.disc.length}枚</h3><div class="row">${Y.hand.map(c=>card(c,{btn:pickHand(c),sel:G.sel.has(c.uid),dim:G.phase==='main'&&!pickHand(c)})).join('')}</div></div>`;
   root.innerHTML=sb+field+phase+zones+`<div class="log" aria-label="試合の記録">${G.log.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`;
 }
 function orderView(){
