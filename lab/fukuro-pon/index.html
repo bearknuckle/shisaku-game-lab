@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ふくろからポン！</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="ふくろからポン！｜試作ゲームラボ">
+<meta property="og:description" content="袋の中はくだもの12個とむし2匹。1個ずつ引いて続けられるけど、むしを引いたらその回は全部なし。どこで止めるか考える、こども向けの押し引きゲーム。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/fukuro-pon/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#fff6e5;--panel:#fff;--line:#f2d8a7;--text:#4a3517;--sub:#8a7148;--accent:#e07b24;--accent2:#3f9e4d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 8px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center}
+  .bag{font-size:64px;text-align:center;line-height:1.2}
+  .drawn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:64px;align-items:center}
+  .chip{border:3px solid var(--line);border-radius:14px;background:#fff;text-align:center;padding:6px 4px;width:72px}
+  .chip .ic{font-size:36px;line-height:1.2}
+  .chip .nm{font-size:12px;font-weight:bold}
+  .chip.bug{border-color:#c0392b;background:#fdecea}
+  .empty{color:var(--sub);font-size:13px}
+  .basket{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .fruit{border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:bold;background:#fff}
+  .fruit .set{color:var(--accent2);font-size:12px}
+  .score{font-weight:bold;color:var(--accent2)}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+  .btn.stop{background:var(--accent2)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .result{text-align:center}
+  .result .big{font-size:26px;font-weight:bold;margin:6px 0}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  .hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "ふくろからポン！", "item": "https://kuma-music.onrender.com/lab/fukuro-pon/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧺 ふくろからポン！</h1>
+    <div class="turn" id="turn">1 / 5 回目</div>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">袋からくだものを引こう！</p>
+    <div class="bag">🎒</div>
+    <p class="sub" id="bagInfo"></p>
+    <div class="drawn" id="drawn"></div>
+    <div class="btns">
+      <button class="btn" id="drawBtn">1個ひく</button>
+      <button class="btn stop" id="stopBtn">ここでやめて かごに入れる</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>あなたの かご <span class="score" id="myScore">0点</span></h2>
+    <div class="basket" id="myBasket"></div>
+  </div>
+
+  <div class="panel">
+    <h2>CPUの かご <span class="score" id="cpuScore">0点</span></h2>
+    <div class="basket" id="cpuBasket"></div>
+  </div>
+
+  <div class="panel result hidden" id="result">
+    <div class="big" id="resultText"></div>
+    <p id="resultDetail"></p>
+    <div class="btns"><button class="btn" id="again">もう一回遊ぶ</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>遊び方</h2>
+    <ul class="rules">
+      <li>袋の中身は、くだもの12個（🍎りんご・🍊みかん・🍇ぶどう・🍌バナナが3個ずつ）と、むし🐛2匹です。</li>
+      <li>自分の番に「1個ひく」を押すと、袋から1個出てきます。何個でも続けて引けます。</li>
+      <li>「ここでやめて かごに入れる」を押すと、その回に引いたくだものが全部かごに入ります。</li>
+      <li>でも、むしを引いたらその回は全部なし！ 引いたくだものはかごに入りません。</li>
+      <li>かごのくだもの1個で1点。同じくだものが3個そろうごとに <b>+2点</b> です。</li>
+      <li>あなたとCPUが交代で5回ずつ引いて、点の多い人の勝ちです。袋は毎回いっぱいに戻ります。</li>
+      <li>部品はくだものとむしのチップ14個と袋だけ。たくさん引くほど、むしが出やすくなるよ。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ふくろからポン！ v0.1</p>
+</div>
+
+<script>
+"use strict";
+const FRUITS=[
+  {name:"りんご",icon:"🍎"},
+  {name:"みかん",icon:"🍊"},
+  {name:"ぶどう",icon:"🍇"},
+  {name:"バナナ",icon:"🍌"}
+];
+const ROUNDS=5;
+let round,phase,bag,drawn,baskets,cpuTarget,timer,gen=0;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function scoreOf(b){return b.reduce((s,c)=>s+c,0)+2*b.reduce((s,c)=>s+Math.floor(c/3),0);}
+function $(id){return document.getElementById(id);}
+
+function renderBasket(el,b){
+  el.innerHTML=FRUITS.map((f,i)=>{
+    const set=Math.floor(b[i]/3);
+    return `<div class="fruit">${f.icon} ${f.name} × ${b[i]}${set?` <span class="set">3個そろって +${set*2}点</span>`:""}</div>`;
+  }).join("");
+}
+function render(){
+  $("turn").textContent=Math.min(round,ROUNDS)+" / "+ROUNDS+" 回目";
+  const bugs=bag.filter(x=>x<0).length;
+  const fruits=bag.length-bugs;
+  $("bagInfo").textContent="袋ののこり：くだもの "+fruits+"個・むし "+bugs+"匹";
+  $("drawn").innerHTML=drawn.length?drawn.map(x=>x<0
+    ?`<div class="chip bug"><div class="ic">🐛</div><div class="nm">むし！</div></div>`
+    :`<div class="chip"><div class="ic">${FRUITS[x].icon}</div><div class="nm">${FRUITS[x].name}</div></div>`).join("")
+    :'<span class="empty">まだ引いていないよ</span>';
+  renderBasket($("myBasket"),baskets.player);
+  renderBasket($("cpuBasket"),baskets.cpu);
+  $("myScore").textContent=scoreOf(baskets.player)+"点";
+  $("cpuScore").textContent=scoreOf(baskets.cpu)+"点";
+  $("drawBtn").disabled=phase!=="player";
+  $("stopBtn").disabled=phase!=="player"||drawn.length===0;
+}
+function newBag(){return shuffle([0,0,0,1,1,1,2,2,2,3,3,3,-1,-1]);}
+
+function startTurn(who){
+  phase=who;bag=newBag();drawn=[];
+  if(who==="player"){
+    $("msg").textContent="あなたの番！ 袋からくだものを引こう";
+    render();
+  }else{
+    cpuTarget=3+(Math.random()<0.5?1:0);
+    if(round===ROUNDS&&scoreOf(baskets.cpu)<scoreOf(baskets.player))cpuTarget=5;
+    $("msg").textContent="CPUの番です…";
+    render();
+    const g=gen;
+    timer=setTimeout(()=>cpuStep(g),800);
+  }
+}
+function bank(who){
+  drawn.forEach(x=>{if(x>=0)baskets[who][x]++;});
+}
+function endTurn(who,hitBug){
+  const g=gen;
+  phase="wait";render();
+  timer=setTimeout(()=>{
+    if(g!==gen)return;
+    if(who==="player"){startTurn("cpu");}
+    else{
+      round++;
+      if(round>ROUNDS){finish();}
+      else{startTurn("player");}
+    }
+  },1400);
+}
+function drawOne(who){
+  const x=bag.pop();
+  drawn.push(x);
+  if(x<0){
+    $("msg").textContent=(who==="player"?"むしが出た！ その回は全部なし…":"CPUはむしを引いた！ その回は全部なし");
+    render();
+    endTurn(who,true);
+    return false;
+  }
+  $("msg").textContent=(who==="player"?"":"CPUが引いた：")+FRUITS[x].icon+" "+FRUITS[x].name+"！";
+  render();
+  return true;
+}
+function cpuStep(g){
+  if(g!==gen||phase!=="cpu")return;
+  if(drawn.length>=cpuTarget||bag.length===0){
+    bank("cpu");
+    $("msg").textContent="CPUはここでやめて、"+drawn.length+"個かごに入れた";
+    render();
+    endTurn("cpu",false);
+    return;
+  }
+  if(drawOne("cpu")){
+    timer=setTimeout(()=>cpuStep(g),800);
+  }
+}
+function finish(){
+  phase="done";bag=[];drawn=[];
+  const mine=scoreOf(baskets.player),cpu=scoreOf(baskets.cpu);
+  $("msg").textContent="おわり！";
+  $("resultText").textContent=mine>cpu?"🎉 あなたの勝ち！":mine<cpu?"CPUの勝ち…":"引き分け！";
+  $("resultDetail").textContent="あなた "+mine+"点 ・ CPU "+cpu+"点";
+  $("result").classList.remove("hidden");
+  render();
+}
+function start(){
+  gen++;clearTimeout(timer);
+  round=1;baskets={player:[0,0,0,0],cpu:[0,0,0,0]};
+  $("result").classList.add("hidden");
+  startTurn("player");
+}
+$("drawBtn").addEventListener("click",()=>{
+  if(phase!=="player")return;
+  if(drawOne("player")&&bag.length===0){
+    bank("player");
+    $("msg").textContent="袋が空っぽ！ 全部かごに入れたよ";
+    render();
+    endTurn("player",false);
+  }
+});
+$("stopBtn").addEventListener("click",()=>{
+  if(phase!=="player"||drawn.length===0)return;
+  bank("player");
+  $("msg").textContent=drawn.length+"個かごに入れたよ！";
+  render();
+  endTurn("player",false);
+});
+$("again").addEventListener("click",start);
+start();
+</script>
+</body>
+</html>
