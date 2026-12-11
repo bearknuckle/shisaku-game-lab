@@ -113,7 +113,7 @@
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルもりトリック v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルもりトリック v0.2</p>
 </div>
 
 <script>
@@ -148,8 +148,8 @@ function cardValue(c){return c.rank>=7?1:0;} /* 取ったときの追加点 */
 function cpuPredict(hand,trump){
   let est=0;
   for(const c of hand){
-    if(c.suit===trump)est+=0.35+c.rank/8*0.6;
-    else est+=Math.max(0,(c.rank-4))/8*0.8;
+    if(c.suit===trump)est+=0.55+c.rank/8*0.95;
+    else est+=Math.max(0,(c.rank-4))/8*1.25;
   }
   return Math.max(0,Math.min(HAND,Math.round(est)));
 }
