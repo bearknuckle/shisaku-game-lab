@@ -444,6 +444,9 @@ function startRound(){
   document.getElementById('newsInner').classList.remove('flipped');
   document.getElementById('lesson').classList.add('hidden');
   setTimeout(()=>{ // 裏返しが戻ってから中身を差し替える
+    document.getElementById('backTag').textContent='';
+    document.getElementById('res').textContent='';
+    document.getElementById('effs').innerHTML='';
     document.getElementById('frontTag').textContent=`ラウンド${S.round}のウワサ`;
     const sc=S.card.src;
     document.getElementById('srcBadge').innerHTML=`<span class="src ${sc.cls}">${sc.emo} ${sc.name}</span>`;

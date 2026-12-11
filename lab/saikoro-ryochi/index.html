@@ -60,7 +60,7 @@
   @media (prefers-reduced-motion: reduce){.cell.pick{animation:none}}
   .dice{display:flex;gap:10px;justify-content:center;align-items:center;margin:6px 0}
   .die{width:52px;height:52px;border-radius:12px;background:#fff;border:2px solid var(--line);
-    display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold}
+    display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
   .total{font-size:17px;font-weight:bold}
   .log{font-size:13px;max-height:150px;overflow:auto}
   .log div{padding:2px 0;border-bottom:1px dashed var(--line)}
@@ -112,8 +112,8 @@
     <p class="msg" id="msg">あなたの番です</p>
     <div class="board" id="board"></div>
     <div class="dice">
-      <div class="die" id="die1">⚀</div>
-      <div class="die" id="die2">⚀</div>
+      <div class="die" id="die1">⚀1</div>
+      <div class="die" id="die2">⚀1</div>
       <div class="total" id="diceTotal"></div>
     </div>
     <div class="btns">
@@ -140,7 +140,7 @@
 
 <script>
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const DIE_FACE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+const DIE_FACE=['','⚀1','⚁2','⚂3','⚃4','⚄5','⚅6'];
 const KEY='saikoro-ryochi-record';
 let S=null;
 
@@ -182,8 +182,8 @@ function startGame(){
   document.getElementById('start').classList.add('hidden');
   document.getElementById('result').classList.add('hidden');
   document.getElementById('game').classList.remove('hidden');
-  document.getElementById('die1').textContent='⚀';
-  document.getElementById('die2').textContent='⚀';
+  document.getElementById('die1').textContent='⚀1';
+  document.getElementById('die2').textContent='⚀1';
   document.getElementById('diceTotal').textContent='';
   document.getElementById('rollBtn').disabled=false;
   setMsg('あなたの番です。サイコロをふってね');
