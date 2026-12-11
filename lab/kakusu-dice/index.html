@@ -137,7 +137,6 @@
   .modes label{border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);cursor:pointer;font-weight:700}
   .modes label:has(input:checked){border-color:var(--accent);background:var(--soft2)}
   .modes small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-  .fcard .failmark{position:absolute;top:5px;left:7px;font-size:11px;font-weight:800;color:var(--red)}
   .fcard.revealed{border-color:var(--red)}
   .fcard .corner.hide{display:none}
   .declare{margin:12px auto;max-width:420px;text-align:center;padding:12px;border:2px solid var(--accent);border-radius:14px;background:var(--soft)}
@@ -263,7 +262,7 @@
       <li>場の漢字カードを1枚選んで「この字は○画！」と<strong>宣言</strong>します（画数はカードの裏にあって見えません）。</li>
       <li>6面ダイス（3個）を<strong>1個ずつ</strong>振って足していき、宣言の数に<strong>ぴったり</strong>なら成功。超えたり、ダイスが尽きて足りなかったら失敗。</li>
       <li>🔃 1回の挑戦で1回だけ、最後に振ったダイスを<strong>裏返せます</strong>（1⇔6・2⇔5・3⇔4）。</li>
-      <li>成功したらカードを裏返し、宣言が本当の画数と合っていれば獲得。失敗したカードは画数を見せたまま場に残り、次の人のチャンスに（2回失敗で捨て札）。</li>
+      <li>成功したらカードを裏返し、宣言が本当の画数と合っていれば獲得。失敗したカードは画数を見せたまま、だれかが取るまで場に残ります（次の人のチャンス）。</li>
       <li>得点は取ったカードの画数の合計。いちばん多い人の勝ち！</li>
     </ul>
     <h3 style="font-size:15px;margin:10px 0 6px">本格ルール（かんたんルールに足すもの）</h3>
@@ -279,7 +278,7 @@
 
 <script id="game-logic">
 'use strict';
-/* ===== 画数ダイス v2.3 純粋ロジック ===== */
+/* ===== 画数ダイス v2.4 純粋ロジック ===== */
 /* [漢字, 画数, 部首]。部首は参考データ（今のルールでは使っていない） */
 const DECK = [
   ['手',4,'手'],['日',4,'日'],['月',4,'月'],['木',4,'木'],['火',4,'火'],['水',4,'水'],['中',4,'丨'],['太',4,'大'],['牛',4,'牛'],
@@ -302,7 +301,7 @@ const DECK = [
 ];
 const JOKE_KANJI = new Set(['鬱','龘']);
 const ROUNDS_BY_PLAYERS = {2:10, 3:8, 4:7, 5:6, 6:5};
-const FIELD_SIZE = 3, FAIL_LIMIT = 2;
+const FIELD_SIZE = 3;
 
 function shuffle(a, rng){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function makeDeck(rng, mode, jokeRule){
@@ -384,8 +383,7 @@ function renderField(){
     const d=document.createElement('div');
     d.className='fcard'+(pickable?' pickable':'')+(sel?(S.turnSeat===0?' sel':' cpuSel'):'')+(c.revealed?' revealed':'');
     const showStrokes = c.revealed || S.showIdx.includes(i);
-    d.innerHTML=(c.fails?'<div class="failmark">はずれ×'+c.fails+'</div>':'')
-      +'<div class="kanji">'+c.kanji+'</div>'
+    d.innerHTML='<div class="kanji">'+c.kanji+'</div>'
       +'<div class="strokes">'+(showStrokes?c.strokes+'画':'画数は ？')+'</div>'
       +(c.joke?'<div class="band">✨ ネタ枠 ✨</div>':'')
       +(c.joke?'<div class="bonus">✨ 取れば即勝利！</div>':'');
@@ -505,7 +503,6 @@ function resolve(seat, tot, matched){
     else if(tot>S.declared) why='合計'+tot+'で宣言の'+S.declared+'を超えた';
     else why='合計'+tot+'で宣言の'+S.declared+'に届かなかった';
     cards.forEach(c=>{ c.revealed=true; c.fails++; });
-    idxs.forEach(i=>{ if(S.field[i].fails>=FAIL_LIMIT){ log('🗑 '+cardLabel(S.field[i])+'は2回外れたので捨て札に'); S.field.splice(i,1); }});
     const near='';
     text='😢 '+name+'は失敗：'+why+'（'+cards.map(cardLabel).join('・')+'）'+near; cls='bad';
   }
@@ -525,7 +522,8 @@ function cpuPlan(pl){
     const know=cards.reduce((p,c)=>p*cpuKnows(c),1);
     const p=seqBest(pl.dice, sum).p;
     let val=know*p*gainFor(pl,cards);
-    if(cards.some(c=>c.joke) && S.jokeRule && p>0) val=1e6*p;
+    /* ネタ枠は外れても場に残るので、即勝利を「100点ぶん」とみて確率どおりに狙う（ほぼ取れない『鬱』に毎回挑み続けないように） */
+    if(cards.some(c=>c.joke) && S.jokeRule) val=know*p*100;
     if(!best||val>best.val) best={idxs, val, p};
   };
   S.field.forEach((_,i)=>consider([i]));
