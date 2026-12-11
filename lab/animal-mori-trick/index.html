@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アニマルもりトリック</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="アニマルもりトリック｜試作ゲームラボ">
+<meta property="og:description" content="4つのすみか・大きさ1〜8のどうぶつカード32枚で遊ぶトリックテイキング。季節のすみかが切り札。取る回数を予想して当てるとボーナス。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/animal-mori-trick/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#eef6e6;--panel:#fff;--line:#cfe0b8;--text:#33451f;--sub:#71805c;--accent:#4c8c3f;--accent2:#d97b29}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 6px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+  .scorebox{border:2px solid var(--line);border-radius:12px;padding:8px 4px;background:#fbfef7}
+  .scorebox .who{font-size:13px;color:var(--sub);font-weight:bold}
+  .scorebox .pts{font-size:24px;font-weight:bold;color:var(--accent)}
+  .scorebox .detail{font-size:12px;color:var(--sub)}
+  .table{display:flex;gap:14px;justify-content:center;align-items:flex-start;min-height:132px;padding-top:6px}
+  .slot{text-align:center;width:96px}
+  .slot .who{font-size:13px;font-weight:bold;color:var(--sub);margin-bottom:4px}
+  .card{border:3px solid var(--line);border-radius:14px;background:#fff;text-align:center;padding:6px 2px;width:84px;min-height:104px;margin:0 auto}
+  .card .suit{font-size:12px;font-weight:bold}
+  .card .ic{font-size:40px;line-height:1.25}
+  .card .nm{font-size:12px;font-weight:bold}
+  .card .rank{font-size:15px;font-weight:bold;color:var(--accent2)}
+  .card.empty{border-style:dashed;color:var(--sub);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .card.win{box-shadow:0 0 0 3px #ffd54d}
+  .hand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .hand .card{width:70px;min-height:96px;padding:4px 1px}
+  .hand .card .ic{font-size:32px}
+  button.card{font:inherit;color:inherit;cursor:pointer}
+  button.card:disabled{opacity:.38;cursor:default}
+  button.card:not(:disabled):hover{transform:translateY(-3px)}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+  .predbtn{background:#fff;border:2px solid var(--accent);color:var(--accent);border-radius:999px;width:46px;height:46px;font-size:17px;font-weight:bold;cursor:pointer}
+  .result{text-align:center}
+  .result .big{font-size:26px;font-weight:bold;margin:6px 0}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  .hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "アニマルもりトリック", "item": "https://kuma-music.onrender.com/lab/animal-mori-trick/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🦊 アニマルもりトリック</h1>
+    <div class="turn" id="turn">1 / 2 ラウンド</div>
+  </header>
+
+  <div class="panel">
+    <div class="scores">
+      <div class="scorebox"><div class="who">あなた</div><div class="pts" id="myPts">0点</div><div class="detail" id="myDetail"></div></div>
+      <div class="scorebox"><div class="who">CPU</div><div class="pts" id="cpuPts">0点</div><div class="detail" id="cpuDetail"></div></div>
+    </div>
+    <p class="sub" id="seasonInfo" style="margin-top:8px"></p>
+  </div>
+
+  <div class="panel">
+    <p class="msg" id="msg"></p>
+    <div class="table">
+      <div class="slot"><div class="who">あなた</div><div id="myCard"></div></div>
+      <div class="slot"><div class="who">CPU</div><div id="cpuCard"></div></div>
+    </div>
+    <div id="predictBox" class="hidden">
+      <p class="sub">このラウンド、何回取れそう？（8回中）<br>ぴったり当てると +3点</p>
+      <div class="btns" id="predictBtns"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>あなたの手札</h2>
+    <div class="hand" id="hand"></div>
+  </div>
+
+  <div class="panel result hidden" id="result">
+    <div class="big" id="resultText"></div>
+    <p id="resultDetail"></p>
+    <div class="btns"><button class="btn" id="again">もう一回遊ぶ</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>遊び方</h2>
+    <ul class="rules">
+      <li>カードは32枚。すみか4種（🌿そうげん・💧みずべ・🌲もり・❄️ゆきやま）× 大きさ1〜8のどうぶつです。</li>
+      <li>毎ラウンド8枚ずつ配ります。まず「何回取れるか」を予想してください。ぴったり当てると <b>+3点</b>。</li>
+      <li>先に出した人のすみかと同じカードがあれば、必ずそれを出します。なければ、どのカードでも出せます。</li>
+      <li>同じすみかなら大きいどうぶつの勝ち。ただし季節のすみかは切り札で、ほかのすみかに勝ちます（春＝そうげん、夏＝みずべ、秋＝もり、冬＝ゆきやま）。</li>
+      <li>取った回ごとに1点。大きさ7・8のどうぶつを取ると、さらに1点ずつ入ります。</li>
+      <li>取った人が次に先に出します。2ラウンド終わって、点の多い人の勝ちです。</li>
+      <li>部品はカード32枚だけ。取りすぎても予想が外れるので、わざと負けるのも大事です。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルもりトリック v0.1</p>
+</div>
+
+<script>
+"use strict";
+/*PURE START*/
+const SUITS=[
+  {id:"grass",name:"そうげん",icon:"🌿",season:"春",color:"#7aa63a"},
+  {id:"water",name:"みずべ",icon:"💧",season:"夏",color:"#2e86c1"},
+  {id:"forest",name:"もり",icon:"🌲",season:"秋",color:"#2f6b33"},
+  {id:"snow",name:"ゆきやま",icon:"❄️",season:"冬",color:"#7fb3d5"}
+];
+const ANIMALS=["ねずみ","うさぎ","きつね","しか","いのしし","おおかみ","くま","ぞう"];
+const ANIMAL_ICONS=["🐭","🐰","🦊","🦌","🐗","🐺","🐻","🐘"];
+const ROUNDS=2,HAND=8;
+
+function makeDeck(){
+  const d=[];
+  for(let s=0;s<4;s++)for(let r=1;r<=8;r++)d.push({suit:s,rank:r});
+  return d;
+}
+function legalCards(hand,lead){
+  if(!lead)return hand.slice();
+  const follow=hand.filter(c=>c.suit===lead.suit);
+  return follow.length?follow:hand.slice();
+}
+/* 先手 lead・後手 follow。後手が勝てば true */
+function followWins(lead,follow,trump){
+  if(follow.suit===lead.suit)return follow.rank>lead.rank;
+  return follow.suit===trump;
+}
+function cardValue(c){return c.rank>=7?1:0;} /* 取ったときの追加点 */
+function cpuPredict(hand,trump){
+  let est=0;
+  for(const c of hand){
+    if(c.suit===trump)est+=0.35+c.rank/8*0.6;
+    else est+=Math.max(0,(c.rank-4))/8*0.8;
+  }
+  return Math.max(0,Math.min(HAND,Math.round(est)));
+}
+function byRank(a,b){return a.rank-b.rank;}
+function cpuLead(hand,trump,won,pred){
+  const need=pred-won; /* あと何回取りたいか */
+  const sorted=hand.slice().sort(byRank);
+  if(need<=0){
+    /* もう取りたくない：切り札でない一番小さいカード。ただし7・8は相手に点をあげるので避ける */
+    const safe=sorted.filter(c=>c.suit!==trump&&c.rank<7);
+    if(safe.length)return safe[0];
+    const nonTrump=sorted.filter(c=>c.suit!==trump);
+    if(nonTrump.length)return nonTrump[0];
+    return sorted[0];
+  }
+  if(need>=hand.length){
+    /* 全部取りたい：一番強いカードから */
+    const trumps=sorted.filter(c=>c.suit===trump);
+    if(trumps.length)return trumps[trumps.length-1];
+    return sorted[sorted.length-1];
+  }
+  /* ふつう：切り札でない大きめのカードで取りにいく。なければ小さい切り札 */
+  const big=sorted.filter(c=>c.suit!==trump&&c.rank>=6);
+  if(big.length)return big[big.length-1];
+  const trumps=sorted.filter(c=>c.suit===trump);
+  if(trumps.length&&need>=2)return trumps[0];
+  const mid=sorted.filter(c=>c.suit!==trump);
+  return mid.length?mid[Math.floor(mid.length/2)]:sorted[0];
+}
+function cpuFollow(hand,lead,trump,won,pred){
+  const legal=legalCards(hand,lead).sort(byRank);
+  const winners=legal.filter(c=>followWins(lead,c,trump));
+  const losers=legal.filter(c=>!followWins(lead,c,trump));
+  const need=pred-won;
+  const tricksLeft=hand.length;
+  if(winners.length&&(need>0||need>=tricksLeft)){
+    /* 一番安く勝つ。ただし場に7・8があるときは少し強いカードでも取る価値あり */
+    return winners[0];
+  }
+  if(losers.length){
+    /* 負けるときは、切り札でなく、7・8でもない一番小さいカードを捨てる */
+    const safe=losers.filter(c=>c.suit!==trump&&c.rank<7);
+    if(safe.length)return safe[0];
+    const nonTrump=losers.filter(c=>c.suit!==trump);
+    if(nonTrump.length)return nonTrump[0];
+    return losers[0];
+  }
+  return winners[0];
+}
+/*PURE END*/
+
+let round,trump,seasonOrder,hands,preds,wons,scores,leader,table,phase,gen=0;
+const $=id=>document.getElementById(id);
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function sortHand(h){h.sort((a,b)=>a.suit-b.suit||a.rank-b.rank);}
+function cardHTML(c,win){
+  if(!c)return '<div class="card empty">まだ</div>';
+  const s=SUITS[c.suit];
+  return '<div class="card'+(win?" win":"")+'" style="border-color:'+s.color+'">'
+    +'<div class="suit" style="color:'+s.color+'">'+s.icon+" "+s.name+(c.suit===trump?"（切り札）":"")+"</div>"
+    +'<div class="ic">'+ANIMAL_ICONS[c.rank-1]+"</div>"
+    +'<div class="nm">'+ANIMALS[c.rank-1]+'</div><div class="rank">大きさ '+c.rank+"</div></div>";
+}
+function render(msg){
+  $("turn").textContent=round+" / "+ROUNDS+" ラウンド";
+  $("myPts").textContent=scores[0]+"点";
+  $("cpuPts").textContent=scores[1]+"点";
+  $("myDetail").textContent=preds[0]==null?"予想：まだ":"予想 "+preds[0]+"回／いま "+wons[0]+"回";
+  $("cpuDetail").textContent=preds[1]==null?"予想：まだ":"予想 "+preds[1]+"回／いま "+wons[1]+"回";
+  const s=SUITS[trump];
+  $("seasonInfo").textContent="季節は"+s.season+"。切り札は "+s.icon+" "+s.name+" です。";
+  if(msg!=null)$("msg").textContent=msg;
+  const decided=table[0]&&table[1];
+  const followWin=decided?followWins(table[leader],table[1-leader],trump):false;
+  const winner=decided?(followWin?1-leader:leader):-1;
+  $("myCard").innerHTML=cardHTML(table[0],winner===0);
+  $("cpuCard").innerHTML=cardHTML(table[1],winner===1);
+  const leadCard=table[leader]||null;
+  const legal=(phase==="play"&&!table[0])?legalCards(hands[0],leader===0?null:leadCard):[];
+  $("hand").innerHTML=hands[0].map((c,i)=>{
+    const ok=legal.includes(c);
+    const s2=SUITS[c.suit];
+    return '<button class="card" data-i="'+i+'" '+(ok?"":"disabled")+' style="border-color:'+s2.color+'">'
+      +'<div class="suit" style="color:'+s2.color+'">'+s2.icon+" "+s2.name+"</div>"
+      +'<div class="ic">'+ANIMAL_ICONS[c.rank-1]+"</div>"
+      +'<div class="nm">'+ANIMALS[c.rank-1]+'</div><div class="rank">'+c.rank+"</div></button>";
+  }).join("")||'<p class="sub">手札なし</p>';
+  document.querySelectorAll("#hand .card").forEach(b=>{
+    b.addEventListener("click",()=>playMine(+b.dataset.i));
+  });
+}
+function later(fn,ms){const g=gen;setTimeout(()=>{if(g===gen)fn();},ms);}
+
+function startGame(){
+  gen++;
+  round=0;scores=[0,0];
+  seasonOrder=shuffle([0,1,2,3]);
+  $("result").classList.add("hidden");
+  startRound();
+}
+function startRound(){
+  round++;
+  trump=seasonOrder[round-1];
+  const deck=shuffle(makeDeck());
+  hands=[deck.slice(0,HAND),deck.slice(HAND,HAND*2)];
+  sortHand(hands[0]);sortHand(hands[1]);
+  preds=[null,cpuPredict(hands[1],trump)];
+  wons=[0,0];table=[null,null];
+  leader=(round-1)%2; /* ラウンドごとに先手を交代 */
+  phase="predict";
+  $("predictBox").classList.remove("hidden");
+  $("predictBtns").innerHTML=Array.from({length:HAND+1},(_,n)=>'<button class="predbtn" data-n="'+n+'">'+n+"</button>").join("");
+  document.querySelectorAll(".predbtn").forEach(b=>b.addEventListener("click",()=>{
+    preds[0]=+b.dataset.n;
+    $("predictBox").classList.add("hidden");
+    phase="play";
+    render("あなたは "+preds[0]+"回、CPUは "+preds[1]+"回の予想。"+(leader===0?"あなたの先手です。":"CPUの先手です。"));
+    if(leader===1)later(cpuLeadTurn,800);
+  }));
+  render("手札を見て、取る回数を予想してね。CPUの予想は "+preds[1]+"回。");
+}
+function removeCard(player,card){
+  const i=hands[player].indexOf(card);
+  hands[player].splice(i,1);
+}
+function playMine(i){
+  if(phase!=="play"||table[0])return;
+  const c=hands[0][i];
+  const leadCard=leader===1?table[1]:null;
+  if(!legalCards(hands[0],leadCard).includes(c))return;
+  removeCard(0,c);table[0]=c;
+  if(leader===0){
+    render("CPUの番です。");
+    later(cpuFollowTurn,750);
+  }else{
+    render();
+    later(resolveTrick,850);
+  }
+}
+function cpuLeadTurn(){
+  if(phase!=="play")return;
+  const c=cpuLead(hands[1],trump,wons[1],preds[1]);
+  removeCard(1,c);table[1]=c;
+  render("CPUが出しました。同じすみかがあれば出してね。");
+}
+function cpuFollowTurn(){
+  if(phase!=="play")return;
+  const c=cpuFollow(hands[1],table[0],trump,wons[1],preds[1]);
+  removeCard(1,c);table[1]=c;
+  render();
+  later(resolveTrick,850);
+}
+function resolveTrick(){
+  const followWin=followWins(table[leader],table[1-leader],trump);
+  const winner=followWin?1-leader:leader;
+  wons[winner]++;
+  const bonus=cardValue(table[0])+cardValue(table[1]);
+  scores[winner]+=1+bonus;
+  const msg=(winner===0?"あなたの勝ち！":"CPUの勝ち。")+" +"+(1+bonus)+"点"+(bonus?"（大きいどうぶつ ボーナス+"+bonus+"）":"");
+  leader=winner;
+  render(msg);
+  later(()=>{
+    table=[null,null];
+    if(hands[0].length===0){endRound();return;}
+    render(winner===0?"あなたの先手です。":"CPUの先手です。");
+    if(leader===1)later(cpuLeadTurn,750);
+  },1100);
+}
+function endRound(){
+  let notes=[];
+  for(let p=0;p<2;p++){
+    if(wons[p]===preds[p]){scores[p]+=3;notes.push((p===0?"あなた":"CPU")+"予想ぴったり +3点");}
+  }
+  render("ラウンド終了。あなた "+wons[0]+"回（予想"+preds[0]+"）、CPU "+wons[1]+"回（予想"+preds[1]+"）。"+(notes.length?notes.join("、")+"。":"予想はどちらも外れ。"));
+  if(round>=ROUNDS){later(showResult,1400);return;}
+  later(startRound,2200);
+}
+function showResult(){
+  phase="end";
+  const t=scores[0]>scores[1]?"🎉 あなたの勝ち！":scores[0]<scores[1]?"CPUの勝ち":"引き分け";
+  $("resultText").textContent=t;
+  $("resultDetail").textContent="あなた "+scores[0]+"点 ／ CPU "+scores[1]+"点";
+  $("result").classList.remove("hidden");
+  render("おつかれさま！");
+}
+$("again").addEventListener("click",startGame);
+startGame();
+</script>
+</body>
+</html>
