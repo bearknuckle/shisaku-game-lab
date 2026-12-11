@@ -28,6 +28,9 @@
   .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
   .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 8px;min-height:1.5em}
   .sub{font-size:13px;color:var(--sub)}
+  .level{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:14px;font-weight:bold}
+  .level button{border:2px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}
+  .level button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
   .pool{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .card{border:3px solid var(--line);border-radius:14px;background:#fff;text-align:center;padding:10px 6px;width:104px}
   .card .ic{font-size:44px;line-height:1.2}
@@ -64,6 +67,7 @@
 
   <div class="panel">
     <p class="msg" id="msg">場の3枚から1枚選んでね</p>
+    <div class="level" aria-label="CPUのつよさ"><span>CPUのつよさ</span><button type="button" id="levelEasy" aria-pressed="false">やさしい</button><button type="button" id="levelNormal" aria-pressed="true">ふつう</button></div>
     <div class="pool" id="pool"></div>
     <p class="sub" style="text-align:center">選んだどうぶつは、自分の行列の右はしに並びます。先に取る人は回ごとに交代し、最後の1枚はお休みです。</p>
   </div>
@@ -99,7 +103,7 @@
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルパレード v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルパレード v0.3</p>
 </div>
 
 <script>
@@ -113,6 +117,17 @@ const ANIMALS=[
 ];
 const ROUNDS=8, COPIES=6;
 let deck=[], pool=[], mine=[], cpu=[], round=1, busy=false, over=false;
+let level="normal";
+try{if(localStorage.getItem("animal-parade-level")==="easy") level="easy";}catch(e){}
+function renderLevel(){
+  document.getElementById("levelEasy").setAttribute("aria-pressed",level==="easy"?"true":"false");
+  document.getElementById("levelNormal").setAttribute("aria-pressed",level==="normal"?"true":"false");
+}
+function setLevel(v){
+  level=(v==="easy")?"easy":"normal";
+  try{localStorage.setItem("animal-parade-level",level);}catch(e){}
+  renderLevel();
+}
 
 function shuffle(a){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
@@ -168,6 +183,17 @@ function render(){
   document.getElementById("cpuDetail").textContent=detailText(cpu);
 }
 function cpuChoose(rest, first){
+  if(level==="easy"){
+    // やさしい：相手の得や種類の先読みはせず、自分の点の増え方だけで選ぶ。ときどき気まぐれに選ぶ
+    if(Math.random()<0.4) return Math.floor(Math.random()*rest.length);
+    let best=-Infinity, cands=[];
+    const base=scoreOf(cpu).total;
+    rest.forEach((c,i)=>{
+      const gain=scoreOf(cpu.concat([c])).total-base;
+      if(gain>best){best=gain;cands=[i];}else if(gain===best){cands.push(i);}
+    });
+    return cands[Math.floor(Math.random()*cands.length)];
+  }
   // CPUは、自分の行列に足したときの点の増え方が一番大きいカードを選ぶ（同点はランダム）
   let best=-Infinity, cands=[];
   const base=scoreOf(cpu).total;
@@ -259,6 +285,9 @@ function start(){
   render();
 }
 document.getElementById("again").addEventListener("click",start);
+document.getElementById("levelEasy").addEventListener("click",()=>setLevel("easy"));
+document.getElementById("levelNormal").addEventListener("click",()=>setLevel("normal"));
+renderLevel();
 start();
 </script>
 </body>

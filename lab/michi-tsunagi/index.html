@@ -48,6 +48,7 @@ h1{font-size:20px;margin:4px 0 2px}
 .cell.last{box-shadow:inset 0 0 0 3px #00000040}
 .stat .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .cell .rotmark{position:absolute;top:0;right:3px;font-size:12px;font-weight:bold;color:var(--you)}
+.cell .gainmark{position:absolute;left:2px;bottom:2px;font-size:11px;font-weight:bold;color:#7a4b00;background:rgba(255,255,255,.85);padding:0 4px;border-radius:999px;line-height:1.4;pointer-events:none}
 .tilebox{display:flex;gap:12px;align-items:center}
 .hand{display:flex;gap:8px}
 .htile{width:64px;height:64px;flex:none;background:#fff;border:2px solid #d7c9a8;border-radius:10px;position:relative;cursor:pointer}
@@ -109,7 +110,7 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
       <div class="hand" id="hand"></div>
       <div class="btns">
         <button id="rotBtn">↻ 回転する</button>
-        <div style="font-size:13px;color:var(--mute)">手札をタップして選び、光るマスに置く<br>緑のマス＝道が完成したタイル<br>黄色＝そのまま置ける／青色↻＝回転すると置ける<br>残りタイル：<b id="deckLeft">24</b>枚</div>
+        <div style="font-size:13px;color:var(--mute)">手札をタップして選び、光るマスに置く<br>緑のマス＝道が完成したタイル<br>黄色＝そのまま置ける／青色↻＝回転すると置ける<br>黄色マスの「+○」＝置くと自分に入る点<br>残りタイル：<b id="deckLeft">24</b>枚</div>
       </div>
     </div>
   </div>
@@ -384,11 +385,22 @@ function doneCells(){
   }
   return out;
 }
+// 現在の向きで仮に置いた場合に、自分に入る点（scoreRoadsの計算のみモードを使う）
+function previewGain(x,y,who,tile){
+  var i=idx(x,y);
+  board[i]={mask:tile.mask,rot:tile.rot,owner:who};
+  var res=scoreRoads(who,false);
+  board[i]=null;
+  return res.gains[who]||0;
+}
 function renderBoard(){
   var b=el("board"); b.innerHTML="";
-  var legalSet={}, rotSet={};
+  var legalSet={}, rotSet={}, gainSet={};
   if(isHuman(players[turn])&&!over&&!busy&&cur&&!handover){
-    legalCells(cur.mask,cur.rot).forEach(function(c){legalSet[idx(c.x,c.y)]=true;});
+    legalCells(cur.mask,cur.rot).forEach(function(c){
+      legalSet[idx(c.x,c.y)]=true;
+      gainSet[idx(c.x,c.y)]=previewGain(c.x,c.y,players[turn],cur);
+    });
     for(var r=0;r<4;r++){
       if(r===cur.rot) continue;
       legalCells(cur.mask,r).forEach(function(c){
@@ -404,6 +416,7 @@ function renderBoard(){
     cell.className="cell"+(legalSet[i]?" legal":(rotSet[i]?" legalrot":""))+(done[i]?" done":"")+(i===lastCell?" last":"");
     var t=board[i];
     if(t) cell.innerHTML=tileSVG(rotMask(t.mask,t.rot),COLORS[t.owner]);
+    else if(legalSet[i]) cell.innerHTML='<span class="gainmark">+'+gainSet[i]+'</span>';
     else if(rotSet[i]) cell.innerHTML='<span class="rotmark">↻</span>';
     (function(cx,cy){
       cell.addEventListener("click",function(){ onCell(cx,cy); });

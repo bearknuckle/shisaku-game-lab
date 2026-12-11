@@ -200,15 +200,15 @@ const GAMES=[
   },
   {
     id:'pace-marathon', name:'ペース配分マラソン', icon:'🏃', color:'#d35400',
-    desc:'8区間のコースを、4枚のペースカード（ゆっくり・ふつう・はやい・スパート）を内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。上り・下りも見ながら、8区間後に一番前にいる人の勝ち。',
+    desc:'5区間／8区間のコースを、4枚のペースカード（ゆっくり・ふつう・はやい・スパート）を内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。上り・下りも見ながら、8区間後に一番前にいる人の勝ち。',
     players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ',
-    added:'2026-12-08', version:'0.1', updated:'2026-12-08', isNew:true
+    added:'2026-12-08', version:'0.2', updated:'2026-12-11', isNew:true
   },
   {
     id:'animal-parade', name:'アニマルパレード', icon:'🐾', color:'#4c8c3f',
     desc:'場の3枚から1枚選んで、自分の行列の右はしに並べるドラフトゲーム。同じどうぶつを隣り合わせると+3点、大きさの階段で+2点、5種類そろうと+5点。先に取る人は交代、並べ直しはできない。',
     players:'1人（CPU対戦）', time:'5分', genre:'アニマル',
-    added:'2026-12-06', version:'0.2', updated:'2026-12-10', isNew:true
+    added:'2026-12-06', version:'0.3', updated:'2026-12-11', isNew:true
   },
   {
     id:'kabunushi-sokai', name:'株主総会', icon:'🗳️', color:'#455a64',
@@ -320,7 +320,7 @@ const GAMES=[
   {
     id:'michi-tsunagi', name:'みちつなぎ', icon:'🛤️', color:'#2e7d6b',
     desc:'タイルを1枚ずつ置いて道をつなぐ。交差点や行き止まりで区切られた道が完成するたび、道の中の自分の色のタイルが1枚1点、ふさいだ人には+2点のボーナス。盤がうまるまでCPUと道の取り合い。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'ボドゲ', added:'2026-11-25', version:'0.7', updated:'2026-12-05', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'ボドゲ', added:'2026-11-25', version:'0.8', updated:'2026-12-11', isNew:true
   },
   {
     id:'horoyoi-call', name:'ほろよいコール', icon:'🥂', color:'#5a418f',
@@ -460,6 +460,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-11', id:'pace-marathon', version:'0.2', text:'短縮モードを追加。コースの長さを5区間（短め）／8区間（通常）から選べるようにしました'},
+  {date:'2026-12-11', id:'animal-parade', version:'0.3', text:'CPUのつよさ選択を追加。やさしい／ふつうから選べます'},
+  {date:'2026-12-11', id:'michi-tsunagi', version:'0.8', text:'置けるマスに「置くと＋○点」のプレビュー表示を追加しました'},
   {date:'2026-12-11', id:'animal-mori-trick', version:'0.1', text:'新しく登場：季節のすみかが切り札になる、どうぶつカードのトリックテイキング。取る回数の予想も当てよう'},
   {date:'2026-12-10', id:'fukuro-pon', version:'0.1', text:'新しく登場：袋からくだものを引いて、むしが出る前に止める押し引きゲーム'},
   {date:'2026-12-10', id:'animal-parade', version:'0.2', text:'バランス調整：CPUが先に取る回は、残すカードで相手が得する分も少し考えるようになりました'},

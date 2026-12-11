@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="ペース配分マラソン｜試作ゲームラボ">
-<meta property="og:description" content="8区間のコースを、4枚のペースカードを内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。8区間後、一番前にいる人の勝ち。">
+<meta property="og:description" content="5区間／8区間のコースを、4枚のペースカードを内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。5区間／最後の区間を終えて一番前にいる人の勝ち。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/pace-marathon/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -96,6 +96,11 @@
       <div class="small">ペースは交代で内緒に選び、全員そろったら一斉に公開します。</div>
     </div>
     <div class="btns">
+      <span style="align-self:center">コースの長さ：</span>
+      <button class="ghost" id="legs5">5区間（短め）</button>
+      <button class="ghost on" id="legs8">8区間（通常）</button>
+    </div>
+    <div class="btns">
       <button class="main" id="startBtn">スタート</button>
       <button id="rulesBtn">ルールを見る</button>
     </div>
@@ -104,7 +109,7 @@
   <!-- ゲーム -->
   <div id="game" class="hidden">
     <div class="panel">
-      <h2>コース（8区間）</h2>
+      <h2 id="courseTitle">コース（8区間）</h2>
       <div class="course" id="course"></div>
       <div class="small" style="margin-top:6px">⛰️上り：はやい・スパートの体力が+1　⬇️下り：ゆっくりでも2マス進む</div>
     </div>
@@ -131,7 +136,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペース配分マラソン v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペース配分マラソン v0.2</p>
 </div>
 
 <!-- ルール -->
@@ -139,7 +144,7 @@
   <div class="modal">
     <h2>ルール（3分で読めます）</h2>
     <ul>
-      <li>コースは8区間。上り・下り・平地が見えています。8区間を走り終えたとき、<b>一番前にいる人の勝ち</b>。</li>
+      <li>コースは5区間か8区間（スタート前に選べます）。上り・下り・平地が見えています。最後の区間を走り終えたとき、<b>一番前にいる人の勝ち</b>。</li>
       <li>はじめの体力は<b>10</b>。各区間で、4枚のペースカードから1枚を<b>内緒で</b>選び、一斉に出します。</li>
       <li>🚶 ゆっくり：1マス・体力+1<br>🏃 ふつう：2マス・体力0<br>💨 はやい：3マス・体力−2<br>🔥 スパート：4マス・体力−4</li>
       <li><b>風よけ</b>：区間のはじめに自分より前に誰かいれば、はやい・スパートの体力が1少なくなります。</li>
@@ -147,7 +152,7 @@
       <li>体力が足りないカードは出せません（体力は0より下になりません）。</li>
       <li>同じマスでゴールしたら、体力が多く残っている人が上。それも同じなら同着。</li>
     </ul>
-    <p class="small">紙で遊ぶとき：各自4枚のペースカードと体力メモ、コースは区間カード8枚（平地4・上り2・下り2）を並べて、コマを紙のマス目で進めます。</p>
+    <p class="small">紙で遊ぶとき：各自4枚のペースカードと体力メモ、コースは区間カード（8区間なら平地4・上り2・下り2、5区間なら平地3・上り1・下り1）を並べて、コマを紙のマス目で進めます。</p>
     <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
   </div>
 </div>
@@ -179,7 +184,8 @@ const PACES=[
 ];
 const TERR={flat:{ic:'➖',nm:'平地'},up:{ic:'⛰️',nm:'上り'},down:{ic:'⬇️',nm:'下り'}};
 const RUN_IC=['🧡','💙','💚','💜'];
-const START_ST=10, LEGS=8;
+const START_ST=10;
+let LEGS=8;
 const $=id=>document.getElementById(id);
 
 let mode='solo', S=null;
@@ -207,7 +213,7 @@ function newGame(){
     for(let i=0;i<n;i++) players.push({name:'選手'+(i+1),cpu:false});
   }
   players.forEach((p,i)=>{p.pos=0;p.st=START_ST;p.ic=RUN_IC[i];p.choice=null;p.hist=[];});
-  S={players, course:shuffle(['flat','flat','flat','flat','up','up','down','down']), leg:0, turn:0, phase:'choose', log:[]};
+  S={players, course:shuffle(LEGS===5?['flat','flat','flat','up','down']:['flat','flat','flat','flat','up','up','down','down']), leg:0, turn:0, phase:'choose', log:[]};
   $('setup').classList.add('hidden'); $('game').classList.remove('hidden');
   $('log').innerHTML='';
   startLeg();
@@ -320,9 +326,11 @@ $('againBtn').onclick=()=>{ $('endOv').classList.remove('show'); newGame(); };
 $('endClose').onclick=()=>{ $('endOv').classList.remove('show'); };
 
 function render(){
+  $('courseTitle').textContent='コース（'+LEGS+'区間）';
+  $('course').style.gridTemplateColumns='repeat('+LEGS+',1fr)';
   $('round').textContent = S.leg>=LEGS ? 'ゴール' : '第'+(S.leg+1)+'/'+LEGS+'区間';
   $('course').innerHTML=S.course.map((c,i)=>'<div class="leg '+(i===S.leg?'now':i<S.leg?'done':'')+'"><b>'+TERR[c].ic+'</b>'+(i+1)+'</div>').join('');
-  const maxPos=Math.max(28, ...S.players.map(p=>p.pos));
+  const maxPos=Math.max(LEGS*3.5, ...S.players.map(p=>p.pos));
   $('runners').innerHTML=S.players.map((p,i)=>{
     const dr=S.leg<LEGS && isDrafting(i);
     return '<div class="runner"><div class="nm">'+p.ic+p.name+'</div><div class="bar"><span class="pos" style="left:'+(4+92*p.pos/maxPos)+'%">🏃</span></div><div class="st">'+p.pos+'マス<br>体力<b>'+p.st+'</b>'+(dr?'<span class="tag">風</span>':'')+'</div></div>';
@@ -331,6 +339,10 @@ function render(){
 
 // 画面の操作
 function setMode(m){mode=m;$('modeSolo').classList.toggle('on',m==='solo');$('modeMulti').classList.toggle('on',m==='multi');$('soloOpt').classList.toggle('hidden',m!=='solo');$('multiOpt').classList.toggle('hidden',m!=='multi');}
+function setLegs(n){LEGS=n;$('legs5').classList.toggle('on',n===5);$('legs8').classList.toggle('on',n===8);try{localStorage.setItem('pace-marathon-legs',String(n));}catch(e){}}
+$('legs5').onclick=()=>setLegs(5);
+$('legs8').onclick=()=>setLegs(8);
+try{const savedLegs=localStorage.getItem('pace-marathon-legs');if(savedLegs==='5'||savedLegs==='8')setLegs(+savedLegs);}catch(e){}
 $('modeSolo').onclick=()=>setMode('solo');
 $('modeMulti').onclick=()=>setMode('multi');
 $('startBtn').onclick=newGame;
