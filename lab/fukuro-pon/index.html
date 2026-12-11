@@ -39,6 +39,7 @@
   .fruit{border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:bold;background:#fff}
   .fruit .set{color:var(--accent2);font-size:12px}
   .score{font-weight:bold;color:var(--accent2)}
+  .preview{text-align:center;font-weight:bold;color:var(--accent2);font-size:16px;margin:8px 0 0;min-height:1.5em}
   .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
   .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:bold;cursor:pointer}
   .btn.stop{background:var(--accent2)}
@@ -65,6 +66,7 @@
     <div class="bag">🎒</div>
     <p class="sub" id="bagInfo"></p>
     <div class="drawn" id="drawn"></div>
+    <p class="preview" id="preview"></p>
     <div class="btns">
       <button class="btn" id="drawBtn">1個ひく</button>
       <button class="btn stop" id="stopBtn">ここでやめて かごに入れる</button>
@@ -95,12 +97,13 @@
       <li>「ここでやめて かごに入れる」を押すと、その回に引いたくだものが全部かごに入ります。</li>
       <li>でも、むしを引いたらその回は全部なし！ 引いたくだものはかごに入りません。</li>
       <li>かごのくだもの1個で1点。同じくだものが3個そろうごとに <b>+2点</b> です。</li>
+      <li>引いている間は「いまやめたら +○点」と出るので、止めるか続けるか考えよう。</li>
       <li>あなたとCPUが交代で5回ずつ引いて、点の多い人の勝ちです。袋は毎回いっぱいに戻ります。</li>
       <li>部品はくだものとむしのチップ14個と袋だけ。たくさん引くほど、むしが出やすくなるよ。</li>
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ふくろからポン！ v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ふくろからポン！ v0.2</p>
 </div>
 
 <script>
@@ -139,6 +142,13 @@ function render(){
   $("cpuScore").textContent=scoreOf(baskets.cpu)+"点";
   $("drawBtn").disabled=phase!=="player";
   $("stopBtn").disabled=phase!=="player"||drawn.length===0;
+  if(phase==="player"&&drawn.length&&!drawn.some(x=>x<0)){
+    const hypo=baskets.player.slice();
+    drawn.forEach(x=>{if(x>=0)hypo[x]++;});
+    $("preview").textContent="いまやめたら +"+(scoreOf(hypo)-scoreOf(baskets.player))+"点 かごに入るよ";
+  }else{
+    $("preview").textContent="";
+  }
 }
 function newBag(){return shuffle([0,0,0,1,1,1,2,2,2,3,3,3,-1,-1]);}
 

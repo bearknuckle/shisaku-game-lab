@@ -196,7 +196,7 @@ const GAMES=[
     id:'fukuro-pon', name:'ふくろからポン！', icon:'🧺', color:'#e07b24',
     desc:'袋の中はくだもの12個とむし2匹。1個ずつ引いて続けられるけど、むしを引いたらその回は全部なし。かごのくだもの1個1点、同じくだもの3個そろうと+2点。どこで止めるか考える押し引きゲーム。',
     players:'1人（CPU対戦）', time:'5分', genre:'こども',
-    added:'2026-12-10', version:'0.1', updated:'2026-12-10', isNew:true
+    added:'2026-12-10', version:'0.2', updated:'2026-12-11', isNew:true
   },
   {
     id:'pace-marathon', name:'ペース配分マラソン', icon:'🏃', color:'#d35400',
@@ -294,7 +294,7 @@ const GAMES=[
   {
     id:'cocktail-shaker', name:'カクテル・シェイカー', icon:'🍸', color:'#0e7490',
     desc:'バーテンダーになってカクテルを作るドラフトゲーム。場の材料カードを1枚ずつ取って、レシピに必要な材料をそろえよう。レシピがそろったら「提供」で得点。12ラウンドで一番たくさん作った人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', added:'2026-11-28', version:'0.4', updated:'2026-11-29', isNew:true,
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', added:'2026-11-28', version:'0.5', updated:'2026-12-11', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
@@ -341,7 +341,7 @@ const GAMES=[
   {
     id:'pk-shootout', name:'PKシュート対決', icon:'⚽', color:'#1a6b2e',
     desc:'5本ずつ蹴り合うPK戦。蹴るコースとGKの飛ぶコースを同時に選ぶ読み合い。コース重視は枠を外さない代わりに読まれると止められ、パワーシュートは枠を外す危険と引き換えにGKの手を弾く。CPUキッカーの「クセ」を読んで守ろう。同点ならサドンデス。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ', added:'2026-11-23', version:'0.4', updated:'2026-11-29', isNew:true
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ', added:'2026-11-23', version:'0.5', updated:'2026-12-11', isNew:true
   },
   {
     id:'kakusu-dice', name:'画数ダイス', icon:'🎲', color:'#2f5d8a',
@@ -460,6 +460,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-11', id:'fukuro-pon', version:'0.2', text:'「いまやめたら＋○点」の表示を追加。止める判断がしやすくなりました'},
+  {date:'2026-12-11', id:'cocktail-shaker', version:'0.5', text:'場の材料カードに、自分のレシピに必要な材料の⭐目印を追加しました'},
+  {date:'2026-12-11', id:'pk-shootout', version:'0.5', text:'対戦相手（タイガー／イーグル／シャーク／おまかせ）を選べるようにしました'},
   {date:'2026-12-11', id:'pace-marathon', version:'0.2', text:'短縮モードを追加。コースの長さを5区間（短め）／8区間（通常）から選べるようにしました'},
   {date:'2026-12-11', id:'animal-parade', version:'0.3', text:'CPUのつよさ選択を追加。やさしい／ふつうから選べます'},
   {date:'2026-12-11', id:'michi-tsunagi', version:'0.8', text:'置けるマスに「置くと＋○点」のプレビュー表示を追加しました'},

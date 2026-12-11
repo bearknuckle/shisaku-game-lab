@@ -83,6 +83,16 @@
     </div>
     <div class="sub">モードを変えると対戦は最初からになります。</div>
   </div>
+  <div class="panel">
+    <h2>対戦相手（CPU）</h2>
+    <div class="btns" style="margin-top:0">
+      <button class="ghost" id="opp0" onclick="setOpponent('0')">🐯 タイガー</button>
+      <button class="ghost" id="opp1" onclick="setOpponent('1')">🦅 イーグル</button>
+      <button class="ghost" id="opp2" onclick="setOpponent('2')">🦈 シャーク</button>
+      <button class="ghost" id="oppRandom" onclick="setOpponent('random')">🎲 おまかせ</button>
+    </div>
+    <div class="sub">相手ごとに狙いがちなコース（クセ）が違います。相手を変えると対戦は最初からになります。</div>
+  </div>
   <div id="main"></div>
   <div class="panel">
     <details>
@@ -93,6 +103,7 @@
         <li>GKが同じコースに飛べばセーブ、違うコースならゴールです。</li>
         <li>キックの種類は2つ：🎯コース重視は枠を外さない代わりに、同じコースに飛ばれると必ず止められます。⚡パワーシュートは15%の確率で枠を外しますが、同じコースに飛ばれても半分の確率でGKの手を弾いてゴールになります。</li>
         <li>CPUのキッカーには「クセ」があります。よく狙うコースが画面に表示されるので、守るときの参考にしてください。</li>
+        <li>対戦相手はタイガー／イーグル／シャークから選べます。「おまかせ」だと毎回ランダムに決まります。</li>
         <li>CPUのGKは、あなたがよく蹴るコースをだんだん読んできます。同じコースばかり蹴ると止められやすくなります。</li>
         <li>5本ずつ蹴って同点なら、サドンデス（1本ずつ蹴って先に差がついた方が勝ち）です。</li>
         <li>決めた本数が多い方の勝ちです。</li>
@@ -100,7 +111,7 @@
     </details>
   </div>
   <div class="foot">紙のカードとじゃんけんだけで遊べるルールにしています</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ PKシュート対決 v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ PKシュート対決 v0.5</p>
 </div>
 <script>
 const ZONES=[
@@ -130,12 +141,31 @@ function updateModeBtns(){
   if(a) a.classList.toggle('sel', MODE==='solo');
   if(b) b.classList.toggle('sel', MODE==='duo');
 }
+let OPP='random'; // 'random' | '0' | '1' | '2'（CPU_NAMESの番号）
+try{
+  const savedOpp=localStorage.getItem('pk-shootout-opponent');
+  if(savedOpp==='random'||savedOpp==='0'||savedOpp==='1'||savedOpp==='2') OPP=savedOpp;
+}catch(e){}
+function setOpponent(v){
+  OPP=v;
+  try{ localStorage.setItem('pk-shootout-opponent', v); }catch(e){}
+  updateOpponentBtns();
+  newGame();
+}
+function updateOpponentBtns(){
+  ['0','1','2'].forEach(i=>{
+    const b=document.getElementById('opp'+i);
+    if(b) b.classList.toggle('sel', OPP===i);
+  });
+  const r=document.getElementById('oppRandom');
+  if(r) r.classList.toggle('sel', OPP==='random');
+}
 
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function pickWeighted(pairs){let t=0;pairs.forEach(p=>t+=p[1]);let r=Math.random()*t;for(const p of pairs){r-=p[1];if(r<=0)return p[0];}return pairs[0][0];}
 
 function newGame(){
-  const ci=Math.floor(Math.random()*CPU_NAMES.length);
+  const ci=OPP==='random'?Math.floor(Math.random()*CPU_NAMES.length):Number(OPP);
   S={
     mode:MODE,
     cpuName:CPU_NAMES[ci], cpuFav:CPU_FAVS[ci],
@@ -356,6 +386,7 @@ function render(){
 }
 newGame();
 updateModeBtns();
+updateOpponentBtns();
 </script>
 </body>
 </html>

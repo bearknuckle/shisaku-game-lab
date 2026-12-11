@@ -62,6 +62,8 @@
   .card .cat{font-size:10px;font-weight:bold;color:var(--accent);margin-top:2px}
   .card.tap{cursor:pointer;border-color:var(--accent)}
   .card.tap:active{transform:scale(.95)}
+  .card.want{border-color:#e8a13a;box-shadow:inset 0 0 0 2px #f6d9a8}
+  .card .star{position:absolute;top:2px;right:4px;font-size:15px;line-height:1}
   .hand{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-height:28px;margin-top:6px}
   .chip{font-size:12px;border:1.5px solid var(--line);border-radius:999px;padding:2px 8px;background:#fff}
   .log{font-size:13px;max-height:160px;overflow:auto}
@@ -101,6 +103,7 @@
       <li>材料2つのカクテルは <b>2点</b>、3つは <b>3点</b>、4つは <b>4点</b>。</li>
       <li>同点のときは、完成したカクテルの数が多い人の勝ち。</li>
     </ul>
+    <p class="sub">⭐がついた材料は、あなたのレシピにまだ必要な材料です。</p>
     <p class="sub">コツ：材料は早い者勝ち。ほかの人がほしい材料を先に取るのも作戦。完成しそうにないレシピは早めに交換しよう。</p>
     <p class="sub">お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</p>
     <p class="sub" style="text-align:center;margin-bottom:0">あそぶ人数をえらんでね（前回の設定を覚えています）</p>
@@ -162,7 +165,7 @@
   </div>
 
   <div class="foot">レシピカード12まいと、材料カード68まい（17しゅるい×4まい）で、そのままあそべます。お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ カクテル・シェイカー v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ カクテル・シェイカー v0.5</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -276,18 +279,21 @@ function render(){
     pb.appendChild(div);
   });
   // market
+  const you=cur();
+  const wantSet=new Set();
+  you.recipes.forEach(r=>missing(you,r).forEach(k=>wantSet.add(k)));
   const mk=$('market');mk.innerHTML='';
   S.market.forEach((k,i)=>{
     const g=ING[k];
+    const want=wantSet.has(k);
     const e=document.createElement('div');
-    e.className='card'+(S.phase==='you'?' tap':'');
-    e.innerHTML=`<span>${g.e}</span><span class="nmS">${g.n}</span><span class="cat">${g.c}</span>`;
+    e.className='card'+(S.phase==='you'?' tap':'')+(want?' want':'');
+    e.innerHTML=`${want?'<span class="star">⭐</span>':''}<span>${g.e}</span><span class="nmS">${g.n}</span><span class="cat">${g.c}</span>`;
     if(S.phase==='you')e.onclick=()=>pickMarket(i);
     mk.appendChild(e);
   });
   // your recipes
   const rc=$('recipes');rc.innerHTML='';
-  const you=cur();
   $('recipesTitle').textContent=S.duo?`${you.name} のレシピ`:'あなたのレシピ';
   $('handTitle').textContent=S.duo?`${you.name} の材料`:'あなたの材料';
   you.recipes.forEach(r=>{
@@ -330,7 +336,7 @@ function render(){
   const btns=$('actBtns');btns.innerHTML='';
   if(S.phase==='you'){
     $('msg').textContent='材料を1まいえらんでね';
-    $('hint').textContent='いらないレシピは「交換」で入れ替えられます（その番は材料を取れません）';
+    $('hint').textContent='⭐はレシピに必要な材料。いらないレシピは「交換」で入れ替えられます（その番は材料を取れません）';
   }else if(S.phase==='serve'){
     $('msg').textContent='レシピがそろったよ！提供する？';
     $('hint').textContent='「提供する」でカクテル完成。終わるときは「つぎへ」';
