@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="画数ダイス｜試作ゲームラボ">
-<meta property="og:description" content="場の漢字カードを1枚選んで「この字は○画！」と宣言し、サイコロを1個ずつ振って合計をぴったり合わせる漢字ゲーム。超えたら失敗、宣言が本当の画数と合っていれば獲得。外れたカードは画数が見えたまま場に残り、次の人のチャンスに。かんたんルールと本格ルールあり。">
+<meta property="og:description" content="場の漢字カードを1枚選んで「この字は○画！」と宣言し、6面ダイス4個を1個ずつ振って合計をぴったり合わせる漢字ゲーム。超えたら失敗、宣言が本当の画数と合っていれば獲得。外れたカードは画数が見えたまま場に残り、次の人のチャンスに。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/kakusu-dice/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -39,24 +39,25 @@
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.65}
-  header{background:linear-gradient(120deg,var(--deep),var(--accent));color:#fff;padding:20px 16px 22px}
+  header{background:linear-gradient(120deg,var(--deep),var(--accent));color:#fff;padding:14px 16px 16px}
   .headwrap{max-width:1020px;margin:0 auto}
   .brand{font-size:11px;letter-spacing:.14em;opacity:.85;font-weight:700}
   h1{font-size:clamp(26px,5vw,36px);margin:6px 0 4px;line-height:1.25}
   header p{margin:0;color:#dcebfb;font-size:13.5px;line-height:1.75;max-width:640px}
-  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .badge{border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 11px;font-size:12px;background:rgba(255,255,255,.08)}
   .badge strong{color:#ffe9a8}
   main{max-width:1020px;margin:18px auto 40px;padding:0 14px}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
   .panel h2{font-size:17px;margin:0 0 10px}
-  .statusbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .statusbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .statusbar .turn{margin-left:auto}
   .round{font-size:18px;font-weight:800}
   .turn{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft2)}
   .turn.cpu{background:var(--goldbg)}
   .deckinfo{font-size:13.5px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft)}
   .deckinfo.low{background:var(--goldbg);color:var(--red)}
-  .roundsleft{font-size:19px;font-weight:800;color:#fff;background:var(--accent);padding:5px 16px;border-radius:999px}
+  .roundsleft{font-size:16px;font-weight:800;color:#fff;background:var(--accent);padding:3px 14px;border-radius:999px}
   .orderline{font-size:12.5px;color:var(--muted);margin-top:8px}
   .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   .pcard{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}
@@ -69,7 +70,7 @@
   .wonlist span{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:1px 15px 1px 7px;font-size:13px}
   .wonlist span .sc{position:absolute;top:1px;right:4px;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted)}
   .wonlist span small{color:var(--muted);font-size:11px}
-  .setwrap{margin-top:12px;font-size:13.5px}
+  .setwrap{margin-top:6px;font-size:13.5px}
   .setwrap summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
   .settings{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13.5px}
   .settings select{font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
@@ -133,10 +134,6 @@
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "画数ダイス", "item": "https://kuma-music.onrender.com/lab/kakusu-dice/"}]}</script>
 <style>
-  .modes{display:flex;gap:8px;flex-wrap:wrap}
-  .modes label{border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);cursor:pointer;font-weight:700}
-  .modes label:has(input:checked){border-color:var(--accent);background:var(--soft2)}
-  .modes small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
   .fcard.revealed{border-color:var(--red)}
   .fcard .corner.hide{display:none}
   .declare{margin:12px auto;max-width:420px;text-align:center;padding:12px;border:2px solid var(--accent);border-radius:14px;background:var(--soft)}
@@ -155,9 +152,9 @@
   <div class="headwrap">
     <div class="brand">試作ゲームラボ</div>
     <h1>🎲 画数ダイス</h1>
-    <p>場の漢字カードを1枚選んで「この字は○画！」と宣言し、サイコロを1個ずつ振って合計を宣言の数にぴったり合わせよう。超えたら失敗。最後にカードを裏返して、宣言が本当の画数と合っていれば獲得。外れたカードは画数が見えたまま場に残るので、次の人のチャンスになります。</p>
+    <p>漢字カードを1枚選んで画数を宣言し、サイコロを1個ずつ振ってぴったり合わせよう。</p>
     <div class="badges">
-      <span class="badge">人数 <strong>2〜6人（あなた＋CPU）</strong></span>
+      <span class="badge">人数 <strong>2〜6人</strong></span>
       <span class="badge">時間 <strong>5〜15分</strong></span>
       <span class="badge">ジャンル <strong>ボドゲ</strong></span>
     </div>
@@ -167,19 +164,13 @@
   <section class="panel">
     <div class="statusbar">
       <div class="round" id="roundLabel">ラウンド 1 / 10</div>
-      <div class="deckinfo" id="deckInfo">🂠 山札 残り <span id="deckCount">–</span>枚</div>
-      <div class="roundsleft" id="roundsLeft">あと 10 ラウンド</div>
+      <div class="roundsleft" id="roundsLeft">あと 10</div>
       <div class="turn" id="turnLabel">あなたの手番</div>
     </div>
-    <div class="orderline" id="orderLabel"></div>
-    <div class="players" id="playersGrid" style="margin-top:12px"></div>
+    <div class="players" id="playersGrid" style="margin-top:10px"></div>
     <details class="setwrap" id="setWrap">
-    <summary>⚙ ルール・人数を変える</summary>
+    <summary>⚙ 人数を変える</summary>
     <div class="settings">
-      <div class="modes" role="radiogroup" aria-label="ルール">
-        <label><input type="radio" name="mode" value="easy" checked> かんたんルール<small>6面ダイス3個で、選ぶ→宣言→振るだけ</small></label>
-        <label><input type="radio" name="mode" value="full"> 本格ルール<small>ダイス5個・2枚どり・ネタ枠</small></label>
-      </div>
       <label>人数
         <select id="playerCountSel">
           <option value="2" selected>2人</option>
@@ -189,7 +180,6 @@
           <option value="6">6人</option>
         </select>
       </label>
-      <label id="jokeWrap"><input type="checkbox" id="jokeRuleChk" checked> ✨ <strong>ネタ枠</strong>（本格ルールのみ）：『鬱』『龘』を取ったら即勝利</label>
       <button class="btn sub" id="startBtn">この設定で対戦開始</button>
       <span class="note">設定は対戦開始時に反映されます</span>
     </div>
@@ -230,11 +220,6 @@
       </div>
     </div>
 
-    <div id="aimControls">
-      <div class="actions">
-        <button class="btn" id="pairBtn" style="display:none">この2枚で挑戦（2枚どり）</button>
-      </div>
-    </div>
     <div id="cpuNote" style="display:none;text-align:center;font-size:14px;color:var(--muted)">CPUが考え中…</div>
     <div class="rollresult" id="cpuRoll"></div>
   </section>
@@ -257,19 +242,12 @@
 
   <section class="panel rules">
     <h2>遊び方</h2>
-    <h3 style="font-size:15px;margin:6px 0">かんたんルール（まずはこちら）</h3>
     <ul>
       <li>場の漢字カードを1枚選んで「この字は○画！」と<strong>宣言</strong>します（画数はカードの裏にあって見えません）。</li>
-      <li>6面ダイス（3個）を<strong>1個ずつ</strong>振って足していき、宣言の数に<strong>ぴったり</strong>なら成功。超えたり、ダイスが尽きて足りなかったら失敗。</li>
+      <li>6面ダイス（4個）を<strong>1個ずつ</strong>振って足していき、宣言の数に<strong>ぴったり</strong>なら成功。超えたり、ダイスが尽きて足りなかったら失敗。</li>
       <li>🔃 1回の挑戦で1回だけ、最後に振ったダイスを<strong>裏返せます</strong>（1⇔6・2⇔5・3⇔4）。</li>
       <li>成功したらカードを裏返し、宣言が本当の画数と合っていれば獲得。失敗したカードは画数を見せたまま、だれかが取るまで場に残ります（次の人のチャンス）。</li>
       <li>得点は取ったカードの画数の合計。いちばん多い人の勝ち！</li>
-    </ul>
-    <h3 style="font-size:15px;margin:10px 0 6px">本格ルール（かんたんルールに足すもの）</h3>
-    <ul>
-      <li>6面ダイスは<strong>5個</strong>使えます。</li>
-      <li>🃏 <strong>2枚どり</strong>：場の2枚の画数の合計を宣言して挑戦できます。成功すれば2枚まとめて獲得。</li>
-      <li>✨ ネタ枠『鬱』『龘』（ネタ枠ON）：取ったら即勝利。</li>
     </ul>
   </section>
 
@@ -278,7 +256,7 @@
 
 <script id="game-logic">
 'use strict';
-/* ===== 画数ダイス v2.4 純粋ロジック ===== */
+/* ===== 画数ダイス v2.5 純粋ロジック ===== */
 /* [漢字, 画数, 部首]。部首は参考データ（今のルールでは使っていない） */
 const DECK = [
   ['手',4,'手'],['日',4,'日'],['月',4,'月'],['木',4,'木'],['火',4,'火'],['水',4,'水'],['中',4,'丨'],['太',4,'大'],['牛',4,'牛'],
@@ -296,24 +274,17 @@ const DECK = [
   ['龍',16,'龍'],['橋',16,'木'],
   ['顔',18,'頁'],
   ['鏡',19,'金'],
-  ['議',20,'言'],['譲',20,'言'],
-  ['鬱',29,'鬯'],['龘',48,'龍']
+  ['議',20,'言'],['譲',20,'言']
 ];
-const JOKE_KANJI = new Set(['鬱','龘']);
 const ROUNDS_BY_PLAYERS = {2:10, 3:8, 4:7, 5:6, 6:5};
 const FIELD_SIZE = 3;
 
 function shuffle(a, rng){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function makeDeck(rng, mode, jokeRule){
-  const cards = DECK
-    .filter(([k,st])=> JOKE_KANJI.has(k) ? (mode==='full' && jokeRule) : (mode==='full' || st<=18))
-    .map(([kanji,strokes,bushu])=>{
-      const joke = JOKE_KANJI.has(kanji);
-      return {kanji, strokes, bushu, joke, revealed:false, fails:0};
-    });
+function makeDeck(rng){
+  const cards = DECK.map(([kanji,strokes,bushu])=>({kanji, strokes, bushu, revealed:false, fails:0}));
   return shuffle(cards, rng);
 }
-function newPlayer(mode){ return {dice: mode==='full' ? [6,6,6,6,6] : [6,6,6], won: []}; }
+function newPlayer(){ return {dice: [6,6,6,6], won: []}; }
 function scoreOf(pl){ return pl.won.reduce((s,c)=>s+c.strokes,0); }
 function rollDie(f, rng){ return 1+Math.floor(rng()*f); }
 
@@ -369,8 +340,6 @@ function renderPlayers(){
     const d=document.createElement('div');
     d.className='pcard'+(!S.over&&S.turnSeat===i?' active':'');
     d.innerHTML='<div class="who"><span>'+playerName(i)+'</span><span class="score">'+scoreOf(pl)+'点</span></div>'
-      +'<div class="meta">🃏 所持カード '+pl.won.length+'枚</div>'
-      +'<div class="diceown">🎲 6面ダイス '+pl.dice.length+'個</div>'
       +'<div class="wonlist">'+pl.won.map(c=>'<span>'+c.kanji+'<i class="sc">'+c.strokes+'</i></span>').join('')+'</div>';
     g.appendChild(d);
   });
@@ -385,8 +354,7 @@ function renderField(){
     const showStrokes = c.revealed || S.showIdx.includes(i);
     d.innerHTML='<div class="kanji">'+c.kanji+'</div>'
       +'<div class="strokes">'+(showStrokes?c.strokes+'画':'画数は ？')+'</div>'
-      +(c.joke?'<div class="band">✨ ネタ枠 ✨</div>':'')
-      +(c.joke?'<div class="bonus">✨ 取れば即勝利！</div>':'');
+      ;
     if(pickable) d.addEventListener('click',()=>pickCard(i));
     d.setAttribute('role', pickable?'button':'img');
     d.setAttribute('aria-label', c.kanji+(showStrokes?' '+c.strokes+'画':''));
@@ -394,41 +362,26 @@ function renderField(){
     w.appendChild(d);
   });
   if(!S.field.length) w.innerHTML='<div class="fieldnote">場にカードがありません</div>';
-  $('fieldNote').textContent = S.mode==='full'
-    ? '1枚タップで挑戦。2枚選ぶと「2枚どり」もできます。赤い枠のカードは前の人が外したカード（画数が見えています）'
-    : '1枚タップして画数を宣言しよう。赤い枠のカードは前の人が外したカード（画数が見えています）';
+  $('fieldNote').textContent = '1枚タップして画数を宣言しよう。赤い枠のカードは前の人が外したカード（画数が見えています）';
 }
 function renderAll(){
   renderPlayers();
   $('roundLabel').textContent='ラウンド '+Math.min(S.round,S.roundsTotal)+' / '+S.roundsTotal;
   const left = S.over?0:(S.deckOut?1:S.roundsTotal-Math.min(S.round,S.roundsTotal)+1);
-  $('roundsLeft').textContent='あと '+left+' ラウンド';
+  $('roundsLeft').textContent='あと '+left;
   $('turnLabel').textContent=S.over?'対戦終了':playerName(S.turnSeat)+'の手番';
   $('turnLabel').className='turn'+(S.turnSeat===0?'':' cpu');
-  $('orderLabel').textContent=S.order.length?'手番順：'+S.order.map(playerName).join(' → ')+'（ラウンドごとに開始が1つずれます）':'';
-  $('deckCount').textContent=S.deck.length;
-  $('deckInfo').classList.toggle('low',S.deck.length<=10);
   $('deckNote').textContent=S.deckOut?'🂠 山札が尽きました。このラウンドが終わると対戦終了です':'';
   renderField();
   const human=!S.over&&S.turnSeat===0;
-  $('aimControls').style.display = human && S.phase==='aim' && S.mode==='full' ? '' : 'none';
   $('declareBox').style.display = human && S.phase==='declare' ? '' : 'none';
   $('rollBox').style.display = human && (S.phase==='roll'||S.phase==='bust') ? '' : 'none';
-  if(human && S.mode==='full'){
-    $('pairBtn').style.display = S.sel.length===2 ? '' : 'none';
-  }
   if(human && S.phase==='declare') renderDeclare();
   if(human && (S.phase==='roll'||S.phase==='bust')) renderRoll();
 }
 
 /* --- あなたの手番 --- */
-function pickCard(i){
-  if(S.mode==='easy'){ S.sel=[i]; toDeclare(); return; }
-  const c=S.field[i];
-  if(S.sel.includes(i)){ S.sel=S.sel.filter(x=>x!==i); renderAll(); return; }
-  if(S.sel.length===1 && !c.joke && !S.field[S.sel[0]].joke){ S.sel.push(i); renderAll(); setMsg('2枚どりなら「この2枚で挑戦」、1枚にするならもう一度タップで外してから選び直し'); return; }
-  S.sel=[i]; toDeclare();
-}
+function pickCard(i){ S.sel=[i]; toDeclare(); }
 function toDeclare(){
   const cards=S.sel.map(i=>S.field[i]);
   const known=cards.every(c=>c.revealed);
@@ -507,7 +460,6 @@ function resolve(seat, tot, matched){
     text='😢 '+name+'は失敗：'+why+'（'+cards.map(cardLabel).join('・')+'）'+near; cls='bad';
   }
   log(text); setMsg(text, cls);
-  if(ok && cards.some(c=>c.joke) && S.mode==='full' && S.jokeRule){ S.sel=[]; return endGame('joke', seat, cards.find(c=>c.joke)); }
   S.sel=[]; S.phase='done';
   if(seat===0){ renderAll(); setTimeout(afterTurn, 1400); }
 }
@@ -522,12 +474,9 @@ function cpuPlan(pl){
     const know=cards.reduce((p,c)=>p*cpuKnows(c),1);
     const p=seqBest(pl.dice, sum).p;
     let val=know*p*gainFor(pl,cards);
-    /* ネタ枠は外れても場に残るので、即勝利を「100点ぶん」とみて確率どおりに狙う（ほぼ取れない『鬱』に毎回挑み続けないように） */
-    if(cards.some(c=>c.joke) && S.jokeRule) val=know*p*100;
     if(!best||val>best.val) best={idxs, val, p};
   };
   S.field.forEach((_,i)=>consider([i]));
-  if(S.mode==='full') S.field.forEach((a,i)=>S.field.forEach((b,j)=>{ if(j>i&&!a.joke&&!b.joke) consider([i,j]); }));
   return best;
 }
 async function cpuTurn(seat){
@@ -602,35 +551,32 @@ function recordBest(won){
   try{ localStorage.setItem(BEST_KEY,JSON.stringify(b)); }catch(e){}
   renderBest(); return msg;
 }
-function endGame(reason, seat, jokeCard){
+function endGame(reason){
   S.over=true; S.phase='over';
   $('cpuNote').style.display='none';
   const ranks=S.players.map((p,i)=>({i,sc:scoreOf(p)})).sort((a,b)=>b.sc-a.sc);
   let win;
-  if(reason==='joke'){ win=(seat===0?'🎉 あなたの勝ち！':'😢 '+playerName(seat)+'の勝ち')+'（ネタ枠『'+jokeCard.kanji+'』で即勝利）'; }
-  else{
+  {
     const top=ranks.filter(r=>r.sc===ranks[0].sc);
     win = top.length>1 ? '🤝 同点（'+top.map(r=>playerName(r.i)).join('・')+'）' : (top[0].i===0?'🎉 あなたの勝ち！':'😢 '+playerName(top[0].i)+'の勝ち');
   }
-  const youWon = reason==='joke' ? seat===0 : (ranks[0].i===0 && ranks.filter(r=>r.sc===ranks[0].sc).length===1);
+  const youWon = ranks[0].i===0 && ranks.filter(r=>r.sc===ranks[0].sc).length===1;
   const bm=recordBest(youWon);
   $('winLabel').textContent=win;
   $('standings').innerHTML=ranks.map((r,k)=>'<div class="srow'+(r.sc===ranks[0].sc?' top':'')+'"><span>'+(k+1)+'位 '+playerName(r.i)+'</span><span>'+r.sc+'点</span></div>').join('');
-  $('endReason').textContent=({deck:'山札が尽きたので終了',rounds:'全ラウンド終了',empty:'場のカードがなくなったので終了',joke:''}[reason]||'')+(bm?'　'+bm:'');
+  $('endReason').textContent=({deck:'山札が尽きたので終了',rounds:'全ラウンド終了',empty:'場のカードがなくなったので終了'}[reason]||'')+(bm?'　'+bm:'');
   $('finalWon').innerHTML='<div style="font-size:13px;color:var(--muted)">あなたが取った漢字：'+(S.players[0].won.map(c=>c.kanji+'('+c.strokes+')').join('　')||'なし')+'</div>';
   $('resultPanel').style.display='';
   renderAll();
   log('🏁 '+win);
 }
 function init(){
-  const mode=document.querySelector('input[name=mode]:checked').value;
   const n=parseInt($('playerCountSel').value,10);
-  const jokeRule=mode==='full' && $('jokeRuleChk').checked;
-  S={mode, jokeRule, numPlayers:n, roundsTotal:ROUNDS_BY_PLAYERS[n], deck:makeDeck(rng,mode,jokeRule), field:[], deckOut:false,
-     players:Array.from({length:n},()=>newPlayer(mode)), round:1, order:[], orderIdx:0, turnSeat:0,
+  S={numPlayers:n, roundsTotal:ROUNDS_BY_PLAYERS[n], deck:makeDeck(rng), field:[], deckOut:false,
+     players:Array.from({length:n},()=>newPlayer()), round:1, order:[], orderIdx:0, turnSeat:0,
      sel:[], showIdx:[], phase:'aim', declared:8, rolls:[], left:[], over:false};
   $('resultPanel').style.display='none'; $('log').innerHTML=''; setMsg(''); $('setWrap').open=false;
-  log('対戦開始（'+(mode==='full'?'本格ルール':'かんたんルール')+'・'+n+'人・全'+S.roundsTotal+'ラウンド）');
+  log('対戦開始（'+n+'人・全'+S.roundsTotal+'ラウンド）');
   startRound();
 }
 document.querySelectorAll('.stepper button').forEach(b=>b.addEventListener('click',()=>{
@@ -638,15 +584,12 @@ document.querySelectorAll('.stepper button').forEach(b=>b.addEventListener('clic
 }));
 $('declareBtn').addEventListener('click',startRoll);
 $('declareCancel').addEventListener('click',()=>{ S.sel=[]; S.phase='aim'; setMsg('挑戦するカードを選び直そう'); renderAll(); });
-$('pairBtn').addEventListener('click',()=>{ if(S.sel.length===2) toDeclare(); });
 $('flipBtn').addEventListener('click',()=>{
   const r=S.rolls[S.rolls.length-1]; if(!r||S.flipUsed) return;
   const o=r.v; r.v=flipValue(r.f,r.v); S.flipUsed=true; log('🔃 あなたは'+r.f+'面を裏返した（'+o+'→'+r.v+'）');
   S.phase='roll'; setMsg(''); checkProgress(0);
 });
 $('giveupBtn').addEventListener('click',()=>{ const tot=S.rolls.reduce((s,r)=>s+r.v,0); resolve(0,tot,false); });
-document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{ $('jokeWrap').style.opacity = document.querySelector('input[name=mode]:checked').value==='full'?1:.5; }));
-$('jokeWrap').style.opacity=.5;
 $('againBtn').addEventListener('click',init);
 $('startBtn').addEventListener('click',init);
 init();
