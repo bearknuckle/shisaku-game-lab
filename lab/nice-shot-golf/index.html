@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ナイスショット・ゴルフ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="ナイスショット・ゴルフ｜試作ゲームラボ">
+<meta property="og:description" content="クラブを選んでサイコロをふる、6ホールのゴルフ。風も見ながら、少ない打数でカップインを目指そう。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/nice-shot-golf/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#e8f5e3;--panel:#fff;--line:#b9d9a8;--text:#23401c;--sub:#61755a;--accent:#2e7d32;--accent2:#e08a00}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 6px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+  .scorebox{border:2px solid var(--line);border-radius:12px;padding:8px 4px;background:#f7fdf3}
+  .scorebox .who{font-size:13px;color:var(--sub);font-weight:bold}
+  .scorebox .pts{font-size:24px;font-weight:bold;color:var(--accent)}
+  .scorebox .detail{font-size:12px;color:var(--sub)}
+  .fairway{position:relative;height:54px;border-radius:12px;background:linear-gradient(90deg,#9ccc65,#c5e1a5);margin:10px 0 4px;overflow:hidden}
+  .fairway .cup{position:absolute;right:10px;top:8px;font-size:26px}
+  .fairway .ball{position:absolute;top:16px;font-size:22px;transition:left .5s}
+  .fairway .cpuBall{top:30px;font-size:16px}
+  .legend{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+  .clubs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  button.club{font:inherit;color:inherit;background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;text-align:center}
+  button.club:not(:disabled):hover{transform:translateY(-2px);border-color:var(--accent)}
+  button.club:disabled{opacity:.38;cursor:default}
+  .club .ic{font-size:32px;line-height:1.2}
+  .club .nm{font-weight:bold;font-size:14px}
+  .club .range{font-size:12px;color:var(--sub)}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+  .log{font-size:13px;color:var(--sub);max-height:120px;overflow-y:auto;margin:8px 0 0;padding-left:20px}
+  table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
+  th,td{border:1px solid var(--line);padding:4px}
+  th{background:#f1f8e9}
+  .result{text-align:center}
+  .result .big{font-size:26px;font-weight:bold;margin:6px 0}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  .hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "ナイスショット・ゴルフ", "item": "https://kuma-music.onrender.com/lab/nice-shot-golf/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⛳ ナイスショット・ゴルフ</h1>
+    <div class="turn" id="turn">1 / 6 ホール</div>
+  </header>
+
+  <div class="panel">
+    <div class="scores">
+      <div class="scorebox"><div class="who">あなた</div><div class="pts" id="myPts">0打</div><div class="detail" id="myDetail"></div></div>
+      <div class="scorebox"><div class="who">CPU</div><div class="pts" id="cpuPts">0打</div><div class="detail" id="cpuDetail"></div></div>
+    </div>
+    <p class="sub" id="holeInfo" style="margin-top:8px"></p>
+    <div class="fairway">
+      <div class="cup">🚩</div>
+      <div class="ball" id="myBall">⚪</div>
+      <div class="ball cpuBall" id="cpuBall">🔴</div>
+    </div>
+    <div class="legend"><span>⚪ あなた</span><span>🔴 CPU</span><span>🚩 カップ</span></div>
+  </div>
+
+  <div class="panel">
+    <p class="msg" id="msg"></p>
+    <p class="sub" id="subMsg"></p>
+    <div class="clubs" id="clubs"></div>
+    <div class="btns"><button class="btn hidden" id="nextBtn"></button></div>
+    <ul class="log" id="log"></ul>
+  </div>
+
+  <div class="panel hidden" id="scorePanel">
+    <h2>スコアカード</h2>
+    <div id="scoreTable"></div>
+  </div>
+
+  <div class="panel result hidden" id="resultPanel">
+    <div class="big" id="resultBig"></div>
+    <p class="sub" id="resultSub"></p>
+    <div class="btns"><button class="btn" id="againBtn">もう一度遊ぶ</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>遊び方</h2>
+    <ul class="rules">
+      <li>全6ホール。あなたとCPUが交互に打ち、合計打数が少ない人の勝ち。</li>
+      <li>クラブを選ぶとサイコロを1個ふります。ドライバーは出目+3、 アイアンは出目+1、アプローチは出目の半分（切り上げ）だけ進みます。</li>
+      <li>追い風はドライバーとアイアンが+1、向かい風は−1（アプローチは風の影響なし）。</li>
+      <li>カップまでの残りとぴったり同じだけ進めばカップイン。行き過ぎたら、行き過ぎた分だけカップの向こう側に残ります。</li>
+      <li>残り1になったら、次の1打のパターで確実に入ります。1ホール最大8打まで。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+<script>
+"use strict";
+const HOLES=[14,16,12,18,15,13];
+const CLUBS=[
+  {id:"driver",name:"ドライバー",icon:"🏌️",range:"4〜9進む",calc:(d,w)=>Math.max(1,d+3+w)},
+  {id:"iron",name:"アイアン",icon:"⛳",range:"2〜7進む",calc:(d,w)=>Math.max(1,d+1+w)},
+  {id:"approach",name:"アプローチ",icon:"🎯",range:"1〜3進む",calc:(d,w)=>Math.ceil(d/2)}
+];
+const MAX_STROKES=8;
+let hole,wind,players,scores,phase,busy;
+
+const $=id=>document.getElementById(id);
+function windLabel(w){return w>0?"追い風（ドライバー・アイアン +1）":w<0?"向かい風（ドライバー・アイアン −1）":"風なし";}
+function total(who){return scores[who].reduce((a,b)=>a+b,0)+(players[who].done?0:players[who].strokes);}
+function start(){
+  hole=0;scores={me:[],cpu:[]};
+  $("resultPanel").classList.add("hidden");
+  $("scorePanel").classList.add("hidden");
+  startHole();
+}
+function startHole(){
+  wind=[-1,0,0,1][Math.floor(Math.random()*4)];
+  players={
+    me:{rem:HOLES[hole],strokes:0,done:false},
+    cpu:{rem:HOLES[hole],strokes:0,done:false}
+  };
+  phase="play";busy=false;
+  $("log").innerHTML="";
+  $("nextBtn").classList.add("hidden");
+  $("msg").textContent=(hole+1)+"ホール目、ティーショット！";
+  $("subMsg").textContent="クラブを選んでください";
+  render();
+}
+function ballPos(rem){
+  const dist=HOLES[hole];
+  const pct=Math.max(2,Math.min(88,(1-rem/dist)*88));
+  return pct+"%";
+}
+function render(){
+  $("turn").textContent=(hole+1)+" / 6 ホール";
+  $("holeInfo").textContent="カップまで "+HOLES[hole]+" ・ "+windLabel(wind);
+  $("myPts").textContent=total("me")+"打";
+  $("cpuPts").textContent=total("cpu")+"打";
+  $("myDetail").textContent=players.me.done?"このホール "+players.me.strokes+"打で終了":"残り "+players.me.rem+"（このホール "+players.me.strokes+"打）";
+  $("cpuDetail").textContent=players.cpu.done?"このホール "+players.cpu.strokes+"打で終了":"残り "+players.cpu.rem+"（このホール "+players.cpu.strokes+"打）";
+  $("myBall").style.left=ballPos(players.me.rem);
+  $("cpuBall").style.left=ballPos(players.cpu.rem);
+  const box=$("clubs");box.innerHTML="";
+  if(phase==="play"&&!players.me.done){
+    if(players.me.rem===1){
+      const b=document.createElement("button");
+      b.className="club";b.style.gridColumn="1 / -1";
+      b.innerHTML='<div class="ic">🕳️</div><div class="nm">パターで入れる</div><div class="range">確実にカップイン</div>';
+      b.disabled=busy;
+      b.onclick=()=>myPutt();
+      box.appendChild(b);
+    }else{
+      CLUBS.forEach((c,i)=>{
+        const b=document.createElement("button");
+        b.className="club";b.disabled=busy;
+        b.innerHTML='<div class="ic">'+c.icon+'</div><div class="nm">'+c.name+'</div><div class="range">'+c.range+'</div>';
+        b.onclick=()=>myShot(i);
+        box.appendChild(b);
+      });
+    }
+  }
+  renderScore();
+}
+function renderScore(){
+  if(!scores.me.length)return;
+  $("scorePanel").classList.remove("hidden");
+  let h="<table><tr><th>ホール</th>"+scores.me.map((_,i)=>"<th>"+(i+1)+"</th>").join("")+"<th>合計</th></tr>";
+  h+="<tr><th>あなた</th>"+scores.me.map(s=>"<td>"+s+"</td>").join("")+"<td>"+scores.me.reduce((a,b)=>a+b,0)+"</td></tr>";
+  h+="<tr><th>CPU</th>"+scores.cpu.map(s=>"<td>"+s+"</td>").join("")+"<td>"+scores.cpu.reduce((a,b)=>a+b,0)+"</td></tr></table>";
+  $("scoreTable").innerHTML=h;
+}
+function addLog(text){
+  const li=document.createElement("li");li.textContent=text;$("log").prepend(li);
+}
+function doShot(who,clubIdx){
+  const p=players[who];
+  const name=who==="me"?"あなた":"CPU";
+  p.strokes++;
+  if(p.rem===1){
+    p.rem=0;p.done=true;
+    addLog(name+"：パターでカップイン！（"+p.strokes+"打）");
+    return name+"、パターでカップイン！";
+  }
+  const club=CLUBS[clubIdx];
+  const die=1+Math.floor(Math.random()*6);
+  const dist=club.calc(die,wind);
+  let msg;
+  if(dist===p.rem){
+    p.rem=0;p.done=true;
+    msg=name+"："+club.name+"で"+dist+"進んで、ぴったりカップイン！";
+  }else if(dist>p.rem){
+    p.rem=dist-p.rem;
+    msg=name+"："+club.name+"で"+dist+"進んで行き過ぎ。残り"+p.rem;
+  }else{
+    p.rem=p.rem-dist;
+    msg=name+"："+club.name+"で"+dist+"進んだ。残り"+p.rem;
+  }
+  addLog(msg+"（サイコロ"+die+"）");
+  if(!p.done&&p.strokes>=MAX_STROKES){
+    p.done=true;
+    addLog(name+"："+MAX_STROKES+"打でこのホール終了");
+    msg+="（"+MAX_STROKES+"打で終了）";
+  }
+  return msg;
+}
+function cpuClub(){
+  const rem=players.cpu.rem;
+  let best=0,bestScore=1e9;
+  CLUBS.forEach((c,i)=>{
+    let s=0;
+    for(let d=1;d<=6;d++){
+      const v=c.calc(d,wind);
+      s+=v===rem?-2:Math.abs(rem-v)+(v>rem?1.5:0);
+    }
+    if(s<bestScore){bestScore=s;best=i;}
+  });
+  if(Math.random()<0.15)return Math.floor(Math.random()*3);
+  return best;
+}
+function afterMyTurn(){
+  render();
+  if(players.me.done&&players.cpu.done){endHole();return;}
+  if(!players.cpu.done){
+    busy=true;render();
+    setTimeout(()=>{
+      const msg=doShot("cpu",cpuClub());
+      busy=false;
+      if(players.me.done&&players.cpu.done){$("msg").textContent=msg;render();endHole();return;}
+      if(players.me.done&&!players.cpu.done){
+        $("msg").textContent=msg;
+        $("subMsg").textContent="CPUの番が続きます…";
+        render();afterMyTurn();return;
+      }
+      $("msg").textContent=msg;
+      $("subMsg").textContent=players.me.rem===1?"残り1。パターで入れよう":"クラブを選んでください";
+      render();
+    },700);
+  }else{
+    $("subMsg").textContent=players.me.rem===1?"残り1。パターで入れよう":"クラブを選んでください";
+    render();
+  }
+}
+function myShot(i){
+  if(busy||phase!=="play")return;
+  busy=true;
+  const msg=doShot("me",i);
+  $("msg").textContent=msg;
+  busy=false;
+  afterMyTurn();
+}
+function myPutt(){
+  if(busy||phase!=="play")return;
+  const msg=doShot("me",2);
+  $("msg").textContent=msg;
+  afterMyTurn();
+}
+function endHole(){
+  phase="holeEnd";
+  scores.me.push(players.me.strokes);
+  scores.cpu.push(players.cpu.strokes);
+  const diff=players.me.strokes-players.cpu.strokes;
+  $("msg").textContent=(hole+1)+"ホール終了：あなた "+players.me.strokes+"打 ／ CPU "+players.cpu.strokes+"打";
+  $("subMsg").textContent=diff<0?"このホールはあなたの勝ち！":diff>0?"このホールはCPUの勝ち":"このホールは引き分け";
+  render();
+  const btn=$("nextBtn");
+  btn.textContent=hole<5?"次のホールへ":"結果を見る";
+  btn.classList.remove("hidden");
+  btn.onclick=()=>{
+    btn.classList.add("hidden");
+    if(hole<5){hole++;startHole();}
+    else showResult();
+  };
+}
+function showResult(){
+  phase="result";
+  const me=scores.me.reduce((a,b)=>a+b,0),cpu=scores.cpu.reduce((a,b)=>a+b,0);
+  $("msg").textContent="ラウンド終了！";
+  $("subMsg").textContent="";
+  $("resultBig").textContent=me<cpu?"🏆 あなたの勝ち！":me>cpu?"CPUの勝ち":"引き分け！";
+  $("resultSub").textContent="あなた "+me+"打 ／ CPU "+cpu+"打";
+  $("resultPanel").classList.remove("hidden");
+  render();
+}
+$("againBtn").onclick=start;
+start();
+</script>
+</body>
+</html>
