@@ -45,6 +45,7 @@
   .club .ic{font-size:32px;line-height:1.2}
   .club .nm{font-weight:bold;font-size:14px}
   .club .range{font-size:12px;color:var(--sub)}
+  .club .perfect{font-size:12px;color:var(--accent2);font-weight:bold}
   .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
   .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:bold;cursor:pointer}
   .log{font-size:13px;color:var(--sub);max-height:120px;overflow-y:auto;margin:8px 0 0;padding-left:20px}
@@ -107,6 +108,7 @@
       <li>全6ホール。あなたとCPUが交互に打ち、合計打数が少ない人の勝ち。</li>
       <li>クラブを選ぶとサイコロを1個ふります。ドライバーは出目+3、 アイアンは出目+1、アプローチは出目の半分（切り上げ）だけ進みます。</li>
       <li>追い風はドライバーとアイアンが+1、向かい風は−1（アプローチは風の影響なし）。</li>
+      <li>クラブボタンの「○〜△進む」は風込みの範囲です。「🎯ぴったりは ○」は、その出目でカップインするという意味です。</li>
       <li>カップまでの残りとぴったり同じだけ進めばカップイン。行き過ぎたら、行き過ぎた分だけカップの向こう側に残ります。</li>
       <li>残り1になったら、次の1打のパターで確実に入ります。1ホール最大8打まで。</li>
     </ul>
@@ -118,15 +120,25 @@
 "use strict";
 const HOLES=[14,16,12,18,15,13];
 const CLUBS=[
-  {id:"driver",name:"ドライバー",icon:"🏌️",range:"4〜9進む",calc:(d,w)=>Math.max(1,d+3+w)},
-  {id:"iron",name:"アイアン",icon:"⛳",range:"2〜7進む",calc:(d,w)=>Math.max(1,d+1+w)},
-  {id:"approach",name:"アプローチ",icon:"🎯",range:"1〜3進む",calc:(d,w)=>Math.ceil(d/2)}
+  {id:"driver",name:"ドライバー",icon:"🏌️",calc:(d,w)=>Math.max(1,d+3+w)},
+  {id:"iron",name:"アイアン",icon:"⛳",calc:(d,w)=>Math.max(1,d+1+w)},
+  {id:"approach",name:"アプローチ",icon:"🎯",calc:(d,w)=>Math.ceil(d/2)}
 ];
 const MAX_STROKES=8;
 let hole,wind,players,scores,phase,busy;
 
 const $=id=>document.getElementById(id);
 function windLabel(w){return w>0?"追い風（ドライバー・アイアン +1）":w<0?"向かい風（ドライバー・アイアン −1）":"風なし";}
+function clubRangeText(c){
+  let lo=99,hi=0;
+  for(let d=1;d<=6;d++){const v=c.calc(d,wind);if(v<lo)lo=v;if(v>hi)hi=v;}
+  return lo+"〜"+hi+"進む";
+}
+function perfectDice(c,rem){
+  const ds=[];
+  for(let d=1;d<=6;d++)if(c.calc(d,wind)===rem)ds.push(d);
+  return ds;
+}
 function total(who){return scores[who].reduce((a,b)=>a+b,0)+(players[who].done?0:players[who].strokes);}
 function start(){
   hole=0;scores={me:[],cpu:[]};
@@ -174,7 +186,8 @@ function render(){
       CLUBS.forEach((c,i)=>{
         const b=document.createElement("button");
         b.className="club";b.disabled=busy;
-        b.innerHTML='<div class="ic">'+c.icon+'</div><div class="nm">'+c.name+'</div><div class="range">'+c.range+'</div>';
+        const pd=perfectDice(c,players.me.rem);
+        b.innerHTML='<div class="ic">'+c.icon+'</div><div class="nm">'+c.name+'</div><div class="range">'+clubRangeText(c)+'</div>'+(pd.length?'<div class="perfect">🎯ぴったりは '+pd.join("・")+'</div>':"");
         b.onclick=()=>myShot(i);
         box.appendChild(b);
       });

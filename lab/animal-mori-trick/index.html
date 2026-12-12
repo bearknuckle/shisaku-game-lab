@@ -33,6 +33,8 @@
   .scorebox .who{font-size:13px;color:var(--sub);font-weight:bold}
   .scorebox .pts{font-size:24px;font-weight:bold;color:var(--accent)}
   .scorebox .detail{font-size:12px;color:var(--sub)}
+  .scorebox .status{font-size:12px;font-weight:bold;color:var(--accent2);min-height:1.4em}
+  .scorebox .status.good{color:var(--accent)}
   .table{display:flex;gap:14px;justify-content:center;align-items:flex-start;min-height:132px;padding-top:6px}
   .slot{text-align:center;width:96px}
   .slot .who{font-size:13px;font-weight:bold;color:var(--sub);margin-bottom:4px}
@@ -71,8 +73,8 @@
 
   <div class="panel">
     <div class="scores">
-      <div class="scorebox"><div class="who">あなた</div><div class="pts" id="myPts">0点</div><div class="detail" id="myDetail"></div></div>
-      <div class="scorebox"><div class="who">CPU</div><div class="pts" id="cpuPts">0点</div><div class="detail" id="cpuDetail"></div></div>
+      <div class="scorebox"><div class="who">あなた</div><div class="pts" id="myPts">0点</div><div class="detail" id="myDetail"></div><div class="status" id="myStatus"></div></div>
+      <div class="scorebox"><div class="who">CPU</div><div class="pts" id="cpuPts">0点</div><div class="detail" id="cpuDetail"></div><div class="status" id="cpuStatus"></div></div>
     </div>
     <p class="sub" id="seasonInfo" style="margin-top:8px"></p>
   </div>
@@ -109,11 +111,12 @@
       <li>同じすみかなら大きいどうぶつの勝ち。ただし季節のすみかは切り札で、ほかのすみかに勝ちます（春＝そうげん、夏＝みずべ、秋＝もり、冬＝ゆきやま）。</li>
       <li>取った回ごとに1点。大きさ7・8のどうぶつを取ると、さらに1点ずつ入ります。</li>
       <li>取った人が次に先に出します。2ラウンド終わって、点の多い人の勝ちです。</li>
+      <li>点数の下に「あと○回取ればぴったり」などの予想の残りと、のこりの回数が表示されます。</li>
       <li>部品はカード32枚だけ。取りすぎても予想が外れるので、わざと負けるのも大事です。</li>
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルもりトリック v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルもりトリック v0.3</p>
 </div>
 
 <script>
@@ -214,14 +217,33 @@ function cardHTML(c,win){
     +'<div class="ic">'+ANIMAL_ICONS[c.rank-1]+"</div>"
     +'<div class="nm">'+ANIMALS[c.rank-1]+'</div><div class="rank">大きさ '+c.rank+"</div></div>";
 }
+function predStatus(p,remain){
+  if(preds[p]==null)return {text:"",good:false};
+  const need=preds[p]-wons[p];
+  if(need<0)return {text:p===0?"とりすぎた…予想は外れ":"とりすぎ（外れ確定）",good:false};
+  if(need===0){
+    if(remain===0)return {text:"ぴったり！ +3点",good:true};
+    return {text:p===0?"ぴったり中！もう取らないで":"ぴったり中",good:true};
+  }
+  if(need>remain)return {text:p===0?"もう届かない…予想は外れ":"届かない（外れ確定）",good:false};
+  if(need===remain)return {text:p===0?"あと全部取ればぴったり！":"あと全部取るとぴったり",good:false};
+  return {text:p===0?"あと"+need+"回取ればぴったり":"あと"+need+"回でぴったり",good:false};
+}
 function render(msg){
   $("turn").textContent=round+" / "+ROUNDS+" ラウンド";
   $("myPts").textContent=scores[0]+"点";
   $("cpuPts").textContent=scores[1]+"点";
   $("myDetail").textContent=preds[0]==null?"予想：まだ":"予想 "+preds[0]+"回／いま "+wons[0]+"回";
   $("cpuDetail").textContent=preds[1]==null?"予想：まだ":"予想 "+preds[1]+"回／いま "+wons[1]+"回";
+  const remain=HAND-(wons[0]+wons[1]);
+  for(const p of [0,1]){
+    const st=predStatus(p,remain);
+    const el=$(p===0?"myStatus":"cpuStatus");
+    el.textContent=st.text;
+    el.classList.toggle("good",st.good);
+  }
   const s=SUITS[trump];
-  $("seasonInfo").textContent="季節は"+s.season+"。切り札は "+s.icon+" "+s.name+" です。";
+  $("seasonInfo").textContent="季節は"+s.season+"。切り札は "+s.icon+" "+s.name+" です。のこり "+remain+"回。";
   if(msg!=null)$("msg").textContent=msg;
   const decided=table[0]&&table[1];
   const followWin=decided?followWins(table[leader],table[1-leader],trump):false;
