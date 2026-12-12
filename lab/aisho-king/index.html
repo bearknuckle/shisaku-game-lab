@@ -342,7 +342,7 @@ function cpuPlay(){
   playCard('cpu', pick);
 }
 
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   S.over=true;
   const ps=scoreOf(S.pScore), cs=scoreOf(S.cScore);
   const pb = missingCount(S.pScore)===0 ? 3 : 0;

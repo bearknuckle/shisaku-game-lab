@@ -301,7 +301,7 @@ function cpuTurn(){
   },700);
 }
 
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='けっか';
   const y=S.you.length+S.youGhost, c=S.cpu.length+S.cpuGhost;

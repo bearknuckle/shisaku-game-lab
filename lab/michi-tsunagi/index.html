@@ -502,7 +502,7 @@ function cpuTurn(){
   afterMove();
 }
 
-function endGame(reason){
+function endGame(reason){window.labShare&&labShare.finish();
   if(over) return;
   over=true; busy=false;
   el("playPanel").style.display="none";

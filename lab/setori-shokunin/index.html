@@ -1065,6 +1065,7 @@ function showResult(){
     if (state.leg < TOUR_LEGS){ showTourMid(); return; } // 最終公演以外は中間結果へ
   }
   showPhase(3);
+  window.labShare&&labShare.finish();
   document.getElementById("verdict-head").textContent = mode === "tour" ? "ツアー全" + TOUR_LEGS + "公演 終了！" : "ライブ終了！";
   var tfp = document.getElementById("tour-final-panel");
   tfp.classList.toggle("hidden", mode !== "tour");
@@ -1326,6 +1327,7 @@ function showResultMulti(){
     if (state.leg < TOUR_LEGS){ showTourMidMulti(); return; } // 最終公演以外は中間結果へ
   }
   showPhase(3);
+  window.labShare&&labShare.finish();
   document.getElementById("mr-verdict-head").textContent = mode === "tour" ? "ツアー全" + TOUR_LEGS + "公演 終了！" : "ライブ終了！";
   var totals = mpTotals();
   var max = Math.max.apply(null, totals), winners = [];

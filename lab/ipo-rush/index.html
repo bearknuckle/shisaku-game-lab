@@ -486,6 +486,7 @@ function settle(){
       }).join('')+'</table>'+
       `<p style="font-size:13px;color:var(--sub);margin-top:8px">最終価格 ＝ 今の株価 ＋ 業績カード3枚の合計（💀があれば上場廃止で0）。黒いカードがあなたの見たカード</p>`;
   }
+  window.labShare&&labShare.finish();
   show('end');
 }
 

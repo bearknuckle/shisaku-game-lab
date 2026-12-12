@@ -545,7 +545,7 @@ function roundEnd(wi){
   if(wi!==null){flash(S.mode!=='duo'&&wi===S.view?'🏆 出し切った！':`${S.players[wi].name}が出し切った！`)}
   log(`<b>ラウンド${S.round} 終了${wi!==null?`（${S.players[wi].name}が手札を出し切り）`:''}</b><br>`+S.players.map(p=>`${p.name}：手札${penalty(p)}−🪙${chipPts(p)}（${p.chips}枚）−お題${FLOOR_PTS*p.floors.length}＝<b>${sgn(p.scores.at(-1))}点</b>（合計 ${sgn(total(p))}）`).join('<br>'));
   if(S.round>=ROUNDS){
-    S.phase='over';
+    S.phase='over';window.labShare&&labShare.finish();
     if(DK.on)DK.stopAt=DK.next+barSec()*4;
     const rank=[...S.players].sort((a,b)=>total(a)-total(b));
     const tie=rank[1]&&total(rank[1])===total(rank[0]);

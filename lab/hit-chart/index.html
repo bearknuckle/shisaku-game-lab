@@ -633,7 +633,7 @@ $("nextBtn").onclick = function(){
 };
 
 /* ---------- 終了 ---------- */
-function endGame(){
+function endGame(){window.labShare&&labShare.finish();
   S.phase = "end";
   var res = S.players.map(function(p){
     var kinds = Object.keys(p.genresOut).length;

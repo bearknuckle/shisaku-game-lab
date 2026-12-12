@@ -336,7 +336,7 @@ function resolve(chooser,pick){
   const m=$('msg').textContent;render();$('msg').textContent=m;
   S.takenA=S.takenB=null;
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='けっか';
   const cy=counts(S.you),cc=counts(S.cpu);

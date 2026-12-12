@@ -374,7 +374,7 @@ function cpuMove(){
   else tgt=targets[Math.floor(Math.random()*targets.length)];
   animateThrow('cpu',thr,'you',tgt);
 }
-function finish(w){
+function finish(w){window.labShare&&labShare.finish();
   S.over=true;S.phase='over';
   if(S.mode==='solo'&&!S.recorded){
     S.recorded=true;

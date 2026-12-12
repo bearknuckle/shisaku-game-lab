@@ -328,7 +328,7 @@ function nextRound(){
   render();
 }
 
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   $('game').hidden=true;
   const rows=S.players.map(p=>({p,s:score(p)})).sort((a,b)=>b.s.total-a.s.total||b.p.money-a.p.money);
   const myRank=rows.findIndex(r=>r.p.human)+1;

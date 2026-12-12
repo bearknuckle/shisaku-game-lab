@@ -1,17 +1,17 @@
-/* 試作ゲームラボ: シェアボタン（各ゲームの </head> の前で <script src="../share.js" defer></script> として読む）
+/* 試作ゲームラボ: シェアボタンとスタンプラリー（各ゲームの </head> の前で <script src="../share.js" defer></script> として読む）
    - 「試作ゲームラボに戻る」リンクの横に小さな「シェア」ボタンを置く
-   - 結果画面（#resultView など）が表示されたら、その中に「結果をシェア」ボタンを足す
+   - ゲームの最後に window.labShare.finish() を呼ぶと、そのゲームのスタンプを押し（この端末のブラウザに保存）、
+     「スタンプゲット！」と「結果をシェア」の札を出す。途中のラウンドでは呼ばないこと
    - スマホは端末の共有メニュー、PCは X / LINE / リンクをコピー を出す
-   - ゲーム側で window.labShare.setResult('○○で優勝！') を呼ぶと、その文をシェア文に使う */
+   - window.labShare.setResult('○○で優勝！') を呼ぶと、その文をシェア文に使う
+   - スタンプは localStorage の "labStamps"（{ゲームID: {first:'YYYY-MM-DD', last:'YYYY-MM-DD', n:回数}}）。ホームのスタンプカードが読む */
 (function () {
   if (window.labShare) return;
   var BASE = 'https://kuma-music.onrender.com/lab/';
   var TAG = '#試作ゲームラボ';
-  var RESULT_SEL = ['#resultView', '#resultPanel', '#result', '#endModal', '#endOv', '#end', '#final',
-    '#over', '#result-overlay', '#phase-result', '#tour-final-panel', '#ovResult'];
-  // 最終結果らしい画面だけに出す（ラウンドごとの途中結果には出さない）
-  var END_WORDS = /勝ち|勝利|優勝|負け|引き分け|ゲーム終了|試合終了|ライブ終了|ゲームセット|最終結果|最終順位|けっか/;
-  var MID_WORDS = /次の(ラウンド|月|期|区間|試合|回|巡|ホール|日)|次へ|つぎへ|続ける|つづける/;
+  // 結果の見出しを探すときの言葉
+  var END_WORDS = /勝ち|勝利|優勝|負け|引き分け|ひきわけ|かち|まけ|クリア|閉店|ゲーム終了|試合終了|ライブ終了|ゲームセット|おわり|終了/;
+  var STORE = 'labStamps';
   var custom = '';
 
   function meta(p) { var m = document.querySelector('meta[property="' + p + '"]'); return m ? m.content : ''; }
@@ -33,13 +33,19 @@
   var RESET = 'all:revert;box-sizing:border-box;writing-mode:horizontal-tb;text-transform:none;letter-spacing:normal;transform:none;animation:none;transition:none;min-width:0;min-height:0;max-width:none;float:none;position:static;';
   var RULES = {
     '.lab-share-mini': RESET + 'display:inline-flex;align-items:center;align-self:center;flex:0 0 auto;width:auto;height:auto;margin:0 0 0 8px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;cursor:pointer;opacity:.9;vertical-align:middle;white-space:nowrap;box-shadow:none;text-decoration:none',
-    '.lab-share-wrap': RESET + 'display:flex;justify-content:center;width:100%;flex:0 0 100%;margin:14px 0 4px;padding:0;border:0;background:transparent',
     '.lab-share-big': RESET + 'display:inline-block;width:auto;height:auto;margin:0;padding:10px 22px;border-radius:999px;border:0;background:#f08a24;color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.4;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25);opacity:1;white-space:nowrap',
     '.lab-share-menu': RESET + 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;margin:0;padding:0;background:rgba(0,0,0,.45)',
     '.lab-share-box': RESET + 'display:block;width:min(420px,100%);margin:0 12px 16px;padding:14px;border-radius:16px;background:#fff;color:#222;font-family:system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)',
     '.lab-share-box p': RESET + 'display:block;margin:0 0 10px;font-size:13px;line-height:1.5;color:#444;word-break:break-all;white-space:pre-wrap',
     '.lab-share-box a, .lab-share-box button': RESET + 'display:block;width:100%;height:auto;margin:6px 0 0;padding:11px;border-radius:10px;border:1px solid #ddd;background:#f6f6f6;color:#222;font-family:system-ui,sans-serif;font-size:15px;font-weight:700;line-height:1.4;text-align:center;text-decoration:none;cursor:pointer;opacity:1;box-shadow:none',
-    '.lab-share-box .lab-share-close': 'background:transparent;border:0;color:#666;font-weight:400'
+    '.lab-share-box .lab-share-close': 'background:transparent;border:0;color:#666;font-weight:400',
+    '.lab-stamp-pop': RESET + 'position:fixed;left:50%;top:12px;z-index:2147482000;display:flex;align-items:center;gap:10px;width:min(400px,calc(100% - 24px));margin:0;padding:10px 10px 10px 12px;border-radius:16px;background:#fffaf0;color:#2a1d14;border:2px solid #f08a24;font-family:system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateX(-50%)',
+    '.lab-stamp-pop .lab-stamp-mark': RESET + 'display:flex;align-items:center;justify-content:center;flex:0 0 46px;width:46px;height:46px;border-radius:50%;border:3px solid #d9472b;color:#d9472b;font-size:24px;line-height:1;transform:rotate(-12deg);background:#fff',
+    '.lab-stamp-pop .lab-stamp-txt': RESET + 'display:block;flex:1 1 auto;min-width:0;font-size:13px;line-height:1.4;color:#2a1d14',
+    '.lab-stamp-pop .lab-stamp-txt b': RESET + 'display:block;font-size:15px;font-weight:800;color:#d9472b',
+    '.lab-stamp-pop .lab-stamp-txt a': RESET + 'color:#1a5fb4;font-size:12px;text-decoration:underline;cursor:pointer',
+    '.lab-stamp-pop .lab-share-big': 'padding:8px 12px;font-size:13px',
+    '.lab-stamp-pop .lab-stamp-x': RESET + 'display:block;flex:0 0 auto;margin:0;padding:4px 6px;border:0;background:transparent;color:#888;font-size:18px;line-height:1;cursor:pointer'
   };
   var css = Object.keys(RULES).map(function (sel) {
     var body = RULES[sel].split(';').filter(Boolean).map(function (d) { return d + ' !important'; }).join(';');
@@ -105,7 +111,7 @@
     b.className = 'lab-share-mini';
     b.textContent = 'シェア';
     b.setAttribute('aria-label', 'このゲームをシェア');
-    b.addEventListener('click', function (e) { stop(e); share(''); });
+    b.addEventListener('click', function (e) { stop(e); share(lastResult); });
     back.insertAdjacentElement('afterend', b);
   }
 
@@ -115,45 +121,80 @@
     return cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05;
   }
 
-  function headline(el) {
-    var h = el.querySelector('h1,h2,h3,[id$="Title"],[id$="title"],[id$="-title"],[id$="Msg"],[id$="Text"],[id$="Big"],.title');
-    return clip(h ? h.textContent : '', 40);
+  // 画面に出ている勝敗の見出し（例：「あなたの勝ち！」）をシェア文に使う
+  function findHeadline() {
+    var els = document.querySelectorAll('h1,h2,h3,[id$="Title"],[id$="title"],[id$="-title"],[id$="Msg"],[id$="Text"],[id$="Big"],[id*="erdict"],[id="winner"],.title,.big');
+    for (var i = 0; i < els.length; i++) {
+      var s = clip(els[i].textContent, 40);
+      if (s && END_WORDS.test(s) && visible(els[i]) && !els[i].closest('.lab-stamp-pop')) return s;
+    }
+    return '';
   }
 
-  var initial = [];
-  function scan() {
-    for (var i = 0; i < RESULT_SEL.length; i++) {
-      var el = document.querySelector(RESULT_SEL[i]);
-      if (!el || initial.indexOf(el) >= 0) continue;
-      var on = visible(el);
-      var btn = el.querySelector('.lab-share-wrap');
-      if (!on) continue;
-      var txt = el.textContent || '';
-      if (btn || !END_WORDS.test(txt) || MID_WORDS.test(txt)) continue;
-      var wrap = document.createElement('div');
-      wrap.className = 'lab-share-wrap';
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'lab-share-big';
-      b.textContent = '📣 結果をシェア';
-      b.addEventListener('click', (function (box) { return function (e) { stop(e); share(headline(box)); }; })(el));
-      wrap.appendChild(b);
-      var close = el.querySelector('.modal-box,.box,.panel,.card,.inner,.sheet,.dialog');
-      (close && visible(close) ? close : el).appendChild(wrap);
-    }
+  function gameId() {
+    var m = gameUrl().match(/\/lab\/([a-z0-9-]+)\/?$/);
+    return m ? m[1] : '';
+  }
+  function today() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+  function loadStamps() {
+    try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function addStamp(id) {
+    var all = loadStamps(), s = all[id], isNew = !s;
+    s = s || { first: today(), n: 0 };
+    s.n = (s.n || 0) + 1;
+    s.last = today();
+    all[id] = s;
+    try { localStorage.setItem(STORE, JSON.stringify(all)); } catch (_) {}
+    return { isNew: isNew, n: s.n, total: Object.keys(all).length };
+  }
+
+  var lastFinish = 0, lastResult = '';
+  function showPop(st) {
+    var old = document.querySelector('.lab-stamp-pop');
+    if (old) old.remove();
+    var pop = document.createElement('div');
+    pop.className = 'lab-stamp-pop';
+    pop.setAttribute('role', 'status');
+    pop.innerHTML = '<span class="lab-stamp-mark">済</span><span class="lab-stamp-txt"><b></b><span></span><br><a href="../#stamps">スタンプカードを見る</a></span>' +
+      '<button type="button" class="lab-share-big">📣 シェア</button><button type="button" class="lab-stamp-x" aria-label="閉じる">×</button>';
+    pop.querySelector('b').textContent = st.isNew ? 'スタンプゲット！' : 'クリア ' + st.n + '回目';
+    pop.querySelector('.lab-stamp-txt span').textContent = 'あつめたスタンプ ' + st.total + '個';
+    pop.querySelector('.lab-share-big').addEventListener('click', function (e) { stop(e); share(lastResult); });
+    pop.querySelector('.lab-stamp-x').addEventListener('click', function (e) { stop(e); pop.remove(); });
+    pop.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.body.appendChild(pop);
+    setTimeout(function () { if (pop.isConnected) pop.remove(); }, 12000);
+  }
+
+  // ゲームの最後に呼ぶ。続けて呼ばれても1回だけ数える
+  function finish(text) {
+    var now = Date.now();
+    if (now - lastFinish < 5000) return;
+    lastFinish = now;
+    var id = gameId();
+    if (!id) return;
+    var st = addStamp(id);
+    setTimeout(function () {
+      lastResult = text || findHeadline();
+      addStyle();
+      showPop(st);
+    }, 700);
   }
 
   function start() {
     addStyle();
     addMini();
-    // 最初から見えている要素は結果画面ではないとみなす（ゲーム中の表示欄にボタンを出さない）
-    RESULT_SEL.forEach(function (s) { var el = document.querySelector(s); if (el && visible(el)) initial.push(el); });
-    setInterval(scan, 800);
   }
 
   window.labShare = {
-    share: function (text) { share(text || ''); },
-    setResult: function (text) { custom = text || ''; }
+    share: function (text) { share(text || lastResult || ''); },
+    setResult: function (text) { custom = text || ''; },
+    finish: finish,
+    stamps: loadStamps
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

@@ -164,6 +164,7 @@ h2.cat{scroll-margin-top:70px}
   <div id="feature"></div>
   <div id="hero"></div>
   <div id="updates"></div>
+  <div id="stamps"></div>
   <div class="filters" id="filters"></div>
   <div class="timefilter" id="timefilter" role="group" aria-label="遊べる時間で絞り込む"></div>
   <div class="grid" id="grid"></div>
@@ -988,6 +989,66 @@ loadGlobal();
 (function(){const f=document.getElementById('filters');if(!('IntersectionObserver' in window))return;
   const s=document.createElement('div');s.style.height='1px';f.parentNode.insertBefore(s,f);
   new IntersectionObserver(([e])=>f.classList.toggle('stuck',!e.isIntersecting)).observe(s);})();
+</script>
+<script>
+// スタンプカード：ゲームを最後まで遊ぶと押される（../share.js が localStorage の labStamps に保存）
+(function(){
+  const css=`
+.stp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:8px 0 4px}
+.stp-top{display:flex;align-items:center;gap:12px}
+.stp-num{font-size:26px;font-weight:800;line-height:1;white-space:nowrap}
+.stp-num small{font-size:13px;color:var(--dim);font-weight:500}
+.stp-info{flex:1;min-width:0;font-size:13px;color:var(--dim);line-height:1.5}
+.stp-info b{color:var(--text);font-size:15px}
+.stp-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 0}
+.stp-bar i{display:block;height:100%;background:linear-gradient(90deg,#f08a24,#ffcf5a);border-radius:99px}
+.stp-toggle{margin:10px 0 0;width:100%;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.stp-cat{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:14px;font-weight:800}
+.stp-cat span{color:var(--dim);font-weight:500;font-size:12px}
+.stp-cat em{font-style:normal;font-size:11px;background:#f08a24;color:#fff;border-radius:99px;padding:2px 8px}
+.stp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.stp-cell{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--text);font-size:10px;line-height:1.3;text-align:center}
+.stp-cell .st{position:relative;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px dashed var(--line);filter:grayscale(1);opacity:.35}
+.stp-cell.on .st{border:3px solid #d9472b;filter:none;opacity:1;background:#fffaf0;transform:rotate(-8deg)}
+.stp-cell.on .st:after{content:"済";position:absolute;right:-6px;bottom:-4px;font-size:10px;font-weight:800;color:#fff;background:#d9472b;border-radius:99px;padding:1px 4px;transform:rotate(8deg)}
+.stp-cell .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim)}
+.stp-cell.on .nm{color:var(--text)}
+`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const TITLES=[[1,'はじめの一歩'],[5,'ラボの常連'],[10,'試作ハンター'],[20,'ラボの達人'],[35,'ラボの主']];
+  let open=false;
+  function load(){try{return JSON.parse(localStorage.getItem('labStamps')||'{}')||{};}catch(e){return {};}}
+  function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+  function draw(){
+    const box=document.getElementById('stamps');if(!box)return;
+    const S=load(),games=GAMES.filter(g=>!g.url),total=games.length;
+    const got=games.filter(g=>S[g.id]).length;
+    let title='';TITLES.forEach(([n,t])=>{if(got>=n)title=t;});
+    if(total&&got>=total)title='ラボマスター';
+    const nx=TITLES.find(([n])=>got<n&&n<total);
+    const next=nx?{n:nx[0],t:nx[1]}:(got<total?{n:total,t:'ラボマスター'}:null);
+    const info=got?`<b>${esc(title)}</b><br>`+(next?`あと${next.n-got}個で「${esc(next.t)}」`:'全部そろいました！'):
+      'ゲームを最後まで遊ぶと、スタンプが押されます';
+    let h=`<h2 class="cat">🏅 スタンプカード</h2><div class="stp"><div class="stp-top"><div class="stp-num">${got}<small> / ${total}</small></div><div class="stp-info">${info}</div></div>`+
+      `<div class="stp-bar"><i style="width:${total?Math.round(got/total*100):0}%"></i></div>`+
+      `<button type="button" class="stp-toggle">${open?'閉じる':'スタンプを見る'}</button>`;
+    if(open){
+      CATS.forEach(c=>{const list=games.filter(g=>g.genre===c.id);if(!list.length)return;
+        const n=list.filter(g=>S[g.id]).length;
+        h+=`<div class="stp-cat">${c.icon} ${esc(c.label)} <span>${n} / ${list.length}</span>${n===list.length?'<em>コンプリート！</em>':''}</div><div class="stp-grid">`;
+        list.forEach(g=>{const on=!!S[g.id];
+          h+=`<a class="stp-cell${on?' on':''}" href="${g.id}/" title="${esc(g.name)}${on?'（'+S[g.id].n+'回クリア）':''}"><span class="st">${g.icon}</span><span class="nm">${esc(g.name)}</span></a>`;});
+        h+='</div>';});
+      h+='<p class="catnote" style="margin:12px 0 0">スタンプはこの端末のブラウザに保存されます</p>';
+    }
+    box.innerHTML=h+'</div>';
+    box.querySelector('.stp-toggle').onclick=()=>{open=!open;draw();};
+  }
+  if(location.hash==='#stamps')open=true;
+  draw();
+  if(open)setTimeout(()=>document.getElementById('stamps').scrollIntoView(),0);
+  window.addEventListener('pageshow',draw);
+})();
 </script>
 <script>
 // YouTube の字幕は常にオフ（字幕の設定を読み込ませず、再生のたびに字幕を外す）

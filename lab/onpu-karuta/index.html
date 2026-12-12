@@ -636,7 +636,7 @@ function takeRound(who,cards){
   },300); },wait);
   setTimeout(nextRound,wait+600);
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   G.state='done';
   recordBest();
   const v=$('verdict'), sub=$('verdictSub');
@@ -824,7 +824,7 @@ function duoTakeRound(who){
   },300); },wait);
   setTimeout(duoNextRound,wait+600);
 }
-function duoFinish(){
+function duoFinish(){window.labShare&&labShare.finish();
   D.state='done';
   const v=$('verdict'), sub=$('verdictSub');
   const py=ptsD('you'), pp=ptsD('p2');

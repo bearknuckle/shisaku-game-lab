@@ -523,6 +523,7 @@ function finish(){
       <div class="got">${p.got.map(f=>f.e).join("")||"—"}</div>
       <div class="br">給食 ${base}点${bonus(p)?`　＋${bonusName(p)}ボーナス ${bonus(p)}点`:""}</div></div>`;
   }).join("");
+  window.labShare&&labShare.finish();
   show("result");
 }
 </script>

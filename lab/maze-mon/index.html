@@ -658,7 +658,7 @@ $("fuseSkipBtn").onclick=()=>{
 };
 
 // ===== 結果 =====
-function showResult(won){
+function showResult(won){window.labShare&&labShare.finish();
   $("battlePanel").classList.add("hidden");
   $("fusePanel").classList.add("hidden");
   $("resultPanel").classList.remove("hidden");

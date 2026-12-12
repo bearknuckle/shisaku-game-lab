@@ -12,7 +12,9 @@
 - `lab-api/` … 遊んだ回数カウンター（Render の Web サービス `game-lab-api`）。main への push で再デプロイされる
 - `tools/make_og.py` … `lab/og.png` を作り直すスクリプト
 - `tools/make_sitemap.py` … `lab/sitemap.xml` を `GAMES` から作り直すスクリプト（Search Console には https://kuma-music.onrender.com/lab/sitemap.xml を送る）
-- `lab/share.js` … 各ゲーム共通のシェアボタン。ゲーム側で `labShare.setResult('○○で優勝！')` を呼ぶと、その文をシェア文に使う
+- `lab/share.js` … 各ゲーム共通のシェアボタンとスタンプラリー。ゲーム側で `labShare.setResult('○○で優勝！')` を呼ぶと、その文をシェア文に使う
+  - ゲームが最後まで終わった所（最終結果を出す所）で `window.labShare&&labShare.finish();` を呼ぶと、そのゲームのスタンプが押される（この端末の localStorage の `labStamps`）。ラウンドごとの途中結果では呼ばない
+  - ホームの「🏅 スタンプカード」（`lab/index.html` の `#stamps`）が `labStamps` と `GAMES` を読んで表示する
 
 ## 編集する前に必ず
 1. `git fetch origin main` して、最新の `origin/main` の上で作業する
@@ -29,7 +31,8 @@
 - `<head>` 直後の「公開アドレスは KUMA MUSIC 公式サイトの中」のスクリプト（旧アドレスからの移動）。OG タグなどのアドレスは `https://kuma-music.onrender.com/lab/` を使う。サイト内のリンクは `../` のような相対パスで書き、`/` から始まるパスは使わない（/lab の下で動かなくなるため）
 - `</head>` の前のパンくずリストのデータ（`"BreadcrumbList"`：KUMA MUSIC ＞ 試作ゲームラボ ＞ ゲーム名）。新しいゲームにも入れる（名前とアドレス `https://kuma-music.onrender.com/lab/<ゲームID>/` だけ変える）
 - `</head>` の前の共通バーの1行 `<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>`（KUMA MUSIC 全サイト共通のバー。ホームにも各ゲームにも入れる。新しいゲームにも入れる）
-- 共通バーの1行のすぐ下のシェアボタンの1行 `<script src="../share.js" defer></script>`（「試作ゲームラボに戻る」リンクの横の「シェア」と、最終結果画面の「結果をシェア」を出す。新しいゲームにも入れる）
+- 共通バーの1行のすぐ下のシェアボタンの1行 `<script src="../share.js" defer></script>`（「試作ゲームラボに戻る」リンクの横の「シェア」と、スタンプラリーを出す。新しいゲームにも入れる）
+- ゲームの最終結果を出す所の `window.labShare&&labShare.finish();`（スタンプを押す。新しいゲームにも、最後まで遊んだ所に1か所入れる）
 - カンパイ！の 20歳以上・飲みすぎ注意の一文
 - YouTube の埋め込み動画は常に字幕なし：URL の `cc_load_policy=0&enablejsapi=1` と、`</body>` の前の「YouTube の字幕は常にオフ」のスクリプト（新しく動画を埋め込むときも同じものを入れる）
 

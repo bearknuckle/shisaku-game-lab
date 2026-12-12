@@ -923,6 +923,7 @@ function endRound(w,reason){
   $('endModal').classList.toggle('duo', isParty());
   $('againBtn').textContent = M.final ? (M.total>1?'もう1セット':'もう一杯（もう一回）') : `次のラウンドへ（${M.round+1}/${M.total}）`;
   if(isParty()) $('zone'+wi)?.classList.add('winner');
+  if(M.final)window.labShare&&labShare.finish();
   $('endModal').hidden=false;
   sClink(); setTimeout(()=>sClink(2),250); if(M.final) setTimeout(()=>sClink(4),500);
 }

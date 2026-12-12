@@ -306,7 +306,7 @@ function endHole(){
     else showResult();
   };
 }
-function showResult(){
+function showResult(){window.labShare&&labShare.finish();
   phase="result";
   const me=scores.me.reduce((a,b)=>a+b,0),cpu=scores.cpu.reduce((a,b)=>a+b,0);
   $("msg").textContent="ラウンド終了！";

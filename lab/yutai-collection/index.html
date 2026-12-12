@@ -487,6 +487,7 @@ function settle(){
       return `<tr><td>${p.icon} ${p.name}</td><td style="text-align:left">${parts.join('<br>')}</td><td>${total(p)}点</td></tr>`;
     }).join('')+'</table>'+
     `<p style="font-size:13px;color:var(--sub);margin-top:8px">⟲は長期保有（2枚引いて良い方を取った優待）。実物版：会社カード${S.coTotal}枚＋権利確定日3枚＋優待カード24枚の${S.coTotal+KANTEI_N+24}枚で遊べます</p>`;
+  window.labShare&&labShare.finish();
   show('end');
 }
 

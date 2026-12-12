@@ -583,7 +583,7 @@ function recordBest(won){
   try{ localStorage.setItem(BEST_KEY,JSON.stringify(b)); }catch(e){}
   renderBest(); return msg;
 }
-function endGame(reason){
+function endGame(reason){window.labShare&&labShare.finish();
   S.over=true; S.phase='over';
   $('cpuNote').style.display='none';
   const ranks=S.players.map((p,i)=>({i,sc:scoreOf(p)})).sort((a,b)=>b.sc-a.sc);

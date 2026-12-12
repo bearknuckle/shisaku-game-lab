@@ -430,7 +430,7 @@ function finishRound(){
   $('hint').textContent='';
   render();
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   S.phase='over';
   $('gameView').classList.add('hidden');$('passView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='閉店';

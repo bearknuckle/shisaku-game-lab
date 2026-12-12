@@ -593,7 +593,7 @@ async function playGame(){
     }
   }
 }
-function finishGame(){
+function finishGame(){window.labShare&&labShare.finish();
   G.over = true;
   hideButtons();
   G.current = -1;

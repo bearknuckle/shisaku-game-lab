@@ -427,7 +427,7 @@ function renderCtrl(){
     c.append(db,eb);
   }
 }
-function showResult(){
+function showResult(){window.labShare&&labShare.finish();
   $('game').style.display='none';
   const r=$('result');r.style.display='block';
   const sorted=P.map((p,i)=>({...p,i})).sort((a,b)=>b.lives-a.lives);
