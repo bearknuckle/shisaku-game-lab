@@ -437,7 +437,7 @@ function scoreOf(p){
   return {dish:dish,bonus:bonus,total:dish+bonus,counts:counts};
 }
 
-function showResult(){
+function showResult(){window.labShare&&labShare.finish();
   const rows=players.map(p=>{
     const s=scoreOf(p);
     return {p:p,dish:s.dish,bonus:s.bonus,total:s.total};

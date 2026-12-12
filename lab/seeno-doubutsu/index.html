@@ -463,7 +463,7 @@ function cpuChoose(p,idx){
   return best;
 }
 
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   const ranked=G.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score);
   const top=ranked[0].score;
   const winners=ranked.filter(p=>p.score===top);

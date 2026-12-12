@@ -516,7 +516,7 @@ function replayProg(prog){
 function showResult(){
   const w=S.winner,you=w===S.players[0];
   const pen=roundPenalty();pen.forEach((v,i)=>M.scores[i]+=v);if(!S.stalled)M.wins[S.players.indexOf(w)]++;
-  const multi=M.rounds>1,final=M.round>=M.rounds;
+  const multi=M.rounds>1,final=M.round>=M.rounds;if(final)window.labShare&&labShare.finish();
   let html=`<h2>${multi?'ラウンド '+M.round+'/'+M.rounds+' ':''}${S.stalled?'山札切れで終了':'演奏終了！'}</h2><div class="big">${cfg.mode===1?'🎉 '+w.name+' の勝ち！':(you?'🎉 あなたの勝ち！':w.name+' の勝ち')}</div>`;
   if(S.cadence)html+=`<div class="cad">♪ 完全終止で上がり！</div>`;
   const prog=S.history.filter(x=>x!=='⇄'&&x!=='⊘').slice(-PROG_MAX);

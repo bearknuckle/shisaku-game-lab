@@ -261,7 +261,7 @@ function endDay(){
   if(gone.length)addLog(`「${gone.join("」「")}」は売れ残って返品された。`);
   refill();
   S.day++;
-  if(S.day>DAYS){S.phase="end";return;}
+  if(S.day>DAYS){S.phase="end";window.labShare&&labShare.finish();return;}
   S.phase="buy";S.mSel=null;
 }
 function finalScore(){

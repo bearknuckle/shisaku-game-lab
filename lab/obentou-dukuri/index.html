@@ -334,7 +334,7 @@ function start(mode){
   $('log').innerHTML='';
   nextRound();
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='けっか';
   const ly=lineScore(S.youBox),lc=lineScore(S.cpuBox);

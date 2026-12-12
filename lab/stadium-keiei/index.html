@@ -376,7 +376,7 @@ function nextRound(){
   if(S.round>=ROUNDS){finish();return}
   startRound();
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   const r=S.players.slice().sort((a,b)=>total(b)-total(a)||b.fans-a.fans);
   const youWin=!r[0].cpu;
   const tie=r.length>1&&total(r[0])===total(r[1])&&r[0].fans===r[1].fans;

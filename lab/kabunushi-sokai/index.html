@@ -282,7 +282,7 @@ function doVote(yes){
   $('msg').textContent=`${passed?'可決！':'否決！'} ${COS[ci].name}の株価は${fmt(S.prices[ci])}に`;
   phase='result'; render();
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   S.over=true;
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='決算';

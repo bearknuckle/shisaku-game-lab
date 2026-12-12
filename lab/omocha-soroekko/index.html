@@ -248,7 +248,7 @@ function cpuTurn(){
   },700);
 }
 
-function finish(w){
+function finish(w){window.labShare&&labShare.finish();
   G.over=true;G.phase='over';render();
   let h='';
   G.pl.forEach(p=>{h+='<div style="margin:6px 0">'+p.ic+p.name+'：'+p.hand.map(k=>KINDS[k].ic).join(' ')+'</div>';});

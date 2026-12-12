@@ -520,6 +520,7 @@ function render(){
 }
 function showResult(){
   if(SIM) return;
+  window.labShare&&labShare.finish();
   const me = G.players[0];
   const ranked = G.players.slice().sort((a,b)=>{
     if(a === G.winner) return -1;

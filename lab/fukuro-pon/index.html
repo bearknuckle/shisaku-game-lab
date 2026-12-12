@@ -209,7 +209,7 @@ function cpuStep(g){
     timer=setTimeout(()=>cpuStep(g),800);
   }
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   phase="done";bag=[];drawn=[];
   const mine=scoreOf(baskets.player),cpu=scoreOf(baskets.cpu);
   $("msg").textContent="おわり！";

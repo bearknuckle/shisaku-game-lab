@@ -281,7 +281,7 @@ function advance(){
   const cp=S.players[S.turn];
   if(cp.cpu)setTimeout(()=>{cpuAct(cp);advance()},800);
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   S.over=true;
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='結果発表';

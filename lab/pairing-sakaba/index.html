@@ -317,7 +317,7 @@ function playerPickSnack(i){
   else render();
 }
 
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   S.over=true;
   const you=S.players[0];
   const max=Math.max.apply(null,S.players.map(p=>p.score));

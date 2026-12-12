@@ -256,7 +256,7 @@ function applyGuess(who,bi){
   return false;
 }
 
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   S.over=true;
   const ys=score(S.youUsed,S.youWrong),cs=score(S.cpuUsed,S.cpuWrong);
   $('gameView').classList.add('hidden');

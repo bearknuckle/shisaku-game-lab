@@ -452,7 +452,7 @@ function changeSide(){
 const REC_KEY='animal-baseball-record';
 function loadRec(){try{const r=JSON.parse(localStorage.getItem(REC_KEY));if(r&&typeof r==='object')return {w:+r.w||0,l:+r.l||0,d:+r.d||0,streak:+r.streak||0}}catch(e){}return {w:0,l:0,d:0,streak:0}}
 function recordResult(){
-  if(!G||!G.over||G.recorded||G.scen)return;G.recorded=true;
+  if(!G||!G.over||G.recorded||G.scen)return;G.recorded=true;window.labShare&&labShare.finish();
   const rec=loadRec();
   if(G.over.txt==='あなたの勝ち！'){rec.w++;rec.streak++}
   else if(G.over.txt==='あなたの負け…'){rec.l++;rec.streak=0}

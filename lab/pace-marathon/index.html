@@ -308,7 +308,7 @@ $('nextBtn').onclick=()=>{ if(S.leg>=LEGS) showEnd(); else startLeg(); };
 function ranking(){
   return S.players.slice().sort((a,b)=> b.pos-a.pos || b.st-a.st);
 }
-function showEnd(){
+function showEnd(){window.labShare&&labShare.finish();
   const r=ranking();
   let h='<tr><th>順位</th><th>選手</th><th>位置</th><th>残り体力</th><th>ペース</th></tr>', rank=0, prev=null;
   r.forEach((p,k)=>{ if(!prev||prev.pos!==p.pos||prev.st!==p.st) rank=k+1; prev=p;

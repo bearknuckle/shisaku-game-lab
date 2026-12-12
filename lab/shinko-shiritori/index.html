@@ -395,7 +395,7 @@ function passCheck(){
   if(!S.deck.length&&S.passes>=S.players.length){endSong('山札がなくなり、誰も出せなくなりました');return true}
   return false;
 }
-function endSong(why){
+function endSong(why){window.labShare&&labShare.finish();
   S.phase='over';
   const len=S.field.length;const prevBest=loadBest();const isRec=S.mode!=='duo'&&len>prevBest;if(isRec)saveBest(len);const bestNow=Math.max(len,prevBest);refreshBestLine();
   const sc=p=>p.hand.length-p.chips;

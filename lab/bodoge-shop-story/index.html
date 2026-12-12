@@ -648,7 +648,7 @@
         if (S.marketDeck.length === 0) { gameOver(false); }
       }
 
-      function gameOver(won) {
+      function gameOver(won) {window.labShare&&labShare.finish();
         S.phase = "over";
         stopCpu();
         render();

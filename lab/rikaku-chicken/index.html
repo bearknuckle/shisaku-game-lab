@@ -407,7 +407,7 @@ function next(){
   if(G.round>=ROUNDS)return finish();
   startRound();
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   G.phase='over';
   const rank=[...G.pl].sort((a,b)=>b.money-a.money);
   const top=rank[0].money;

@@ -492,6 +492,7 @@ function settle(){
   document.getElementById('endStats').innerHTML='<h3>内訳</h3><table class="stats"><tr><th>プレイヤー</th><th>ラウンド勝利</th><th>合計点</th></tr>'+
     S.players.map(p=>`<tr><td>${p.icon} ${p.name}</td><td>${p.rounds}勝</td><td>${p.score}点</td></tr>`).join('')+'</table>'+
     `<p style="font-size:13px;color:var(--sub);margin-top:8px">実物版：会社カード12枚＋市場カード16枚＋作戦カード3枚の31枚で遊べます</p>`;
+  window.labShare&&labShare.finish();
   show('end');
 }
 

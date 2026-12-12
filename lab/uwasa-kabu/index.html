@@ -593,7 +593,7 @@ function liquidate(){
     S.liq[c.id]={before,after:pr,sold,avg};
   });
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   liquidate();
   const ranked=S.players.map(p=>({p,v:p.final})).sort((a,b)=>b.v-a.v);
   const myRank=ranked.findIndex(r=>r.p.me)+1;

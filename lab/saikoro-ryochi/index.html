@@ -343,7 +343,7 @@ function cpuChoose(cands){
   return best;
 }
 
-function finish(winner){
+function finish(winner){window.labShare&&labShare.finish();
   S.over=true;
   const r=loadRecord();
   let emoji,msg,detail;

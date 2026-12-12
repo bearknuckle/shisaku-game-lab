@@ -232,6 +232,7 @@ function endHalf(){
 function finish(w){
   const G=S.G; G.over=true; G.winner=w; G.need=null;
   S.results.push(w);
+  if(seriesOver())window.labShare&&labShare.finish();
   G.call=[w===null?'引き分け':G.walkoff?`サヨナラ！ ${T(w).name}の勝利`:`試合終了 ${T(w).name}の勝利`,`${T(G.away).name} ${tot(G.away)} − ${tot(G.home)} ${T(G.home).name}`];
   render();
 }

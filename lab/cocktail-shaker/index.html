@@ -444,7 +444,7 @@ function nextRound(){
   S.phase='you';
   render();
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   S.phase='done';
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='けっか';

@@ -470,7 +470,7 @@ function next(){
 }
 
 function finish(){
-  const mkt={...S.price}, multi=S.longRules, final=isFinal(), many=S.periods>1||S.period>1;
+  const mkt={...S.price}, multi=S.longRules, final=isFinal(), many=S.periods>1||S.period>1;if(final)window.labShare&&labShare.finish();
   NAMES.forEach(n=>S.price[n]=Math.max(0,mkt[n]+S.earn[n]));
   // 配当（じっくりモード）
   const divLines=[];

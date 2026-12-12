@@ -335,7 +335,7 @@ function render(){
   else if(myTurn)$('hint').textContent='配置するマスをタップしてください';
   else $('hint').textContent='';
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   S.over=true;
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='結果発表';

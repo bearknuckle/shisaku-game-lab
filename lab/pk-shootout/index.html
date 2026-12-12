@@ -244,7 +244,7 @@ function nextTurn(){
   }
   const startPhase=S.mode==='duo'?'passK':'choose';
   if(S.myKicks.length===S.cpuKicks.length && S.myKicks.length>=KICKS){
-    if(S.myScore!==S.cpuScore){ S.phase='final'; }
+    if(S.myScore!==S.cpuScore){ S.phase='final'; window.labShare&&labShare.finish(); }
     else{ S.sudden=true; S.phase=startPhase; }
   }else{
     S.phase=startPhase;

@@ -351,7 +351,7 @@ function endRound(){
   if(round>=ROUNDS){later(showResult,1400);return;}
   later(startRound,2200);
 }
-function showResult(){
+function showResult(){window.labShare&&labShare.finish();
   phase="end";
   const t=scores[0]>scores[1]?"🎉 あなたの勝ち！":scores[0]<scores[1]?"CPUの勝ち":"引き分け";
   $("resultText").textContent=t;

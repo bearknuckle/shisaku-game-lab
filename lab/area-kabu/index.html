@@ -244,7 +244,7 @@ function advance(){
   const cp=S.players[curIdx()];
   if(cp.cpu)setTimeout(()=>{doAction(cp,cpuDecide(cp));advance()},700);
 }
-function finish(){
+function finish(){window.labShare&&labShare.finish();
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='結果発表';
   const ps=[...S.players].sort((a,b)=>assets(b)-assets(a));

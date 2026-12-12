@@ -383,7 +383,7 @@ function afterResolve(){
   S.discard.push(...S.field);
   if(S.field.length) S.log.push(`見送り：${S.field.map(id=>C(id).name).join('、')}`);
   S.field=[];
-  S.phase=S.round<ROUNDS?'roundEnd':'final';
+  S.phase=S.round<ROUNDS?'roundEnd':'final';if(S.phase==='final')window.labShare&&labShare.finish();
   render();
 }
 

@@ -266,7 +266,7 @@ function pick(i){
     },650);
   }
 }
-function showResult(){
+function showResult(){window.labShare&&labShare.finish();
   const m=scoreOf(mine).total, c=scoreOf(cpu).total;
   const el=document.getElementById("result");
   el.classList.remove("hidden");
