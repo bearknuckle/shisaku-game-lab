@@ -12,7 +12,7 @@
 - `lab-api/` … 遊んだ回数カウンター（Render の Web サービス `game-lab-api`）。main への push で再デプロイされる
 - `tools/make_og.py` … `lab/og.png` を作り直すスクリプト
 - `tools/make_sitemap.py` … `lab/sitemap.xml` を `GAMES` から作り直すスクリプト（Search Console には https://kuma-music.onrender.com/lab/sitemap.xml を送る）
-- `lab/share.js` … 各ゲーム共通のシェアボタン。ゲーム側で `labShare.setResult('○○で優勝！')` を呼ぶと、その文をシェア文に使う
+- `lab/share.js` … 各ゲーム共通のシェアボタン。ゲーム側で `labShare.setResult('○○で優勝！')` を呼ぶと、その文をシェア文に使う。メニューには X・LINE・QRコード表示（外部サービスを使わずに share.js 内で生成）・リンクのコピーが並び、スマホでもこのメニューを出す（端末の共有は「アプリを選んでシェア」から）
 
 ## 編集する前に必ず
 1. `git fetch origin main` して、最新の `origin/main` の上で作業する
