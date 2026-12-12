@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>モンスター・バトルロイヤル</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="モンスター・バトルロイヤル｜試作ゲームラボ">
+<meta property="og:description" content="モンスターにエネルギーをつけてわざで攻撃。弱点を突いて相手を倒し、サイドを3枚先に取った人の勝ち。4〜5人のバトルロイヤル。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/monster-battle-royale/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f3efff;--panel:#fff;--line:#d9ccf5;--text:#2c2145;--sub:#6f6390;--accent:#6c3fd4;--accent2:#e4572e;--good:#2e9e4f;--bad:#d63a2f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:20px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .opps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .opp{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px}
+  .opp.dead{opacity:.45}
+  .opp.turnNow{border-color:var(--accent2);box-shadow:0 0 0 2px #ffd9cc}
+  .oppHead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:bold;margin-bottom:6px}
+  .prizes{font-size:13px;letter-spacing:1px}
+  .mon{border:2px solid var(--line);border-radius:12px;padding:6px 8px;background:#faf8ff;text-align:center}
+  .mon .ic{font-size:34px;line-height:1.15}
+  .mon .nm{font-weight:bold;font-size:14px}
+  .mon .meta{font-size:11px;color:var(--sub)}
+  .hpbar{height:8px;background:#e6def7;border-radius:99px;overflow:hidden;margin:4px 0 2px}
+  .hpbar i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .4s}
+  .hpbar i.low{background:var(--bad)}
+  .hpbar i.mid{background:#e8a13a}
+  .hpnum{font-size:12px;font-weight:bold}
+  .energies{font-size:13px;min-height:1.3em}
+  .bench{display:flex;gap:6px;margin-top:6px}
+  .bmon{flex:1;border:2px solid var(--line);border-radius:10px;padding:3px 2px;background:#fff;text-align:center;font-size:11px}
+  .bmon .ic{font-size:20px;line-height:1.2}
+  .bmon .hpnum{font-size:11px}
+  .empty{color:var(--sub);font-size:12px;text-align:center;padding:10px 0}
+  button{font:inherit;color:inherit}
+  .tappable{cursor:pointer}
+  .selTarget{border-color:var(--accent2)!important;box-shadow:0 0 0 3px #ffd9cc;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  .shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .myActive{display:flex;gap:8px;align-items:stretch}
+  .myActive .mon{flex:1}
+  .myActive .mon .ic{font-size:48px}
+  .myActive .mon .nm{font-size:17px}
+  .hand{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .card{border:2px solid var(--line);border-radius:10px;background:#fff;padding:6px 4px;width:74px;text-align:center;cursor:pointer}
+  .card .ic{font-size:26px;line-height:1.2}
+  .card .nm{font-size:11px;font-weight:bold;line-height:1.3}
+  .card .meta{font-size:10px;color:var(--sub);line-height:1.3}
+  .card:disabled{opacity:.45;cursor:default}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  .btn.sub2{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  .btn:disabled{opacity:.38;cursor:default}
+  .log{font-size:13px;color:var(--sub);max-height:130px;overflow-y:auto;margin:8px 0 0;padding-left:20px}
+  .result{text-align:center}
+  .result .big{font-size:26px;font-weight:bold;margin:6px 0}
+  .rank{text-align:left;margin:8px auto;max-width:320px;font-size:15px}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  .hidden{display:none}
+  .countBtns{display:flex;gap:8px;justify-content:center;margin:10px 0}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "モンスター・バトルロイヤル", "item": "https://kuma-music.onrender.com/lab/monster-battle-royale/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐲 モンスター・バトルロイヤル</h1>
+    <div class="turn" id="turnBadge">サイド3枚で勝ち</div>
+  </header>
+
+  <div class="panel" id="setupPanel">
+    <h2>あそびかた</h2>
+    <ul class="rules">
+      <li>モンスターにエネルギーをつけて、わざで誰かのモンスターを攻撃しよう</li>
+      <li>弱点のタイプで攻撃するとダメージ2倍（🔥→🌿→⚡→💧→🔥）</li>
+      <li>相手を倒すとサイドを1枚ゲット。先に3枚取った人の勝ち</li>
+      <li>進化カードでモンスターを強くできる。にげるにはエネルギー1枚を捨てる</li>
+    </ul>
+    <p class="sub">何人で戦う？（あなた＋CPU）</p>
+    <div class="countBtns">
+      <button class="btn" id="start4">4人で戦う</button>
+      <button class="btn" id="start5">5人で戦う</button>
+    </div>
+  </div>
+
+  <div id="gameArea" class="hidden">
+    <div class="opps" id="opps"></div>
+
+    <div class="panel">
+      <div class="oppHead"><span>あなた</span><span class="prizes" id="myPrizes"></span></div>
+      <p class="msg" id="msg"></p>
+      <p class="sub" id="subMsg"></p>
+      <div class="myActive" id="myActive"></div>
+      <div class="bench" id="myBench"></div>
+      <div class="hand" id="hand"></div>
+      <div class="btns" id="actions"></div>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+
+  <div class="panel result hidden" id="resultPanel">
+    <div class="big" id="resultBig"></div>
+    <div class="rank" id="rankList"></div>
+    <div class="btns"><button class="btn" id="againBtn">もう一度遊ぶ</button></div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+
+<script id="game-script">
+'use strict';
+const SIM = typeof document === 'undefined';
+const sleep = ms => SIM ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+const PRIZE_GOAL = 3, BENCH_MAX = 3;
+
+const TYPES = {
+  fire:{name:'ほのお', icon:'🔥', weak:'water'},
+  water:{name:'みず', icon:'💧', weak:'elec'},
+  grass:{name:'くさ', icon:'🌿', weak:'fire'},
+  elec:{name:'でんき', icon:'⚡', weak:'grass'}
+};
+const MOVES = {
+  fire:[{name:'ひのたま', cost:1, dmg:20},{name:'だいばくえん', cost:2, dmg:40}],
+  water:[{name:'みずたま', cost:1, dmg:20},{name:'おおなみ', cost:2, dmg:40}],
+  grass:[{name:'つるムチ', cost:1, dmg:20},{name:'もりのチカラ', cost:2, dmg:40}],
+  elec:[{name:'ビリビリ', cost:1, dmg:20},{name:'かみなりパンチ', cost:2, dmg:40}]
+};
+const SPECIES = [
+  {id:'hinoko', type:'fire',  base:{name:'ヒノコ', icon:'🦎', hp:60}, evo:{name:'ヒノリュウ', icon:'🐲', hp:110}},
+  {id:'moguma', type:'fire',  base:{name:'モグマ', icon:'🌋', hp:70}, evo:{name:'モグマゴン', icon:'🦖', hp:120}},
+  {id:'mizutama',type:'water',base:{name:'ミズタマ', icon:'🫧', hp:60}, evo:{name:'ミズタマリン', icon:'🪼', hp:110}},
+  {id:'kapparu', type:'water',base:{name:'カッパル', icon:'🐸', hp:70}, evo:{name:'カッパキング', icon:'👑', hp:120}},
+  {id:'happa',  type:'grass', base:{name:'ハッパ', icon:'🍃', hp:60}, evo:{name:'ハッパリオン', icon:'🦁', hp:110}},
+  {id:'kinokoro',type:'grass',base:{name:'キノコロ', icon:'🍄', hp:70}, evo:{name:'キノコキング', icon:'🌳', hp:120}},
+  {id:'chuden', type:'elec',  base:{name:'チュウデン', icon:'🐭', hp:60}, evo:{name:'チュウデンキング', icon:'🐀', hp:110}},
+  {id:'koirun', type:'elec',  base:{name:'コイルン', icon:'🧲', hp:70}, evo:{name:'コイルギア', icon:'⚙️', hp:120}}
+];
+const spById = id => SPECIES.find(s => s.id === id);
+const CPU_DEFS = [
+  {name:'CPU・あか', color:'#d63a2f'},
+  {name:'CPU・あお', color:'#2f6fd6'},
+  {name:'CPU・みどり', color:'#2e9e4f'},
+  {name:'CPU・きいろ', color:'#d6a02f'}
+];
+
+let G = null;          // ゲーム状態
+let phase = 'setup';   // setup / chooseActive / human / cpu / promote / over
+let selMode = null;    // {type:'energy'|'evolve', handIdx} / {type:'attack', move} / {type:'retreat'}
+let humanResolve = null, promoteResolve = null;
+let shakeIdx = -1;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildDeck(){
+  const deck = [];
+  for(const s of SPECIES){
+    for(let i=0;i<3;i++) deck.push({kind:'base', species:s.id});
+    for(let i=0;i<2;i++) deck.push({kind:'evo', species:s.id});
+  }
+  for(const t of Object.keys(TYPES)) for(let i=0;i<8;i++) deck.push({kind:'energy', type:t});
+  return shuffle(deck);
+}
+function makeMon(speciesId){ return {species:speciesId, stage:0, damage:0, energy:[]}; }
+function monInfo(mon){ const s = spById(mon.species); const f = mon.stage ? s.evo : s.base; return {name:f.name, icon:f.icon, hp:f.hp, type:s.type}; }
+function remainHp(mon){ return monInfo(mon).hp - mon.damage; }
+function movesOf(mon){
+  const t = monInfo(mon).type;
+  return MOVES[t].map((m,i)=>({name:m.name, cost:m.cost, dmg: mon.stage ? m.dmg + (i===0?10:20) : m.dmg, needType: i===1}));
+}
+function canUse(mon, moveIdx){
+  const m = movesOf(mon)[moveIdx];
+  if(mon.energy.length < m.cost) return false;
+  if(m.needType && !mon.energy.includes(monInfo(mon).type)) return false;
+  return true;
+}
+function calcDamage(atkMon, defMon, moveIdx){
+  const m = movesOf(atkMon)[moveIdx];
+  const weak = TYPES[monInfo(defMon).type].weak === monInfo(atkMon).type;
+  return {dmg: m.dmg * (weak?2:1), weak};
+}
+function allMons(p){ return (p.active?[p.active]:[]).concat(p.bench); }
+function drawCard(p){
+  if(G.deck.length === 0){ G.deck = shuffle(G.discard); G.discard = []; }
+  if(G.deck.length) p.hand.push(G.deck.pop());
+}
+function log(text){
+  G.logs.unshift(text);
+  if(G.logs.length > 40) G.logs.pop();
+}
+
+function newGame(nPlayers, allCpu){
+  const deck = buildDeck();
+  const players = [];
+  players.push({name:'あなた', color:'#6c3fd4', isHuman:!allCpu, hand:[], active:null, bench:[], prizes:0, alive:true});
+  for(let i=0;i<nPlayers-1;i++){
+    const d = CPU_DEFS[i];
+    players.push({name:d.name, color:d.color, isHuman:false, hand:[], active:null, bench:[], prizes:0, alive:true});
+  }
+  // 各自にたねモンスターを3匹ずつ配る
+  for(const p of players){
+    const bases = [];
+    for(let i=deck.length-1;i>=0 && bases.length<3;i--){
+      if(deck[i].kind === 'base'){ bases.push(deck.splice(i,1)[0]); }
+    }
+    p.dealt = bases.map(c => makeMon(c.species));
+  }
+  G = {players, deck, discard:[], logs:[], turn:0, winner:null, over:false, rounds:0};
+  for(const p of players) for(let i=0;i<4;i++) drawCard(p);
+  for(const p of players){
+    if(!p.isHuman){
+      p.dealt.sort((a,b)=>monInfo(b).hp - monInfo(a).hp);
+      p.active = p.dealt[0]; p.bench = p.dealt.slice(1);
+    }
+  }
+  return G;
+}
+
+function checkEnd(){
+  if(G.over) return true;
+  const alive = G.players.filter(p=>p.alive);
+  const prizeWinner = G.players.find(p=>p.prizes >= PRIZE_GOAL);
+  if(prizeWinner){ G.winner = prizeWinner; G.over = true; return true; }
+  if(alive.length <= 1){ G.winner = alive[0] || null; G.over = true; return true; }
+  if(!G.players[0].alive && G.players[0].isHuman){ G.over = true; return true; }
+  return false;
+}
+
+async function applyAttack(atkP, defP, moveIdx){
+  const atkMon = atkP.active, defMon = defP.active;
+  const {dmg, weak} = calcDamage(atkMon, defMon, moveIdx);
+  const mv = movesOf(atkMon)[moveIdx];
+  defMon.damage += dmg;
+  log(`${atkP.name}の${monInfo(atkMon).name}「${mv.name}」→ ${defP.name}の${monInfo(defMon).name}に${dmg}ダメージ${weak?'（弱点！）':''}`);
+  shakeIdx = G.players.indexOf(defP);
+  render(); await sleep(650); shakeIdx = -1;
+  if(remainHp(defMon) <= 0){
+    log(`💥 ${defP.name}の${monInfo(defMon).name}は倒れた！ ${atkP.name}がサイドを1枚ゲット`);
+    G.discard.push({kind: defMon.stage?'evo':'base', species:defMon.species});
+    if(defMon.stage) G.discard.push({kind:'base', species:defMon.species});
+    for(const e of defMon.energy) G.discard.push({kind:'energy', type:e});
+    defP.active = null;
+    atkP.prizes++;
+    render(); await sleep(650);
+    if(checkEnd()) return;
+    if(defP.bench.length === 0){
+      defP.alive = false;
+      for(const c of defP.hand) G.discard.push(c);
+      defP.hand = [];
+      log(`🏳️ ${defP.name}はモンスターがいなくなり脱落…`);
+      render(); await sleep(650);
+      checkEnd();
+      return;
+    }
+    if(defP.isHuman){
+      phase = 'promote';
+      setMsg('バトルモンスターが倒れた！', 'ベンチから次のモンスターを選んでください');
+      render();
+      const idx = await new Promise(r => promoteResolve = r);
+      defP.active = defP.bench.splice(idx,1)[0];
+      log(`あなたは${monInfo(defP.active).name}をくり出した`);
+    }else{
+      defP.bench.sort((a,b)=>(remainHp(b)+b.energy.length*10)-(remainHp(a)+a.energy.length*10));
+      defP.active = defP.bench.shift();
+      log(`${defP.name}は${monInfo(defP.active).name}をくり出した`);
+    }
+    render(); await sleep(500);
+  }else{
+    render();
+  }
+}
+
+// ---------- CPU ----------
+function cpuAttach(p){
+  const ei = p.hand.findIndex(c=>c.kind==='energy');
+  if(ei < 0) return false;
+  const mons = allMons(p);
+  let best = null, bestScore = -99;
+  for(const mon of mons){
+    let score = (mon === p.active ? 3 : 0) + (mon.energy.length < 2 ? 3 : 0) - mon.energy.length;
+    if(mon.energy.length === 1 && !mon.energy.includes(monInfo(mon).type)) score += 2;
+    if(score > bestScore){ bestScore = score; best = mon; }
+  }
+  // つけるエネルギーは、対象のタイプに合うものを優先
+  let pick = p.hand.findIndex(c=>c.kind==='energy' && c.type===monInfo(best).type);
+  if(pick < 0) pick = ei;
+  const card = p.hand.splice(pick,1)[0];
+  best.energy.push(card.type);
+  log(`${p.name}は${monInfo(best).name}に${TYPES[card.type].icon}エネルギーをつけた`);
+  return true;
+}
+async function cpuTurn(p){
+  phase = 'cpu';
+  setMsg(`${p.name}の番`, '');
+  render(); await sleep(600);
+  drawCard(p);
+  // ベンチに出す
+  let bi;
+  while(p.bench.length < BENCH_MAX && (bi = p.hand.findIndex(c=>c.kind==='base')) >= 0){
+    const c = p.hand.splice(bi,1)[0];
+    p.bench.push(makeMon(c.species));
+    log(`${p.name}は${monInfo(p.bench[p.bench.length-1]).name}をベンチに出した`);
+    render(); await sleep(350);
+  }
+  // 進化
+  for(let i=p.hand.length-1;i>=0;i--){
+    const c = p.hand[i];
+    if(c.kind !== 'evo') continue;
+    const target = allMons(p).find(m=>m.species===c.species && m.stage===0);
+    if(target){
+      p.hand.splice(i,1);
+      target.stage = 1;
+      log(`✨ ${p.name}の${monInfo(target).name}に進化した！`);
+      render(); await sleep(450);
+    }
+  }
+  cpuAttach(p); render(); await sleep(450);
+  // にげる（瀕死で代わりが元気なとき）
+  if(p.active && remainHp(p.active) <= 20 && p.active.energy.length >= 1){
+    const sub = p.bench.find(m=>remainHp(m) >= 50);
+    if(sub){
+      discardOneEnergy(p.active);
+      const old = p.active;
+      p.active = sub; p.bench[p.bench.indexOf(sub)] = old;
+      log(`${p.name}は${monInfo(old).name}を下げて${monInfo(sub).name}を出した`);
+      render(); await sleep(450);
+    }
+  }
+  // 攻撃
+  const moveIdx = canUse(p.active,1) ? 1 : (canUse(p.active,0) ? 0 : -1);
+  if(moveIdx >= 0 && p.active){
+    const targets = G.players.filter(q=>q!==p && q.alive && q.active);
+    let best = null, bestKey = null;
+    for(const q of targets){
+      const {dmg} = calcDamage(p.active, q.active, moveIdx);
+      const ko = dmg >= remainHp(q.active) ? 1 : 0;
+      const key = [ko, q.prizes, dmg, -remainHp(q.active)];
+      if(!bestKey || key.join(',') > bestKey.join(',')){ bestKey = key; best = q; }
+    }
+    if(best) await applyAttack(p, best, moveIdx);
+  }else{
+    log(`${p.name}は様子を見ている`);
+    render(); await sleep(400);
+  }
+}
+function discardOneEnergy(mon){
+  let i = mon.energy.findIndex(e=>e !== monInfo(mon).type);
+  if(i < 0) i = 0;
+  const [e] = mon.energy.splice(i,1);
+  G.discard.push({kind:'energy', type:e});
+}
+
+// ---------- 人間の番 ----------
+let attachedThisTurn = false, retreatedThisTurn = false;
+function humanTurnStart(){
+  const p = G.players[0];
+  drawCard(p);
+  attachedThisTurn = false; retreatedThisTurn = false; selMode = null;
+  phase = 'human';
+  setMsg('あなたの番', '手札をタップして使うか、わざで攻撃しよう');
+  log('―― あなたの番 ――');
+  render();
+  return new Promise(r => humanResolve = r);
+}
+function endHumanTurn(){
+  selMode = null;
+  if(humanResolve){ const r = humanResolve; humanResolve = null; r(); }
+}
+
+async function gameLoop(){
+  let idx = Math.floor(Math.random() * G.players.length);
+  G.turn = idx;
+  log(`先攻は${G.players[idx].name}！`);
+  while(!G.over){
+    const p = G.players[idx];
+    G.turn = idx;
+    if(p.alive && p.active){
+      if(p.isHuman) await humanTurnStart();
+      else await cpuTurn(p);
+      G.rounds++;
+    }
+    if(checkEnd()) break;
+    idx = (idx + 1) % G.players.length;
+  }
+  phase = 'over';
+  showResult();
+  render();
+}
+
+// ---------- 画面 ----------
+function setMsg(main, sub){
+  if(SIM) return;
+  document.getElementById('msg').textContent = main;
+  document.getElementById('subMsg').textContent = sub || '';
+}
+function prizeStr(n){ return '⭐'.repeat(n) + '☆'.repeat(Math.max(0, PRIZE_GOAL - n)); }
+function monHtml(mon, opts){
+  opts = opts || {};
+  const info = monInfo(mon);
+  const remain = Math.max(0, remainHp(mon));
+  const ratio = remain / info.hp;
+  const cls = ratio <= 0.3 ? 'low' : (ratio <= 0.6 ? 'mid' : '');
+  const energies = mon.energy.map(e=>TYPES[e].icon).join('') || '・';
+  return `<div class="mon ${opts.cls||''}" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
+    <div class="ic">${info.icon}</div>
+    <div class="nm">${TYPES[info.type].icon} ${info.name}${mon.stage?'（進化）':''}</div>
+    <div class="hpbar"><i class="${cls}" style="width:${ratio*100}%"></i></div>
+    <div class="hpnum">HP ${remain} / ${info.hp}</div>
+    <div class="energies">${energies}</div>
+    <div class="meta">弱点 ${TYPES[TYPES[info.type].weak].icon}${TYPES[TYPES[info.type].weak].name}</div>
+  </div>`;
+}
+function benchHtml(p, clickable){
+  let h = '';
+  p.bench.forEach((mon,i)=>{
+    const info = monInfo(mon);
+    const sel = clickable ? 'selTarget tappable' : '';
+    const oc = clickable ? `onclick="tapBench(${i})"` : '';
+    h += `<div class="bmon ${sel}" ${oc}><div class="ic">${info.icon}</div><div>${info.name}</div><div class="hpnum">HP ${Math.max(0,remainHp(mon))}/${info.hp}</div><div>${mon.energy.map(e=>TYPES[e].icon).join('')||'・'}</div></div>`;
+  });
+  for(let i=p.bench.length;i<BENCH_MAX;i++) h += `<div class="bmon empty">ベンチ<br>あき</div>`;
+  return h;
+}
+function cardHtml(card, i, enabled){
+  let ic, nm, meta;
+  if(card.kind === 'energy'){ ic = TYPES[card.type].icon; nm = TYPES[card.type].name; meta = 'エネルギー'; }
+  else{
+    const s = spById(card.species);
+    const f = card.kind === 'evo' ? s.evo : s.base;
+    ic = f.icon; nm = f.name;
+    meta = (card.kind === 'evo' ? '進化 ' : '') + TYPES[s.type].icon + ' HP' + f.hp;
+  }
+  return `<button class="card" ${enabled?`onclick="tapHand(${i})"`:'disabled'}><div class="ic">${ic}</div><div class="nm">${nm}</div><div class="meta">${meta}</div></button>`;
+}
+function render(){
+  if(SIM || !G) return;
+  const me = G.players[0];
+  document.getElementById('turnBadge').textContent =
+    phase === 'over' ? '終了' : (G.players[G.turn] ? G.players[G.turn].name + 'の番' : 'サイド3枚で勝ち');
+  // 相手
+  let oh = '';
+  G.players.forEach((p,i)=>{
+    if(i === 0) return;
+    const isTarget = selMode && selMode.type === 'attack' && p.alive && p.active;
+    oh += `<div class="opp ${p.alive?'':'dead'} ${G.turn===i && phase!=='over'?'turnNow':''}">
+      <div class="oppHead"><span style="color:${p.color}">● ${p.name}${p.alive?'':'（脱落）'}</span><span class="prizes">${prizeStr(p.prizes)}</span></div>
+      ${p.active ? monHtml(p.active, {cls:(isTarget?'selTarget tappable ':'') + (shakeIdx===i?'shake':''), onclick:isTarget?`tapOpponent(${i})`:null}) : '<div class="empty">モンスターなし</div>'}
+      <div class="bench">${benchHtml(p,false)}</div>
+    </div>`;
+  });
+  document.getElementById('opps').innerHTML = oh;
+  // 自分
+  document.getElementById('myPrizes').textContent = prizeStr(me.prizes);
+  const myMonSel = selMode && (selMode.type === 'energy' || selMode.type === 'evolve');
+  if(phase === 'chooseActive'){
+    document.getElementById('myActive').innerHTML = me.dealt.map((mon,i)=>
+      monHtml(mon,{cls:'selTarget tappable', onclick:`chooseActive(${i})`})).join('');
+    document.getElementById('myBench').innerHTML = '';
+  }else{
+    document.getElementById('myActive').innerHTML = me.active
+      ? monHtml(me.active,{cls:(myMonSel?'selTarget tappable ':'') + (shakeIdx===0?'shake':''), onclick:myMonSel?'tapOwnMon(-1)':null})
+      : '<div class="mon empty">モンスターなし</div>';
+    const benchClickable = phase === 'promote' || (selMode && (selMode.type==='energy' || selMode.type==='evolve' || selMode.type==='retreat'));
+    document.getElementById('myBench').innerHTML = benchHtml(me, benchClickable);
+  }
+  document.getElementById('hand').innerHTML =
+    me.hand.map((c,i)=>cardHtml(c,i,phase==='human')).join('') ||
+    '<div class="empty">手札なし</div>';
+  // アクションボタン
+  let ah = '';
+  if(phase === 'human' && me.active){
+    const mv = movesOf(me.active);
+    mv.forEach((m,i)=>{
+      const ok = canUse(me.active,i);
+      ah += `<button class="btn" ${ok?`onclick="tapAttack(${i})"`:'disabled'}>${m.name}（${m.dmg}）<br><small>エネルギー${m.cost}${m.needType?'・'+TYPES[monInfo(me.active).type].icon+'必須':''}</small></button>`;
+    });
+    const canRetreat = me.bench.length>0 && me.active.energy.length>=1 && !retreatedThisTurn;
+    ah += `<button class="btn sub2" ${canRetreat?'onclick="tapRetreat()"':'disabled'}>にげる</button>`;
+    ah += `<button class="btn sub2" onclick="tapEnd()">ターン終了</button>`;
+  }
+  document.getElementById('actions').innerHTML = ah;
+  document.getElementById('log').innerHTML = G.logs.map(l=>`<li>${l}</li>`).join('');
+}
+function showResult(){
+  if(SIM) return;
+  const me = G.players[0];
+  const ranked = G.players.slice().sort((a,b)=>{
+    if(a === G.winner) return -1;
+    if(b === G.winner) return 1;
+    if(b.prizes !== a.prizes) return b.prizes - a.prizes;
+    const hp = p => allMons(p).reduce((s,m)=>s+Math.max(0,remainHp(m)),0);
+    return hp(b) - hp(a);
+  });
+  const myRank = ranked.indexOf(me) + 1;
+  const big = G.winner === me ? '🏆 優勝！' : (me.alive ? `${myRank}位` : '脱落…');
+  document.getElementById('resultBig').textContent = big;
+  document.getElementById('rankList').innerHTML = ranked.map((p,i)=>
+    `<div>${i+1}位　${p.name}　${prizeStr(p.prizes)}${p.alive?'':'（脱落）'}</div>`).join('');
+  document.getElementById('resultPanel').classList.remove('hidden');
+  setMsg('バトル終了！', G.winner ? `優勝は${G.winner.name}` : '');
+  if(window.labShare && labShare.setResult){
+    labShare.setResult(`モンスター・バトルロイヤルで${G.winner===me?'優勝':myRank+'位'}！（サイド${me.prizes}枚）`);
+  }
+}
+
+// ---------- 操作 ----------
+function chooseActive(i){
+  const me = G.players[0];
+  me.active = me.dealt[i];
+  me.bench = me.dealt.filter((_,j)=>j!==i);
+  log(`あなたは${monInfo(me.active).name}をバトルモンスターにした`);
+  document.getElementById('setupPanel').classList.add('hidden');
+  gameLoop();
+}
+function tapHand(i){
+  if(phase !== 'human') return;
+  const me = G.players[0];
+  const card = me.hand[i];
+  if(selMode && selMode.handIdx === i){ selMode = null; setMsg('あなたの番',''); render(); return; }
+  if(card.kind === 'base'){
+    if(me.bench.length >= BENCH_MAX){ setMsg('ベンチがいっぱいです',''); return; }
+    me.hand.splice(i,1);
+    me.bench.push(makeMon(card.species));
+    log(`あなたは${monInfo(me.bench[me.bench.length-1]).name}をベンチに出した`);
+    selMode = null; render(); return;
+  }
+  if(card.kind === 'evo'){
+    const targets = allMons(me).filter(m=>m.species===card.species && m.stage===0);
+    if(targets.length === 0){ setMsg('進化できるモンスターがいません', `${spById(card.species).base.name}が場にいるときに使えます`); return; }
+    if(targets.length === 1){ doEvolve(targets[0], i); return; }
+    selMode = {type:'evolve', handIdx:i};
+    setMsg('どのモンスターを進化させる？','光っているモンスターをタップ');
+    render(); return;
+  }
+  if(card.kind === 'energy'){
+    if(attachedThisTurn){ setMsg('エネルギーは1ターンに1枚までです',''); return; }
+    selMode = {type:'energy', handIdx:i};
+    setMsg('どのモンスターにつける？','光っているモンスターをタップ');
+    render(); return;
+  }
+}
+function doEvolve(mon, handIdx){
+  const me = G.players[0];
+  me.hand.splice(handIdx,1);
+  mon.stage = 1;
+  log(`✨ あなたの${monInfo(mon).name}に進化した！`);
+  selMode = null;
+  setMsg('あなたの番','進化した！');
+  render();
+}
+function tapOwnMon(where){ // where: -1=バトル, 0..=ベンチ
+  if(phase !== 'human' || !selMode) return;
+  const me = G.players[0];
+  const mon = where === -1 ? me.active : me.bench[where];
+  if(!mon) return;
+  if(selMode.type === 'energy'){
+    const card = me.hand[selMode.handIdx];
+    if(!card || card.kind !== 'energy'){ selMode = null; render(); return; }
+    me.hand.splice(selMode.handIdx,1);
+    mon.energy.push(card.type);
+    attachedThisTurn = true;
+    log(`あなたは${monInfo(mon).name}に${TYPES[card.type].icon}エネルギーをつけた`);
+    selMode = null; setMsg('あなたの番',''); render(); return;
+  }
+  if(selMode.type === 'evolve'){
+    const card = me.hand[selMode.handIdx];
+    if(!card || mon.species !== card.species || mon.stage !== 0){
+      setMsg('そのモンスターは進化できません',''); return;
+    }
+    doEvolve(mon, selMode.handIdx); return;
+  }
+}
+function tapBench(i){
+  if(phase === 'promote'){
+    if(promoteResolve){ const r = promoteResolve; promoteResolve = null; r(i); }
+    return;
+  }
+  if(phase !== 'human' || !selMode) return;
+  if(selMode.type === 'retreat'){
+    const me = G.players[0];
+    discardOneEnergy(me.active);
+    const old = me.active;
+    me.active = me.bench[i]; me.bench[i] = old;
+    retreatedThisTurn = true;
+    log(`あなたは${monInfo(old).name}を下げて${monInfo(me.active).name}を出した`);
+    selMode = null; setMsg('あなたの番',''); render(); return;
+  }
+  tapOwnMon(i);
+}
+function tapAttack(moveIdx){
+  if(phase !== 'human') return;
+  if(selMode && selMode.type === 'attack' && selMode.move === moveIdx){
+    selMode = null; setMsg('あなたの番',''); render(); return;
+  }
+  selMode = {type:'attack', move:moveIdx};
+  setMsg('誰を攻撃する？','光っているモンスターをタップ');
+  render();
+}
+async function tapOpponent(i){
+  if(phase !== 'human' || !selMode || selMode.type !== 'attack') return;
+  const moveIdx = selMode.move;
+  selMode = null;
+  phase = 'cpu'; // 操作を止める
+  render();
+  await applyAttack(G.players[0], G.players[i], moveIdx);
+  endHumanTurn();
+}
+function tapRetreat(){
+  if(phase !== 'human') return;
+  selMode = {type:'retreat'};
+  setMsg('どのモンスターと交代する？','ベンチのモンスターをタップ（エネルギー1枚を捨てます）');
+  render();
+}
+function tapEnd(){
+  if(phase !== 'human') return;
+  log('あなたはターンを終えた');
+  endHumanTurn();
+}
+function startGame(n){
+  newGame(n, false);
+  phase = 'chooseActive';
+  document.getElementById('gameArea').classList.remove('hidden');
+  document.getElementById('resultPanel').classList.add('hidden');
+  setMsg('バトルモンスターを選んでください','残りの2匹はベンチに入ります');
+  render();
+}
+if(!SIM){
+  document.getElementById('start4').addEventListener('click', ()=>startGame(4));
+  document.getElementById('start5').addEventListener('click', ()=>startGame(5));
+  document.getElementById('againBtn').addEventListener('click', ()=>{
+    document.getElementById('resultPanel').classList.add('hidden');
+    document.getElementById('gameArea').classList.add('hidden');
+    document.getElementById('setupPanel').classList.remove('hidden');
+    phase = 'setup'; G = null;
+  });
+}
+if(typeof module !== 'undefined' && module.exports){
+  module.exports = {newGame, gameLoop, cpuTurn, checkEnd, remainHp, allMons,
+    get G(){ return G; }, setPhase:p=>{phase=p;}};
+}
+</script>
+</body>
+</html>
