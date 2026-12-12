@@ -11,6 +11,8 @@
   - `lab/icon.svg` / `lab/apple-touch-icon.png` / `lab/og.png` … アイコンとリンクプレビュー画像
 - `lab-api/` … 遊んだ回数カウンター（Render の Web サービス `game-lab-api`）。main への push で再デプロイされる
 - `tools/make_og.py` … `lab/og.png` を作り直すスクリプト
+- `tools/make_sitemap.py` … `lab/sitemap.xml` を `GAMES` から作り直すスクリプト（Search Console には https://kuma-music.onrender.com/lab/sitemap.xml を送る）
+- `lab/share.js` … 各ゲーム共通のシェアボタン。ゲーム側で `labShare.setResult('○○で優勝！')` を呼ぶと、その文をシェア文に使う
 
 ## 編集する前に必ず
 1. `git fetch origin main` して、最新の `origin/main` の上で作業する
@@ -27,6 +29,7 @@
 - `<head>` 直後の「公開アドレスは KUMA MUSIC 公式サイトの中」のスクリプト（旧アドレスからの移動）。OG タグなどのアドレスは `https://kuma-music.onrender.com/lab/` を使う。サイト内のリンクは `../` のような相対パスで書き、`/` から始まるパスは使わない（/lab の下で動かなくなるため）
 - `</head>` の前のパンくずリストのデータ（`"BreadcrumbList"`：KUMA MUSIC ＞ 試作ゲームラボ ＞ ゲーム名）。新しいゲームにも入れる（名前とアドレス `https://kuma-music.onrender.com/lab/<ゲームID>/` だけ変える）
 - `</head>` の前の共通バーの1行 `<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>`（KUMA MUSIC 全サイト共通のバー。ホームにも各ゲームにも入れる。新しいゲームにも入れる）
+- 共通バーの1行のすぐ下のシェアボタンの1行 `<script src="../share.js" defer></script>`（「試作ゲームラボに戻る」リンクの横の「シェア」と、最終結果画面の「結果をシェア」を出す。新しいゲームにも入れる）
 - カンパイ！の 20歳以上・飲みすぎ注意の一文
 - YouTube の埋め込み動画は常に字幕なし：URL の `cc_load_policy=0&enablejsapi=1` と、`</body>` の前の「YouTube の字幕は常にオフ」のスクリプト（新しく動画を埋め込むときも同じものを入れる）
 
@@ -48,7 +51,8 @@
 2. 上の「消してはいけないもの」を入れる（既存ゲームからコピーしてタイトルと説明だけ変える）
 3. `lab/index.html` の `GAMES` に1件追加（`genre` は `CATS` の id と同じ、`version:'0.1'`、`updated` は今日）。`UPDATES` の先頭にも「新しく登場」を1件足す
 4. 新しいカテゴリを作ったら `CATS` に追加し、`python3 tools/make_og.py` で `lab/og.png` を作り直す
-5. コミットメッセージは日本語で「ゲーム名: 変更内容」の形にする
+5. `python3 tools/make_sitemap.py` で `lab/sitemap.xml`（Google 向けのページ一覧）を作り直し、いっしょにコミットする（ゲームを削除したときも同じ）
+6. コミットメッセージは日本語で「ゲーム名: 変更内容」の形にする
 
 ## 文言のルール
 - 「AIと考えた試作ゲーム」「AIが考えた」「オリジナル」などの説明文は、ホームにも各ゲームにも入れない
