@@ -187,6 +187,12 @@ h2.cat{scroll-margin-top:70px}
 // ゲームを増やすときはここに1件追加する
 const GAMES=[
   {
+    id:'omocha-soroekko', name:'おもちゃばこ そろえっこ', icon:'🧸', color:'#4a7fd6',
+    desc:'てふだは4まい。じゅんばんに やまふだか すてふだから 1まい とって 1まい すて、おなじ おもちゃを 4まい そろえたら かち。みんなが すてふだから なにを とったか よく見て、あいての ほしい おもちゃは すてないように。',
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5分', genre:'こども',
+    added:'2026-12-13', version:'0.1', updated:'2026-12-13', isNew:true
+  },
+  {
     id:'nice-shot-golf', name:'ナイスショット・ゴルフ', icon:'⛳', color:'#2e7d32',
     desc:'クラブを選んでサイコロをふる6ホールのゴルフ。ドライバーは遠くへ、アプローチは短く正確に。風も見ながら、行き過ぎに気をつけて少ない打数でカップインを目指そう。',
     players:'1人（CPU対戦）', time:'5分', genre:'スポーツ',
@@ -466,6 +472,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-13', id:'omocha-soroekko', version:'0.1', text:'新しく登場：1まい とって 1まい すてて、おなじ おもちゃを 4まい そろえる こどものゲームです'},
   {date:'2026-12-13', id:'kakusu-dice', version:'2.6', text:'獲得した漢字が集まる「出た漢字コレクション」（全74字）を追加しました'},
   {date:'2026-12-13', id:'area-kabu', version:'0.7', text:'通算成績（対戦数・勝利数・最高資産）の保存・表示を追加しました'},
   {date:'2026-12-13', id:'animal-dodgeball', version:'1.8', text:'通算成績（試合数・勝利数・引き分け）の保存・表示を追加しました'},

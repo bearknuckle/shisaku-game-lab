@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おもちゃばこ そろえっこ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="おもちゃばこ そろえっこ｜試作ゲームラボ">
+<meta property="og:description" content="てふだは4まい。じゅんばんに1まい とって 1まい すてて、おなじ おもちゃを 4まい そろえたら かち！ みんなが なにを あつめているか よそうして、あいての ほしいカードは すてないように。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/omocha-soroekko/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f2f7ff;--panel:#fff;--line:#cfdcf2;--text:#2c3a52;--sub:#6b7a93;--accent:#4a7fd6;--accent2:#e8634a;--gold:#f2b53a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 14px;font-weight:bold;background:#e6eefb;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button.warn{background:var(--accent2);color:#fff}
+  button.opt.on{outline:3px solid var(--gold)}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .table{display:flex;gap:10px;align-items:stretch}
+  .pile{flex:1;border:2px dashed var(--line);border-radius:12px;text-align:center;padding:8px 4px}
+  .pile .big{font-size:40px;line-height:1.2}
+  .pile .lb{font-size:12px;color:var(--sub)}
+  .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .card{background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+  .card .ic{font-size:32px;line-height:1.1}
+  .card .nm{font-size:12px}
+  .card.new{border-color:var(--gold)}
+  .card.sel{border-color:var(--accent2);background:#ffece8}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px;font-size:14px}
+  .pl.now{border-color:var(--accent)}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
+  .count{font-size:13px;color:var(--sub);margin-top:6px}
+  .log{font-size:13px;color:var(--sub);max-height:150px;overflow:auto;margin:0;padding-left:18px}
+  .hidden{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(30,40,60,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
+  .modal h2{margin:0 0 8px;font-size:19px}
+  .modal ol{padding-left:20px;margin:6px 0 12px}
+  .modal li{margin-bottom:6px}
+  .small{font-size:12px;color:var(--sub)}
+  .back{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--sub)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "おもちゃばこ そろえっこ", "item": "https://kuma-music.onrender.com/lab/omocha-soroekko/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧸 おもちゃばこ そろえっこ</h1>
+    <span class="pill" id="pill">はじめる まえ</span>
+  </header>
+
+  <!-- せってい -->
+  <div class="panel" id="setup">
+    <h2>だれと あそぶ？</h2>
+    <div class="btns" style="margin-top:0">
+      <button class="opt on" id="modeSolo">ひとりで（CPUと）</button>
+      <button class="opt" id="modeMulti">みんなで（スマホを まわす）</button>
+    </div>
+    <div id="soloOpt" style="margin-top:10px">CPUの かず：
+      <select id="cpuN"><option value="1">1にん</option><option value="2" selected>2にん</option><option value="3">3にん</option></select>
+    </div>
+    <div id="multiOpt" class="hidden" style="margin-top:10px">あそぶ にんずう：
+      <select id="humN"><option value="2" selected>2にん</option><option value="3">3にん</option><option value="4">4にん</option></select>
+      <div class="small">じぶんの ばんだけ じぶんの てふだを みます。ばんが かわるときに スマホを わたしてね。</div>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="game" class="hidden">
+    <div class="panel">
+      <div class="table">
+        <div class="pile"><div class="big">📦</div><div class="lb">やまふだ <b id="deckN">0</b>まい</div></div>
+        <div class="pile"><div class="big" id="topIc">—</div><div class="lb">すてふだ（いちばん うえ）</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="players" id="players"></div>
+    </div>
+    <div class="panel" id="myPanel">
+      <h2 id="myTitle">あなたの てふだ</h2>
+      <p class="msg" id="msg"></p>
+      <div class="hand" id="hand"></div>
+      <div class="count" id="count"></div>
+      <div class="btns" id="actions"></div>
+    </div>
+    <div class="panel">
+      <h2>できごと</h2>
+      <ul class="log" id="log"></ul>
+      <div class="btns"><button id="rulesBtn2">あそびかた</button><button id="quitBtn">さいしょの がめんへ</button></div>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おもちゃばこ そろえっこ v0.1</p>
+</div>
+
+<!-- あそびかた -->
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>🧸 あそびかた</h2>
+    <ol>
+      <li>おもちゃカードは 5しゅるい（🚗くるま・🧸くま・⚽ボール・🪁たこ・🎈ふうせん）が 6まいずつ。</li>
+      <li>みんな てふだを <b>4まい</b> もって スタート。</li>
+      <li>じぶんの ばんに、<b>やまふだ</b>か <b>すてふだの いちばん うえ</b>から 1まい とる。</li>
+      <li>てふだが 5まいに なったら、<b>1まい すてる</b>（すてふだの うえに おもてで おく）。</li>
+      <li>すてた あと、<b>おなじ おもちゃが 4まい</b> そろっていたら かち！</li>
+    </ol>
+    <p class="small">コツ：だれかが すてふだから とった おもちゃは、その人が あつめている しるし。その おもちゃは すてないように しよう。</p>
+    <p class="small">かみで あそぶとき：おもちゃの えを かいた カードを 5しゅるい×6まい つくれば、おなじ ように あそべます。</p>
+    <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
+  </div>
+</div>
+
+<!-- こうたい -->
+<div class="overlay" id="passOv">
+  <div class="modal" style="text-align:center">
+    <h2 id="passTitle">つぎの ひとへ</h2>
+    <p id="passMsg">スマホを わたしてね。</p>
+    <div class="btns"><button class="main" id="passOk">じゅんび できた</button></div>
+  </div>
+</div>
+
+<!-- けっか -->
+<div class="overlay" id="endOv">
+  <div class="modal">
+    <h2 id="endTitle">そろった！</h2>
+    <div id="endBody"></div>
+    <div class="btns"><button class="main" id="againBtn">もう いちど</button><button id="endClose">ばを みる</button></div>
+  </div>
+</div>
+
+<script>
+const KINDS=[
+  {ic:'🚗',nm:'くるま'},{ic:'🧸',nm:'くま'},{ic:'⚽',nm:'ボール'},{ic:'🪁',nm:'たこ'},{ic:'🎈',nm:'ふうせん'}
+];
+const PER_KIND=6, HAND=4, GOAL=4;
+const $=id=>document.getElementById(id);
+let mode='solo', G=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function counts(hand){const c=KINDS.map(()=>0);hand.forEach(k=>c[k]++);return c;}
+function hasWon(hand){return counts(hand).some(n=>n>=GOAL);}
+function addLog(t){const li=document.createElement('li');li.textContent=t;$('log').prepend(li);}
+
+function newGame(){
+  const pl=[];
+  if(mode==='solo'){
+    pl.push({name:'あなた',ic:'😊',cpu:false});
+    const icons=['🐻','🐰','🐼'];
+    for(let i=0;i<+$('cpuN').value;i++)pl.push({name:'CPU'+(i+1),ic:icons[i],cpu:true});
+  }else{
+    const icons=['🔴','🔵','🟢','🟡'];
+    for(let i=0;i<+$('humN').value;i++)pl.push({name:(i+1)+'ばんめの ひと',ic:icons[i],cpu:false});
+  }
+  const deck=[];KINDS.forEach((_,k)=>{for(let i=0;i<PER_KIND;i++)deck.push(k);});
+  shuffle(deck);
+  pl.forEach(p=>{p.hand=deck.splice(0,HAND);p.took=[];});
+  G={pl,deck,discard:[deck.pop()],cur:Math.floor(Math.random()*pl.length),phase:'draw',newIdx:-1,sel:-1,over:false,turns:0};
+  $('log').innerHTML='';
+  addLog('スタート！ '+G.pl[G.cur].name+' から はじめるよ。');
+  $('setup').classList.add('hidden');$('game').classList.remove('hidden');
+  beginTurn();
+}
+function humans(){return G.pl.filter(p=>!p.cpu).length;}
+function beginTurn(){
+  G.phase='draw';G.newIdx=-1;G.sel=-1;
+  const p=G.pl[G.cur];
+  if(p.cpu){render();setTimeout(cpuTurn,700);return;}
+  if(humans()>1){
+    render(true);
+    $('passTitle').textContent=p.ic+' '+p.name+' の ばん';
+    $('passMsg').textContent=p.name+' に スマホを わたしてね。ほかの ひとは みないでね。';
+    $('passOv').classList.add('show');
+  }else render();
+}
+function refill(){
+  if(G.deck.length)return;
+  const top=G.discard.pop();
+  G.deck=shuffle(G.discard);G.discard=[top];
+  addLog('やまふだが なくなったので、すてふだを まぜて あたらしい やまに したよ。');
+}
+function take(fromDiscard){
+  const p=G.pl[G.cur];let k;
+  if(fromDiscard){k=G.discard.pop();p.took.push(k);addLog(p.ic+p.name+' は すてふだから '+KINDS[k].ic+' を とった');}
+  else{refill();k=G.deck.pop();addLog(p.ic+p.name+' は やまふだから 1まい ひいた');}
+  p.hand.push(k);G.newIdx=p.hand.length-1;G.phase='discard';
+}
+function discard(i){
+  const p=G.pl[G.cur];
+  const k=p.hand.splice(i,1)[0];G.discard.push(k);
+  addLog(p.ic+p.name+' は '+KINDS[k].ic+KINDS[k].nm+' を すてた');
+  if(hasWon(p.hand)){finish(p);return;}
+  G.turns++;
+  if(G.turns>=200){finish(null);return;}
+  G.cur=(G.cur+1)%G.pl.length;
+  beginTurn();
+}
+
+// CPU：いちばん おおい おもちゃを あつめる。つぎの ひとが とった おもちゃは なるべく すてない
+function cpuTurn(){
+  if(G.over)return;
+  const p=G.pl[G.cur];
+  const c=counts(p.hand),mx=Math.max(...c);
+  const top=G.discard[G.discard.length-1];
+  const fromDiscard = top!==undefined && (c[top]===mx || c[top]+1>mx || (c[top]>=2 && Math.random()<0.5));
+  take(fromDiscard);
+  render();
+  setTimeout(()=>{
+    const c2=counts(p.hand);
+    const tgt=c2.indexOf(Math.max(...c2));
+    const nxt=G.pl[(G.cur+1)%G.pl.length];
+    let best=-1,bs=1e9;
+    p.hand.forEach((k,i)=>{
+      if(k===tgt && c2[k]>1)return;
+      let s=c2[k]*10 + (nxt.took.includes(k)?6:0) + Math.random()*3;
+      if(s<bs){bs=s;best=i;}
+    });
+    if(best<0)best=p.hand.findIndex(k=>k!==tgt);
+    if(best<0)best=0;
+    discard(best);
+  },700);
+}
+
+function finish(w){
+  G.over=true;G.phase='over';render();
+  let h='';
+  G.pl.forEach(p=>{h+='<div style="margin:6px 0">'+p.ic+p.name+'：'+p.hand.map(k=>KINDS[k].ic).join(' ')+'</div>';});
+  if(!w){$('endTitle').textContent='ひきわけ（ながく つづいたので おしまい）';}
+  else{
+    const k=counts(w.hand).findIndex(n=>n>=GOAL);
+    $('endTitle').textContent= w.cpu?(w.ic+w.name+' が '+KINDS[k].ic+' を 4まい そろえた！'):(humans()>1?w.ic+w.name+' の かち！ '+KINDS[k].ic+'×4':'やったね！ '+KINDS[k].ic+' が 4まい そろった！');
+  }
+  $('endBody').innerHTML=h+'<p class="small">みんなの さいごの てふだです。</p>';
+  $('endOv').classList.add('show');
+}
+
+function render(hideHand){
+  const p=G.pl[G.cur];
+  $('pill').textContent=G.over?'おしまい':p.ic+p.name+' の ばん';
+  $('deckN').textContent=G.deck.length;
+  const top=G.discard[G.discard.length-1];
+  $('topIc').textContent=top===undefined?'—':KINDS[top].ic;
+  $('players').innerHTML=G.pl.map((q,i)=>'<div class="pl '+(i===G.cur&&!G.over?'now':'')+'"><b>'+q.ic+q.name+'</b><div class="sub">てふだ '+q.hand.length+'まい</div><div class="sub">すてふだから とった：'+(q.took.length?q.took.slice(-4).map(k=>KINDS[k].ic).join(''):'なし')+'</div></div>').join('');
+  // てふだ（いまの ばんの ひとが にんげんの ときだけ みせる。ひとりモードは いつも あなた）
+  let me = humans()>1 ? (p.cpu?null:p) : G.pl.find(q=>!q.cpu);
+  if(hideHand)me=null;
+  const a=$('actions');a.innerHTML='';
+  if(!me){
+    $('myTitle').textContent='てふだ';$('hand').innerHTML='';$('count').textContent='';
+    $('msg').textContent=p.cpu?p.name+' が かんがえちゅう…':'';
+    return;
+  }
+  $('myTitle').textContent=(humans()>1?me.ic+me.name+' の ':'あなたの ')+'てふだ';
+  const myTurn=(me===p)&&!G.over;
+  $('hand').innerHTML='';
+  me.hand.forEach((k,i)=>{
+    const b=document.createElement('button');
+    b.className='card'+(myTurn&&i===G.newIdx?' new':'')+(myTurn&&i===G.sel?' sel':'');
+    b.innerHTML='<span class="ic">'+KINDS[k].ic+'</span><span class="nm">'+KINDS[k].nm+'</span>';
+    b.disabled=!(myTurn&&G.phase==='discard');
+    b.onclick=()=>{G.sel=i;render();};
+    $('hand').appendChild(b);
+  });
+  const c=counts(me.hand);
+  $('count').textContent='いま：'+KINDS.map((x,i)=>c[i]?x.ic+'×'+c[i]:'').filter(Boolean).join('　');
+  const add=(t,cls,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.className=cls;b.onclick=fn;b.disabled=!!dis;a.appendChild(b);};
+  if(G.over){$('msg').textContent='おしまい！';return;}
+  if(!myTurn){$('msg').textContent=p.ic+p.name+' の ばんです。';return;}
+  if(G.phase==='draw'){
+    $('msg').textContent='どこから 1まい とる？';
+    add('📦 やまふだから ひく','main',()=>{take(false);render();});
+    add('すてふだの '+(top===undefined?'—':KINDS[top].ic)+' を とる','',()=>{take(true);render();},top===undefined);
+  }else{
+    $('msg').textContent='すてる カードを 1まい えらんでね（きいろい わくが いま とった カード）。';
+    add('この カードを すてる','warn',()=>discard(G.sel),G.sel<0);
+  }
+}
+
+// がめんの そうさ
+function setMode(m){mode=m;$('modeSolo').classList.toggle('on',m==='solo');$('modeMulti').classList.toggle('on',m==='multi');$('soloOpt').classList.toggle('hidden',m!=='solo');$('multiOpt').classList.toggle('hidden',m!=='multi');}
+$('modeSolo').onclick=()=>setMode('solo');
+$('modeMulti').onclick=()=>setMode('multi');
+$('startBtn').onclick=newGame;
+$('passOk').onclick=()=>{$('passOv').classList.remove('show');render();};
+$('againBtn').onclick=()=>{$('endOv').classList.remove('show');newGame();};
+$('endClose').onclick=()=>$('endOv').classList.remove('show');
+const openRules=()=>$('rulesOv').classList.add('show');
+$('rulesBtn').onclick=openRules;$('rulesBtn2').onclick=openRules;
+$('rulesClose').onclick=()=>{$('rulesOv').classList.remove('show');try{localStorage.setItem('omocha-soroekko-rules','1');}catch(e){}};
+$('quitBtn').onclick=()=>{G&&(G.over=true);$('game').classList.add('hidden');$('setup').classList.remove('hidden');$('pill').textContent='はじめる まえ';};
+try{if(!localStorage.getItem('omocha-soroekko-rules'))openRules();}catch(e){openRules();}
+</script>
+</body>
+</html>
