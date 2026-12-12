@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="モンスター・バトルロイヤル｜試作ゲームラボ">
-<meta property="og:description" content="モンスターにエネルギーをつけてわざで攻撃。弱点を突いて相手を倒し、サイドを3枚先に取った人の勝ち。4〜5人のバトルロイヤル。">
+<meta property="og:description" content="モンスターにエネルギーをつけて、時計回りの次の相手を攻撃。弱点を突いて相手を倒し、サイドを3枚先に取った人の勝ち。4〜5人のバトルロイヤル。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/monster-battle-royale/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -78,6 +78,9 @@
   .back a{color:var(--accent)}
   .hidden{display:none}
   .countBtns{display:flex;gap:8px;justify-content:center;margin:10px 0}
+  .seatOrder{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 12px;margin-bottom:8px;font-size:13px;font-weight:bold;text-align:center}
+  .seatBadge{display:inline-block;background:var(--accent2);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:4px}
+  .seatBadge.atkMe{background:var(--accent)}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "モンスター・バトルロイヤル", "item": "https://kuma-music.onrender.com/lab/monster-battle-royale/"}]}</script>
 <script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
@@ -93,7 +96,8 @@
   <div class="panel" id="setupPanel">
     <h2>あそびかた</h2>
     <ul class="rules">
-      <li>モンスターにエネルギーをつけて、わざで誰かのモンスターを攻撃しよう</li>
+      <li>席順は毎回シャッフル。攻撃できるのは時計回りの次の相手だけ（脱落したらその次の相手へ）</li>
+      <li>モンスターにエネルギーをつけて、わざで時計回りの相手を攻撃しよう</li>
       <li>弱点のタイプで攻撃するとダメージ2倍（🔥→🌿→⚡→💧→🔥）</li>
       <li>相手を倒すとサイドを1枚ゲット。先に3枚取った人の勝ち</li>
       <li>進化カードでモンスターを強くできる。にげるにはエネルギー1枚を捨てる</li>
@@ -106,6 +110,7 @@
   </div>
 
   <div id="gameArea" class="hidden">
+    <div class="seatOrder" id="seatOrder"></div>
     <div class="opps" id="opps"></div>
 
     <div class="panel">
@@ -200,6 +205,15 @@ function calcDamage(atkMon, defMon, moveIdx){
   return {dmg: m.dmg * (weak?2:1), weak};
 }
 function allMons(p){ return (p.active?[p.active]:[]).concat(p.bench); }
+// 時計回りの次の相手（脱落した席は飛ばす）。攻撃できるのはこの相手だけ
+function clockwiseTarget(p){
+  const i = G.players.indexOf(p);
+  for(let k=1;k<G.players.length;k++){
+    const q = G.players[(i+k)%G.players.length];
+    if(q.alive) return q;
+  }
+  return null;
+}
 function drawCard(p){
   if(G.deck.length === 0){ G.deck = shuffle(G.discard); G.discard = []; }
   if(G.deck.length) p.hand.push(G.deck.pop());
@@ -213,8 +227,9 @@ function newGame(nPlayers, allCpu){
   const deck = buildDeck();
   const players = [];
   players.push({name:'あなた', color:'#6c3fd4', isHuman:!allCpu, hand:[], active:null, bench:[], prizes:0, alive:true});
+  const cpuDefs = shuffle(CPU_DEFS.slice()); // 席順は毎回シャッフル（くじ引き）
   for(let i=0;i<nPlayers-1;i++){
-    const d = CPU_DEFS[i];
+    const d = cpuDefs[i];
     players.push({name:d.name, color:d.color, isHuman:false, hand:[], active:null, bench:[], prizes:0, alive:true});
   }
   // 各自にたねモンスターを3匹ずつ配る
@@ -349,14 +364,7 @@ async function cpuTurn(p){
   // 攻撃
   const moveIdx = canUse(p.active,1) ? 1 : (canUse(p.active,0) ? 0 : -1);
   if(moveIdx >= 0 && p.active){
-    const targets = G.players.filter(q=>q!==p && q.alive && q.active);
-    let best = null, bestKey = null;
-    for(const q of targets){
-      const {dmg} = calcDamage(p.active, q.active, moveIdx);
-      const ko = dmg >= remainHp(q.active) ? 1 : 0;
-      const key = [ko, q.prizes, dmg, -remainHp(q.active)];
-      if(!bestKey || key.join(',') > bestKey.join(',')){ bestKey = key; best = q; }
-    }
+    const best = clockwiseTarget(p);
     if(best) await applyAttack(p, best, moveIdx);
   }else{
     log(`${p.name}は様子を見ている`);
@@ -377,7 +385,8 @@ function humanTurnStart(){
   drawCard(p);
   attachedThisTurn = false; retreatedThisTurn = false; selMode = null;
   phase = 'human';
-  setMsg('あなたの番', '手札をタップして使うか、わざで攻撃しよう');
+  const tgt = clockwiseTarget(p);
+  setMsg('あなたの番', tgt ? `手札を使うか、時計回りの${tgt.name}を攻撃しよう` : '手札をタップして使おう');
   log('―― あなたの番 ――');
   render();
   return new Promise(r => humanResolve = r);
@@ -390,6 +399,7 @@ function endHumanTurn(){
 async function gameLoop(){
   let idx = Math.floor(Math.random() * G.players.length);
   G.turn = idx;
+  log(`席順（時計回り）：${G.players.map(p=>p.name).join(' → ')} → ${G.players[0].name}`);
   log(`先攻は${G.players[idx].name}！`);
   while(!G.over){
     const p = G.players[idx];
@@ -457,13 +467,20 @@ function render(){
   const me = G.players[0];
   document.getElementById('turnBadge').textContent =
     phase === 'over' ? '終了' : (G.players[G.turn] ? G.players[G.turn].name + 'の番' : 'サイド3枚で勝ち');
+  // 席順（時計回り）
+  document.getElementById('seatOrder').textContent =
+    '席順（時計回り） ' + G.players.map(p=>p.name).join(' → ') + ' → ' + G.players[0].name;
   // 相手
+  const myTarget = clockwiseTarget(me);
   let oh = '';
   G.players.forEach((p,i)=>{
     if(i === 0) return;
-    const isTarget = selMode && selMode.type === 'attack' && p.alive && p.active;
+    const isTarget = selMode && selMode.type === 'attack' && p === myTarget;
+    const badge = !p.alive ? '' :
+      (p === myTarget ? '<span class="seatBadge">あなたの攻撃先</span>' : '') +
+      (clockwiseTarget(p) === me ? '<span class="seatBadge atkMe">あなたを攻撃</span>' : '');
     oh += `<div class="opp ${p.alive?'':'dead'} ${G.turn===i && phase!=='over'?'turnNow':''}">
-      <div class="oppHead"><span style="color:${p.color}">● ${p.name}${p.alive?'':'（脱落）'}</span><span class="prizes">${prizeStr(p.prizes)}</span></div>
+      <div class="oppHead"><span style="color:${p.color}">● ${p.name}${p.alive?'':'（脱落）'}${badge}</span><span class="prizes">${prizeStr(p.prizes)}</span></div>
       ${p.active ? monHtml(p.active, {cls:(isTarget?'selTarget tappable ':'') + (shakeIdx===i?'shake':''), onclick:isTarget?`tapOpponent(${i})`:null}) : '<div class="empty">モンスターなし</div>'}
       <div class="bench">${benchHtml(p,false)}</div>
     </div>`;
@@ -613,11 +630,13 @@ function tapAttack(moveIdx){
     selMode = null; setMsg('あなたの番',''); render(); return;
   }
   selMode = {type:'attack', move:moveIdx};
-  setMsg('誰を攻撃する？','光っているモンスターをタップ');
+  const tgt = clockwiseTarget(G.players[0]);
+  setMsg(tgt ? `時計回りの${tgt.name}を攻撃` : '攻撃できる相手がいません','光っているモンスターをタップ');
   render();
 }
 async function tapOpponent(i){
   if(phase !== 'human' || !selMode || selMode.type !== 'attack') return;
+  if(G.players[i] !== clockwiseTarget(G.players[0])) return; // 時計回りの相手だけ
   const moveIdx = selMode.move;
   selMode = null;
   phase = 'cpu'; // 操作を止める
@@ -641,7 +660,10 @@ function startGame(n){
   phase = 'chooseActive';
   document.getElementById('gameArea').classList.remove('hidden');
   document.getElementById('resultPanel').classList.add('hidden');
-  setMsg('バトルモンスターを選んでください','残りの2匹はベンチに入ります');
+  const tgt = clockwiseTarget(G.players[0]);
+  const atkMe = G.players.find(p=>clockwiseTarget(p) === G.players[0]);
+  setMsg('バトルモンスターを選んでください',
+    `攻撃先は${tgt ? tgt.name : '―'}、あなたを攻撃するのは${atkMe ? atkMe.name : '―'}。残りの2匹はベンチに入ります`);
   render();
 }
 if(!SIM){
@@ -655,7 +677,7 @@ if(!SIM){
   });
 }
 if(typeof module !== 'undefined' && module.exports){
-  module.exports = {newGame, gameLoop, cpuTurn, checkEnd, remainHp, allMons,
+  module.exports = {newGame, gameLoop, cpuTurn, checkEnd, remainHp, allMons, clockwiseTarget,
     get G(){ return G; }, setPhase:p=>{phase=p;}};
 }
 </script>
