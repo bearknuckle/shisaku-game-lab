@@ -102,6 +102,11 @@ def test_two_player_game_flow(browser, base_url):
         game["lanes"] = [[card(100 + i, ["red"])] for i in range(5)]
         game["hands"][ids["Alice"]] = [card(1, ["blue"]), card(3, ["red"])]
         game["hands"][ids["Bob"]] = [card(2, ["blue"]), card(4, ["red"])]
+        # Empty decks too: under the official refill rule an empty hand
+        # draws 4 from the personal deck, so the game would not finish
+        # after these two turns if the dealt decks were left in place.
+        game["decks"][ids["Alice"]] = []
+        game["decks"][ids["Bob"]] = []
     alice.reload()
     bob.reload()
     expect(alice.locator("#onlineHand button")).to_have_count(2)
