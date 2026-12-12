@@ -91,10 +91,12 @@
       <li>相手の<b>内野を0</b>にしたら勝ち。全<b>40投</b>終わったら、内野の残り数が多い方の勝ち。</li>
     </ol>
     <p class="sub">実物版のイメージ：選手カード14枚（能力値3つを印刷するだけ・部品は増えません）、サイコロ1個、ボールコマ1個だけで遊べます。ボールコマをパスして、投げる役を自由に選べます。ジャンプボールもサイコロを振るだけです（追加部品なし）。ハウスルール（協力プレイ）：同じチームを複数人で分担し、各プレイヤーが担当のどうぶつを持ちます。ボールを持った人の担当が投げ、味方にパスすると受けた人の出番になります（外野から内野へのパスも同じです）。</p>
+    <p class="sub">通算成績（試合数・勝利数・引き分け数）はこの端末に保存され、ここに表示されます。</p>
     <div class="btns">
       <button id="startBtn">ひとりで（CPU対戦）</button>
       <button id="start2Btn" class="sec" style="display:none">ふたりで対戦</button>
     </div>
+    <p class="sub" id="recordLine" style="text-align:center;margin:6px 0 0"></p>
   </div>
 
   <!-- ゲーム -->
@@ -122,18 +124,36 @@
     <h2>結果</h2>
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
+    <p class="sub" id="recordResult" style="text-align:center;margin:6px 0 0"></p>
     <div class="btns">
       <button id="againBtn">もう一度あそぶ</button>
       <button class="sec" id="rulesBtn">ルールに戻る</button>
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v1.7</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルドッジボール v1.8</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const MAXTHROW=40;
 let S=null;
+// 通算成績（ひとりモードのみ）：試合数・勝利数・引き分け数をこの端末に保存
+const REC_KEY='animal-dodgeball-record';
+function loadRecord(){
+  try{const r=JSON.parse(localStorage.getItem(REC_KEY)||'null');if(r&&typeof r.games==='number')return {games:r.games,wins:r.wins||0,draws:r.draws||0}}catch(e){}
+  return {games:0,wins:0,draws:0};
+}
+function saveRecord(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r))}catch(e){}}
+function recordText(){
+  const r=loadRecord();
+  if(!r.games)return '';
+  return `通算 ${r.games}試合 ${r.wins}勝${r.draws?` ${r.draws}引き分け`:''}`;
+}
+function renderRecord(){
+  const s=recordText();
+  $('recordLine').textContent=s;
+  $('recordResult').textContent=s;
+}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 // 守備ボタンを隠し、選択ハンドラも消す（守備判定の瞬間以外は表示も操作もさせない）
 function hideDefBtns(){
@@ -355,6 +375,15 @@ function cpuMove(){
 }
 function finish(w){
   S.over=true;S.phase='over';
+  if(S.mode==='solo'&&!S.recorded){
+    S.recorded=true;
+    const r=loadRecord();
+    r.games++;
+    if(w==='you')r.wins++;
+    else if(w==='draw')r.draws++;
+    saveRecord(r);
+  }
+  renderRecord();
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='試合終了';
   $('winner').textContent=w==='draw'?'引き分け！':(S.mode==='duo'?`🏆 ${nameOf(w)}チームの勝ち！`:(w==='you'?'🏆 あなたのチームの勝ち！':'CPUチームの勝ち'));
@@ -364,8 +393,9 @@ function finish(w){
 }
 $('startBtn').onclick=()=>startGame('solo');
 $('start2Btn').onclick=()=>startGame('duo');
-$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
-$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';renderRecord()};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';renderRecord()};
+renderRecord();
 </script>
 </body>
 </html>

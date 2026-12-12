@@ -97,6 +97,7 @@
       <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の8体を全部倒せば勝ち。</li>
       <li>バトルに勝つと、<b>倒した相手の中から1体を吸収して合成（まぜる）</b>ができる：育て方は<b>攻撃特化（攻撃+4・HP+2）</b>か<b>HP特化（攻撃+1・HP+10）</b>を選べる。ベースと相手の特殊能力が違うと、能力同士が<b>合体</b>して1つの合体能力になる（組み合わせは6通り）。味方は減らない。</li>
       <li>トレーナー3人に全勝すればクリア。弱いモンスターでも、合成で育てれば一線級になれる。</li>
+      <li>合成で生まれた<b>合体能力は図鑑に記録</b>されます。発見した合体能力から、名前と効果が見えるようになります（全6種）。</li>
       <li>※アナログ版では、吸収は「倒した相手のカードを自分のモンスターの下に重ねて置く」ことで表します。合体能力は、重ねた2枚の能力を見る組み合わせ表（1枚）で確認します。</li>
     </ul>
   </div>
@@ -119,6 +120,9 @@
     <h2>📖 モンスター図鑑（全<span id="zukanCount"></span>種）</h2>
     <p class="sub">特殊能力：<span id="zukanAbilities"></span></p>
     <div id="zukanList"></div>
+    <h2 style="font-size:15px;color:var(--accent);margin:16px 0 4px">🧬 合体能力図鑑（発見 <span id="gattaiCount"></span> / 6）</h2>
+    <p class="sub">合成で能力同士が合体すると、ここに記録されます。まだ見つけていない合体能力は「？？？」で伏せられています。</p>
+    <div id="gattaiList"></div>
     <div class="btns">
       <button id="zukanCloseBtn">もどる</button>
     </div>
@@ -175,7 +179,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.6</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.7</p>
 </div>
 
 <script>
@@ -308,6 +312,26 @@ function loadDeck(){
   }catch(e){ return false; }
 }
 
+// ===== 合体能力図鑑（発見した合体能力を記録） =====
+const GATTAI_KEY='maze-mon-gattai-zukan';
+const MUTANT_IDS=Object.values(MUTATE);
+function loadGattai(){
+  try{
+    const raw=localStorage.getItem(GATTAI_KEY);
+    if(!raw) return new Set();
+    const arr=JSON.parse(raw);
+    if(!Array.isArray(arr)) return new Set();
+    return new Set(arr.filter(id=>MUTANT_IDS.includes(id)));
+  }catch(e){ return new Set(); }
+}
+function recordGattai(id){
+  if(!MUTANT_IDS.includes(id)) return;
+  const found=loadGattai();
+  if(found.has(id)) return;
+  found.add(id);
+  try{ localStorage.setItem(GATTAI_KEY, JSON.stringify([...found])); }catch(e){}
+}
+
 // ===== デッキ構築 =====
 function renderBuild(){
   const grid=$("cardGrid");
@@ -353,7 +377,7 @@ function randomDeckIndices(cap){
 // ===== モンスター図鑑（POOLから自動生成） =====
 function renderZukan(){
   $("zukanCount").textContent=POOL.length;
-  $("zukanAbilities").textContent=Object.values(ABILITY_TEXT).join(" ／ ");
+  $("zukanAbilities").textContent=["power","heal","first","guard"].map(a=>ABILITY_TEXT[a]).join(" ／ ");
   const attrs=[...new Set(POOL.map(c=>c.attr))];
   const list=$("zukanList");
   list.innerHTML="";
@@ -371,6 +395,24 @@ function renderZukan(){
       g.appendChild(d);
     });
     list.appendChild(g);
+  });
+  renderGattaiZukan();
+}
+function renderGattaiZukan(){
+  const found=loadGattai();
+  $("gattaiCount").textContent=found.size;
+  const box=$("gattaiList");
+  box.innerHTML="";
+  MUTANT_IDS.forEach(id=>{
+    const d=document.createElement("div");
+    d.className="mon";
+    d.style.marginBottom="6px";
+    if(found.has(id)){
+      d.innerHTML=`<div class="nm">🧬 ${ABILITY_TEXT[id]}</div>`;
+    }else{
+      d.innerHTML=`<div class="nm" style="color:var(--sub)">？？？</div><div class="st">まだ見つけていない合体能力</div>`;
+    }
+    box.appendChild(d);
   });
 }
 $("zukanBtn").onclick=()=>{
@@ -596,7 +638,7 @@ $("fuseBtn").onclick=()=>{
   else { fuseBase.atk+=1; fuseBase.maxHp+=10; }
   fuseBase.hp=fuseBase.maxHp;
   const mut=predictMutant(fuseBase,fuseMate);
-  if(mut){ fuseBase.abs=[mut]; }
+  if(mut){ fuseBase.abs=[mut]; recordGattai(mut); }
   else{
     fuseMate.abs.forEach(a=>{
       if(fuseBase.abs.length<2 && !hasTrait(fuseBase,a)) fuseBase.abs.push(a);

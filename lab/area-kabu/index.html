@@ -88,6 +88,7 @@
       <li>コツは「<b>株を買ってから増資</b>」。自分の増資で自分の株が値上がりします。ただし、同じ地区の株を持つライバルも一緒に得をします。</li>
       <li>ラウンドごとに先手が1人ずつずれます。<b>10ラウンド</b>終わったら、現金＋株（最終株価）の合計が高い人の勝ち。</li>
       <li>10ラウンド終わっても、結果画面の「<b>このまま続ける</b>」を押せば、所持金・保有株・株価をそのまま引き継いで、<b>+5ラウンド</b>ずつ何度でも延長して遊べます。</li>
+      <li>通算成績（対戦数・勝利数・最高資産）は、この端末に記録されます。</li>
     </ol>
     <p class="sub">実物版のイメージ：地区ボード4枚、株券、店価値マーカー、お金チップだけで遊べます。</p>
     <div class="btns">
@@ -95,6 +96,7 @@
       <button data-cpu="3">CPU 3人とあそぶ（4人）</button>
       <button data-cpu="4">CPU 4人とあそぶ（5人）</button>
     </div>
+    <p class="sub" id="recordLine" style="text-align:center;margin-top:10px"></p>
   </div>
 
   <!-- ゲーム -->
@@ -117,6 +119,7 @@
     <h2>結果</h2>
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
+    <p class="sub" id="recordLineRes" style="text-align:center;margin-top:8px"></p>
     <div class="btns">
       <button id="contBtn">このまま続ける（+5ラウンド）</button>
       <button id="againBtn">もう一度あそぶ</button>
@@ -124,7 +127,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ エリア株バトル v0.6</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ エリア株バトル v0.7</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -136,6 +139,11 @@ const AREAS=[
  {name:'港町',e:'⚓',trait:'値動きが荒い',divBonus:0,weight:1,gain:100,volatile:100},
 ];
 let S=null;
+const REC_KEY='area-kabu-record';
+function loadRecord(){try{const r=JSON.parse(localStorage.getItem(REC_KEY));if(r&&typeof r.games==='number')return{games:r.games,wins:r.wins||0,best:r.best||0}}catch(e){}return{games:0,wins:0,best:0}}
+function saveRecord(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r))}catch(e){}}
+function recordText(r){return r.games>0?`通算 ${r.games}戦 ${r.wins}勝／最高資産 ${r.best}円`:''}
+function showRecord(){const s=recordText(loadRecord());$('recordLine').textContent=s;$('recordLineRes').textContent=s}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 const price=d=>S.areas[d].value/10;
 const histText=d=>{const h=S.history[d];return (h.length>8?'…':'')+h.slice(-8).join('→')};
@@ -143,7 +151,7 @@ const divPer=d=>Math.floor(S.areas[d].value/100)+(S.areas[d].divBonus||0);
 function curIdx(){return (S.startSeat+S.turnPos)%S.players.length}
 function assets(p){return p.cash+p.stocks.reduce((s,n,d)=>s+n*price(d),0)}
 function startGame(cpuCount){
-  S={round:1,roundLimit:ROUNDS,startSeat:0,turnPos:0,sel:0,pending:[0,0,0,0],areas:AREAS.map(a=>({...a,value:500})),history:AREAS.map(()=>[50]),
+  S={recorded:false,recWin:false,round:1,roundLimit:ROUNDS,startSeat:0,turnPos:0,sel:0,pending:[0,0,0,0],areas:AREAS.map(a=>({...a,value:500})),history:AREAS.map(()=>[50]),
      players:[{name:'あなた',cpu:false,cash:1000,stocks:[0,0,0,0]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,cash:1000,stocks:[0,0,0,0]});
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
@@ -244,6 +252,15 @@ function finish(){
   $('resTable').innerHTML='<tr><th>名前</th><th>現金</th><th>株の価値</th><th>総資産</th></tr>'+
     ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${p.cash}円</td><td>${assets(p)-p.cash}円</td><td>${assets(p)}円</td></tr>`).join('');
   log(`${S.roundLimit}ラウンド終了。結果発表！`);
+  const me=S.players[0],myAssets=assets(me),won=assets(top)===myAssets;
+  const rec=loadRecord();
+  if(!S.recorded){rec.games++;S.recorded=true}
+  if(won&&!S.recWin)rec.wins++;
+  if(!won&&S.recWin)rec.wins--;
+  S.recWin=won;
+  if(myAssets>rec.best)rec.best=myAssets;
+  saveRecord(rec);
+  showRecord();
 }
 function continueGame(){
   S.roundLimit+=5;
@@ -258,7 +275,8 @@ function continueGame(){
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
 $('contBtn').onclick=()=>continueGame();
 $('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
-$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';showRecord()};
+showRecord();
 </script>
 </body>
 </html>

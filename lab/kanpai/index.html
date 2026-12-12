@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="カンパイ！｜試作ゲームラボ">
-<meta property="og:description" content="おつまみと味マークが1つでも合うお酒を、誰より早く出して「カンパイ！」。唐揚げにはビール、塩辛には日本酒。早出しで手札を空にしたら勝ち。カンパイ後2秒は続けて出せる「はしご酒」で連鎖も。3ラウンドの合計点で総合優勝。CPUと対戦できます。">
+<meta property="og:description" content="おつまみと味マークが1つでも合うお酒を、誰より早く出して「カンパイ！」。唐揚げにはビール、塩辛には日本酒。早出しで手札を空にしたら勝ち。カンパイ後2秒は続けて出せる「はしご酒」で連鎖も。選んだラウンド数（1・3・5回）の合計点で総合優勝。CPUと対戦できます。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/kanpai/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -309,7 +309,7 @@ body.practicemode .explain{display:block}
 
   <div class="handhead"><h2>あなたの手札</h2><span class="c" id="myCount"></span></div>
   <div class="hand" id="hand"></div>
-  <div class="foot"><a href="../" style="color:inherit">← 試作ゲームラボに戻る</a> ・ カンパイ！ v1.0</div>
+  <div class="foot"><a href="../" style="color:inherit">← 試作ゲームラボに戻る</a> ・ カンパイ！ v1.1</div>
 </div>
 
 <!-- ================= PARTY ================= -->
@@ -346,7 +346,8 @@ body.practicemode .explain{display:block}
       <li><b>お手つき</b>：合わないカードや、時間切れの生を出すと2枚引く。さらに<b>酔いさまし</b>で、次のおつまみ（そのはしご酒も）はお休み</li>
       <li><b>すいませーん！</b>：出せるカードがないときは、次のおつまみを頼む</li>
       <li><b>はしご酒</b>：カンパイのあと2秒間は、<b>いま出たお酒</b>と味マークが合うお酒を誰でも続けて出せる（生は不可）</li>
-      <li><b>得点</b>：上がり +3、（3人以上なら）残り手札が一番少ない人 +1、はしご酒を一番多く決めた人 +1、鉄板ペアを一番多く決めた人（鉄板王） +1。合計点で総合優勝</li>
+      <li><b>得点</b>：上がり +3、（3人以上なら）残り手札が一番少ない人 +1、はしご酒を一番多く決めた人 +1、鉄板ペアを一番多く決めた人（鉄板王） +1</li>
+      <li><b>ラウンド数</b>：1・3・5回から選べます。合計点で総合優勝です</li>
     </ul>
     <div class="lbl">ラウンド数</div>
     <div class="opt" id="optRounds"><button data-v="1">1回</button><button data-v="3" class="on">3回</button><button data-v="5">5回</button></div>
@@ -449,6 +450,7 @@ const CHAIN_MS = 2000;
 const PARTY_WAIT = 15000;
 // ゆっくりモード（2秒制限なし）の保存キーと、窓の長さを返すヘルパー。通常モードでは従来の値をそのまま返す
 const SLOWKEY='kanpai-slow';
+const ROUNDSKEY='kanpai-rounds'; // ラウンド数（1/3/5）の保存キー
 const slowMode = () => !!settings.slow;
 const namaMs = () => settings.slow ? Infinity : NAMA_MS;
 const chainMs = () => settings.slow ? Infinity : CHAIN_MS;
@@ -1210,7 +1212,9 @@ function optGroup(id,key,num,cb){
   });
 }
 optGroup('optMode','mode',false,()=>{ $('soloOpts').hidden = settings.mode!=='solo'; $('partyOpts').hidden = true; $('practiceOpts').hidden = settings.mode!=='practice'; });
-optGroup('optEvents','events',true); optGroup('optCpu','cpu',true); optGroup('optLv','lv',false); optGroup('optPn','pn',true); optGroup('optRounds','rounds',true);
+optGroup('optEvents','events',true); optGroup('optCpu','cpu',true); optGroup('optLv','lv',false); optGroup('optPn','pn',true);
+optGroup('optRounds','rounds',true,()=>{ try{ localStorage.setItem(ROUNDSKEY, String(settings.rounds)); }catch(e){} });
+try{ const rv=+localStorage.getItem(ROUNDSKEY); if(rv===1||rv===3||rv===5){ settings.rounds=rv; $('optRounds').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.v===rv)); } }catch(e){}
 optGroup('optSlow','slow',true,()=>{ try{ localStorage.setItem(SLOWKEY, settings.slow?'1':'0'); }catch(e){} });
 try{ if(localStorage.getItem(SLOWKEY)==='1'){ settings.slow=1; $('optSlow').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v==='1')); } }catch(e){}
 function openMenu(){ showBestLine(); if(G){G.over=true;clearTimers();} $('endModal').hidden=true; $('startModal').hidden=false; }
