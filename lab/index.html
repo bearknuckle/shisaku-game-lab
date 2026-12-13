@@ -340,7 +340,7 @@ const GAMES=[
   {
     id:'animal-baseball', name:'アニマルベースボール', icon:'🐻', color:'#1b4a30',
     desc:'動物チームのカード野球。選手カードを裏向きで出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まる。強打・好投・盗塁の作戦カードでCPUと1試合。',
-    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', added:'2026-11-25', version:'1.1', updated:'2026-12-12', isNew:true
+    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', added:'2026-11-25', version:'1.2', updated:'2026-12-13', isNew:true
   },
   {
     id:'michi-tsunagi', name:'みちつなぎ', icon:'🛤️', color:'#2e7d6b',
@@ -490,6 +490,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-13', id:'animal-baseball', version:'1.2', text:'抑えの切り札（最終回の頭から出した投手は守備+1）と、投手ごとの決め球（決め球で読み外れなら守備+2）を追加。走者がいないときの犠打は「ゴロ」と表示'},
   {date:'2026-12-13', id:'kakusu-dice', version:'2.7', text:'宣言は数字ボタンを1回タップするだけに。ラウンド数は人数に関係なく全員7回ずつにそろえました'},
   {date:'2026-12-13', id:'monster-battle-royale', version:'0.3', text:'わざボタンに攻撃先への実ダメージ（弱点込み）と「倒せる！」表示を追加しました'},
   {date:'2026-12-13', id:'omocha-soroekko', version:'0.2', text:'相手が集めているおもちゃに⚠️目印を追加しました'},
