@@ -143,9 +143,10 @@
   .fcard .corner.hide{display:none}
   .declare{margin:12px auto;max-width:420px;text-align:center;padding:12px;border:2px solid var(--accent);border-radius:14px;background:var(--soft)}
   .declare .q{font-size:15px;font-weight:800}
-  .stepper{display:flex;gap:6px;justify-content:center;align-items:center;margin:10px 0}
-  .stepper button{min-width:46px;border:2px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:12px;font-size:16px;font-weight:800;cursor:pointer}
-  .stepper .num{min-width:84px;font-size:38px;font-weight:800;color:var(--accent)}
+  .numgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+  .numgrid button{min-height:44px;border:2px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:12px;font-size:18px;font-weight:800;cursor:pointer;padding:0}
+  .numgrid button:disabled{opacity:.25;cursor:default}
+  .numgrid button.known{background:var(--accent);color:#fff;opacity:1}
   .tray{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
   .totalline{text-align:center;font-size:18px;font-weight:800}
   .totalline .tgt{color:var(--accent)}
@@ -169,7 +170,7 @@
 <main>
   <section class="panel">
     <div class="statusbar">
-      <div class="round" id="roundLabel">ラウンド 1 / 10</div>
+      <div class="round" id="roundLabel">ラウンド 1 / 7</div>
       <div class="roundsleft" id="roundsLeft">あと 10</div>
       <div class="turn" id="turnLabel">あなたの手番</div>
     </div>
@@ -202,15 +203,9 @@
 
     <div id="declareBox" class="declare" style="display:none">
       <div class="q" id="declareQ">この字は何画？</div>
-      <div class="stepper">
-        <button type="button" data-d="-5">−5</button>
-        <button type="button" data-d="-1">−1</button>
-        <span class="num" id="declareNum">8</span>
-        <button type="button" data-d="1">＋1</button>
-        <button type="button" data-d="5">＋5</button>
-      </div>
+      <div style="font-size:13px;color:var(--muted)">数字をタップすると、その画数で宣言します</div>
+      <div class="numgrid" id="numGrid"></div>
       <div class="actions">
-        <button class="btn" id="declareBtn">この画数で宣言</button>
         <button class="btn sub" id="declareCancel">カードを選び直す</button>
       </div>
     </div>
@@ -259,7 +254,7 @@
       <li>6面ダイス（4個）を<strong>1個ずつ</strong>振って足していき、宣言の数に<strong>ぴったり</strong>なら成功。超えたり、ダイスが尽きて足りなかったら失敗。</li>
       <li>🔃 1回の挑戦で1回だけ、最後に振ったダイスを<strong>裏返せます</strong>（1⇔6・2⇔5・3⇔4）。</li>
       <li>成功したらカードを裏返し、宣言が本当の画数と合っていれば獲得。失敗したカードは画数を見せたまま、だれかが取るまで場に残ります（次の人のチャンス）。</li>
-      <li>得点は取ったカードの画数の合計。いちばん多い人の勝ち！</li>
+      <li>全員が<strong>7回ずつ</strong>挑戦したら終わり。得点は取ったカードの画数の合計で、いちばん多い人の勝ち！</li>
       <li>あなたが獲得した漢字は「出た漢字コレクション」に集まります（全74字）。対戦をまたいで残るので、少しずつ集めよう。</li>
     </ul>
   </section>
@@ -289,8 +284,9 @@ const DECK = [
   ['鏡',19,'金'],
   ['議',20,'言'],['譲',20,'言']
 ];
-const ROUNDS_BY_PLAYERS = {2:10, 3:8, 4:7, 5:6, 6:5};
+const ROUNDS = 7; /* 人数に関係なく全員7回ずつ挑戦 */
 const FIELD_SIZE = 3;
+const DECLARE_MIN = 3, DECLARE_MAX = 20; /* 宣言ボタンの範囲 */
 
 function shuffle(a, rng){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function makeDeck(rng){
@@ -375,7 +371,7 @@ function renderField(){
     w.appendChild(d);
   });
   if(!S.field.length) w.innerHTML='<div class="fieldnote">場にカードがありません</div>';
-  $('fieldNote').textContent = '1枚タップして画数を宣言しよう。赤い枠のカードは前の人が外したカード（画数が見えています）';
+  $('fieldNote').textContent = '1枚タップして画数を宣言しよう'+(S.field.some(c=>c.revealed)?'。赤い枠のカードは前の人が外したカード（画数が見えています）':'');
 }
 function renderAll(){
   renderPlayers();
@@ -408,8 +404,14 @@ function renderDeclare(){
   $('declareQ').textContent = (cards.length===2
     ? '『'+cards[0].kanji+'』と『'+cards[1].kanji+'』の画数の合計は？'
     : '『'+cards[0].kanji+'』は何画？') + (known?'（画数はもう見えています）':'');
-  $('declareNum').textContent=S.declared;
-  document.querySelectorAll('.stepper button').forEach(b=>b.disabled=known);
+  const g=$('numGrid'); g.innerHTML='';
+  for(let n=DECLARE_MIN;n<=DECLARE_MAX;n++){
+    const b=document.createElement('button'); b.type='button'; b.textContent=n;
+    if(known){ b.disabled = n!==S.declared; if(n===S.declared) b.className='known'; }
+    b.setAttribute('aria-label', n+'画で宣言');
+    b.addEventListener('click',()=>{ S.declared=n; startRoll(); });
+    g.appendChild(b);
+  }
 }
 function startRoll(){
   S.rolls=[]; S.left=S.players[0].dice.slice(); S.flipUsed=false;
@@ -604,17 +606,13 @@ function endGame(reason){window.labShare&&labShare.finish();
 }
 function init(){
   const n=parseInt($('playerCountSel').value,10);
-  S={numPlayers:n, roundsTotal:ROUNDS_BY_PLAYERS[n], deck:makeDeck(rng), field:[], deckOut:false,
+  S={numPlayers:n, roundsTotal:ROUNDS, deck:makeDeck(rng), field:[], deckOut:false,
      players:Array.from({length:n},()=>newPlayer()), round:1, order:[], orderIdx:0, turnSeat:0,
      sel:[], showIdx:[], phase:'aim', declared:8, rolls:[], left:[], over:false};
   $('resultPanel').style.display='none'; $('log').innerHTML=''; setMsg(''); $('setWrap').open=false;
   log('対戦開始（'+n+'人・全'+S.roundsTotal+'ラウンド）');
   startRound();
 }
-document.querySelectorAll('.stepper button').forEach(b=>b.addEventListener('click',()=>{
-  S.declared=Math.max(1,Math.min(60,S.declared+parseInt(b.dataset.d,10))); renderDeclare();
-}));
-$('declareBtn').addEventListener('click',startRoll);
 $('declareCancel').addEventListener('click',()=>{ S.sel=[]; S.phase='aim'; setMsg('挑戦するカードを選び直そう'); renderAll(); });
 $('flipBtn').addEventListener('click',()=>{
   const r=S.rolls[S.rolls.length-1]; if(!r||S.flipUsed) return;

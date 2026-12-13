@@ -372,7 +372,7 @@ const GAMES=[
     id:'kakusu-dice', name:'画数ダイス', icon:'🎲', color:'#2f5d8a',
     desc:'漢字カードを選んで「この字は○画！」と宣言し、6面ダイス4個を1個ずつ振って合計をぴったり合わせる。超えたら失敗、宣言が本当の画数と合えば獲得。外れたカードは画数が見えたまま残り、次の人のチャンスに。',
     pitch:'「この字は○画！」と宣言して、サイコロを1個ずつ振ってぴったり合わせる漢字ゲーム。数えられるかどうかも勝負のうち。',
-    players:'1人（CPU 1〜5人）', time:'5〜15分', genre:'ボドゲ', added:'2026-11-23', version:'2.6', updated:'2026-12-13', isNew:true, featured:true
+    players:'1人（CPU 1〜5人）', time:'5〜15分', genre:'ボドゲ', added:'2026-11-23', version:'2.7', updated:'2026-12-13', isNew:true, featured:true
   },
   {
     id:'sakagura-sugoroku', name:'銘柄サイコロ', icon:'🍶', color:'#1c2b4a',
@@ -490,6 +490,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-13', id:'kakusu-dice', version:'2.7', text:'宣言は数字ボタンを1回タップするだけに。ラウンド数は人数に関係なく全員7回ずつにそろえました'},
   {date:'2026-12-13', id:'monster-battle-royale', version:'0.3', text:'わざボタンに攻撃先への実ダメージ（弱点込み）と「倒せる！」表示を追加しました'},
   {date:'2026-12-13', id:'omocha-soroekko', version:'0.2', text:'相手が集めているおもちゃに⚠️目印を追加しました'},
   {date:'2026-12-13', id:'fes-booking', version:'0.4', text:'空きマスに「置くと＋○点」プレビューを追加しました'},
