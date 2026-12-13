@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アニマル ないしょ便</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="アニマル ないしょ便｜試作ゲームラボ">
+<meta property="og:description" content="伏せたカードを「これはイヌだよ」と言って相手に渡す。受け取った人は「ほんとう」か「うそ」か当てる。外したほうがそのカードを引き取り、同じ動物が4枚たまったら負け。はったりと見やぶりのアニマルゲーム。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/animal-naisho/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f4f1e8;--panel:#fff;--line:#dcd3bd;--text:#3a3326;--sub:#7d735f;--accent:#3f8f5a;--accent2:#d0573c;--gold:#e9b33b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#ece6d6;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button.warn{background:var(--accent2);color:#fff}
+  button.on{outline:3px solid var(--gold);background:#fff4d6}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+  .pl.now{border-color:var(--accent)}
+  .pl .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .shown{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .chip{background:#f3eee2;border-radius:8px;padding:1px 6px;font-size:14px}
+  .chip.d3{background:#ffe2a8}
+  .grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .card{background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 0;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .card .ic{font-size:28px;line-height:1.15}
+  .card .nm{font-size:11px}
+  .card .n{font-size:11px;color:var(--sub)}
+  .lbl{font-size:13px;color:var(--sub);margin:10px 0 4px}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
+  .big{font-size:56px;text-align:center;line-height:1.2}
+  .log{font-size:13px;color:var(--sub);max-height:150px;overflow:auto;margin:0;padding-left:18px}
+  .hidden{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(40,35,25,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
+  .modal h2{margin:0 0 8px;font-size:19px}
+  .modal ol{padding-left:20px;margin:6px 0 12px}
+  .modal li{margin-bottom:6px}
+  .small{font-size:12px;color:var(--sub)}
+  .back{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--sub)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "アニマル ないしょ便", "item": "https://kuma-music.onrender.com/lab/animal-naisho/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📦 アニマル ないしょ便</h1>
+    <span class="pill" id="pill">はじめる前</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>だれと遊ぶ？</h2>
+    <div class="btns" style="margin-top:0">
+      <button class="on" id="modeSolo">ひとりで（CPUと）</button>
+      <button id="modeMulti">みんなで（スマホを回す）</button>
+    </div>
+    <div id="soloOpt" style="margin-top:10px">CPUの人数：
+      <select id="cpuN"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
+    </div>
+    <div id="multiOpt" class="hidden" style="margin-top:10px">遊ぶ人数：
+      <select id="humN"><option value="2" selected>2人</option><option value="3">3人</option><option value="4">4人</option></select>
+      <div class="small">渡す人・受け取る人の番だけ、その人がスマホを持ちます。手札はほかの人に見せないでね。</div>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <h2>みんなの前に出たカード（4枚そろったら負け）</h2>
+      <div id="players"></div>
+    </div>
+    <div class="panel" id="actPanel">
+      <h2 id="actTitle"></h2>
+      <p class="msg" id="msg"></p>
+      <div id="act"></div>
+    </div>
+    <div class="panel">
+      <h2>できごと</h2>
+      <ul class="log" id="log"></ul>
+      <div class="btns"><button id="rulesBtn2">あそびかた</button><button id="quitBtn">最初の画面へ</button></div>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル ないしょ便 v0.1</p>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>📦 あそびかた</h2>
+    <ol>
+      <li>動物カードは6種類（🐶🐱🐰🐸🐷🐔）が5枚ずつ。全部くばって手札にする。</li>
+      <li>自分の番では、手札から1枚を<b>伏せたまま</b>だれかに渡し、「これは<b>🐶イヌ</b>だよ」のように動物を1つ言う。<b>うそを言ってもいい。</b></li>
+      <li>受け取った人は「<b>ほんとう</b>」か「<b>うそ</b>」かを答えて、カードをめくる。</li>
+      <li>当たったら<b>渡した人</b>が、はずれたら<b>受け取った人</b>が、そのカードを自分の前に表向きで置く。</li>
+      <li>カードを置いた人が、次に渡す番。</li>
+      <li>自分の前に<b>同じ動物が4枚</b>そろった人が負け（ほかの人はみんな勝ち）。渡す番なのに手札がない人も負け。</li>
+    </ol>
+    <p class="small">コツ：前に3枚ある動物は、その人の「こわい動物」。その動物だと言って渡すと、うそでもドキッとさせられる。</p>
+    <p class="small">紙で遊ぶとき：動物の絵のカードを6種類×5枚つくれば、同じように遊べます（人数で割り切れない分は、見ないで箱にもどす）。</p>
+    <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="passOv">
+  <div class="modal" style="text-align:center">
+    <h2 id="passTitle">次の人へ</h2>
+    <p id="passMsg"></p>
+    <div class="btns"><button class="main" id="passOk">じゅんびできた</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="endOv">
+  <div class="modal">
+    <h2 id="endTitle"></h2>
+    <div id="endBody"></div>
+    <div class="btns"><button class="main" id="againBtn">もう一度</button><button id="endClose">場を見る</button></div>
+  </div>
+</div>
+
+<script>
+const AN=[{ic:'🐶',nm:'イヌ'},{ic:'🐱',nm:'ネコ'},{ic:'🐰',nm:'ウサギ'},{ic:'🐸',nm:'カエル'},{ic:'🐷',nm:'ブタ'},{ic:'🐔',nm:'ニワトリ'}];
+const PER=5, LOSE=4;
+const $=id=>document.getElementById(id);
+let mode='solo', G=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function cnt(arr,k){return arr.filter(x=>x===k).length;}
+function addLog(t){const li=document.createElement('li');li.textContent=t;$('log').prepend(li);}
+function humans(){return G.pl.filter(p=>!p.cpu).length;}
+function others(i){return G.pl.map((_,j)=>j).filter(j=>j!==i);}
+
+function newGame(){
+  const pl=[];
+  if(mode==='solo'){
+    pl.push({name:'あなた',ic:'😊',cpu:false});
+    const cp=[{name:'キツネ',ic:'🦊'},{name:'タヌキ',ic:'🦝'},{name:'フクロウ',ic:'🦉'}];
+    for(let i=0;i<+$('cpuN').value;i++)pl.push({...cp[i],cpu:true});
+  }else{
+    const ic=['🔴','🔵','🟢','🟡'];
+    for(let i=0;i<+$('humN').value;i++)pl.push({name:(i+1)+'番の人',ic:ic[i],cpu:false});
+  }
+  const deck=[];AN.forEach((_,k)=>{for(let i=0;i<PER;i++)deck.push(k);});shuffle(deck);
+  const each=Math.floor(deck.length/pl.length);
+  pl.forEach(p=>{p.hand=deck.splice(0,each).sort((a,b)=>a-b);p.shown=[];});
+  G={pl,active:Math.floor(Math.random()*pl.length),phase:'give',sel:-1,claim:-1,tgt:-1,over:false,give:null};
+  $('log').innerHTML='';
+  addLog('スタート！ '+G.pl[G.active].ic+G.pl[G.active].name+' から渡すよ。'+(deck.length?'（あまり'+deck.length+'枚は使わない）':''));
+  $('setup').classList.add('hidden');$('game').classList.remove('hidden');
+  startGive();
+}
+
+// 番の人にスマホを渡す（みんなモードのとき）
+function handTo(i,why,then){
+  const p=G.pl[i];
+  if(p.cpu||humans()<2){then();return;}
+  G.viewer=null;render();
+  $('passTitle').textContent=p.ic+' '+p.name+' の番';
+  $('passMsg').textContent=why+' '+p.name+' にスマホを渡してね。ほかの人は見ないでね。';
+  $('passOk').onclick=()=>{$('passOv').classList.remove('show');then();};
+  $('passOv').classList.add('show');
+}
+
+function startGive(){
+  const p=G.pl[G.active];
+  if(!p.hand.length){addLog(p.ic+p.name+' は渡すカードがない！');return finish(G.active,'手札がなくなった');}
+  G.phase='give';G.sel=-1;G.claim=-1;G.tgt=others(G.active).length===1?others(G.active)[0]:-1;
+  if(p.cpu){G.viewer=humans()<2?G.pl.findIndex(q=>!q.cpu):null;render();setTimeout(cpuGive,900);return;}
+  handTo(G.active,'カードを渡す番です。',()=>{G.viewer=G.active;render();});
+}
+function doGive(card,claim,tgt){
+  const p=G.pl[G.active];
+  const i=p.hand.indexOf(card);p.hand.splice(i,1);
+  G.give={from:G.active,to:tgt,card,claim};
+  addLog(p.ic+p.name+' → '+G.pl[tgt].ic+G.pl[tgt].name+'「これは '+AN[claim].ic+AN[claim].nm+' だよ」');
+  G.phase='judge';
+  const q=G.pl[tgt];
+  if(q.cpu){G.viewer=humans()<2?G.pl.findIndex(x=>!x.cpu):null;render();setTimeout(cpuJudge,1000);return;}
+  handTo(tgt,'カードを受け取る番です。',()=>{G.viewer=tgt;render();});
+}
+function doJudge(sayTrue){
+  const g=G.give,from=G.pl[g.from],to=G.pl[g.to];
+  const isTrue=g.card===g.claim;
+  const hit=(sayTrue===isTrue);
+  const taker=hit?g.from:g.to;
+  G.pl[taker].shown.push(g.card);
+  g.say=sayTrue;g.isTrue=isTrue;g.hit=hit;g.taker=taker;
+  addLog(to.ic+to.name+'「'+(sayTrue?'ほんとう':'うそ')+'」→ めくると '+AN[g.card].ic+AN[g.card].nm+'！ '+(hit?'当たり':'はずれ')+'。'+G.pl[taker].ic+G.pl[taker].name+' が引き取る');
+  G.phase='reveal';G.active=taker;
+  G.viewer=humans()<2?G.pl.findIndex(x=>!x.cpu):null;
+  render();
+  if(cnt(G.pl[taker].shown,g.card)>=LOSE){setTimeout(()=>finish(taker,AN[g.card].ic+AN[g.card].nm+'が4枚そろった'),900);return;}
+  if(humans()<2 && G.pl[g.from].cpu && G.pl[g.to].cpu) setTimeout(()=>{if(G.phase==='reveal'&&!G.over)startGive();},1600);
+}
+
+// CPU：前にたくさん出ている人をねらい、その人の「こわい動物」だと言う
+function cpuGive(){
+  if(G.over)return;
+  const p=G.pl[G.active];
+  const ops=others(G.active);
+  const w=ops.map(j=>2+Math.max(0,...AN.map((_,k)=>cnt(G.pl[j].shown,k))));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),tgt=ops[ops.length-1];
+  for(let n=0;n<ops.length;n++){r-=w[n];if(r<0){tgt=ops[n];break;}}
+  const card=p.hand[Math.floor(Math.random()*p.hand.length)];
+  let claim=card;
+  if(Math.random()<0.55){
+    const t=G.pl[tgt];let bk=-1,bs=-1;
+    AN.forEach((_,k)=>{if(k===card)return;const s=cnt(t.shown,k)+Math.random();if(s>bs){bs=s;bk=k;}});
+    claim=bk;
+  }
+  doGive(card,claim,tgt);
+}
+// CPU：見えている枚数から「まだ残っていそうか」を考えて答える
+function cpuJudge(){
+  if(G.over)return;
+  const g=G.give,me=G.pl[g.to];
+  let known=cnt(me.hand,g.claim);G.pl.forEach(q=>known+=cnt(q.shown,g.claim));
+  const left=PER-known;
+  let pTrue= left<=0?0:0.5+(left-2.5)*0.08;
+  if(cnt(me.shown,g.claim)>=3)pTrue-=0.1;
+  doJudge(Math.random()<pTrue);
+}
+
+function finish(loser,why){
+  if(G.over)return;
+  G.over=true;G.phase='over';G.viewer=humans()<2?G.pl.findIndex(x=>!x.cpu):null;render();
+  const L=G.pl[loser];
+  let title;
+  if(humans()<2){title=L.cpu?'あなたの勝ち！（'+L.ic+L.name+'の負け）':'ざんねん、あなたの負け…';}
+  else title=L.ic+L.name+' の負け！ ほかのみんなの勝ち';
+  $('endTitle').textContent=title;
+  $('endBody').innerHTML='<p>'+L.ic+L.name+'：'+why+'</p>'+G.pl.map(p=>'<div style="margin:4px 0">'+p.ic+p.name+'：'+(p.shown.length?p.shown.slice().sort((a,b)=>a-b).map(k=>AN[k].ic).join(''):'なし')+'</div>').join('')+'<p class="small">みんなの前に出たカードです。</p>';
+  if(window.labShare){labShare.setResult(humans()<2?(L.cpu?'アニマル ないしょ便で勝った！':'アニマル ないしょ便で負けちゃった…'):title);}
+  window.labShare&&labShare.finish();
+  $('endOv').classList.add('show');
+}
+
+function render(){
+  const a=G.pl[G.active];
+  $('pill').textContent=G.over?'おしまい':(G.phase==='judge'?G.pl[G.give.to].ic+G.pl[G.give.to].name+' が考え中':a.ic+a.name+' の番');
+  $('players').innerHTML=G.pl.map((p,i)=>{
+    const chips=AN.map((x,k)=>{const n=cnt(p.shown,k);return n?'<span class="chip'+(n>=3?' d3':'')+'">'+x.ic+'×'+n+'</span>':'';}).join('');
+    return '<div class="pl'+(i===G.active&&!G.over?' now':'')+'"><div class="row"><b>'+p.ic+p.name+'</b><span class="sub">手札 '+p.hand.length+'枚</span></div><div class="shown">'+(chips||'<span class="sub">まだなし</span>')+'</div></div>';
+  }).join('');
+  const box=$('act');box.innerHTML='';
+  const v=G.viewer, me=(v!=null)?G.pl[v]:null;
+  const handHtml=(p)=>'<div class="lbl">'+(humans()<2?'あなた':p.name)+'の手札（ほかの人には見えない）</div><div class="grid6">'+AN.map((x,k)=>'<div class="card"><span class="ic">'+x.ic+'</span><span class="n">×'+cnt(p.hand,k)+'</span></div>').join('')+'</div>';
+  if(G.over){$('actTitle').textContent='おしまい';$('msg').textContent='';return;}
+  if(G.phase==='give'){
+    if(me&&v===G.active){
+      $('actTitle').textContent='カードを渡す';
+      $('msg').textContent='①渡すカード ②言う動物 ③渡す相手 を選んでね。うそでもOK！';
+      box.innerHTML='<div class="lbl">① 渡すカード（あなたの手札）</div><div class="grid6" id="gCard"></div><div class="lbl">② なんて言う？「これは ○○ だよ」</div><div class="grid6" id="gClaim"></div><div class="lbl">③ だれに渡す？</div><div class="btns" style="margin-top:0" id="gTgt"></div><div class="btns"><button class="main" id="gGo">ないしょで渡す</button></div>';
+      AN.forEach((x,k)=>{const n=cnt(me.hand,k);const b=document.createElement('button');b.className='card'+(G.sel===k?' on':'');b.disabled=!n;b.innerHTML='<span class="ic">'+x.ic+'</span><span class="n">×'+n+'</span>';b.onclick=()=>{G.sel=k;render();};$('gCard').appendChild(b);});
+      AN.forEach((x,k)=>{const b=document.createElement('button');b.className='card'+(G.claim===k?' on':'');b.innerHTML='<span class="ic">'+x.ic+'</span><span class="nm">'+x.nm+'</span>';b.onclick=()=>{G.claim=k;render();};$('gClaim').appendChild(b);});
+      others(v).forEach(j=>{const b=document.createElement('button');b.className=G.tgt===j?'on':'';b.textContent=G.pl[j].ic+G.pl[j].name;b.onclick=()=>{G.tgt=j;render();};$('gTgt').appendChild(b);});
+      const go=$('gGo');go.disabled=!(G.sel>=0&&G.claim>=0&&G.tgt>=0);go.onclick=()=>doGive(G.sel,G.claim,G.tgt);
+    }else{
+      $('actTitle').textContent=a.ic+a.name+' の番';$('msg').textContent=a.cpu?a.name+' がカードを選んでいるよ…':'';
+      if(me)box.innerHTML=handHtml(me);
+    }
+  }else if(G.phase==='judge'){
+    const g=G.give,from=G.pl[g.from];
+    if(me&&v===g.to){
+      $('actTitle').textContent='ほんとう？ うそ？';
+      $('msg').innerHTML=from.ic+from.name+' が伏せたカードを渡してきた。<br>「これは <b>'+AN[g.claim].ic+AN[g.claim].nm+'</b> だよ」';
+      box.innerHTML='<div class="big">🂠</div><div class="btns"><button class="main" id="jT">ほんとう</button><button class="warn" id="jL">うそ</button></div>'+handHtml(me);
+      $('jT').onclick=()=>doJudge(true);$('jL').onclick=()=>doJudge(false);
+    }else{
+      $('actTitle').textContent=G.pl[g.to].ic+G.pl[g.to].name+' が考え中';
+      $('msg').textContent=from.ic+from.name+'「これは '+AN[g.claim].ic+AN[g.claim].nm+' だよ」';
+      if(me)box.innerHTML=handHtml(me);
+    }
+  }else if(G.phase==='reveal'){
+    const g=G.give,T=G.pl[g.taker];
+    $('actTitle').textContent='めくると…';
+    $('msg').innerHTML=G.pl[g.to].ic+G.pl[g.to].name+'「'+(g.say?'ほんとう':'うそ')+'」→ 本当は '+(g.isTrue?'<b>ほんとう</b>':'<b>うそ</b>')+'。'+(g.hit?'当たり！':'はずれ！')+'<br>'+T.ic+T.name+' が '+AN[g.card].ic+' を引き取る。次は '+T.name+' が渡す番。';
+    box.innerHTML='<div class="big">'+AN[g.card].ic+'</div>';
+    const auto=humans()<2&&G.pl[g.from].cpu&&G.pl[g.to].cpu;
+    if(!auto){const b=document.createElement('button');b.className='main';b.textContent='次へ';b.style.width='100%';b.style.marginTop='8px';b.onclick=()=>startGive();box.appendChild(b);}
+    if(me)box.insertAdjacentHTML('beforeend',handHtml(me));
+  }
+}
+
+function setMode(m){mode=m;$('modeSolo').classList.toggle('on',m==='solo');$('modeMulti').classList.toggle('on',m==='multi');$('soloOpt').classList.toggle('hidden',m!=='solo');$('multiOpt').classList.toggle('hidden',m!=='multi');}
+$('modeSolo').onclick=()=>setMode('solo');
+$('modeMulti').onclick=()=>setMode('multi');
+$('startBtn').onclick=newGame;
+$('againBtn').onclick=()=>{$('endOv').classList.remove('show');newGame();};
+$('endClose').onclick=()=>$('endOv').classList.remove('show');
+const openRules=()=>$('rulesOv').classList.add('show');
+$('rulesBtn').onclick=openRules;$('rulesBtn2').onclick=openRules;
+$('rulesClose').onclick=()=>{$('rulesOv').classList.remove('show');try{localStorage.setItem('animal-naisho-rules','1');}catch(e){}};
+$('quitBtn').onclick=()=>{if(G)G.over=true;$('game').classList.add('hidden');$('setup').classList.remove('hidden');$('pill').textContent='はじめる前';};
+try{if(!localStorage.getItem('animal-naisho-rules'))openRules();}catch(e){openRules();}
+</script>
+</body>
+</html>
