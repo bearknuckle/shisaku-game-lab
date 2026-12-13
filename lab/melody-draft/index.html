@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メロディ・ドラフト</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="メロディ・ドラフト｜試作ゲームラボ">
+<meta property="og:description" content="場の音符カードから1枚ずつ選んで、12音のメロディを作るドラフト。なめらかなつながり、くりかえしのモチーフ、終盤のもりあがり、最後のドで得点。CPUと競う音楽のゲーム。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/melody-draft/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f3eff8;--panel:#fff;--line:#d9cfee;--text:#332a45;--sub:#7a6f92;--accent:#7a4fd0;--accent2:#d0573c;--gold:#e9b33b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#ece5f7;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+  .pl.me{border-color:var(--accent)}
+  .pl .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .mel{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;min-height:30px}
+  .note{border-radius:8px;padding:2px 0;width:38px;text-align:center;font-size:13px;font-weight:bold;background:#f0eaf9}
+  .note small{display:block;font-size:9px;color:var(--sub);font-weight:normal}
+  .note.empty{background:#faf8fd;color:#c9bfe0}
+  .pool{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .card{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+  .card .nm{font-size:22px;font-weight:bold;line-height:1.2}
+  .card .bar{height:6px;border-radius:3px;background:var(--accent);margin:6px auto}
+  .card .pt{font-size:12px;color:var(--sub)}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
+  .log{font-size:13px;color:var(--sub);max-height:140px;overflow:auto;margin:0;padding-left:18px}
+  .hidden{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(40,32,60,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
+  .modal h2{margin:0 0 8px;font-size:19px}
+  .modal ol{padding-left:20px;margin:6px 0 12px}
+  .modal li{margin-bottom:6px}
+  .small{font-size:12px;color:var(--sub)}
+  .back{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--sub)}
+  .result{font-size:17px;font-weight:bold;text-align:center;margin:6px 0}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "メロディ・ドラフト", "item": "https://kuma-music.onrender.com/lab/melody-draft/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎼 メロディ・ドラフト</h1>
+    <span class="pill" id="pill">はじめる前</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>音符カードを選んで、12音のメロディを作ろう</h2>
+    <p class="small" style="margin:0">場に出たカードから1枚ずつ取って、左から順に並べていきます。なめらかにつながる音、くりかえしのモチーフ、終盤の高い音、最後のドで得点です。</p>
+    <div style="margin-top:10px">CPUの人数：
+      <select id="cpuN"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <h2>みんなのメロディ</h2>
+      <div id="players"></div>
+    </div>
+    <div class="panel" id="actPanel">
+      <h2 id="actTitle"></h2>
+      <p class="msg" id="msg"></p>
+      <div id="act"></div>
+      <div class="btns">
+        <button id="playBtn">🔊 自分のメロディを聴く</button>
+        <button id="rulesBtn2">あそびかた</button>
+        <button id="quitBtn">最初の画面へ</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>できごと</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ メロディ・ドラフト v0.1</p>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>🎼 あそびかた</h2>
+    <ol>
+      <li>音符カードはド・レ・ミ・ファ・ソ・ラ・シ・高いドの8種類。全員で場のカードから1枚ずつ取って、自分のメロディに左から順に並べる。12音で完成。余ったカードは捨て札へ（山札が尽きたら捨て札を混ぜ直す）。選ぶ順番は毎回ランダムに決まる。</li>
+      <li><b>つながり</b>：となり合う音の高さの差が0〜1なら+3点、2なら+2点、3なら+1点、4以上は0点。</li>
+      <li><b>モチーフ</b>：同じ2音の並びがあとでもう一度出てきたら、そのたび+2点（最大+6点）。</li>
+      <li><b>いろいろ</b>：使った音の種類が5種類で+2点、6種類以上で+4点。</li>
+      <li><b>もりあがり</b>：9〜11音目に、メロディで一番高い音（ラ以上）があると+4点。</li>
+      <li><b>おわり</b>：最後の音がドか高いドなら+6点、ソなら+3点、ミなら+1点。</li>
+      <li>同じ音が3つ続くと−3点。合計点が一番高い人の勝ち（同点は引き分け）。</li>
+    </ol>
+    <div class="btns"><button class="main" id="rulesClose">とじる</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var NOTES=[
+  {v:1,name:"ド",freq:261.63,count:9},
+  {v:2,name:"レ",freq:293.66,count:8},
+  {v:3,name:"ミ",freq:329.63,count:9},
+  {v:4,name:"ファ",freq:349.23,count:7},
+  {v:5,name:"ソ",freq:392.00,count:9},
+  {v:6,name:"ラ",freq:440.00,count:7},
+  {v:7,name:"シ",freq:493.88,count:6},
+  {v:8,name:"高いド",freq:523.25,count:7}
+];
+var ROUNDS=12;
+var players=[],deck=[],discard=[],pool=[],round=0,order=[],turnIdx=0,busy=false,finished=false;
+var CPUDEFS=[{name:"CPUくま",icon:"🐻"},{name:"CPUねこ",icon:"🐱"},{name:"CPUとり",icon:"🐦"}];
+var $=function(id){return document.getElementById(id);};
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function noteOf(v){return NOTES[v-1];}
+function linkPt(a,b){var d=Math.abs(a-b);return d<=1?3:(d===2?2:(d===3?1:0));}
+
+// 部分メロディ（途中）でも計算できる得点。final=true のときだけ「おわり」「もりあがり」を足す
+function score(mel,final){
+  var link=0,i;
+  for(i=1;i<mel.length;i++)link+=linkPt(mel[i-1],mel[i]);
+  var seen={},motif=0;
+  for(i=0;i+1<mel.length;i++){
+    var k=mel[i]+"-"+mel[i+1];
+    if(seen[k]!==undefined && i-seen[k]>=2 && motif<6)motif+=2;
+    if(seen[k]===undefined)seen[k]=i;
+  }
+  var kinds={};mel.forEach(function(v){kinds[v]=1;});
+  var nk=Object.keys(kinds).length;
+  var variety=nk>=6?4:(nk===5?2:0);
+  var triple=0;
+  for(i=2;i<mel.length;i++)if(mel[i]===mel[i-1]&&mel[i]===mel[i-2])triple-=3;
+  var climax=0,ending=0;
+  if(final&&mel.length===ROUNDS){
+    var mx=Math.max.apply(null,mel);
+    if(mx>=6&&(mel[8]===mx||mel[9]===mx||mel[10]===mx))climax=4;
+    var last=mel[ROUNDS-1];
+    ending=(last===1||last===8)?6:(last===5?3:(last===3?1:0));
+  }
+  return {link:link,motif:motif,variety:variety,triple:triple,climax:climax,ending:ending,
+          total:link+motif+variety+triple+climax+ending};
+}
+// CPUの評価：いまの得点＋終盤・最後の音への備え
+function cpuValue(mel){
+  var s=score(mel,mel.length===ROUNDS).total;
+  var pos=mel.length; // 次に置く位置（0始まり）ではなく、置いたあとの長さ
+  if(pos>=9&&pos<=11)s+=Math.max(0,mel[pos-1]-5)*0.8;      // もりあがり狙い
+  if(pos===ROUNDS-1){var l=mel[pos-1];if(l===2||l===7)s+=2;if(l===4||l===6)s+=1;} // 最後にドへ行きやすい位置
+  return s;
+}
+
+var audioCtx=null;
+function playNote(v,when){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    var t=audioCtx.currentTime+(when||0);
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="triangle";o.frequency.value=noteOf(v).freq;
+    g.gain.setValueAtTime(0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.45);
+  }catch(e){}
+}
+function playMelody(mel){mel.forEach(function(v,i){playNote(v,i*0.34);});}
+
+function log(t){
+  var li=document.createElement("li");li.textContent=t;
+  var ul=$("log");ul.insertBefore(li,ul.firstChild);
+}
+function drawCard(){
+  if(deck.length===0){deck=shuffle(discard);discard=[];log("捨て札を混ぜ直して山札にしました");}
+  return deck.pop();
+}
+function renderPlayers(){
+  var html="";
+  players.forEach(function(p,idx){
+    var s=score(p.mel,finished);
+    html+='<div class="pl'+(idx===0?" me":"")+'"><div class="row"><span>'+p.icon+" "+p.name+'</span><span><b>'+s.total+'点</b></span></div>';
+    html+='<div class="sub">つながり'+s.link+"／モチーフ"+s.motif+"／いろいろ"+s.variety+(s.triple?"／3連続"+s.triple:"")+(finished?"／もりあがり"+s.climax+"／おわり"+s.ending:"")+"</div>";
+    html+='<div class="mel">';
+    for(var i=0;i<ROUNDS;i++){
+      if(i<p.mel.length)html+='<span class="note">'+noteOf(p.mel[i]).name+"<small>"+(i+1)+"</small></span>";
+      else html+='<span class="note empty">・<small>'+(i+1)+"</small></span>";
+    }
+    html+="</div></div>";
+  });
+  $("players").innerHTML=html;
+}
+function startGame(){
+  var n=parseInt($("cpuN").value,10);
+  players=[{name:"あなた",icon:"🎤",cpu:false,mel:[]}];
+  for(var i=0;i<n;i++)players.push({name:CPUDEFS[i].name,icon:CPUDEFS[i].icon,cpu:true,mel:[]});
+  deck=[];NOTES.forEach(function(nt){for(var k=0;k<nt.count;k++)deck.push(nt.v);});
+  shuffle(deck);discard=[];round=0;finished=false;busy=false;
+  $("setup").classList.add("hidden");$("game").classList.remove("hidden");
+  $("log").innerHTML="";
+  log("スタート！12音のメロディを作ります");
+  nextRound();
+}
+function nextRound(){
+  round++;
+  if(round>ROUNDS){finish();return;}
+  pool=[];
+  var size=players.length+2;
+  for(var i=0;i<size;i++)pool.push(drawCard());
+  order=shuffle(players.map(function(_,i){return i;}));
+  turnIdx=0;
+  $("pill").textContent=round+"音目 / "+ROUNDS;
+  renderPlayers();
+  advance();
+}
+function advance(){
+  // 自分の番が来るまでCPUが選ぶ
+  while(turnIdx<order.length && players[order[turnIdx]].cpu){
+    cpuPick(players[order[turnIdx]]);
+    turnIdx++;
+  }
+  renderPlayers();
+  if(turnIdx>=order.length){endRound();return;}
+  showPool();
+}
+function cpuPick(p){
+  var best=-1,bestVal=-1e9;
+  pool.forEach(function(v,i){
+    var val=cpuValue(p.mel.concat([v]))+Math.random()*0.6;
+    if(val>bestVal){bestVal=val;best=i;}
+  });
+  var v=pool.splice(best,1)[0];
+  p.mel.push(v);
+  log(p.icon+" "+p.name+" は「"+noteOf(v).name+"」を選んだ");
+}
+function showPool(){
+  var me=players[0];
+  $("actTitle").textContent=round+"音目：カードを1枚選ぼう";
+  $("msg").textContent=me.mel.length?"前の音は「"+noteOf(me.mel[me.mel.length-1]).name+"」。つながりの点がカードの下に出ています。":"最初の音を選ぼう。";
+  var html='<div class="pool">';
+  pool.forEach(function(v,i){
+    var pt=me.mel.length?("つながり +"+linkPt(me.mel[me.mel.length-1],v)):"";
+    if(round===ROUNDS&&(v===1||v===8))pt+="／おわり +6";
+    if(round>=9&&round<=11&&v>=6)pt+=(pt?"／":"")+"高い音！";
+    html+='<button class="card" data-i="'+i+'"><div class="nm">'+noteOf(v).name+'</div><div class="bar" style="width:'+(12+v*9)+'%"></div><div class="pt">'+(pt||"　")+"</div></button>";
+  });
+  html+="</div>";
+  $("act").innerHTML=html;
+  Array.prototype.forEach.call($("act").querySelectorAll(".card"),function(btn){
+    btn.addEventListener("click",function(){playerPick(parseInt(btn.getAttribute("data-i"),10));});
+  });
+}
+function playerPick(i){
+  if(busy||finished)return;
+  busy=true;
+  var v=pool.splice(i,1)[0];
+  players[0].mel.push(v);
+  playNote(v);
+  log("🎤 あなたは「"+noteOf(v).name+"」を選んだ");
+  turnIdx++;
+  // 残りのCPUが選ぶ
+  while(turnIdx<order.length){
+    if(players[order[turnIdx]].cpu)cpuPick(players[order[turnIdx]]);
+    turnIdx++;
+  }
+  renderPlayers();
+  busy=false;
+  endRound();
+}
+function endRound(){
+  discard=discard.concat(pool);pool=[];
+  if(round>=ROUNDS){finish();return;}
+  nextRound();
+}
+function finish(){
+  finished=true;
+  $("pill").textContent="完成！";
+  renderPlayers();
+  var scored=players.map(function(p){return {p:p,s:score(p.mel,true)};});
+  var best=Math.max.apply(null,scored.map(function(x){return x.s.total;}));
+  var winners=scored.filter(function(x){return x.s.total===best;});
+  var iWon=winners.some(function(x){return !x.p.cpu;});
+  var title=winners.length>1?"引き分け！":(iWon?"🎉 あなたの勝ち！":"🏆 "+winners[0].p.name+" の勝ち");
+  $("actTitle").textContent="結果発表";
+  $("msg").innerHTML="";
+  var html='<p class="result">'+title+"</p>";
+  scored.slice().sort(function(a,b){return b.s.total-a.s.total;}).forEach(function(x){
+    html+='<p style="margin:4px 0">'+x.p.icon+" "+x.p.name+"：<b>"+x.s.total+"点</b>"+
+      '<span class="small">（つながり'+x.s.link+"・モチーフ"+x.s.motif+"・いろいろ"+x.s.variety+
+      "・もりあがり"+x.s.climax+"・おわり"+x.s.ending+(x.s.triple?"・3連続"+x.s.triple:"")+"）</span></p>";
+  });
+  html+='<div class="btns"><button class="main" id="againBtn">もう一度遊ぶ</button></div>';
+  $("act").innerHTML=html;
+  $("againBtn").addEventListener("click",startGame);
+  log("完成！ "+title);
+  if(window.labShare&&labShare.setResult)labShare.setResult("メロディ・ドラフトで"+(iWon&&winners.length===1?"優勝！":best+"点のメロディが完成！"));
+  window.labShare&&labShare.finish();
+}
+$("startBtn").addEventListener("click",startGame);
+$("quitBtn").addEventListener("click",function(){
+  $("game").classList.add("hidden");$("setup").classList.remove("hidden");
+  $("pill").textContent="はじめる前";
+});
+$("playBtn").addEventListener("click",function(){if(players.length)playMelody(players[0].mel);});
+$("rulesBtn").addEventListener("click",function(){$("rulesOv").classList.add("show");});
+$("rulesBtn2").addEventListener("click",function(){$("rulesOv").classList.add("show");});
+$("rulesClose").addEventListener("click",function(){$("rulesOv").classList.remove("show");});
+</script>
+</body>
+</html>
