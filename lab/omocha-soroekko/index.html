@@ -39,11 +39,13 @@
   .pile .big{font-size:40px;line-height:1.2}
   .pile .lb{font-size:12px;color:var(--sub)}
   .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-  .card{background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+  .card{position:relative;background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;min-height:84px;display:flex;flex-direction:column;justify-content:center}
   .card .ic{font-size:32px;line-height:1.1}
   .card .nm{font-size:12px}
   .card.new{border-color:var(--gold)}
   .card.sel{border-color:var(--accent2);background:#ffece8}
+  .card.danger{border-color:var(--accent2);border-style:dashed;box-shadow:inset 0 0 0 2px #ffd9d2}
+  .card .warnmark{position:absolute;top:2px;right:4px;font-size:14px;line-height:1}
   .players{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .pl{border:2px solid var(--line);border-radius:12px;padding:8px;font-size:14px}
   .pl.now{border-color:var(--accent)}
@@ -118,7 +120,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おもちゃばこ そろえっこ v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おもちゃばこ そろえっこ v0.2</p>
 </div>
 
 <!-- あそびかた -->
@@ -133,6 +135,7 @@
       <li>すてた あと、<b>おなじ おもちゃが 4まい</b> そろっていたら かち！</li>
     </ol>
     <p class="small">コツ：だれかが すてふだから とった おもちゃは、その人が あつめている しるし。その おもちゃは すてないように しよう。</p>
+    <p class="small">⚠️の ついた カードは、あいてが すてふだから とった おもちゃ。あいてが あつめているかも しれないので、すてるときは きをつけてね。</p>
     <p class="small">かみで あそぶとき：おもちゃの えを かいた カードを 5しゅるい×6まい つくれば、おなじ ように あそべます。</p>
     <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
   </div>
@@ -280,10 +283,13 @@ function render(hideHand){
   $('myTitle').textContent=(humans()>1?me.ic+me.name+' の ':'あなたの ')+'てふだ';
   const myTurn=(me===p)&&!G.over;
   $('hand').innerHTML='';
+  const danger=new Set();
+  G.pl.forEach(q=>{if(q!==me)q.took.forEach(k=>danger.add(k));});
   me.hand.forEach((k,i)=>{
     const b=document.createElement('button');
-    b.className='card'+(myTurn&&i===G.newIdx?' new':'')+(myTurn&&i===G.sel?' sel':'');
-    b.innerHTML='<span class="ic">'+KINDS[k].ic+'</span><span class="nm">'+KINDS[k].nm+'</span>';
+    b.className='card'+(myTurn&&i===G.newIdx?' new':'')+(myTurn&&i===G.sel?' sel':'')+(danger.has(k)?' danger':'');
+    b.innerHTML=(danger.has(k)?'<span class="warnmark">⚠️</span>':'')+'<span class="ic">'+KINDS[k].ic+'</span><span class="nm">'+KINDS[k].nm+'</span>';
+    if(danger.has(k))b.title='あいてが あつめているかも！ すてるときは きをつけてね';
     b.disabled=!(myTurn&&G.phase==='discard');
     b.onclick=()=>{G.sel=i;render();};
     $('hand').appendChild(b);
@@ -298,7 +304,7 @@ function render(hideHand){
     add('📦 やまふだから ひく','main',()=>{take(false);render();});
     add('すてふだの '+(top===undefined?'—':KINDS[top].ic)+' を とる','',()=>{take(true);render();},top===undefined);
   }else{
-    $('msg').textContent='すてる カードを 1まい えらんでね（きいろい わくが いま とった カード）。';
+    $('msg').textContent='すてる カードを 1まい えらんでね（きいろい わくが いま とった カード）。'+(me.hand.some(k=>danger.has(k))?' ⚠️は あいてが ほしいかも。':'');
     add('この カードを すてる','warn',()=>discard(G.sel),G.sel<0);
   }
 }

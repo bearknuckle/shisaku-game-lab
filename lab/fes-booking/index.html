@@ -63,6 +63,9 @@
   .tt .cem{font-size:18px;line-height:1.1}
   .tt .cnm{font-weight:bold;font-size:11px;line-height:1.2}
   .tt .cfn{font-size:11px;color:var(--accent);font-weight:bold}
+  .tt .pv{font-size:13px;font-weight:bold;color:var(--good);line-height:1.2}
+  .tt .pv.neg{color:var(--warn)}
+  .tt .pvs{font-size:10px;color:var(--sub)}
   .mini{width:100%;border-collapse:collapse;margin-top:4px}
   .mini td{border:1px solid var(--line);padding:2px;text-align:center;font-size:12px;height:30px}
   .log{font-size:13px;max-height:160px;overflow:auto}
@@ -96,6 +99,7 @@
       <li>全9ラウンド。毎ラウンド、人数分のアーティストカードが場に出ます。順番に1枚ずつ取って、空いているマスに配置します。先に取る人は毎ラウンド交代します。最初のラウンドの先手はランダムに決まります。</li>
       <li>アーティストにはジャンル（ロック・ポップス・ジャズ・アイドル）とファンの数（1〜5）があります。</li>
       <li>得点：ファンの合計 ＋ 夜のヘッドライナーはファン2倍（夜の分をもう一度加算）。同じステージで同じジャンルがとなり合うと1組＋3点。同じ時間帯に同じジャンルが別のステージでかぶると1組−2点。4ジャンル全部そろえば＋5点。</li>
+      <li>アーティストを選ぶと、空いているマスに「置くと＋○点」のプレビューが出ます（夜2倍・となり・かぶり・4ジャンル込みの増分です）。</li>
       <li>9ラウンド終わったら結果発表。合計点が一番高い人の勝ち。</li>
     </ol>
     <p class="sub">実物版のイメージ：アーティストカード36枚と、3ステージ×3時間帯のタイムテーブルで遊べます。</p>
@@ -141,7 +145,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ フェス・ブッキング v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ フェス・ブッキング v0.4</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -311,7 +315,17 @@ function render(){
         html+=`<td><div class="cem">${g.em}</div><div class="cnm">${a.name}</div><div class="cfn">${a.genre}・${a.fans}</div></td>`;
       }else{
         const canPlace=myTurn&&S.selected!==null;
-        html+=`<td class="${canPlace?'pick':'empty'}" data-s="${s}" data-c="${c}">${canPlace?'ここに配置':'—'}</td>`;
+        let cell='—';
+        if(canPlace){
+          const card=S.market[S.selected];
+          const before=scoreTable(me.table).total;
+          me.table[s][c]=card;
+          const delta=scoreTable(me.table).total-before;
+          me.table[s][c]=null;
+          const sign=delta>0?'＋'+delta:delta<0?'−'+(-delta):'±0';
+          cell=`<div class="pv${delta<0?' neg':''}">置くと${sign}点</div><div class="pvs">ここに配置</div>`;
+        }
+        html+=`<td class="${canPlace?'pick':'empty'}" data-s="${s}" data-c="${c}">${cell}</td>`;
       }
     }
     html+='</tr>';

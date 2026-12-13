@@ -203,7 +203,7 @@ const GAMES=[
     id:'omocha-soroekko', name:'おもちゃばこ そろえっこ', icon:'🧸', color:'#4a7fd6',
     desc:'てふだは4まい。じゅんばんに やまふだか すてふだから 1まい とって 1まい すて、おなじ おもちゃを 4まい そろえたら かち。みんなが すてふだから なにを とったか よく見て、あいての ほしい おもちゃは すてないように。',
     players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5分', genre:'こども',
-    added:'2026-12-13', version:'0.1', updated:'2026-12-13', isNew:true
+    added:'2026-12-13', version:'0.2', updated:'2026-12-13', isNew:true
   },
   {
     id:'nice-shot-golf', name:'ナイスショット・ゴルフ', icon:'⛳', color:'#2e7d32',
@@ -277,7 +277,7 @@ const GAMES=[
     id:'fes-booking', name:'フェス・ブッキング', icon:'🎸', color:'#c2185b',
     desc:'3つのステージ×3つの時間帯のタイムテーブルを作る音楽フェス運営ゲーム。アーティストカードをドラフトして配置し、ファンを集めよう。夜のヘッドライナーはファン2倍、同じステージで同じジャンルが続くとボーナス、同じ時間に同じジャンルがかぶると減点。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'音楽',
-    added:'2026-12-01', version:'0.3', updated:'2026-12-01', isNew:true
+    added:'2026-12-01', version:'0.4', updated:'2026-12-13', isNew:true
   },
   {
     id:'tsuri-awase', name:'つりあわせフィッシング', icon:'🎣', color:'#1b86b8',
@@ -485,11 +485,14 @@ const GAMES=[
   {
     id:'monster-battle-royale', name:'モンスター・バトルロイヤル', icon:'🐲', color:'#6c3fd4',
     desc:'モンスターにエネルギーをつけて、時計回りの次の相手を攻撃。弱点を突いて相手を倒し、サイドを3枚先に取った人の勝ち。4〜5人のバトルロイヤル。',
-    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'ボドゲ', added:'2026-12-13', version:'0.2', updated:'2026-12-13', isNew:true
+    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'ボドゲ', added:'2026-12-13', version:'0.3', updated:'2026-12-13', isNew:true
   },
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-13', id:'monster-battle-royale', version:'0.3', text:'わざボタンに攻撃先への実ダメージ（弱点込み）と「倒せる！」表示を追加しました'},
+  {date:'2026-12-13', id:'omocha-soroekko', version:'0.2', text:'相手が集めているおもちゃに⚠️目印を追加しました'},
+  {date:'2026-12-13', id:'fes-booking', version:'0.4', text:'空きマスに「置くと＋○点」プレビューを追加しました'},
   {date:'2026-12-13', id:'melody-draft', version:'0.1', text:'新しく登場：音符カードを選んで12音のメロディを作る、音楽のドラフトゲームです'},
   {date:'2026-12-13', id:'animal-naisho', version:'0.1', text:'新しく登場：伏せたカードを「これは○○だよ」と渡して、ほんとうか うそかを当て合う、はったりのアニマルゲームです'},
   {date:'2026-12-13', id:'monster-battle-royale', version:'0.2', text:'攻撃できるのは時計回りの次の相手だけに。席順は毎回シャッフルで、攻撃先と攻撃元の目印も付けました'},

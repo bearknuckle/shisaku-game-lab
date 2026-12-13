@@ -81,6 +81,7 @@
   .seatOrder{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 12px;margin-bottom:8px;font-size:13px;font-weight:bold;text-align:center}
   .seatBadge{display:inline-block;background:var(--accent2);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:4px}
   .seatBadge.atkMe{background:var(--accent)}
+  .btn .koMark{color:#ffd23f;font-weight:bold}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "モンスター・バトルロイヤル", "item": "https://kuma-music.onrender.com/lab/monster-battle-royale/"}]}</script>
 <script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
@@ -99,6 +100,7 @@
       <li>席順は毎回シャッフル。攻撃できるのは時計回りの次の相手だけ（脱落したらその次の相手へ）</li>
       <li>モンスターにエネルギーをつけて、わざで時計回りの相手を攻撃しよう</li>
       <li>弱点のタイプで攻撃するとダメージ2倍（🔥→🌿→⚡→💧→🔥）</li>
+      <li>わざボタンには攻撃先への実ダメージ（弱点2倍込み）を表示。倒せるときは「💥倒せる！」の目印つき</li>
       <li>相手を倒すとサイドを1枚ゲット。先に3枚取った人の勝ち</li>
       <li>進化カードでモンスターを強くできる。にげるにはエネルギー1枚を捨てる</li>
     </ul>
@@ -507,9 +509,17 @@ function render(){
   let ah = '';
   if(phase === 'human' && me.active){
     const mv = movesOf(me.active);
+    const defMon = myTarget && myTarget.active ? myTarget.active : null;
     mv.forEach((m,i)=>{
       const ok = canUse(me.active,i);
-      ah += `<button class="btn" ${ok?`onclick="tapAttack(${i})"`:'disabled'}>${m.name}（${m.dmg}）<br><small>エネルギー${m.cost}${m.needType?'・'+TYPES[monInfo(me.active).type].icon+'必須':''}</small></button>`;
+      let dmgLabel = `${m.dmg}ダメージ`;
+      let koMark = '';
+      if(defMon){
+        const {dmg, weak} = calcDamage(me.active, defMon, i);
+        dmgLabel = `${dmg}ダメージ${weak?'・弱点！':''}`;
+        if(dmg >= remainHp(defMon)) koMark = '<br><small class="koMark">💥 倒せる！</small>';
+      }
+      ah += `<button class="btn" ${ok?`onclick="tapAttack(${i})"`:'disabled'}>${m.name}（${dmgLabel}）${koMark}<br><small>エネルギー${m.cost}${m.needType?'・'+TYPES[monInfo(me.active).type].icon+'必須':''}</small></button>`;
     });
     const canRetreat = me.bench.length>0 && me.active.energy.length>=1 && !retreatedThisTurn;
     ah += `<button class="btn sub2" ${canRetreat?'onclick="tapRetreat()"':'disabled'}>にげる</button>`;
