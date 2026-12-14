@@ -25,8 +25,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"M PLUS Rounded 1c",system-ui,sans-serif}
-body{min-height:100vh;display:flex;justify-content:center}
-#app{width:100%;max-width:520px;padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px}
+body{min-height:100vh;display:flex;justify-content:center;overflow-x:hidden}
+#app{width:100%;max-width:520px;padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+#app>*{min-width:0;max-width:100%}
 header{display:flex;align-items:center;justify-content:space-between}
 h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.05em}
 h1 span{color:var(--T)}
@@ -44,7 +45,7 @@ h1 span{color:var(--T)}
 .info{font-size:13px;color:var(--dim);line-height:1.8}
 .info b{color:var(--text)}
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;margin-top:4px}
-#hist{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;justify-content:flex-end;min-height:26px}
+#hist{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;justify-content:flex-end;min-height:26px;width:100%}
 .chip{font-size:12px;padding:3px 8px;border-radius:8px;background:#2a2639;white-space:nowrap}
 .chip:last-child{outline:1px solid #fff}
 #msg{min-height:40px;font-size:14px;text-align:center;color:var(--dim);display:flex;align-items:center;justify-content:center}

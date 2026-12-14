@@ -71,8 +71,8 @@
   .noms{display:grid;gap:6px}
   .nom{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:14px}
   .nom .dup{color:var(--red);font-weight:bold;font-size:12px;margin-left:6px}
-  .tickets{display:flex;gap:10px;justify-content:center;margin:12px 0}
-  .ticket{width:64px;height:96px;border-radius:10px;background:repeating-linear-gradient(45deg,#c0392b,#c0392b 8px,#a93226 8px,#a93226 16px);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:bold;cursor:pointer;color:#fff;font-size:13px;text-align:center}
+  .tickets{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+  .ticket{width:84px;max-width:26vw;padding:4px;word-break:keep-all;line-height:1.35;height:96px;border-radius:10px;background:repeating-linear-gradient(45deg,#c0392b,#c0392b 8px,#a93226 8px,#a93226 16px);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:bold;cursor:pointer;color:#fff;font-size:13px;text-align:center}
   .ticket.open{background:#fbf8f0;color:#1b1b1b;cursor:default}
   .ticket.win{background:var(--gold);color:#1b1b1b}
   .ticket.mine{outline:3px solid var(--gold);outline-offset:3px}
@@ -469,7 +469,7 @@ function render(){
       <div class="tickets">${g.ps.map((_,t)=>{
         if(!g.done) return mineIn?`<div class="ticket" onclick="drawLot(${t})">くじ</div>`:`<div class="ticket">くじ</div>`;
         const win=t===g.wt;
-        return `<div class="ticket open ${win?'win':''} ${g.mine===t?'mine':''}">${win?'交渉権<br>確定':'外れ'}<br><span style="font-size:11px">${S.players[g.holders[t]].name}</span></div>`;
+        return `<div class="ticket open ${win?'win':''} ${g.mine===t?'mine':''}">${win?'交渉権<br>確定':'外れ'}<br><span style="font-size:11px;word-break:keep-all">${S.players[g.holders[t]].name}</span></div>`;
       }).join('')}</div>
       ${g.done?`<div class="big">${winMsg}</div>`:''}
       <div class="btns">${!g.done?(mineIn?`<span class="msg">${tapMsg}</span>`:'<button class="primary" onclick="drawLot(0)">抽選する</button>'):'<button class="primary" onclick="nextAfterLot()">次へ</button>'}</div></div>`;

@@ -559,7 +559,7 @@ function roundEnd(wi){
 // ---------- render ----------
 function cardHTML(c,cls='',attrs='',tag=''){
   const tg=tag?`<span class="tag ${tag.good?'good':''}">${tag.t}</span>`:'';
-  if(c.t==='sp')return `<div class="card sp ${cls}" ${attrs}><span class="si">${SP[c.s].i}</span><span class="sn">${SP[c.s].n}</span>${tg}</div>`;
+  if(c.t==='sp')return `<div class="card sp ${cls}" ${attrs}><span class="si">${SP[c.s].i}</span><span class="sn">${SP[c.s].n.replace('ピッチフェーダー','ピッチ<br>フェーダー')}</span>${tg}</div>`;
   return `<div class="card ${cls}" style="--c:${GEN[c.g].c}" ${attrs}><span class="g">${GEN[c.g].e}</span><span class="b">${c.bpm}</span><span class="bl">BPM</span><span class="k">🔑${c.key}</span>${tg}</div>`;
 }
 function render(promptText){
@@ -576,7 +576,7 @@ function render(promptText){
   document.getElementById('floors').innerHTML=(S.floorOpen||[]).map(f=>{
     const near=myTurn&&me.hand.some(c=>c.t==='song'&&canPlay(c,t)&&f.ok([...S.hist,c],{second:S.phase==='human2'}));
     return `<div class="fc ${hint&&near?'near':''}"><b>${f.i} ${f.n}</b>${f.d}<br>−${FLOOR_PTS}点</div>`}).join('');
-  document.getElementById('me').textContent=`${me.name}：手札${me.hand.length}枚（減点${penalty(me)}）・🪙${me.chips}・🎉お題${me.floors.length}枚 → このラウンド${sgn(roundPts(me))}点・合計${sgn(total(me))}点${me.hand.length===1&&me.declared?'・🎤宣言済み':''}`;
+  document.getElementById('me').textContent=`${me.name}：手札${me.hand.length}枚（減点${penalty(me)}）・🪙${me.chips}・🎉お題${me.floors.length}枚 → ${roundPts(me)>=0?'このラウンド減点'+roundPts(me):'このラウンドボーナス'+(-roundPts(me))}・${total(me)>=0?'合計減点'+total(me):'合計ボーナス'+(-total(me))}${me.hand.length===1&&me.declared?'・🎤宣言済み':''}`;
   const myPhase=['human','human2','drawn'].includes(S.phase);
   document.getElementById('hand').innerHTML=me.hand.map((c,i)=>{
     let cls='',tag='';

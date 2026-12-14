@@ -274,6 +274,7 @@ function render(){
     $('msg').textContent='くまCPUが つめています…';
     S.pool.forEach(c=>pool.appendChild(cardEl(c)));
   }else if(S.phase==='done'){
+    $('msg').textContent=S.round>=ROUNDS?'おべんとうが かんせい！':'このかいは おわり！';
     S.pool.forEach(c=>{const e=cardEl(c);e.classList.add('used');pool.appendChild(e);});
     const b=document.createElement('button');b.id='nextBtn';
     b.textContent=S.round>=ROUNDS?'けっかを見る':'つぎへ';b.onclick=nextRound;btns.appendChild(b);

@@ -588,6 +588,7 @@ function recordBest(won){
 function endGame(reason){window.labShare&&labShare.finish();
   S.over=true; S.phase='over';
   $('cpuNote').style.display='none';
+  $('playPanel').style.display='none';
   const ranks=S.players.map((p,i)=>({i,sc:scoreOf(p)})).sort((a,b)=>b.sc-a.sc);
   let win;
   {
@@ -609,7 +610,7 @@ function init(){
   S={numPlayers:n, roundsTotal:ROUNDS, deck:makeDeck(rng), field:[], deckOut:false,
      players:Array.from({length:n},()=>newPlayer()), round:1, order:[], orderIdx:0, turnSeat:0,
      sel:[], showIdx:[], phase:'aim', declared:8, rolls:[], left:[], over:false};
-  $('resultPanel').style.display='none'; $('log').innerHTML=''; setMsg(''); $('setWrap').open=false;
+  $('resultPanel').style.display='none'; $('playPanel').style.display=''; $('log').innerHTML=''; setMsg(''); $('setWrap').open=false;
   log('対戦開始（'+n+'人・全'+S.roundsTotal+'ラウンド）');
   startRound();
 }

@@ -46,7 +46,7 @@ h2{font-size:14px;margin:0 0 6px}
 .booth .ti{font-weight:bold;font-size:14px;line-height:1.3;flex:1}
 .booth .meta{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}
 .booth .stock{font-size:11px;color:var(--mute)}
-.booth .hot{position:absolute;top:6px;right:6px;font-size:10px;background:#ffd84d;border-radius:6px;padding:0 5px}
+.booth .hot{align-self:flex-end;font-size:10px;background:#ffd84d;border-radius:6px;padding:0 5px;margin-bottom:4px}
 .booth.sel{border-color:var(--accent);background:#fff2ee}
 .booth.cant{opacity:.45;cursor:not-allowed}
 .booth.empty{opacity:.4;cursor:default}
@@ -79,7 +79,7 @@ summary{cursor:pointer;font-weight:bold}
 .goal{font-size:13px;background:#fff6d6;border-radius:8px;padding:5px 9px}
 .goal.ok{background:#dff3e5}
 .booth .first{font-size:10px;color:#b07a00;font-weight:bold}
-.booth .rec{position:absolute;bottom:6px;right:6px;font-size:10px;background:#ffe9a8;color:#7a5200;border-radius:6px;padding:0 5px;font-weight:bold}
+.booth .rec{align-self:flex-end;order:10;margin-top:5px;font-size:10px;background:#ffe9a8;color:#7a5200;border-radius:6px;padding:0 5px;font-weight:bold}
 .booth.recB{border-color:#e8a13a}
 .fin-sub{font-size:11px;color:var(--mute)}
 .price s{opacity:.5;margin-right:2px}
@@ -343,7 +343,7 @@ function finish(){window.labShare&&labShare.finish();
     h+='<tr><td>'+r.p.name+'<div class="fin-sub">'+r.p.games.map(g=>GEN[g.genre].i+g.name+(g.first?'🎁':'')).join(' ')+'</div>'+
       '<div class="fin-sub">🎯'+r.p.goals.map((gi,k)=>(gm[k]?'✅':'❌')+GOALS[gi].t).join('／')+'</div></td>'+
       '<td>'+r.s.stars+(r.s.first?'<div class="fin-sub">🎁+'+r.s.first+'</div>':'')+'</td><td>+'+r.s.goal+'</td><td>+'+r.s.set+'</td><td>+'+r.s.money+'</td><td><b>'+r.s.total+'</b></td></tr>'});
-  h+='</table><div class="fin-sub" style="margin-top:4px">⭐＝新作の⭐（🎁は初回特典の+1）、🎯＝お目当て、💴＝残ったお金2につき1点</div>';
+  h+='</table><div class="fin-sub" style="margin-top:4px">⭐＝新作の⭐（🎁は初回特典の+1）、🎯＝お目当て、💴＝残ったお金2につき1点。同点のときは、残ったお金が多い方が上位です</div>';
   h+='<div class="btns"><button id="again">もう一度</button></div>';
   $('final').innerHTML=h;$('final').hidden=false;
   $('again').onclick=()=>{$('final').hidden=true;$('setup').hidden=false;window.scrollTo(0,0)};

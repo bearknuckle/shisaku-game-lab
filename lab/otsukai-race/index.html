@@ -123,7 +123,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おつかいレース v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おつかいレース v0.4</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -249,7 +249,7 @@ function afterMove(p){
     p.score+=pts;
     log(`🎉 ${p.name}がゴール！ ${S.finishCount}番目（+${pts}点）`);
     render();
-    setTimeout(()=>{busy=false;nextTurn()},700);
+    setTimeout(()=>{busy=false;S.turn=(S.turn+1)%S.players.length;nextTurn()},700);
     return;
   }
   // イベント
@@ -289,7 +289,7 @@ function afterMove(p){
     }
   }
   render();
-  setTimeout(()=>{busy=false;nextTurn()},700);
+  setTimeout(()=>{busy=false;S.turn=(S.turn+1)%S.players.length;nextTurn()},700);
 }
 function finish(){window.labShare&&labShare.finish();
   S.over=true;

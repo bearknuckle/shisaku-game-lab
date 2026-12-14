@@ -339,8 +339,13 @@ function render(){
     $('msg').textContent='材料を1まいえらんでね';
     $('hint').textContent='⭐はレシピに必要な材料。いらないレシピは「交換」で入れ替えられます（その番は材料を取れません）';
   }else if(S.phase==='serve'){
-    $('msg').textContent='レシピがそろったよ！提供する？';
-    $('hint').textContent='「提供する」でカクテル完成。終わるときは「つぎへ」';
+    if(you.recipes.some(r=>canServe(you,r))){
+      $('msg').textContent='レシピがそろったよ！提供する？';
+      $('hint').textContent='「提供する」でカクテル完成。終わるときは「つぎへ」';
+    }else{
+      $('msg').textContent='提供したよ！';
+      $('hint').textContent='「つぎへ」で次の番へすすみます';
+    }
     const b=document.createElement('button');
     b.textContent=S.duo?'つぎへ（交代）':'つぎへ（CPUの番）';
     b.onclick=endYourTurn;
