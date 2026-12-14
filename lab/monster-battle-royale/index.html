@@ -81,6 +81,7 @@
   .seatOrder{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 12px;margin-bottom:8px;font-size:13px;font-weight:bold;text-align:center}
   .seatBadge{display:inline-block;background:var(--accent2);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:4px}
   .seatBadge.atkMe{background:var(--accent)}
+  .matchNote{font-size:11px;font-weight:bold;color:var(--accent2);min-height:1.2em}
   .btn .koMark{color:#ffd23f;font-weight:bold}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "モンスター・バトルロイヤル", "item": "https://kuma-music.onrender.com/lab/monster-battle-royale/"}]}</script>
@@ -101,7 +102,8 @@
       <li>モンスターにエネルギーをつけて、わざで時計回りの相手を攻撃しよう</li>
       <li>弱点のタイプで攻撃するとダメージ2倍（🔥→🌿→⚡→💧→🔥）</li>
       <li>わざボタンには攻撃先への実ダメージ（弱点2倍込み）を表示。倒せるときは「💥倒せる！」の目印つき</li>
-      <li>相手を倒すとサイドを1枚ゲット。先に3枚取った人の勝ち</li>
+      <li>相手を倒すとサイドを1枚ゲット。3枚取ったら、全員が1巡したラウンド終了時に判定（同数なら残りHP合計）</li>
+      <li>先攻は最初のターン攻撃できない。手札は1ターンに1枚、捨てて引き直せる</li>
       <li>進化カードでモンスターを強くできる。にげるにはエネルギー1枚を捨てる</li>
     </ul>
     <p class="sub">何人で戦う？（あなた＋CPU）</p>
@@ -250,6 +252,19 @@ function newGame(nPlayers, allCpu){
       p.active = p.dealt[0]; p.bench = p.dealt.slice(1);
     }
   }
+  // CPUは攻撃先・攻撃元とのタイプ相性も見てバトルモンスターを選ぶ
+  players.forEach((p,i)=>{
+    if(p.isHuman) return;
+    const tgt = players[(i+1)%players.length];
+    const atk = players[(i+players.length-1)%players.length];
+    const estType = q => monInfo(q.dealt.slice().sort((a,b)=>monInfo(b).hp-monInfo(a).hp)[0]).type;
+    const tgtType = estType(tgt), atkType = estType(atk);
+    const score = m => monInfo(m).hp
+      + (TYPES[tgtType].weak === monInfo(m).type ? 30 : 0)
+      - (TYPES[monInfo(m).type].weak === atkType ? 30 : 0);
+    const all = [p.active].concat(p.bench).sort((a,b)=>score(b)-score(a));
+    p.active = all[0]; p.bench = all.slice(1);
+  });
   return G;
 }
 
@@ -257,7 +272,13 @@ function checkEnd(){
   if(G.over) return true;
   const alive = G.players.filter(p=>p.alive);
   const prizeWinner = G.players.find(p=>p.prizes >= PRIZE_GOAL);
-  if(prizeWinner){ G.winner = prizeWinner; G.over = true; return true; }
+  if(prizeWinner && G.roundEndCheck){
+    const hp = q => allMons(q).reduce((sum,m)=>sum+Math.max(0,remainHp(m)),0);
+    const ranked = G.players.slice().sort((a,b)=>
+      (b.prizes - a.prizes) || (hp(b) - hp(a)) ||
+      ((a === G.firstToGoal ? 0 : 1) - (b === G.firstToGoal ? 0 : 1)));
+    G.winner = ranked[0]; G.over = true; return true;
+  }
   if(alive.length <= 1){ G.winner = alive[0] || null; G.over = true; return true; }
   if(!G.players[0].alive && G.players[0].isHuman){ G.over = true; return true; }
   return false;
@@ -278,6 +299,10 @@ async function applyAttack(atkP, defP, moveIdx){
     for(const e of defMon.energy) G.discard.push({kind:'energy', type:e});
     defP.active = null;
     atkP.prizes++;
+    if(atkP.prizes >= PRIZE_GOAL && !G.firstToGoal){
+      G.firstToGoal = atkP;
+      log(`⭐ ${atkP.name}がサイド${PRIZE_GOAL}枚！ 全員が1巡したラウンド終了時に判定します`);
+    }
     render(); await sleep(650);
     if(checkEnd()) return;
     if(defP.bench.length === 0){
@@ -331,6 +356,14 @@ async function cpuTurn(p){
   setMsg(`${p.name}の番`, '');
   render(); await sleep(600);
   drawCard(p);
+  // 使えない進化カードは1枚だけ交換する
+  const exIdx = p.hand.findIndex(c=>c.kind==='evo' && !allMons(p).some(m=>m.species===c.species && m.stage===0));
+  if(exIdx >= 0){
+    G.discard.push(p.hand.splice(exIdx,1)[0]);
+    drawCard(p);
+    log(`${p.name}は手札を1枚交換した`);
+    render(); await sleep(350);
+  }
   // ベンチに出す
   let bi;
   while(p.bench.length < BENCH_MAX && (bi = p.hand.findIndex(c=>c.kind==='base')) >= 0){
@@ -364,7 +397,12 @@ async function cpuTurn(p){
     }
   }
   // 攻撃
-  const moveIdx = canUse(p.active,1) ? 1 : (canUse(p.active,0) ? 0 : -1);
+  let moveIdx = canUse(p.active,1) ? 1 : (canUse(p.active,0) ? 0 : -1);
+  if(G.firstTurnPending && G.players.indexOf(p) === G.firstIdx){
+    moveIdx = -1;
+    log(`先攻の${p.name}は最初のターン攻撃できない`);
+  }
+  if(G.players.indexOf(p) === G.firstIdx) G.firstTurnPending = false;
   if(moveIdx >= 0 && p.active){
     const best = clockwiseTarget(p);
     if(best) await applyAttack(p, best, moveIdx);
@@ -381,26 +419,35 @@ function discardOneEnergy(mon){
 }
 
 // ---------- 人間の番 ----------
-let attachedThisTurn = false, retreatedThisTurn = false;
+let attachedThisTurn = false, retreatedThisTurn = false, exchangedThisTurn = false;
 function humanTurnStart(){
   const p = G.players[0];
   drawCard(p);
-  attachedThisTurn = false; retreatedThisTurn = false; selMode = null;
+  attachedThisTurn = false; retreatedThisTurn = false; exchangedThisTurn = false; selMode = null;
   phase = 'human';
   const tgt = clockwiseTarget(p);
-  setMsg('あなたの番', tgt ? `手札を使うか、時計回りの${tgt.name}を攻撃しよう` : '手札をタップして使おう');
+  if(G.firstTurnPending && G.firstIdx === 0){
+    setMsg('あなたの番（先攻）', '最初のターンは攻撃できません。エネルギーやベンチの準備をしよう');
+  }else{
+    setMsg('あなたの番', tgt ? `手札を使うか、時計回りの${tgt.name}を攻撃しよう` : '手札をタップして使おう');
+  }
   log('―― あなたの番 ――');
   render();
   return new Promise(r => humanResolve = r);
 }
 function endHumanTurn(){
   selMode = null;
+  if(G.firstIdx === 0) G.firstTurnPending = false;
   if(humanResolve){ const r = humanResolve; humanResolve = null; r(); }
 }
 
 async function gameLoop(){
   let idx = Math.floor(Math.random() * G.players.length);
   G.turn = idx;
+  G.firstIdx = idx;
+  G.firstTurnPending = true;
+  G.roundEndCheck = false;
+  G.firstToGoal = null;
   log(`席順（時計回り）：${G.players.map(p=>p.name).join(' → ')} → ${G.players[0].name}`);
   log(`先攻は${G.players[idx].name}！`);
   while(!G.over){
@@ -411,7 +458,9 @@ async function gameLoop(){
       else await cpuTurn(p);
       G.rounds++;
     }
+    if((idx + 1) % G.players.length === G.firstIdx) G.roundEndCheck = true;
     if(checkEnd()) break;
+    G.roundEndCheck = false;
     idx = (idx + 1) % G.players.length;
   }
   phase = 'over';
@@ -440,6 +489,7 @@ function monHtml(mon, opts){
     <div class="hpnum">HP ${remain} / ${info.hp}</div>
     <div class="energies">${energies}</div>
     <div class="meta">弱点 ${TYPES[TYPES[info.type].weak].icon}${TYPES[TYPES[info.type].weak].name}</div>
+    ${opts.note ? `<div class="matchNote">${opts.note}</div>` : ''}
   </div>`;
 }
 function benchHtml(p, clickable){
@@ -492,8 +542,15 @@ function render(){
   document.getElementById('myPrizes').textContent = prizeStr(me.prizes);
   const myMonSel = selMode && (selMode.type === 'energy' || selMode.type === 'evolve');
   if(phase === 'chooseActive'){
-    document.getElementById('myActive').innerHTML = me.dealt.map((mon,i)=>
-      monHtml(mon,{cls:'selTarget tappable', onclick:`chooseActive(${i})`})).join('');
+    const tgtMon = myTarget && myTarget.active ? myTarget.active : null;
+    const atkP = G.players.find(q=>clockwiseTarget(q) === me);
+    const atkMon = atkP && atkP.active ? atkP.active : null;
+    document.getElementById('myActive').innerHTML = me.dealt.map((mon,i)=>{
+      const notes = [];
+      if(tgtMon && TYPES[monInfo(tgtMon).type].weak === monInfo(mon).type) notes.push('🎯 攻撃先に弱点2倍');
+      if(atkMon && TYPES[monInfo(mon).type].weak === monInfo(atkMon).type) notes.push('⚠️ 攻撃元に弱点');
+      return monHtml(mon,{cls:'selTarget tappable', onclick:`chooseActive(${i})`, note:notes.join('／')});
+    }).join('');
     document.getElementById('myBench').innerHTML = '';
   }else{
     document.getElementById('myActive').innerHTML = me.active
@@ -510,8 +567,9 @@ function render(){
   if(phase === 'human' && me.active){
     const mv = movesOf(me.active);
     const defMon = myTarget && myTarget.active ? myTarget.active : null;
+    const firstNoAttack = G.firstTurnPending && G.firstIdx === 0;
     mv.forEach((m,i)=>{
-      const ok = canUse(me.active,i);
+      const ok = canUse(me.active,i) && !firstNoAttack;
       let dmgLabel = `${m.dmg}ダメージ`;
       let koMark = '';
       if(defMon){
@@ -523,6 +581,7 @@ function render(){
     });
     const canRetreat = me.bench.length>0 && me.active.energy.length>=1 && !retreatedThisTurn;
     ah += `<button class="btn sub2" ${canRetreat?'onclick="tapRetreat()"':'disabled'}>にげる</button>`;
+    ah += `<button class="btn sub2" ${!exchangedThisTurn && me.hand.length ? 'onclick="tapExchange()"' : 'disabled'}>手札を交換</button>`;
     ah += `<button class="btn sub2" onclick="tapEnd()">ターン終了</button>`;
   }
   document.getElementById('actions').innerHTML = ah;
@@ -564,6 +623,15 @@ function tapHand(i){
   if(phase !== 'human') return;
   const me = G.players[0];
   const card = me.hand[i];
+  if(selMode && selMode.type === 'exchange'){
+    G.discard.push(me.hand.splice(i,1)[0]);
+    drawCard(me);
+    exchangedThisTurn = true;
+    selMode = null;
+    log('あなたは手札を1枚交換した');
+    setMsg('あなたの番','手札を交換した');
+    render(); return;
+  }
   if(selMode && selMode.handIdx === i){ selMode = null; setMsg('あなたの番',''); render(); return; }
   if(card.kind === 'base'){
     if(me.bench.length >= BENCH_MAX){ setMsg('ベンチがいっぱいです',''); return; }
@@ -637,6 +705,7 @@ function tapBench(i){
 }
 function tapAttack(moveIdx){
   if(phase !== 'human') return;
+  if(G.firstTurnPending && G.firstIdx === 0) return;
   if(selMode && selMode.type === 'attack' && selMode.move === moveIdx){
     selMode = null; setMsg('あなたの番',''); render(); return;
   }
@@ -654,6 +723,13 @@ async function tapOpponent(i){
   render();
   await applyAttack(G.players[0], G.players[i], moveIdx);
   endHumanTurn();
+}
+function tapExchange(){
+  if(phase !== 'human' || exchangedThisTurn) return;
+  if(selMode && selMode.type === 'exchange'){ selMode = null; setMsg('あなたの番',''); render(); return; }
+  selMode = {type:'exchange'};
+  setMsg('どの手札を交換する？','捨てる手札をタップ（1ターンに1枚まで）');
+  render();
 }
 function tapRetreat(){
   if(phase !== 'human') return;

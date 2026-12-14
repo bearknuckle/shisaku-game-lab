@@ -257,7 +257,7 @@ const GAMES=[
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
     desc:'毎ラウンド出るお酒に合うおつまみを出して、味の相性で得点を競うペアリングゲーム。誰かと同じおつまみを出すと品切れで0点。ベストペアなら+3点。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒',
-    added:'2026-12-04', version:'0.4', updated:'2026-12-13', isNew:true,
+    added:'2026-12-04', version:'0.4', updated:'2026-12-15', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
@@ -497,11 +497,12 @@ const GAMES=[
   {
     id:'monster-battle-royale', name:'モンスター・バトルロイヤル', icon:'🐲', color:'#6c3fd4',
     desc:'モンスターにエネルギーをつけて、時計回りの次の相手を攻撃。弱点を突いて相手を倒し、サイドを3枚先に取った人の勝ち。4〜5人のバトルロイヤル。',
-    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'ボドゲ', added:'2026-12-13', version:'0.3', updated:'2026-12-13', isNew:true
+    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'ボドゲ', added:'2026-12-13', version:'0.4', updated:'2026-12-13', isNew:true
   },
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-15', id:'monster-battle-royale', version:'0.4', text:'先攻は初ターン攻撃不可＋サイド判定はラウンド終了時に。手札交換（1ターン1枚）と、CPUの相性ピック・相性の目印を追加しました'},
   {date:'2026-12-15', id:'seeno-doubutsu', version:'0.5', text:'アニマルシリーズに年齢の目安と遊ぶ順路を追加しました'},
   {date:'2026-12-14', id:'kanzuke-meijin', version:'0.2', text:'手札カードに「出すと○℃」表示と、熱すぎるカードの赤い警告を追加しました'},
   {date:'2026-12-14', id:'melody-draft', version:'0.2', text:'結果画面に得点の内訳表（5項目）を追加しました'},
