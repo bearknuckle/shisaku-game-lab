@@ -54,6 +54,7 @@
   .card .v{font-size:26px;font-weight:900;line-height:1.2}
   .card .nm{font-size:12px}
   .card .to{font-size:12px;color:var(--sub)}
+  .card.danger{border-color:var(--accent);background:#fdecea}
   .card.danger .to{color:var(--accent);font-weight:bold}
   .card.sp{background:#eef6fa;border-color:#b9d6e4}
   .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
@@ -130,7 +131,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 燗つけ名人 v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 燗つけ名人 v0.2</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -140,6 +141,7 @@
       <li>みんなで1本のとっくりを温めます。はじめは<b>20℃</b>。全員おちょこ🍶を<b>3つ</b>持ってスタート。</li>
       <li>手札は<b>3枚</b>。自分の番に1枚出して温度を変え、山札から1枚引きます。</li>
       <li>出した結果、温度が<b>55℃を超えたら</b>（56℃以上）「熱すぎ！」。出した人はおちょこを1つ失い、温度は20℃にもどります。</li>
+      <li>カードの下の「出すと○℃」は出したあとの温度。<b>赤いカード</b>は55℃を超えて熱すぎになるので注意。</li>
       <li>だれかのおちょこが0になったら終わり。おちょこがいちばん多く残っている人の勝ち（同じなら引き分け）。</li>
     </ol>
     <b>火加減カード</b>
@@ -296,12 +298,12 @@ function render(){
   if(!me){$('actTitle').textContent='手札';$('msg').textContent=p.cpu?p.name+' が火加減を考え中…':'';return;}
   const myTurn=(v===G.cur);
   $('actTitle').textContent=(humans()<2?'あなた':me.name)+'の手札';
-  $('msg').textContent=myTurn?'出すカードを選んでね（下の数字は出したあとの温度）':p.ic+p.name+' の番です';
+  $('msg').textContent=myTurn?'出すカードを選んでね（「出すと○℃」は出したあとの温度）':p.ic+p.name+' の番です';
   me.hand.forEach((k,i)=>{
     const c=CARDS[k],to=after(k,G.temp);
     const b=document.createElement('button');
     b.className='card'+(c.sp?' sp':'')+(to>LIMIT?' danger':'')+(G.sel===i?' on':'');
-    b.innerHTML='<span class="v">'+c.ic+label(k)+'</span><span class="nm">'+c.nm+'</span><span class="to">'+(myTurn?'→ '+to+'℃'+(to>LIMIT?' 熱すぎ':''):'')+'</span>';
+    b.innerHTML='<span class="v">'+c.ic+label(k)+'</span><span class="nm">'+c.nm+'</span><span class="to">出すと '+to+'℃'+(to>LIMIT?' 熱すぎ！':'')+'</span>';
     b.disabled=!myTurn;
     b.onclick=()=>{G.sel=i;render();};
     h.appendChild(b);

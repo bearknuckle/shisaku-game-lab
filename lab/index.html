@@ -197,13 +197,13 @@ const GAMES=[
     id:'kanzuke-meijin', name:'燗つけ名人', icon:'🍶', color:'#b8322a',
     desc:'みんなで1本のとっくりを温める。手札から火加減カードを1枚ずつ出して温度を足していき、55℃を超えさせた人はおちょこを1つ失う。「水で冷ます」「ぴったり熱燗」などの切り札をいつ使うかが勝負。',
     players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'お酒',
-    added:'2026-12-14', version:'0.1', updated:'2026-12-14', isNew:true
+    added:'2026-12-14', version:'0.2', updated:'2026-12-14', isNew:true
   },
   {
     id:'melody-draft', name:'メロディ・ドラフト', icon:'🎼', color:'#7a4fd0',
     desc:'場の音符カードから1枚ずつ選んで、12音のメロディを作るドラフト。なめらかなつながり、くりかえしのモチーフ、終盤のもりあがり、最後のドで得点。完成したメロディは音でも聴ける。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽',
-    added:'2026-12-13', version:'0.1', updated:'2026-12-13', isNew:true
+    added:'2026-12-13', version:'0.2', updated:'2026-12-14', isNew:true
   },
   {
     id:'animal-naisho', name:'アニマル ないしょ便', icon:'📦', color:'#3f8f5a',
@@ -394,8 +394,8 @@ const GAMES=[
   },
   {
     id:'ipo-rush', name:'IPOラッシュ', icon:'🚀', color:'#1565c0',
-    desc:'新規上場（IPO）株を申し込むゲーム。業績カード3枚のうち1枚だけこっそり見て、何株申し込むか決める。人気が集まると初値が上がり、すぐ売るのもアリ。赤字や上場廃止のカードもある。5社上場したら決算、いちばんお金を持っている人の勝ち。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-22', version:'0.7', updated:'2026-11-29', isNew:true
+    desc:'新規上場（IPO）株を申し込むゲーム。業績カード3枚のうち1枚だけこっそり見て、何株申し込むか決める。人気が集まると初値が上がり、すぐ売るのもアリ。赤字や上場廃止のカードもある。選んだ社数（3社／5社）が上場したら決算、いちばんお金を持っている人の勝ち。',
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-22', version:'0.8', updated:'2026-12-14', isNew:true
   },
   {
     id:'bodoge-shop-story', name:'ボドゲショップ物語', icon:'🏪', color:'#1e6b41',
@@ -502,6 +502,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-14', id:'kanzuke-meijin', version:'0.2', text:'手札カードに「出すと○℃」表示と、熱すぎるカードの赤い警告を追加しました'},
+  {date:'2026-12-14', id:'melody-draft', version:'0.2', text:'結果画面に得点の内訳表（5項目）を追加しました'},
+  {date:'2026-12-14', id:'ipo-rush', version:'0.8', text:'会社の数を3社（短縮）／5社（通常）から選べるようにしました'},
   {date:'2026-12-14', id:'animal-baseball', version:'1.3', text:'好投を使うと投手が1人分よけいに疲れるように。好投で抑えるか、温存して継投を遅らせるかを選べます'},
   {date:'2026-12-14', id:'bowling-strike', version:'0.1', text:'新しく登場：投げ方を選んでサイコロを振る、6フレームのボウリングです'},
   {date:'2026-12-14', id:'otsukai-race', version:'0.4', text:'手番が交代せず同じ人が続けて振ってしまう不具合を直しました'},

@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="IPOラッシュ｜試作ゲームラボ">
-<meta property="og:description" content="新規上場（IPO）株を申し込むゲーム。業績カード3枚のうち1枚だけこっそり見て、人気なら初値が上がる。赤字や上場廃止もある。5社上場したら決算、いちばんお金を持っている人の勝ち。">
+<meta property="og:description" content="新規上場（IPO）株を申し込むゲーム。業績カード3枚のうち1枚だけこっそり見て、人気なら初値が上がる。赤字や上場廃止もある。全部の会社が上場したら決算（3社だけの短縮モードあり）、いちばんお金を持っている人の勝ち。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/ipo-rush/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -147,21 +147,22 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
 <!-- START -->
 <section id="start">
   <div class="title">IPO<span>ラッシュ</span></div>
-  <p class="catch">上場したての株を申し込んで、業績を読む。5社めくれたら決算！</p>
+  <p class="catch">上場したての株を申し込んで、業績を読む。全部めくれたら決算！</p>
   <div class="panel">
-    <h3>あそびかた（全5ラウンド）</h3>
+    <h3>あそびかた</h3>
     <ol>
       <li>毎ラウンド、新しい会社が1社上場する（公募価格つき）。株の数には<b>枠</b>がある</li>
       <li>会社には<b>業績カードが3枚</b>伏せてある。1人1枚だけ、こっそり見られる</li>
       <li>全員いっせいに <b>0〜3株</b> 申し込む。申し込みが枠より多いと、1株ずつ順番に配る</li>
       <li>申し込みの合計が人数より多いほど<b>初値が上がる</b>（少ないと公募割れ）。配られた株はすぐ売ってもいい（初値売り）</li>
       <li>相場イベントは<b>先に表向き</b>。ラウンドの最後に起きて株価が動く</li>
+      <li>上場する会社の数は<b>3社（短縮）／5社（通常）</b>から選べる。全部上場したら決算</li>
     </ol>
     <p style="font-size:13px;color:var(--sub);margin-top:8px">決算の株価 ＝ 今の株価 ＋ 業績カード3枚の合計。業績カードには赤字（−1・−2）もあり、<b>💀不祥事</b>が1枚でもあると上場廃止で株価0。全株を売って、所持金がいちばん多い人の勝ち。</p>
     <p style="font-size:13px;color:var(--sub);margin-top:4px">CPUもそれぞれ別のカードを見て申し込みます。みんなが避けた会社は、何かあるかも…？</p>
   </div>
   <div class="panel">
-    <h3>業績カード（全23枚・ゲームで15枚使う）</h3>
+    <h3>業績カード（全23枚・5社で15枚／3社で9枚使う）</h3>
     <p style="font-size:13px;line-height:1.8">💀×1 ／ −2×5 ／ −1×4 ／ 0×3 ／ +1×4 ／ +2×3 ／ +3×2 ／ +4×1</p>
   </div>
   <div class="panel">
@@ -172,6 +173,10 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
     <h3>対戦するCPUの人数（参加するCPUは毎回ランダム）</h3>
     <div class="cnt" id="cnt"></div>
     <div class="cpu-intro" id="cpuIntro"></div>
+  </div>
+  <div class="panel">
+    <h3>上場する会社の数</h3>
+    <div class="cnt" id="roundSel"></div>
   </div>
   <button class="big" onclick="newGame()">はじめる</button>
   <p style="text-align:center;margin-top:14px"><a href="../" style="color:var(--sub);font-size:13px">← 試作ゲームラボに戻る</a></p>
@@ -204,7 +209,7 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
   <div class="rank" id="rank"></div>
   <div class="panel" id="endStats"></div>
   <button class="big" onclick="newGame()">もう一度あそぶ</button>
-  <p style="text-align:center;margin-top:12px"><a href="#" onclick="show('start');renderSetup();return false" style="color:var(--ink);font-size:14px;font-weight:700">人数を変える</a></p>
+  <p style="text-align:center;margin-top:12px"><a href="#" onclick="show('start');renderSetup();return false" style="color:var(--ink);font-size:14px;font-weight:700">人数・社数を変える</a></p>
   <p style="text-align:center;margin-top:14px"><a href="../" style="color:var(--sub);font-size:13px">← 試作ゲームラボに戻る</a></p>
 </section>
 
@@ -244,7 +249,9 @@ const CPUS=[
   {name:'フクロウ',icon:'🦉',ai:'owl',desc:'計算派。見たカードとイベントで損得を計算する'},
   {name:'ブタ',icon:'🐷',ai:'pig',desc:'ためこみ派。こつこつ集めて売らない。いいカードなら2株買う'},
 ];
-const START=100, ROUNDS=5, MAXBUY=3;
+const START=100, MAXBUY=3;
+let ROUNDS=5;
+try{const r=parseInt(localStorage.getItem('ipo-rush-rounds'),10);if(r===3||r===5)ROUNDS=r}catch(e){}
 let numCpu=3, S=null;
 let gameMode='solo';
 gameMode='solo'; try{localStorage.setItem('ipo-rush-mode','solo')}catch(e){}
@@ -259,7 +266,13 @@ function setMode(m){
   try{localStorage.setItem('ipo-rush-mode',m)}catch(e){}
   renderSetup();
 }
+function setRounds(n){
+  ROUNDS=n;
+  try{localStorage.setItem('ipo-rush-rounds',String(n))}catch(e){}
+  renderSetup();
+}
 function renderSetup(){
+  document.getElementById('roundSel').innerHTML=[[3,'3社（短縮）'],[5,'5社（通常）']].map(([n,label])=>`<button class="${n===ROUNDS?'on':''}" onclick="setRounds(${n})">${label}</button>`).join('');
   document.getElementById('modeSel').innerHTML=[['solo','ひとりで（CPU対戦）']].map(([m,label])=>`<button class="${m===gameMode?'on':''}" onclick="setMode('${m}')">${label}</button>`).join('');
   document.getElementById('cpuPanel').classList.toggle('hidden',gameMode==='duo');
   document.getElementById('cnt').innerHTML=[1,2,3].map(n=>`<button class="${n===numCpu?'on':''}" onclick="numCpu=${n};renderSetup()">${n}人</button>`).join('');
@@ -280,7 +293,7 @@ function newGame(){
     players=[{name:'あなた',icon:'🙂',me:true,coins:START,sh:{}}];
     shuffle(CPUS).slice(0,numCpu).forEach(c=>players.push({name:c.name,icon:c.icon,ai:c.ai,coins:START,sh:{}}));
   }
-  S={round:0,companies,events,listed:[],players,phase:'order',mode:gameMode,turn:0,passTo:0,passAction:'order',inputOrders:{},log:[`所持金${START}コインでスタート。5社の上場がはじまる！`]};
+  S={round:0,companies,events,listed:[],players,phase:'order',mode:gameMode,turn:0,passTo:0,passAction:'order',inputOrders:{},log:[`所持金${START}コインでスタート。${ROUNDS}社の上場がはじまる！`]};
   show('game');
   startRound();
 }
