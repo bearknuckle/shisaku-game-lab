@@ -208,7 +208,7 @@ const GAMES=[
   {
     id:'animal-naisho', name:'アニマル ないしょ便', icon:'📦', color:'#3f8f5a',
     desc:'伏せたカードを「これはイヌだよ」と言って相手に渡す。受け取った人は「ほんとう」か「うそ」かを当てる。外したほうがそのカードを引き取り、同じ動物が4枚たまったら負け。はったりと見やぶりの読み合い。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'アニマル',
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'アニマル', age:'6歳〜',
     added:'2026-12-13', version:'0.1', updated:'2026-12-13', isNew:true
   },
   {
@@ -226,7 +226,7 @@ const GAMES=[
   {
     id:'animal-mori-trick', name:'アニマルもりトリック', icon:'🦊', color:'#4c8c3f',
     desc:'4つのすみか×大きさ1〜8のどうぶつカード32枚で遊ぶトリックテイキング。先手と同じすみかを出し、季節のすみかが切り札。取る回数を予想してぴったり当てると+3点、大きさ7・8を取ると追加点。取りすぎても予想が外れるので、わざと負ける判断も大事。',
-    players:'1人（CPU対戦）', time:'5〜10分', genre:'アニマル',
+    players:'1人（CPU対戦）', time:'5〜10分', genre:'アニマル', age:'7歳〜',
     added:'2026-12-11', version:'0.3', updated:'2026-12-13', isNew:true
   },
   {
@@ -244,7 +244,7 @@ const GAMES=[
   {
     id:'animal-parade', name:'アニマルパレード', icon:'🐾', color:'#4c8c3f',
     desc:'場の3枚から1枚選んで、自分の行列の右はしに並べるドラフトゲーム。同じどうぶつを隣り合わせると+3点、大きさの階段で+2点、5種類そろうと+5点。先に取る人は交代、並べ直しはできない。',
-    players:'1人（CPU対戦）', time:'5分', genre:'アニマル',
+    players:'1人（CPU対戦）', time:'5分', genre:'アニマル', age:'5歳〜',
     added:'2026-12-06', version:'0.3', updated:'2026-12-11', isNew:true
   },
   {
@@ -319,7 +319,7 @@ const GAMES=[
   {
     id:'animal-dodgeball', name:'アニマルドッジボール', icon:'🏐', color:'#359e57',
     desc:'どうぶつ7匹ずつ（内野4・外野3）のドッジボール対決。投げる役と当てる相手を選んでサイコロで勝負。試合開始はサイコロのジャンプボールで先攻決定。守備はキャッチ／よけるの選択制。外野から当てれば内野に戻れる。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'アニマル',
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'アニマル', age:'6歳〜',
     added:'2026-11-28', version:'1.8', updated:'2026-12-13', isNew:true
   },
   {
@@ -352,7 +352,7 @@ const GAMES=[
   {
     id:'animal-baseball', name:'アニマルベースボール', icon:'🐻', color:'#1b4a30',
     desc:'動物チームのカード野球。選手カードを裏向きで出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まる。強打・好投・盗塁の作戦カードでCPUと1試合。',
-    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', added:'2026-11-25', version:'1.3', updated:'2026-12-14', isNew:true
+    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', age:'8歳〜', added:'2026-11-25', version:'1.3', updated:'2026-12-14', isNew:true
   },
   {
     id:'michi-tsunagi', name:'みちつなぎ', icon:'🛤️', color:'#2e7d6b',
@@ -436,7 +436,7 @@ const GAMES=[
   {
     id:'seeno-doubutsu', name:'アニマルえさとり', icon:'🐘', color:'#e0892f',
     desc:'全員で「せーの」と同時にどうぶつカードを出して、えさを取りあう。次の回のえさも見えているので、強いどうぶつの使いどころを読み合う。一番強いどうぶつがえさをゲット、どろだんごは一番弱いどうぶつが引き取る。ネズミが出るとゾウはこわくて最弱に。同じどうぶつ同士は「なかよし」で勝負からぬけて、えさは次の回にもちこし。9回勝負で、えさの合計点が一番高い人の勝ち。',
-    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', added:'2026-11-20', version:'0.5', updated:'2026-12-11', isNew:true
+    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', age:'4歳〜', added:'2026-11-20', version:'0.5', updated:'2026-12-11', isNew:true
   },
   {
     id:'draft-kaigi', name:'ドラフト会議', icon:'🎫', color:'#1e3560',
@@ -482,7 +482,7 @@ const GAMES=[
   {
     id:'doubutsu-kabu', name:'アニマル株', icon:'🦦', color:'#3f8f5a',
     desc:'せーの株から生まれた、子ども向けの株入門版。舞台はどうぶつたちの取引所。カワウソ水産・クマのハチミツ製菓・ウサギのカブ農園の株を、チーター・カメ・ヒツジと「せーの」で かう・うる。言葉は子ども向け：ねだん（株価）はお天気カードで動き、まとめの日（決算）に実り（配当）がもらえる。持ち株は切り株、倒産すると伐採されて新芽から始まる。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'アニマル', added:'2026-11-19', version:'0.9', updated:'2026-12-06', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'アニマル', age:'7歳〜', added:'2026-11-19', version:'0.9', updated:'2026-12-06', isNew:true
   },
   {
     id:'seeno-kabu', name:'せーの株', icon:'🫴', color:'#c8951e',
@@ -502,6 +502,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-15', id:'seeno-doubutsu', version:'0.5', text:'アニマルシリーズに年齢の目安と遊ぶ順路を追加しました'},
   {date:'2026-12-14', id:'kanzuke-meijin', version:'0.2', text:'手札カードに「出すと○℃」表示と、熱すぎるカードの赤い警告を追加しました'},
   {date:'2026-12-14', id:'melody-draft', version:'0.2', text:'結果画面に得点の内訳表（5項目）を追加しました'},
   {date:'2026-12-14', id:'ipo-rush', version:'0.8', text:'会社の数を3社（短縮）／5社（通常）から選べるようにしました'},
@@ -863,7 +864,7 @@ const CATS=[
   {id:'スポーツ',label:'スポーツのゲーム',icon:'⚾'},
   {id:'こども',label:'こどものゲーム',icon:'🧸'},
   {id:'ボドゲ',label:'ボドゲのゲーム',icon:'🎲'},
-  {id:'アニマル',label:'アニマルのゲーム',icon:'🐾'},
+  {id:'アニマル',label:'アニマルのゲーム',icon:'🐾',note:'はじめては年齢順がおすすめ：えさとり（4歳〜）→ パレード（5歳〜）→ ないしょ便・ドッジボール（6歳〜）→ もりトリック・アニマル株（7歳〜）→ ベースボール（8歳〜）'},
 ];
 let cur='すべて';
 let curTime='all';const openCats={};
@@ -927,7 +928,7 @@ function card(g){
   a.innerHTML=`<div class="icon" style="background:${g.color}">${g.icon}</div>
     <div class="body"><div class="name">${g.name}${g.badge?`<span class="tag" style="background:#3a3550">${g.badge}</span>`:''}${badgeFor(g)}</div>
     <div class="desc">${g.desc}</div><button class="desc-more" type="button" aria-expanded="false">続きを読む</button>
-    <div class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span>${g.version?`<span>🧪 v${g.version}・${md(g.updated)}更新</span>`:''}</div>${GLOBAL[g.id]?`<div class="meta hot">🔥 みんなで ${GLOBAL[g.id]}回</div>`:''}${pl?`<div class="meta played">🕘 ${ago(pl.last)}に遊んだ · ${pl.n}回</div>`:''}${g.note?`<div class="meta" style="margin-top:4px">ℹ️ ${g.note}</div>`:''}</div>`;
+    <div class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span>${g.age?`<span>🎂 ${g.age}</span>`:''}${g.version?`<span>🧪 v${g.version}・${md(g.updated)}更新</span>`:''}</div>${GLOBAL[g.id]?`<div class="meta hot">🔥 みんなで ${GLOBAL[g.id]}回</div>`:''}${pl?`<div class="meta played">🕘 ${ago(pl.last)}に遊んだ · ${pl.n}回</div>`:''}${g.note?`<div class="meta" style="margin-top:4px">ℹ️ ${g.note}</div>`:''}</div>`;
   const more=a.querySelector('.desc-more');
   more.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
     const open=a.classList.toggle('open');more.textContent=open?'閉じる':'続きを読む';more.setAttribute('aria-expanded',open);});
