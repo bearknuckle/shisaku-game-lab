@@ -135,6 +135,7 @@
   .collist span{position:relative;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:1px 15px 1px 7px;font-size:15px}
   .collist span .sc{position:absolute;top:1px;right:4px;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted)}
   .colempty{font-size:13.5px;color:var(--muted)}
+  .die.rollone{min-width:180px;font-size:18px;padding:12px 22px}
   .decknote{text-align:center;font-size:13.5px;font-weight:700;color:var(--red);min-height:22px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "画数ダイス", "item": "https://kuma-music.onrender.com/lab/kakusu-dice/"}]}</script>
@@ -213,7 +214,6 @@
     <div id="rollBox" style="display:none">
       <div class="totalline" id="totalLine"></div>
       <div class="rollresult" id="rollResult"></div>
-      <div style="text-align:center;font-size:13px;color:var(--muted)" id="trayNote">振るダイスを1個ずつタップ。大きいダイスと小さいダイス、どれから振るかが作戦です</div>
       <div class="tray" id="tray"></div>
       <div class="actions">
         <button class="btn" id="flipBtn">🔃 最後のダイスを裏返す</button>
@@ -244,6 +244,7 @@
   <section class="panel">
     <h2>📚 出た漢字コレクション</h2>
     <div class="colline" id="colLine"></div>
+    <div class="colempty" style="margin-bottom:8px">あなたが獲得した漢字がここに集まります。対戦をまたいで残るので、少しずつ集めよう。</div>
     <div class="collist" id="colList"></div>
   </section>
 
@@ -255,7 +256,6 @@
       <li>🔃 1回の挑戦で1回だけ、最後に振ったダイスを<strong>裏返せます</strong>（1⇔6・2⇔5・3⇔4）。</li>
       <li>成功したらカードを裏返し、宣言が本当の画数と合っていれば獲得。失敗したカードは画数を見せたまま、だれかが取るまで場に残ります（次の人のチャンス）。</li>
       <li>全員が<strong>7回ずつ</strong>挑戦したら終わり。得点は取ったカードの画数の合計で、いちばん多い人の勝ち！</li>
-      <li>あなたが獲得した漢字は「出た漢字コレクション」に集まります（全74字）。対戦をまたいで残るので、少しずつ集めよう。</li>
     </ul>
   </section>
 
@@ -264,7 +264,7 @@
 
 <script id="game-logic">
 'use strict';
-/* ===== 画数ダイス v2.6 純粋ロジック ===== */
+/* ===== 画数ダイス v2.8 純粋ロジック ===== */
 /* [漢字, 画数, 部首]。部首は参考データ（今のルールでは使っていない） */
 const DECK = [
   ['手',4,'手'],['日',4,'日'],['月',4,'月'],['木',4,'木'],['火',4,'火'],['水',4,'水'],['中',4,'丨'],['太',4,'大'],['牛',4,'牛'],
@@ -371,7 +371,7 @@ function renderField(){
     w.appendChild(d);
   });
   if(!S.field.length) w.innerHTML='<div class="fieldnote">場にカードがありません</div>';
-  $('fieldNote').textContent = '1枚タップして画数を宣言しよう'+(S.field.some(c=>c.revealed)?'。赤い枠のカードは前の人が外したカード（画数が見えています）':'');
+  $('fieldNote').textContent = '1枚タップして画数を宣言しよう。大きい字ほど高得点、でもぴったりは難しい（12画くらいが狙い目）'+(S.field.some(c=>c.revealed)?'。赤い枠のカードは前の人が外したカード（画数が見えています）':'');
 }
 function renderAll(){
   renderPlayers();
@@ -423,11 +423,12 @@ function renderRoll(){
   $('totalLine').innerHTML='宣言 <span class="tgt">'+S.declared+'画</span>　いまの合計 <span class="tgt">'+tot+'</span>'+(S.phase==='roll'?'（あと '+(S.declared-tot)+'）':'');
   $('rollResult').innerHTML=S.rolls.map(r=>'<div class="rolled" title="'+r.f+'面">'+r.v+'</div>').join('');
   const t=$('tray'); t.innerHTML='';
-  S.left.forEach((f,i)=>{
-    const b=document.createElement('button'); b.className='die'; b.type='button';
-    b.innerHTML='🎲 '+f+'面<small>1〜'+f+'</small>'; b.disabled=S.phase!=='roll';
-    b.addEventListener('click',()=>humanRollOne(i)); t.appendChild(b);
-  });
+  if(S.left.length){
+    const b=document.createElement('button'); b.className='die rollone'; b.type='button';
+    b.innerHTML='🎲 振る<small>のこり '+S.left.length+'個</small>'; b.disabled=S.phase!=='roll';
+    b.setAttribute('aria-label','サイコロを1個振る（のこり'+S.left.length+'個）');
+    b.addEventListener('click',()=>humanRollOne(0)); t.appendChild(b);
+  }
   if(!S.left.length && S.phase==='roll') t.innerHTML='<div class="fieldnote">振れるダイスがもうありません</div>';
   const canRe = S.phase==='bust' && false;
   const last=S.rolls[S.rolls.length-1];
@@ -567,7 +568,7 @@ function renderCollection(){
   const order=DECK.map((d,i)=>({k:d[0],s:d[1],i})).filter(d=>col.includes(d.k)).sort((a,b)=>a.s-b.s||a.i-b.i);
   $('colList').innerHTML=order.length
     ? order.map(d=>'<span>'+d.k+'<i class="sc">'+d.s+'</i></span>').join('')
-    : '<div class="colempty">まだありません。漢字カードを獲得すると、ここに集まっていきます。</div>';
+    : '<div class="colempty">まだありません。</div>';
 }
 
 /* --- 自己ベスト（この端末だけに保存） --- */

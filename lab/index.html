@@ -378,7 +378,7 @@ const GAMES=[
     id:'kakusu-dice', name:'画数ダイス', icon:'🎲', color:'#2f5d8a',
     desc:'漢字カードを選んで「この字は○画！」と宣言し、6面ダイス4個を1個ずつ振って合計をぴったり合わせる。超えたら失敗、宣言が本当の画数と合えば獲得。外れたカードは画数が見えたまま残り、次の人のチャンスに。',
     pitch:'「この字は○画！」と宣言して、サイコロを1個ずつ振ってぴったり合わせる漢字ゲーム。数えられるかどうかも勝負のうち。',
-    players:'1人（CPU 1〜5人）', time:'5〜15分', genre:'ボドゲ', added:'2026-11-23', version:'2.7', updated:'2026-12-14', isNew:true, featured:true
+    players:'1人（CPU 1〜5人）', time:'5〜15分', genre:'ボドゲ', added:'2026-11-23', version:'2.8', updated:'2026-12-14', isNew:true, featured:true
   },
   {
     id:'sakagura-sugoroku', name:'銘柄サイコロ', icon:'🍶', color:'#1c2b4a',
@@ -496,6 +496,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-14', id:'kakusu-dice', version:'2.8', text:'サイコロは「🎲 振る」ボタン1つで振れるように。場に「12画くらいが狙い目」のヒントを出し、遊び方を5行に短くしました'},
   {date:'2026-12-14', id:'otsukai-race', version:'0.4', text:'手番が交代せず同じ人が続けて振ってしまう不具合を直しました'},
   {date:'2026-12-14', id:'onechord', version:'0.8', text:'バグチェックで見つかった表示の不具合を11本まとめて直しました（画面の寄り・案内文の残り・バッジの重なりなど）'},
   {date:'2026-12-14', id:'kanzuke-meijin', version:'0.1', text:'新しく登場：火加減カードでとっくりを温め、55℃を超えさせたら負けの、ドキドキ燗つけゲームです'},
