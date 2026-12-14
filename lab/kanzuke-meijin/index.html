@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>燗つけ名人</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="燗つけ名人｜試作ゲームラボ">
+<meta property="og:description" content="みんなで1本のとっくりを温める。手札から火加減カードを1枚ずつ出して温度を足し、55℃を超えさせた人はおちょこを1つ失う。水で冷ます・ぴったり熱燗などの切り札をいつ使うかが勝負のお酒ゲーム。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/kanzuke-meijin/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f6efe4;--panel:#fffdf8;--line:#e3d3b8;--text:#3b2a1c;--sub:#83705a;--accent:#b8322a;--accent2:#2f6f8f;--gold:#e0a63a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Mincho ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:22px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;font-family:system-ui,sans-serif}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#efe4d1;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button.on{outline:3px solid var(--gold);background:#fff2d6}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .note18{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:rgba(184,50,42,.08);font-size:13px}
+  .thermo{display:flex;align-items:center;gap:12px}
+  .temp{font-size:46px;font-weight:900;min-width:110px;text-align:center;line-height:1}
+  .temp small{display:block;font-size:13px;font-weight:normal;color:var(--sub);margin-top:4px}
+  .barw{flex:1}
+  .bar{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,#9cc7dd 0%,#f1d38a 55%,#e3874c 80%,#b8322a 92%);overflow:hidden}
+  .bar .cover{position:absolute;top:0;right:0;bottom:0;background:#efe6d6}
+  .bar .line55{position:absolute;top:-2px;bottom:-2px;width:3px;background:#3b2a1c}
+  .scale{position:relative;height:16px;font-size:11px;color:var(--sub);margin-top:3px}
+  .scale span{position:absolute;transform:translateX(-50%)}
+  .scale span:first-child{transform:none}
+  .scale span:last-child{transform:translateX(-100%)}
+  .last{font-size:14px;margin-top:8px;min-height:1.4em}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:7px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+  .pl.now{border-color:var(--accent)}
+  .pl.out{opacity:.5}
+  .hand{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .card{background:#fff;border:3px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;min-height:98px}
+  .card .v{font-size:26px;font-weight:900;line-height:1.2}
+  .card .nm{font-size:12px}
+  .card .to{font-size:12px;color:var(--sub)}
+  .card.danger .to{color:var(--accent);font-weight:bold}
+  .card.sp{background:#eef6fa;border-color:#b9d6e4}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
+  .log{font-size:13px;color:var(--sub);max-height:150px;overflow:auto;margin:0;padding-left:18px}
+  .hidden{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(40,25,15,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
+  .modal h2{margin:0 0 8px;font-size:19px}
+  .modal ol{padding-left:20px;margin:6px 0 12px}
+  .modal li{margin-bottom:6px}
+  .small{font-size:12px;color:var(--sub)}
+  table.lv{border-collapse:collapse;font-size:13px;margin:4px 0 10px}
+  table.lv td{padding:2px 8px;border-bottom:1px solid var(--line)}
+  .back{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--sub)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "燗つけ名人", "item": "https://kuma-music.onrender.com/lab/kanzuke-meijin/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍶 燗つけ名人</h1>
+    <span class="pill" id="pill">はじめる前</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>だれと遊ぶ？</h2>
+    <div class="btns" style="margin-top:0">
+      <button class="on" id="modeSolo">ひとりで（CPUと）</button>
+      <button id="modeMulti">みんなで（スマホを回す）</button>
+    </div>
+    <div id="soloOpt" style="margin-top:10px">CPUの人数：
+      <select id="cpuN"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
+    </div>
+    <div id="multiOpt" class="hidden" style="margin-top:10px">遊ぶ人数：
+      <select id="humN"><option value="2" selected>2人</option><option value="3">3人</option><option value="4">4人</option></select>
+      <div class="small">自分の番だけ自分の手札を見ます。番が変わるときにスマホを渡してね。</div>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+    <p class="note18">🔞 このゲームはお酒を飲まなくても遊べます。飲みながら遊ぶときは<b>20歳以上</b>で、飲みすぎや一気飲みはやめましょう。</p>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <div class="thermo">
+        <div class="temp" id="temp">20℃<small>常温</small></div>
+        <div class="barw">
+          <div class="bar"><div class="cover" id="cover"></div><div class="line55" style="left:calc(77.8% - 1px)"></div></div>
+          <div class="scale"><span style="left:0.0%">20</span><span style="left:22.2%">30</span><span style="left:44.4%">40</span><span style="left:77.8%">55</span><span style="left:100.0%">65</span></div>
+        </div>
+      </div>
+      <div class="last" id="last"></div>
+      <div class="small" id="deckInfo"></div>
+    </div>
+    <div class="panel">
+      <div id="players"></div>
+    </div>
+    <div class="panel" id="actPanel">
+      <h2 id="actTitle"></h2>
+      <p class="msg" id="msg"></p>
+      <div class="hand" id="hand"></div>
+      <div class="btns" id="actions"></div>
+    </div>
+    <div class="panel">
+      <h2>できごと</h2>
+      <ul class="log" id="log"></ul>
+      <div class="btns"><button id="rulesBtn2">あそびかた</button><button id="quitBtn">最初の画面へ</button></div>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 燗つけ名人 v0.1</p>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>🍶 あそびかた</h2>
+    <ol>
+      <li>みんなで1本のとっくりを温めます。はじめは<b>20℃</b>。全員おちょこ🍶を<b>3つ</b>持ってスタート。</li>
+      <li>手札は<b>3枚</b>。自分の番に1枚出して温度を変え、山札から1枚引きます。</li>
+      <li>出した結果、温度が<b>55℃を超えたら</b>（56℃以上）「熱すぎ！」。出した人はおちょこを1つ失い、温度は20℃にもどります。</li>
+      <li>だれかのおちょこが0になったら終わり。おちょこがいちばん多く残っている人の勝ち（同じなら引き分け）。</li>
+    </ol>
+    <b>火加減カード</b>
+    <table class="lv">
+      <tr><td>🔥 +1 / +2 / +3</td><td>ふつうの火加減</td></tr>
+      <tr><td>🔥 +5</td><td>強火</td></tr>
+      <tr><td>🔥 +10</td><td>大火力</td></tr>
+      <tr><td>💧 −10</td><td>水で冷ます</td></tr>
+      <tr><td>⏸ ±0</td><td>ちょっと待つ</td></tr>
+      <tr><td>🎯 =50℃</td><td>ぴったり熱燗（温度を50℃にする）</td></tr>
+    </table>
+    <p class="small">コツ：切り札（💧⏸🎯）は温度がギリギリのときのために取っておくと安心。でも、次の人を55℃の手前まで追いこむのも名人の技。</p>
+    <p class="small">紙で遊ぶとき：上のカードを +1・+2・+3 各8枚、+5 4枚、+10 2枚、−10 4枚、±0 4枚、=50℃ 2枚（全40枚）作り、温度はメモでつけます。</p>
+    <p class="small">🔞 飲みながら遊ぶときは20歳以上で、飲みすぎ注意。</p>
+    <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="passOv">
+  <div class="modal" style="text-align:center">
+    <h2 id="passTitle">次の人へ</h2>
+    <p id="passMsg"></p>
+    <div class="btns"><button class="main" id="passOk">じゅんびできた</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="endOv">
+  <div class="modal">
+    <h2 id="endTitle"></h2>
+    <div id="endBody"></div>
+    <div class="btns"><button class="main" id="againBtn">もう一度</button><button id="endClose">場を見る</button></div>
+  </div>
+</div>
+
+<script>
+const START=20, LIMIT=55, CUPS=3, HAND=3;
+const CARDS={p1:{t:'add',v:1,ic:'🔥',nm:'弱火'},p2:{t:'add',v:2,ic:'🔥',nm:'中火'},p3:{t:'add',v:3,ic:'🔥',nm:'中火'},p5:{t:'add',v:5,ic:'🔥',nm:'強火'},p10:{t:'add',v:10,ic:'🔥',nm:'大火力'},
+  m10:{t:'add',v:-10,ic:'💧',nm:'水で冷ます',sp:1},z:{t:'add',v:0,ic:'⏸',nm:'ちょっと待つ',sp:1},s50:{t:'set',v:50,ic:'🎯',nm:'ぴったり熱燗',sp:1}};
+const COUNT={p1:8,p2:8,p3:8,p5:4,p10:2,m10:4,z:4,s50:2};
+const $=id=>document.getElementById(id);
+let mode='solo', G=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function label(k){const c=CARDS[k];return c.t==='set'?'='+c.v+'℃':(c.v>0?'+'+c.v:c.v===0?'±0':String(c.v));}
+function after(k,t){const c=CARDS[k];return c.t==='set'?c.v:Math.max(0,t+c.v);}
+function level(t){return t>LIMIT?'熱すぎ！':t>=55?'飛び切り燗':t>=50?'熱燗':t>=45?'上燗':t>=40?'ぬる燗':t>=35?'人肌燗':t>=30?'日向燗':'常温';}
+function addLog(s){const li=document.createElement('li');li.textContent=s;$('log').prepend(li);}
+function humans(){return G.pl.filter(p=>!p.cpu).length;}
+function alive(){return G.pl.filter(p=>p.cups>0);}
+
+function newDeck(){const d=[];Object.keys(COUNT).forEach(k=>{for(let i=0;i<COUNT[k];i++)d.push(k);});return shuffle(d);}
+function draw(){if(!G.deck.length){G.deck=shuffle(G.discard);G.discard=[];addLog('山札がなくなったので、捨て札をまぜたよ');}return G.deck.pop();}
+
+function newGame(){
+  const pl=[];
+  if(mode==='solo'){
+    pl.push({name:'あなた',ic:'😊',cpu:false});
+    const cp=[{name:'女将',ic:'👘',risk:0.5},{name:'大将',ic:'🧑‍🍳',risk:0.8},{name:'常連さん',ic:'🧔',risk:0.2}];
+    for(let i=0;i<+$('cpuN').value;i++)pl.push({...cp[i],cpu:true});
+  }else{
+    const ic=['🔴','🔵','🟢','🟡'];
+    for(let i=0;i<+$('humN').value;i++)pl.push({name:(i+1)+'番の人',ic:ic[i],cpu:false});
+  }
+  G={pl,deck:newDeck(),discard:[],temp:START,cur:Math.floor(Math.random()*pl.length),over:false,sel:-1,last:'',viewer:null};
+  G.pl.forEach(p=>{p.cups=CUPS;p.hand=[];for(let i=0;i<HAND;i++)p.hand.push(draw());});
+  $('log').innerHTML='';
+  addLog('スタート！ とっくりは20℃。'+G.pl[G.cur].ic+G.pl[G.cur].name+' から。');
+  $('setup').classList.add('hidden');$('game').classList.remove('hidden');
+  beginTurn();
+}
+
+function beginTurn(){
+  if(G.over)return;
+  G.sel=-1;
+  const p=G.pl[G.cur];
+  if(p.cpu){G.viewer=humans()<2?0:null;render();setTimeout(cpuTurn,900);return;}
+  if(humans()>1){
+    G.viewer=null;render();
+    $('passTitle').textContent=p.ic+' '+p.name+' の番';
+    $('passMsg').textContent='いまのとっくりは '+G.temp+'℃。'+p.name+' にスマホを渡してね。ほかの人は手札を見ないでね。';
+    $('passOv').classList.add('show');
+  }else{G.viewer=G.cur;render();}
+}
+$('passOk').onclick=()=>{$('passOv').classList.remove('show');G.viewer=G.cur;render();};
+
+function play(i){
+  const p=G.pl[G.cur];
+  const k=p.hand.splice(i,1)[0];G.discard.push(k);
+  const before=G.temp, t=after(k,before);
+  const c=CARDS[k];
+  let line=p.ic+p.name+' が '+c.ic+label(k)+'（'+c.nm+'）→ '+before+'℃ から '+t+'℃';
+  if(t>LIMIT){
+    p.cups--;
+    line+='　熱すぎ！ 🍶を1つ失う（のこり'+p.cups+'）';
+    G.temp=START;
+    addLog(line);G.last='🔥 '+line+'。とっくりは20℃にもどった。';
+  }else{
+    G.temp=t;addLog(line+'（'+level(t)+'）');G.last=line+'（'+level(t)+'）';
+  }
+  p.hand.push(draw());
+  if(p.cups<=0){finish();return;}
+  G.cur=(G.cur+1)%G.pl.length;
+  beginTurn();
+}
+
+// CPU：55℃を超えない中でいちばん大きく温めるカード。切り札はギリギリのときまで取っておく
+function cpuTurn(){
+  if(G.over)return;
+  const p=G.pl[G.cur], t=G.temp;
+  const opts=p.hand.map((k,i)=>({k,i,to:after(k,t),sp:!!CARDS[k].sp}));
+  const safe=opts.filter(o=>o.to<=LIMIT);
+  let pick;
+  if(!safe.length){pick=opts.reduce((a,b)=>a.to<b.to?a:b);}
+  else{
+    const normal=safe.filter(o=>!o.sp);
+    if(normal.length){
+      normal.sort((a,b)=>b.to-a.to);
+      // 慎重なCPUは、次の人の手番で50℃台にならないよう少し控えめにすることもある
+      pick=(normal.length>1&&Math.random()<p.risk*0.4&&normal[0].to>=50)?normal[1]:normal[0];
+    }else{
+      safe.sort((a,b)=>b.to-a.to);pick=safe[0];
+    }
+  }
+  play(pick.i);
+}
+
+function finish(){
+  G.over=true;
+  const mx=Math.max(...G.pl.map(p=>p.cups));
+  const win=G.pl.filter(p=>p.cups===mx);
+  G.viewer=humans()<2?0:null;render();
+  let title;
+  if(humans()<2){const me=G.pl[0];title=win.includes(me)?(win.length>1?'🤝 引き分け（名人ならび）':'🏆 あなたが燗つけ名人！'):win.map(p=>p.ic+p.name).join('・')+' の勝ち';}
+  else title=(win.length>1?'🤝 引き分け：':'🏆 燗つけ名人：')+win.map(p=>p.ic+p.name).join('・');
+  $('endTitle').textContent=title;
+  $('endBody').innerHTML=G.pl.slice().sort((a,b)=>b.cups-a.cups).map(p=>'<div style="margin:4px 0">'+p.ic+p.name+'：'+('🍶'.repeat(p.cups)||'なし')+'</div>').join('')+'<p class="small">のこったおちょこの数です。</p>';
+  if(window.labShare){const me=G.pl[0];labShare.setResult(humans()<2?(win.includes(me)?'燗つけ名人で勝った！':'燗つけ名人で負けちゃった…'):title);}
+  window.labShare&&labShare.finish();
+  $('endOv').classList.add('show');
+}
+
+function render(){
+  const p=G.pl[G.cur];
+  $('pill').textContent=G.over?'おしまい':p.ic+p.name+' の番';
+  $('temp').innerHTML=G.temp+'℃<small>'+level(G.temp)+'</small>';
+  const pct=Math.min(100,Math.max(0,(G.temp-20)/45*100));
+  $('cover').style.width=(100-pct)+'%';
+  $('last').textContent=G.last;
+  $('deckInfo').textContent='山札 '+G.deck.length+'枚・捨て札 '+G.discard.length+'枚';
+  $('players').innerHTML=G.pl.map((q,i)=>'<div class="pl'+(i===G.cur&&!G.over?' now':'')+(q.cups<=0?' out':'')+'"><b>'+q.ic+q.name+'</b><span>'+('🍶'.repeat(q.cups)||'—')+'</span></div>').join('');
+  const v=G.viewer, me=v==null?null:G.pl[v];
+  const h=$('hand'),a=$('actions');h.innerHTML='';a.innerHTML='';
+  if(G.over){$('actTitle').textContent='おしまい';$('msg').textContent='';return;}
+  if(!me){$('actTitle').textContent='手札';$('msg').textContent=p.cpu?p.name+' が火加減を考え中…':'';return;}
+  const myTurn=(v===G.cur);
+  $('actTitle').textContent=(humans()<2?'あなた':me.name)+'の手札';
+  $('msg').textContent=myTurn?'出すカードを選んでね（下の数字は出したあとの温度）':p.ic+p.name+' の番です';
+  me.hand.forEach((k,i)=>{
+    const c=CARDS[k],to=after(k,G.temp);
+    const b=document.createElement('button');
+    b.className='card'+(c.sp?' sp':'')+(to>LIMIT?' danger':'')+(G.sel===i?' on':'');
+    b.innerHTML='<span class="v">'+c.ic+label(k)+'</span><span class="nm">'+c.nm+'</span><span class="to">'+(myTurn?'→ '+to+'℃'+(to>LIMIT?' 熱すぎ':''):'')+'</span>';
+    b.disabled=!myTurn;
+    b.onclick=()=>{G.sel=i;render();};
+    h.appendChild(b);
+  });
+  if(myTurn){
+    const b=document.createElement('button');b.className='main';b.textContent='このカードを出す';b.disabled=G.sel<0;
+    b.onclick=()=>play(G.sel);a.appendChild(b);
+  }
+}
+
+function setMode(m){mode=m;$('modeSolo').classList.toggle('on',m==='solo');$('modeMulti').classList.toggle('on',m==='multi');$('soloOpt').classList.toggle('hidden',m!=='solo');$('multiOpt').classList.toggle('hidden',m!=='multi');}
+$('modeSolo').onclick=()=>setMode('solo');
+$('modeMulti').onclick=()=>setMode('multi');
+$('startBtn').onclick=newGame;
+$('againBtn').onclick=()=>{$('endOv').classList.remove('show');newGame();};
+$('endClose').onclick=()=>$('endOv').classList.remove('show');
+const openRules=()=>$('rulesOv').classList.add('show');
+$('rulesBtn').onclick=openRules;$('rulesBtn2').onclick=openRules;
+$('rulesClose').onclick=()=>{$('rulesOv').classList.remove('show');try{localStorage.setItem('kanzuke-meijin-rules','1');}catch(e){}};
+$('quitBtn').onclick=()=>{if(G)G.over=true;$('game').classList.add('hidden');$('setup').classList.remove('hidden');$('pill').textContent='はじめる前';};
+try{if(!localStorage.getItem('kanzuke-meijin-rules'))openRules();}catch(e){openRules();}
+</script>
+</body>
+</html>
