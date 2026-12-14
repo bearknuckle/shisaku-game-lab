@@ -104,7 +104,7 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
   </div>
 </header>
 <main>
-  <p class="note"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルベースボール v1.2<br>選手カードを出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まります。<span class="tag">仮</span> の付いたルールは調整中です。</p>
+  <p class="note"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルベースボール v1.3<br>選手カードを出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まります。<span class="tag">仮</span> の付いたルールは調整中です。</p>
   <section class="panel on" id="p-game"><div id="game"></div></section>
   <section class="panel" id="p-rule">
     <div class="box"><h2>1打席の流れ</h2>
@@ -126,7 +126,7 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
     <div class="box"><h2>作戦カード</h2>
       <ul>
         <li><b>強打</b>（攻撃）：攻撃力 +2</li>
-        <li><b>好投</b>（守備）：守備力 +2</li>
+        <li><b>好投</b>（守備）：守備力 +2。ただし投手は<b>1人分よけいに疲れる</b>（スタミナのおはじきを1つ多く進める）</li>
         <li><b>盗塁</b>（攻撃）：一塁走者が二塁へ（二塁が空いているとき）</li>
         <li><b>盗塁阻止</b>（守備）：一塁に走者がいて二塁が空いているとき、作戦実行で表にして<b>構える</b>。その打席で相手が盗塁したらアウト。盗塁がなくても捨て札になる</li>
         <li><b>敬遠</b>（守備）：打者を勝負せずに一塁へ歩かせる（押し出しあり）。相手のスクイズも無効になる</li>
@@ -136,7 +136,7 @@ table.ro td,table.ro th{border-bottom:1px solid var(--line);padding:4px 5px;text
     </div>
     <div class="box"><h2>投手のスタミナと交代</h2>
       <ul>
-        <li>一定の人数と対戦すると疲れて、守備力 −1。疲れるまでの人数は9回の試合で先発21人・中継ぎ12人。短い試合ほど少なくなる（3回なら9人・5人）。</li>
+        <li>一定の人数と対戦すると疲れて、守備力 −1。疲れるまでの人数は9回の試合で先発21人・中継ぎ12人。短い試合ほど少なくなる（3回なら9人・5人）。<b>好投</b>を使った打席は2人分と数える。</li>
         <li>守備側の打席の前（ドロー）に投手交代できる。一度代えた投手はもう投げられない。</li>
         <li>マウンドにいる投手と同じ投手カードを出すとコンボ +1。交代すると、コンボになるカードも変わる。</li>
       </ul>
@@ -304,7 +304,8 @@ function cpuExec(T,isOff){
     if(isOff&&c.name==='強打'&&(G.bases.some(Boolean)||G.inning>=G.N||Math.random()<.5))u.push(c);
     if(isOff&&c.name==='盗塁'&&canSteal()&&G.outs<2&&Math.random()<.6)u.push(c);
     if(isOff&&c.name==='スクイズ'&&canSqueeze()){const mi=G.teams.indexOf(T);if(G.score[mi]-G.score[1-mi]<=1&&Math.random()<.8)u.push(c)}
-    if(!isOff&&c.name==='好投'&&(G.bases.some(Boolean)||G.inning>=G.N||Math.random()<.5))u.push(c);
+    if(!isOff&&c.name==='好投'){const p=dfn().pit[dfn().pi],left=p.sta-p.faced,rl=relievers(T).length;// 好投は投手を1人分よけいに疲れさせるので、疲れかけで控えがいなければ温存
+      if(G.bases.some(Boolean)?(left>1||!rl||G.inning>=G.N):(G.inning>=G.N||(left>3&&Math.random()<.5)))u.push(c)}
     if(!isOff&&c.name==='盗塁阻止'&&canSteal()&&G.outs<2&&Math.random()<(G.bases[0].tbl==='speed'?.7:.45))u.push(c);
     if(!isOff&&c.name==='前進守備'&&G.bases[2]&&G.outs<2&&late()&&close(T))u.push(c);
     if(!isOff&&c.name==='敬遠'&&!G.bases[0]&&(G.bases[1]||G.bases[2])&&late()&&close(T)){const b=off().bat[off().order];if(b.atk>=8||b.ab==='chance')u.push(c)}
@@ -430,6 +431,7 @@ function judge(){
   for(const c of [pl.off,pl.def])if(c)(c===pl.off?O:D).disc.push(c);
   const ti=G.top?0:1;G.line[ti][G.inning-1]=(G.line[ti][G.inning-1]||0)+runs;G.score[ti]+=runs;
   if(result)p.cold=false;
+  if(ud.includes('好投'))p.faced++;// 好投：投手は1人分よけいに疲れる
   G.res={kime:PT[p.kime],A,Df,sa,sd,diff,idx,result,runs,pre,conv,change:G.outs>=3,b,pitch:G.pitch,sendRes:G.sendRes,gloveRes:G.gloveRes};
   log(`${G.inning}回${G.top?'表':'裏'} ${b.name}：${result||'（打席前に3アウト）'}${runs?`　${runs}点！`:''}`);
   if(result)O.order=(O.order+1)%9;
@@ -501,7 +503,7 @@ const PH=[['draw','ドロー'],['main','メイン'],['exec','作戦実行'],['re
 function card(c,o={}){
   if(o.back)return `<div class="cd back" aria-label="裏向きのカード"></div>`;
   const cls=['cd',o.sel?'sel':'',o.dim||o.drop?'dim':'',o.drop?'drop':''].join(' ');
-  const body=c.kind==='s'?`<span class="k st">作戦</span><span class="n">${esc(c.name)}</span><span class="v">${{'強打':'攻撃 +2','好投':'守備 +2','盗塁':'一塁→二塁','盗塁阻止':'構えて盗塁をアウト','スクイズ':'三塁走者が還る','敬遠':'打者を一塁へ','前進守備':'三塁走者を還さない'}[c.name]}</span>`
+  const body=c.kind==='s'?`<span class="k st">作戦</span><span class="n">${esc(c.name)}</span><span class="v">${{'強打':'攻撃 +2','好投':'守備+2・疲れ+1','盗塁':'一塁→二塁','盗塁阻止':'構えて盗塁をアウト','スクイズ':'三塁走者が還る','敬遠':'打者を一塁へ','前進守備':'三塁走者を還さない'}[c.name]}</span>`
     :`<span class="k ${c.role}">${c.role==='bat'?'野手':'投手'}</span><span class="rk">${rank(c.role==='bat'?c.atk:c.def)}</span>${face(c.col,c.ear,28)}<span class="n">${esc(c.name)}</span><span class="v">攻<b>${c.atk}</b> 守<b>${c.def}</b></span>`;
   const body2=o.drop?body+'<span class="k" style="background:#d8423a">捨てる</span>':body;if(o.drop)return `<button class="${cls}" data-a="pick" data-u="${c.uid}">${body2}</button>`;
   return o.btn?`<button class="${cls}" data-a="pick" data-u="${c.uid}">${body}</button>`:`<div class="${cls}">${body}</div>`;
@@ -545,7 +547,7 @@ function render(){
     if(G.pickRel&&rl.length)btn+=`<div class="btns" style="width:100%">${rl.map(q=>`<button class="a s" data-a="relief" data-u="${Y.pit.indexOf(q)}">${esc(q.name)}（守${q.def}）にする</button>`).join('')}</div>`}
   if(G.phase==='main'){const has=Y.hand.some(c=>c.kind==='p');msg=yOff?'攻撃に使う選手カードを1枚選んでください。カードの「攻」が足されます。打者と同じ選手ならコンボ+1。':'守備に使う選手カードを1枚選んでください。カードの「守」が足されます。投手と同じ選手ならコンボ+1。';if(!has)msg='手札に選手カードがありません。';msg+=yOff?' 狙い球も選んでください（当たれば攻撃+1、外れると守備+1）。':' 球種も選んでください（打者に読まれると攻撃+1、外せば守備+1）。';msg+=` ${yOff?'相手':'こちら'}の投手の決め球は${PT[p.kime]}：決め球で読み外れなら守備+2（読まれたら攻撃+1）。`;
     btn=`<div class="btns" style="width:100%">${['直球','変化球'].map((t,i)=>`<button class="a s pt${G.myPitch===i?' on':''}" data-a="pitch" data-u="${i}" aria-pressed="${G.myPitch===i}">${yOff?'狙い球':'球種'}：${t}${p.kime===i?'（決め球）':''}</button>`).join('')}</div><button class="a" data-a="next" ${(has&&!G.sel.size)||G.myPitch==null?'disabled':''}>${has?'このカードで勝負':'出さずに進む'}</button>`}
-  if(G.phase==='exec'){const u=Y.zone.filter(c=>usable(c,yOff));msg=u.length?'使う作戦カードを選んでください（複数可）。':'いま使える作戦カードはありません。';if(!yOff&&Y.zone.some(c=>c.name==='盗塁阻止'))msg+=canSteal()?' 盗塁阻止を構えると、この打席で相手が盗塁したらアウト（走らなくても捨て札）。':' 盗塁阻止は一塁に走者がいて二塁が空いているときに構えられます。';if(!yOff&&Y.zone.some(c=>c.name==='前進守備')&&!G.bases[2])msg+=' 前進守備は三塁に走者がいるときだけ使えます。';
+  if(G.phase==='exec'){const u=Y.zone.filter(c=>usable(c,yOff));msg=u.length?'使う作戦カードを選んでください（複数可）。':'いま使える作戦カードはありません。';if(!yOff&&Y.zone.some(c=>c.name==='好投')){const q=Y.pit[Y.pi];msg+=` 好投を使うと投手は1人分よけいに疲れます（${fat(q)?'もう疲れています':`あと${q.sta-q.faced}人で疲れる`}）。`}if(!yOff&&Y.zone.some(c=>c.name==='盗塁阻止'))msg+=canSteal()?' 盗塁阻止を構えると、この打席で相手が盗塁したらアウト（走らなくても捨て札）。':' 盗塁阻止は一塁に走者がいて二塁が空いているときに構えられます。';if(!yOff&&Y.zone.some(c=>c.name==='前進守備')&&!G.bases[2])msg+=' 前進守備は三塁に走者がいるときだけ使えます。';
     const gm=!yOff&&gloveMan(Y);
     btn=`${yOff&&G.bases[1]?`<button class="a s pt${G.send?' on':''}" data-a="send" aria-pressed="${G.send}">二塁走者：安打なら本塁へ${G.send?'（ON）':''}</button>`:''}${gm?`<button class="a s pt${G.gloveOn?' on':''}" data-a="glove" aria-pressed="${G.gloveOn}">守備の名手 ${esc(gm.name)}を使う${G.gloveOn?'（ON）':''}</button>`:''}<button class="a" data-a="next">判定へ</button>`;
     if(yOff&&G.bases[1])msg+=' 二塁走者を本塁に突っ込ませると、安打のときサイコロ3以下（俊足は4以下）で1点、それ以外はアウト。';
