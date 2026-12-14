@@ -95,9 +95,9 @@
       <li>モンスター28種から<b>8体</b>選び、<b>合計コスト17以下</b>で自分のデッキを組む。</li>
       <li>組んだデッキは自動で保存され、次回開いたときや「もう一度あそぶ」のときに復元されます（変えれば保存も更新されます）。</li>
       <li>属性相性：ほのお→くさ→でんき→みず→ほのお の順に有利で、有利な相手へのダメージ+2。</li>
-      <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の8体を全部倒せば勝ち。</li>
+      <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の控えモンスターも見えるので、次に出す1体を考えて選べる。相手の8体を全部倒せば勝ち。</li>
       <li>バトルに勝つと、<b>倒した相手の中から1体を吸収して合成（まぜる）</b>ができる：育て方は<b>攻撃特化（攻撃+4・HP+2）</b>か<b>HP特化（攻撃+1・HP+10）</b>を選べる。ベースと相手の特殊能力が違うと、能力同士が<b>合体</b>して1つの合体能力になる（組み合わせは6通り）。味方は減らない。</li>
-      <li>トレーナー3人に全勝すればクリア。弱いモンスターでも、合成で育てれば一線級になれる。</li>
+      <li>トレーナー3人に全勝すればクリア。その後も<b>連勝チャレンジ</b>で、相手が少しずつ強くなりながら戦い続けられる（吸収・合成も続けられる）。弱いモンスターでも、合成で育てれば一線級になれる。</li>
       <li>合成で生まれた<b>合体能力は図鑑に記録</b>されます。発見した合体能力から、名前と効果が見えるようになります（全6種）。</li>
       <li>※アナログ版では、吸収は「倒した相手のカードを自分のモンスターの下に重ねて置く」ことで表します。合体能力は、重ねた2枚の能力を見る組み合わせ表（1枚）で確認します。</li>
     </ul>
@@ -107,6 +107,7 @@
   <div class="panel" id="buildPanel">
     <h2>デッキを組もう（8体・合計コスト17まで）</h2>
     <div class="deckinfo" id="deckInfo"></div>
+    <p class="sub" id="statsLine"></p>
     <div class="grid" id="cardGrid"></div>
     <div class="btns">
       <button class="sec" id="zukanBtn">📖 モンスター図鑑</button>
@@ -146,6 +147,8 @@
     <div class="btns">
       <button id="attackBtn">⚔️ こうげき</button>
     </div>
+    <h2 style="font-size:14px;color:var(--accent);margin:12px 0 4px">相手の控えモンスター</h2>
+    <div class="bench" id="foeBenchRow"></div>
     <h2 style="font-size:14px;color:var(--accent);margin:12px 0 4px">自分の控えモンスター</h2>
     <div class="bench" id="benchRow"></div>
     <h2 style="font-size:14px;color:var(--accent);margin:12px 0 4px">バトルログ</h2>
@@ -168,19 +171,21 @@
     <div class="btns">
       <button id="fuseBtn" disabled>吸収して合成する</button>
       <button class="sec" id="fuseSkipBtn">合成しない</button>
+      <button class="sec hidden" id="fuseEndBtn">ここで終了して結果を見る</button>
     </div>
   </div>
 
   <!-- 結果 -->
   <div class="panel hidden" id="resultPanel">
     <p class="msg" id="resultMsg"></p>
+    <p class="sub" id="resultStats"></p>
     <div id="resultDeck"></div>
     <div class="btns">
       <button id="restartBtn">もう一度あそぶ</button>
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.7</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.8</p>
 </div>
 
 <script>
@@ -261,6 +266,8 @@ let myActive=null, foeActive=null;
 let trainerIdx=0;
 let busy=false;               // 連打防止
 let fuseBase=null, fuseMate=null, fuseMode=null;
+let wins=0;                   // 今回の連勝数
+let clearedThisRun=false;     // 今回クリア済みか（連勝チャレンジ中）
 
 const $=id=>document.getElementById(id);
 
@@ -331,6 +338,33 @@ function recordGattai(id){
   if(found.has(id)) return;
   found.add(id);
   try{ localStorage.setItem(GATTAI_KEY, JSON.stringify([...found])); }catch(e){}
+}
+
+// ===== 通算成績（クリア回数・最高連勝・歴代エース） =====
+const STATS_KEY='maze-mon-stats';
+function loadStats(){
+  try{
+    const s=JSON.parse(localStorage.getItem(STATS_KEY)||"null");
+    if(s&&typeof s==="object") return {plays:s.plays|0, clears:s.clears|0, bestStreak:s.bestStreak|0, ace:s.ace||null};
+  }catch(e){}
+  return {plays:0, clears:0, bestStreak:0, ace:null};
+}
+function saveStats(s){ try{ localStorage.setItem(STATS_KEY, JSON.stringify(s)); }catch(e){} }
+function statsText(s){
+  let txt=`通算成績：プレイ ${s.plays}回 ／ クリア ${s.clears}回 ／ 最高連勝 ${s.bestStreak}`;
+  if(s.ace) txt+=` ／ 歴代エース ${s.ace.icon}${s.ace.name}（合成×${s.ace.fusions}・攻撃${s.ace.atk}・HP${s.ace.maxHp}）`;
+  return txt;
+}
+function renderStats(){ $("statsLine").textContent=statsText(loadStats()); }
+function recordAce(){
+  if(!myTeam.length) return;
+  const ace=[...myTeam].sort((a,b)=> b.fusions-a.fusions || b.atk-a.atk)[0];
+  if(!ace || ace.fusions<=0) return;
+  const s=loadStats();
+  if(!s.ace || ace.fusions>s.ace.fusions || (ace.fusions===s.ace.fusions && ace.atk+ace.maxHp>s.ace.atk+s.ace.maxHp)){
+    s.ace={name:ace.name, icon:ace.icon, fusions:ace.fusions, atk:ace.atk, maxHp:ace.maxHp};
+    saveStats(s);
+  }
 }
 
 // ===== デッキ構築 =====
@@ -430,8 +464,9 @@ $("randomBtn").onclick=()=>{ selected=new Set(randomDeckIndices(COST_CAP)); save
 $("clearBtn").onclick=()=>{ selected.clear(); saveDeck(); renderBuild(); };
 $("startBtn").onclick=()=>{
   saveDeck();
+  const s=loadStats(); s.plays++; saveStats(s);
   myTeam=[...selected].map(i=>makeMon(POOL[i]));
-  trainerIdx=0;
+  trainerIdx=0; wins=0; clearedThisRun=false;
   $("buildPanel").classList.add("hidden");
   $("rulesPanel").classList.add("hidden");
   startBattle();
@@ -445,8 +480,13 @@ function log(t){
 }
 function aliveCount(team){ return team.filter(m=>m.hp>0).length; }
 
+function currentTrainer(){
+  if(trainerIdx<TRAINERS.length) return TRAINERS[trainerIdx];
+  const n=trainerIdx-TRAINERS.length+1; // 連勝チャレンジ何人目か
+  return {name:`連勝チャレンジ ${n}人目`, cap:Math.min(21+2*n,29)};
+}
 function startBattle(){
-  const tr=TRAINERS[trainerIdx];
+  const tr=currentTrainer();
   foeTeam=randomDeckIndices(tr.cap).map(i=>makeMon(POOL[i]));
   myTeam.forEach(m=>{ m.hp=m.maxHp; m.firstUsed=false; });
   foeTeam.forEach(m=>{ m.firstUsed=false; });
@@ -454,9 +494,9 @@ function startBattle(){
   $("fusePanel").classList.add("hidden");
   $("resultPanel").classList.add("hidden");
   $("battlePanel").classList.remove("hidden");
-  $("stageLabel").textContent=`第${trainerIdx+1}戦 ／ ${tr.name}`;
+  $("stageLabel").textContent= trainerIdx<TRAINERS.length ? `第${trainerIdx+1}戦 ／ ${tr.name}` : `${wins}連勝中 ／ ${tr.name}`;
   $("logBox").textContent="";
-  log(`―― 第${trainerIdx+1}戦：${tr.name}（デッキの合計コスト上限 ${tr.cap}）――`);
+  log(`―― ${tr.name}（デッキの合計コスト上限 ${tr.cap}）――`);
   foeActive=foeTeam[0];
   log(`相手は ${foeActive.name} をくり出した！`);
   $("battleMsg").textContent="最初に出すモンスターを選んでください";
@@ -470,6 +510,15 @@ function renderBattle(pickMode){
   // 自分
   $("mySlot").innerHTML = myActive ? `<div class="mon">${monCardHTML(myActive)}</div>` : `<div class="mon"><div class="st" style="padding:18px 0">控えから選んでください</div></div>`;
   $("myRemain").textContent=`自分の残り ${aliveCount(myTeam)}体`;
+  // 相手の控え（能力も見える）
+  const frow=$("foeBenchRow");
+  frow.innerHTML="";
+  foeTeam.forEach(m=>{
+    const d=document.createElement("div");
+    d.className="mon"+(m.hp<=0?" dead":"")+(m===foeActive?" fused-pick":"");
+    d.innerHTML=monCardHTML(m,{bench:true});
+    frow.appendChild(d);
+  });
   // 控え
   const row=$("benchRow");
   row.innerHTML="";
@@ -577,7 +626,11 @@ function afterFoeMove(){
 // ===== 勝敗 =====
 function winBattle(){
   busy=false;
-  if(trainerIdx>=TRAINERS.length-1){ showResult(true); return; }
+  wins++;
+  const s=loadStats();
+  if(wins>s.bestStreak) s.bestStreak=wins;
+  if(trainerIdx===TRAINERS.length-1 && !clearedThisRun){ clearedThisRun=true; s.clears++; }
+  saveStats(s);
   $("battlePanel").classList.add("hidden");
   showFuse();
 }
@@ -589,7 +642,8 @@ function loseBattle(){
 // ===== 合成 =====
 function showFuse(){
   fuseBase=null; fuseMate=null; fuseMode=null;
-  $("stageLabel").textContent="吸収・合成";
+  $("stageLabel").textContent= clearedThisRun ? `${wins}連勝中 ／ 吸収・合成` : "吸収・合成";
+  $("fuseEndBtn").classList.toggle("hidden", !clearedThisRun);
   $("fusePanel").classList.remove("hidden");
   renderFuse();
 }
@@ -656,6 +710,7 @@ $("fuseSkipBtn").onclick=()=>{
   $("fusePanel").classList.add("hidden");
   startBattle();
 };
+$("fuseEndBtn").onclick=()=>{ showResult(true); };
 
 // ===== 結果 =====
 function showResult(won){window.labShare&&labShare.finish();
@@ -663,7 +718,11 @@ function showResult(won){window.labShare&&labShare.finish();
   $("fusePanel").classList.add("hidden");
   $("resultPanel").classList.remove("hidden");
   $("stageLabel").textContent="結果";
-  $("resultMsg").textContent = won ? "🏆 全勝クリア！ あなたのデッキの勝利です！" : `第${trainerIdx+1}戦で敗北… でも、デッキを組み直せばまた戦えます`;
+  recordAce();
+  $("resultMsg").textContent = clearedThisRun
+    ? (wins>TRAINERS.length ? `🏆 クリア！ 連勝は ${wins} でした。あなたのデッキの勝利です！` : "🏆 全勝クリア！ あなたのデッキの勝利です！")
+    : `第${trainerIdx+1}戦で敗北… でも、デッキを組み直せばまた戦えます`;
+  $("resultStats").textContent=statsText(loadStats());
   const list=myTeam.map(m=>`<div class="mon" style="margin-bottom:6px">${monCardHTML(m)}</div>`).join("");
   $("resultDeck").innerHTML=`<h2 style="font-size:15px;color:var(--accent)">あなたのチーム（${myTeam.length}体）</h2>`+list;
 }
@@ -675,10 +734,12 @@ $("restartBtn").onclick=()=>{
   $("rulesPanel").classList.remove("hidden");
   $("stageLabel").textContent="デッキ構築";
   renderBuild();
+  renderStats();
 };
 
 const restoredDeck=loadDeck();
 renderBuild();
+renderStats();
 if(restoredDeck) flashDeckInfo("前回のデッキを復元しました");
 </script>
 </body>
