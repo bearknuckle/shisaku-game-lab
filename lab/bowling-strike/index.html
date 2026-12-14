@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ボウリング・ストライク</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="ボウリング・ストライク｜試作ゲームラボ">
+<meta property="og:description" content="投げ方を選んでサイコロを振る、6フレームのボウリング。まっすぐは安定、カーブは高得点、パワーはストライク狙い。残りピンを全部倒すスペアも大事。CPUと競うスポーツのゲーム。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/bowling-strike/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#eef3fa;--panel:#fff;--line:#c7d6ee;--text:#22314a;--sub:#64748f;--accent:#2563a8;--accent2:#d0573c;--gold:#e9b33b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#e2ebf8;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1;min-width:100px}
+  .btns small{display:block;font-weight:normal;font-size:11px;color:var(--sub)}
+  button.main small{color:#dbe9f8}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+  .pl.me{border-color:var(--accent)}
+  .pl.turn{background:#f2f7fd}
+  .pl .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .frames{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+  .fr{border:1px solid var(--line);border-radius:8px;text-align:center;padding:3px 0;font-size:13px;font-weight:bold;min-height:44px}
+  .fr small{display:block;font-size:9px;color:var(--sub);font-weight:normal}
+  .fr.now{border-color:var(--gold);background:#fff8e6}
+  .lane{text-align:center;padding:8px 0 2px}
+  .pins{font-size:30px;letter-spacing:2px;line-height:1.25}
+  .pins .down{opacity:.18}
+  .die{font-size:44px;line-height:1.1}
+  .msg{text-align:center;font-weight:bold;min-height:26px}
+  .log{font-size:13px;color:var(--sub);max-height:150px;overflow:auto}
+  .log p{margin:3px 0}
+  .result{font-size:19px;font-weight:bold;text-align:center}
+  .small{font-size:12px;color:var(--sub)}
+  .hidden{display:none}
+  .back{font-size:13px}
+  .back a{color:var(--accent)}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  td,th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "ボウリング・ストライク", "item": "https://kuma-music.onrender.com/lab/bowling-strike/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>🎳 ボウリング・ストライク</h1><span class="pill" id="pill">はじめる前</span></header>
+
+  <div class="panel" id="setup">
+    <h2>あそびかた</h2>
+    <p style="margin:0">6フレームのボウリング。投げる前に投げ方を選び、サイコロの目で倒れるピンが決まります。1投目で全部倒せば<b>ストライク</b>、2投で全部倒せば<b>スペア</b>。どちらも次の投球がボーナスになります。最後のフレームだけ、ストライクかスペアで3投目が投げられます。</p>
+    <table style="margin-top:8px">
+      <tr><th>投げ方</th><th>目1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>ねらい</th></tr>
+      <tr><td>まっすぐ</td><td>5</td><td>6</td><td>7</td><td>7</td><td>8</td><td>9</td><td>安定・スペア向き</td></tr>
+      <tr><td>カーブ</td><td>3</td><td>5</td><td>7</td><td>8</td><td>9</td><td>10</td><td>高得点</td></tr>
+      <tr><td>パワー</td><td>1</td><td>3</td><td>6</td><td>9</td><td>10</td><td>10</td><td>ストライク狙い</td></tr>
+    </table>
+    <p class="small">残ったピンを狙うときは、サイコロの目＋投げ方の補正（まっすぐ+2／カーブ+1／パワー+0）が「残りピン＋2」以上で全部倒れます。足りない分だけピンが残ります。</p>
+    <div class="btns" style="align-items:center">
+      <label>CPU <select id="cpuNum"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select></label>
+      <button class="main" id="startBtn">ゲームをはじめる</button>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <div class="lane">
+        <div class="pins" id="pins"></div>
+        <div class="die" id="die">🎳</div>
+        <p class="msg" id="msg"></p>
+      </div>
+      <div id="act"></div>
+    </div>
+    <div class="panel"><h2>スコア</h2><div id="board"></div></div>
+    <div class="panel"><h2>きろく</h2><div class="log" id="log"></div></div>
+    <div class="btns"><button id="quitBtn">やめて最初に戻る</button></div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ボウリング・ストライク v0.1</p>
+</div>
+<script>
+function $(id){return document.getElementById(id);}
+var STYLES=[
+  {id:"straight",name:"まっすぐ",icon:"➡️",table:[5,6,7,7,8,9],bonus:2,note:"安定・スペア向き"},
+  {id:"curve",name:"カーブ",icon:"🌀",table:[3,5,7,8,9,10],bonus:1,note:"高得点"},
+  {id:"power",name:"パワー",icon:"💥",table:[1,3,6,9,10,10],bonus:0,note:"ストライク狙い"}
+];
+var DICE=["⚀","⚁","⚂","⚃","⚄","⚅"];
+var CPU_NAMES=[["🤖","CPUアオ"],["🦊","CPUキツネ"],["🐼","CPUパンダ"]];
+var players=[],frame=0,turn=0,standing=10,frameBalls=[],busy=false;
+
+function log(s){var p=document.createElement("p");p.textContent=s;var l=$("log");l.insertBefore(p,l.firstChild);}
+function frameSymbols(rolls){
+  var out=[],i=0;
+  for(var f=0;f<5;f++){
+    if(i>=rolls.length){out.push("");continue;}
+    if(rolls[i]===10){out.push("X");i+=1;}
+    else if(i+1<rolls.length){out.push(rolls[i]+"・"+(rolls[i]+rolls[i+1]===10?"/":rolls[i+1]));i+=2;}
+    else{out.push(rolls[i]+"・");i+=1;}
+  }
+  var last=rolls.slice(i).map(function(v,j,arr){
+    if(v===10)return "X";
+    if(j===1&&arr[0]<10&&arr[0]+v===10)return "/";
+    return String(v);
+  });
+  out.push(last.join("・"));
+  return out;
+}
+function score(rolls){
+  var total=0,i=0;
+  for(var f=0;f<5;f++){
+    if(i>=rolls.length)break;
+    if(rolls[i]===10){total+=10+(rolls[i+1]||0)+(rolls[i+2]||0);i+=1;}
+    else if(i+1<rolls.length&&rolls[i]+rolls[i+1]===10){total+=10+(rolls[i+2]||0);i+=2;}
+    else{total+=rolls[i]+(rolls[i+1]||0);i+=2;}
+  }
+  for(;i<rolls.length;i++)total+=rolls[i];
+  return total;
+}
+function renderPins(knocked){
+  var html="";
+  for(var i=0;i<10;i++)html+='<span class="'+(i<knocked?"down":"")+'">🎳</span>'+(i===4?"<br>":"");
+  $("pins").innerHTML=html;
+}
+function renderBoard(){
+  $("board").innerHTML=players.map(function(p,idx){
+    var syms=frameSymbols(p.rolls);
+    return '<div class="pl'+(idx===0?" me":"")+(idx===turn&&frame<6?" turn":"")+'"><div class="row"><span>'+p.icon+" "+p.name+'</span><b>'+score(p.rolls)+'点</b></div>'+
+      '<div class="frames">'+syms.map(function(s,f){return '<div class="fr'+(f===frame&&idx===turn?" now":"")+'"><small>'+(f+1)+'</small>'+(s||"　")+'</div>';}).join("")+"</div></div>";
+  }).join("");
+}
+function startGame(){
+  var n=parseInt($("cpuNum").value,10);
+  players=[{icon:"🙂",name:"あなた",cpu:false,rolls:[]}];
+  for(var i=0;i<n;i++)players.push({icon:CPU_NAMES[i][0],name:CPU_NAMES[i][1],cpu:true,rolls:[]});
+  frame=0;turn=0;standing=10;frameBalls=[];busy=false;
+  $("setup").classList.add("hidden");$("game").classList.remove("hidden");
+  $("log").innerHTML="";$("die").textContent="🎳";
+  log("ゲーム開始！ 6フレームで勝負です。");
+  nextTurn();
+}
+function nextTurn(){
+  if(frame>=6)return finish();
+  $("pill").textContent="第"+(frame+1)+"フレーム";
+  renderPins(10-standing);renderBoard();
+  var p=players[turn];
+  $("msg").textContent=p.name+"の"+(frameBalls.length+1)+"投目（残り"+standing+"本）";
+  if(p.cpu){
+    $("act").innerHTML='<p class="small" style="text-align:center">'+p.name+"が投げ方を考えています…</p>";
+    setTimeout(function(){throwBall(cpuStyle(p));},800);
+  }else{
+    $("act").innerHTML='<div class="btns">'+STYLES.map(function(s,i){
+      return '<button data-style="'+i+'">'+s.icon+" "+s.name+"<small>"+s.note+"</small></button>";
+    }).join("")+"</div>";
+    Array.prototype.forEach.call($("act").querySelectorAll("button"),function(b){
+      b.addEventListener("click",function(){if(!busy)throwBall(STYLES[parseInt(b.dataset.style,10)]);});
+    });
+  }
+}
+function cpuStyle(p){
+  if(standing<10)return Math.random()<0.75?STYLES[0]:STYLES[1];
+  var my=score(p.rolls),best=Math.max.apply(null,players.map(function(x){return score(x.rolls);}));
+  var behind=best-my;
+  var r=Math.random();
+  if(frame>=4&&behind>=15)return r<0.6?STYLES[2]:STYLES[1];
+  if(r<0.35)return STYLES[0];
+  if(r<0.75)return STYLES[1];
+  return STYLES[2];
+}
+function throwBall(style){
+  if(busy)return;busy=true;
+  var p=players[turn];
+  var die=1+Math.floor(Math.random()*6);
+  var knocked;
+  if(standing===10){
+    knocked=style.table[die-1];
+  }else{
+    var need=standing+2,got=die+style.bonus;
+    knocked=got>=need?standing:Math.max(0,standing-(need-got));
+  }
+  $("die").textContent=DICE[die-1];
+  renderPins(10-standing+knocked);
+  p.rolls.push(knocked);frameBalls.push(knocked);
+  var label="";
+  if(knocked===10&&standing===10)label=" ストライク！🎉";
+  else if(frameBalls.length===2&&frame<5&&frameBalls[0]+frameBalls[1]===10)label=" スペア！✨";
+  else if(frame===5&&frameBalls.length===2&&frameBalls[0]<10&&frameBalls[0]+frameBalls[1]===10)label=" スペア！✨";
+  $("msg").textContent=p.name+"："+style.name+"で目"+die+"、"+knocked+"本！"+label;
+  log("第"+(frame+1)+"フレーム "+p.name+" "+(frameBalls.length)+"投目："+style.name+"・目"+die+"・"+knocked+"本"+label);
+  renderBoard();
+  $("act").innerHTML="";
+  setTimeout(function(){busy=false;advance(knocked);},950);
+}
+function advance(knocked){
+  var done=false;
+  if(frame<5){
+    if(frameBalls.length===1&&knocked<10){standing=10-knocked;}
+    else done=true;
+  }else{
+    if(frameBalls.length===1){
+      standing=knocked===10?10:10-knocked;
+    }else if(frameBalls.length===2){
+      if(frameBalls[0]===10){standing=knocked===10?10:10-knocked;}
+      else if(frameBalls[0]+frameBalls[1]===10){standing=10;}
+      else done=true;
+    }else done=true;
+  }
+  if(!done)return nextTurn();
+  frameBalls=[];standing=10;turn++;
+  if(turn>=players.length){turn=0;frame++;}
+  nextTurn();
+}
+function finish(){
+  $("pill").textContent="おわり";
+  renderBoard();renderPins(0);$("die").textContent="🏆";
+  var ranked=players.map(function(p){return{p:p,s:score(p.rolls)};}).sort(function(a,b){return b.s-a.s;});
+  var best=ranked[0].s;
+  var winners=ranked.filter(function(x){return x.s===best;});
+  var iWon=winners.some(function(x){return !x.p.cpu;});
+  var title=iWon?(winners.length===1?"🎉 あなたの優勝！":"🤝 同点優勝！"):"優勝は"+winners.map(function(x){return x.p.name;}).join("・");
+  $("msg").textContent=title;
+  $("act").innerHTML='<p class="result">'+title+'</p>'+ranked.map(function(x,i){
+    return '<p style="margin:4px 0;text-align:center">'+(i+1)+"位 "+x.p.icon+" "+x.p.name+"：<b>"+x.s+"点</b></p>";
+  }).join("")+'<div class="btns"><button class="main" id="againBtn">もう一度遊ぶ</button></div>';
+  $("againBtn").addEventListener("click",startGame);
+  log("終了！ "+title);
+  if(window.labShare&&labShare.setResult)labShare.setResult("ボウリング・ストライクで"+(iWon&&winners.length===1?"優勝！":score(players[0].rolls)+"点でした！"));
+  window.labShare&&labShare.finish();
+}
+$("startBtn").addEventListener("click",startGame);
+$("quitBtn").addEventListener("click",function(){
+  $("game").classList.add("hidden");$("setup").classList.remove("hidden");
+  $("pill").textContent="はじめる前";
+});
+</script>
+</body>
+</html>
