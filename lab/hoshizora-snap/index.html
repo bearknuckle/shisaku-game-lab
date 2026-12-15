@@ -56,12 +56,12 @@ button.secondary{background:#303b60;border:1px solid #59688e}button:disabled{opa
 <section class="panel rules" id="intro">
 <h2>遊び方</h2>
 <ol>
-<li>夜空に光る星の位置を<strong>4秒間</strong>覚えます。</li>
+<li>難易度に応じて、夜空に光る星の位置を<strong>2〜6秒間</strong>覚えます。</li>
 <li>星が消えたら、同じ場所をタップして星座を再現します。</li>
 <li>「答え合わせ」で正解数をチェック。5ラウンドの合計点を競います。</li>
 </ol>
 <p class="sub">正しい星を選ぶと +2点、まちがった場所を選ぶと −1点。全部正解ならボーナス +3点！</p>
-<p>遊ぶ人数を選んでください。</p>
+<p>難易度を選んでください。</p><div class="btns" id="difficulty"><button type="button" class="secondary" data-level="easy">やさしい（6秒）</button><button type="button" data-level="normal">ふつう（4秒）</button><button type="button" class="secondary" data-level="hard">むずかしい（2秒）</button></div><p id="personalStats" class="sub" style="text-align:center"></p><p>遊ぶ人数を選んでください。</p>
 <div class="btns"><button id="solo">ひとりで遊ぶ</button><button id="duo" class="secondary">2人で対戦</button></div>
 <p class="sub">2人対戦はスマホを交代しながら遊ぶパス＆プレイです。</p>
 </section>
@@ -85,12 +85,15 @@ button.secondary{background:#303b60;border:1px solid #59688e}button:disabled{opa
 <div class="log" id="history"></div>
 <div class="btns"><button id="again">もう一度遊ぶ</button></div>
 </section>
-<div class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 星空スナップ v0.1</div>
+<div class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 星空スナップ v0.2</div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const TOTAL=5,COUNTS=[3,3,4,4,5];
-let mode='solo',turn=0,round=0,scores=[0,0],target=[],chosen=[],history=[[],[]],phase='intro',lastPlayer=-1,timer=null;
+let mode='solo',turn=0,round=0,scores=[0,0],target=[],roundTargets=[],chosen=[],history=[[],[]],phase='intro',lastPlayer=-1,timer=null,difficulty='normal';
+const DURATIONS={easy:6,normal:4,hard:2},STATKEY='hoshizora-snap-stats';
+function getStats(){try{return JSON.parse(localStorage.getItem(STATKEY))||{best:0,perfect:0};}catch(e){return {best:0,perfect:0};}}
+function showStats(){const s=getStats();$('personalStats').textContent='自己ベスト：'+s.best+'点 ／ パーフェクト達成：'+s.perfect+'回（この端末に保存）';}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function makeTarget(n){return shuffle(Array.from({length:16},(_,i)=>i)).slice(0,n).sort((a,b)=>a-b);}
 function player(){return mode==='duo'?turn%2:0;}
@@ -106,7 +109,7 @@ function showBoard(view){
  }
 }
 function begin(which){
- clearTimeout(timer);mode=which;turn=0;scores=[0,0];history=[[],[]];lastPlayer=-1;
+ clearTimeout(timer);mode=which;turn=0;scores=[0,0];history=[[],[]];lastPlayer=-1;roundTargets=COUNTS.map(n=>makeTarget(n));
  $('intro').classList.add('hidden');$('finish').classList.add('hidden');$('feedback').classList.add('hidden');$('handoff').classList.add('hidden');$('play').classList.remove('hidden');prepareTurn();
 }
 function prepareTurn(){
@@ -120,11 +123,11 @@ function prepareTurn(){
 }
 function startRound(){
  $('handoff').classList.add('hidden');$('feedback').classList.add('hidden');$('play').classList.remove('hidden');
- const p=player(),pr=personalRound();round=pr;chosen=[];target=makeTarget(COUNTS[pr-1]);phase='show';lastPlayer=p;
+ const p=player(),pr=personalRound();round=pr;chosen=[];target=roundTargets[pr-1];phase='show';lastPlayer=p;
  $('turnLabel').textContent=(mode==='duo'?'P'+(p+1)+' ':'')+'ROUND '+pr+' / '+TOTAL;
  $('scoreLabel').textContent=(mode==='duo'?'P1 '+scores[0]+'点 ／ P2 '+scores[1]+'点':'合計 '+scores[0]+'点');
- $('message').textContent='⭐ 星を覚えて！ 4';$('hint').textContent='4秒間だけ星が光ります。';$('check').disabled=true;
- showBoard('show');let left=4;
+ const duration=DURATIONS[difficulty];$('message').textContent='⭐ 星を覚えて！ '+duration;$('hint').textContent='2人対戦では同じ星空に挑戦します。';$('check').disabled=true;
+ showBoard('show');let left=duration;
  const tick=()=>{left--;if(left>0){$('message').textContent='⭐ 星を覚えて！ '+left;timer=setTimeout(tick,1000);}else{phase='pick';$('message').textContent='星が消えた！同じ場所をタップ';$('hint').textContent='覚えた場所を選んでください。選び直しもできます。';showBoard('pick');$('check').disabled=false;}};
  timer=setTimeout(tick,1000);
 }
@@ -150,6 +153,9 @@ function next(){
 function finish(){
  clearTimeout(timer);phase='finish';$('play').classList.add('hidden');$('handoff').classList.add('hidden');$('finish').classList.remove('hidden');$('roundLabel').textContent='観測終了';
  const max=COUNTS.reduce((a,n)=>a+n*2+3,0);
+ if(mode==='solo'){
+  const s=getStats();s.best=Math.max(s.best,scores[0]);if(history[0].length===TOTAL&&history[0].every(x=>x.exact))s.perfect++;try{localStorage.setItem(STATKEY,JSON.stringify(s));}catch(e){}showStats();
+ }
  if(mode==='duo'){
   const winner=scores[0]===scores[1]?'引き分け！':scores[0]>scores[1]?'プレイヤー1の勝ち！':'プレイヤー2の勝ち！';
   $('finalScore').innerHTML=winner+'<small>P1 '+scores[0]+'点 ／ P2 '+scores[1]+'点</small>';
@@ -161,9 +167,11 @@ function finish(){
  }
  window.labShare&&labShare.finish();
 }
+document.querySelectorAll('#difficulty button').forEach(b=>b.addEventListener('click',()=>{difficulty=b.dataset.level;document.querySelectorAll('#difficulty button').forEach(x=>x.classList.toggle('secondary',x!==b));}));
 $('solo').addEventListener('click',()=>begin('solo'));$('duo').addEventListener('click',()=>begin('duo'));
 $('ready').addEventListener('click',startRound);$('check').addEventListener('click',check);$('next').addEventListener('click',next);
-$('again').addEventListener('click',()=>{$('finish').classList.add('hidden');$('intro').classList.remove('hidden');$('roundLabel').textContent='全5ラウンド';});
+$('again').addEventListener('click',()=>{$('finish').classList.add('hidden');$('intro').classList.remove('hidden');$('roundLabel').textContent='全5ラウンド';showStats();});
+showStats();
 </script>
 </body>
 </html>
