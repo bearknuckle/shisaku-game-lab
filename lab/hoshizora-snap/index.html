@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/, "")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星空スナップ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="星空スナップ｜試作ゲームラボ">
+<meta property="og:description" content="星の並びを覚えて、夜空に再現しよう。1〜2人で遊べる5ラウンドの記憶パズル。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/hoshizora-snap/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="description" content="星の並びを覚えて、夜空に再現しよう。1〜2人で遊べる5ラウンドの記憶パズル。">
+<style>
+:root{--bg:#101426;--panel:#1b2340;--line:#354064;--text:#f4f5ff;--sub:#aeb8d8;--gold:#ffd66b;--blue:#83b8ff;--good:#7ce0b2;--bad:#ff9aab}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#354477 0,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Yu Gothic",Meiryo,sans-serif;line-height:1.6}
+.wrap{max-width:620px;margin:0 auto;padding:18px 14px 36px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+h1{font-size:23px;margin:0;letter-spacing:.04em}.round{font-size:13px;color:var(--gold);font-weight:800;background:#34304d;padding:5px 12px;border-radius:99px;white-space:nowrap}
+.panel{background:linear-gradient(145deg,#222c4c,#19213a);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px;box-shadow:0 10px 30px #0003}
+h2{font-size:17px;margin:0 0 9px;color:var(--gold)}
+p{margin:7px 0}.sub{font-size:13px;color:var(--sub)}
+.rules ol{padding-left:1.35em;margin:8px 0}.rules li{margin:5px 0}
+.btns{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px 18px;background:linear-gradient(100deg,#547ee8,#9265d7);color:white;cursor:pointer;min-height:44px}
+button.secondary{background:#303b60;border:1px solid #59688e}button:disabled{opacity:.4;cursor:default}
+.status{text-align:center;font-weight:800;font-size:16px;min-height:2em;margin:5px 0 12px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:390px;margin:0 auto}
+.cell{aspect-ratio:1;border-radius:14px;border:1px solid #53618a;background:linear-gradient(145deg,#273455,#1b2541);display:flex;align-items:center;justify-content:center;font-size:clamp(25px,7vw,38px);padding:0;min-height:0;box-shadow:inset 0 2px 5px #ffffff0b;transition:transform .12s,border-color .12s,background .12s}
+.cell:active{transform:scale(.95)}.cell.star{background:linear-gradient(145deg,#45517a,#303d65);border-color:#ffe08a;box-shadow:0 0 18px #ffd66b55,inset 0 0 12px #ffd66b22}
+.cell.selected{background:linear-gradient(145deg,#435e8b,#34476d);border:2px solid var(--blue)}
+.cell.correct{border:2px solid var(--good);background:#245847}.cell.wrong{border:2px solid var(--bad);background:#633449}
+.scoreline{display:flex;justify-content:space-between;gap:10px;color:var(--sub);font-size:13px;margin-bottom:10px}
+.scoreline b{color:var(--text);font-size:16px}
+.hidden{display:none!important}.result{text-align:center;font-size:20px;font-weight:900;margin:8px 0}.result small{display:block;font-size:13px;font-weight:500;color:var(--sub);margin-top:4px}
+.log{font-size:13px;color:var(--sub);line-height:1.8}.log b{color:var(--text)}
+.handoff{text-align:center;padding:22px 8px}.handoff .big{font-size:42px}
+.back{text-align:center;margin:17px 0 0;font-size:13px}.back a{color:#b9caff}
+@media(max-width:420px){.wrap{padding:13px 10px 30px}.panel{padding:14px}.board{gap:7px}.cell{border-radius:11px}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"KUMA MUSIC","item":"https://kuma-music.onrender.com/"},{"@type":"ListItem","position":2,"name":"試作ゲームラボ","item":"https://kuma-music.onrender.com/lab/"},{"@type":"ListItem","position":3,"name":"星空スナップ","item":"https://kuma-music.onrender.com/lab/hoshizora-snap/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>🌌 星空スナップ</h1><div class="round" id="roundLabel">全5ラウンド</div></header>
+<section class="panel rules" id="intro">
+<h2>遊び方</h2>
+<ol>
+<li>夜空に光る星の位置を<strong>4秒間</strong>覚えます。</li>
+<li>星が消えたら、同じ場所をタップして星座を再現します。</li>
+<li>「答え合わせ」で正解数をチェック。5ラウンドの合計点を競います。</li>
+</ol>
+<p class="sub">正しい星を選ぶと +2点、まちがった場所を選ぶと −1点。全部正解ならボーナス +3点！</p>
+<p>遊ぶ人数を選んでください。</p>
+<div class="btns"><button id="solo">ひとりで遊ぶ</button><button id="duo" class="secondary">2人で対戦</button></div>
+<p class="sub">2人対戦はスマホを交代しながら遊ぶパス＆プレイです。</p>
+</section>
+<section class="panel hidden" id="handoff">
+<div class="handoff"><div class="big" id="handoffIcon">🌟</div><h2 id="handoffTitle">交代してください</h2><p id="handoffText">次のプレイヤーにスマホを渡してください。</p><div class="btns"><button id="ready">準備OK</button></div></div>
+</section>
+<section class="panel hidden" id="play">
+<div class="scoreline"><span id="turnLabel">プレイヤー1・ROUND 1 / 5</span><span id="scoreLabel">合計 0点</span></div>
+<div class="status" id="message" aria-live="polite">星の並びを覚えよう！</div>
+<div class="board" id="board" aria-label="4×4の星空"></div>
+<div class="btns"><button id="check" disabled>答え合わせ</button></div>
+<p class="sub" id="hint" style="text-align:center">光っている星の場所を覚えてください。</p>
+</section>
+<section class="panel hidden" id="feedback">
+<h2>今回の結果</h2><div class="result" id="roundResult"></div>
+<div class="log" id="detail"></div>
+<div class="btns"><button id="next">次の星空へ</button></div>
+</section>
+<section class="panel hidden" id="finish">
+<h2>🌠 星空観測レポート</h2><div class="result" id="finalScore"></div>
+<div class="log" id="history"></div>
+<div class="btns"><button id="again">もう一度遊ぶ</button></div>
+</section>
+<div class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 星空スナップ v0.1</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TOTAL=5,COUNTS=[3,3,4,4,5];
+let mode='solo',turn=0,round=0,scores=[0,0],target=[],chosen=[],history=[[],[]],phase='intro',lastPlayer=-1,timer=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeTarget(n){return shuffle(Array.from({length:16},(_,i)=>i)).slice(0,n).sort((a,b)=>a-b);}
+function player(){return mode==='duo'?turn%2:0;}
+function personalRound(){return Math.floor(turn/(mode==='duo'?2:1))+1;}
+function showBoard(view){
+ const board=$('board');board.innerHTML='';
+ for(let i=0;i<16;i++){
+  const b=document.createElement('button');b.className='cell';b.type='button';b.setAttribute('aria-label',(Math.floor(i/4)+1)+'行'+(i%4+1)+'列');
+  if(view==='show'&&target.includes(i)){b.classList.add('star');b.textContent='✦';}
+  if(view==='pick'){if(chosen.includes(i)){b.classList.add('selected');b.textContent='✦';}b.addEventListener('click',()=>toggle(i));}
+  if(view==='answer'){if(target.includes(i)){b.classList.add('correct');b.textContent='✦';}if(chosen.includes(i)&&!target.includes(i)){b.classList.add('wrong');b.textContent='×';}}
+  board.appendChild(b);
+ }
+}
+function begin(which){
+ clearTimeout(timer);mode=which;turn=0;scores=[0,0];history=[[],[]];lastPlayer=-1;
+ $('intro').classList.add('hidden');$('finish').classList.add('hidden');$('feedback').classList.add('hidden');$('handoff').classList.add('hidden');$('play').classList.remove('hidden');prepareTurn();
+}
+function prepareTurn(){
+ const p=player(),pr=personalRound();
+ $('roundLabel').textContent=mode==='duo'?'2人対戦':'ひとりプレイ';
+ if(mode==='duo'&&lastPlayer!==-1&&lastPlayer!==p){
+  $('play').classList.add('hidden');$('handoff').classList.remove('hidden');
+  $('handoffIcon').textContent=p===0?'🔵':'🟣';$('handoffTitle').textContent='プレイヤー'+(p+1)の番です';
+  $('handoffText').textContent='スマホをプレイヤー'+(p+1)+'に渡してください。前の人は画面を見ないでね。';
+ }else{startRound();}
+}
+function startRound(){
+ $('handoff').classList.add('hidden');$('feedback').classList.add('hidden');$('play').classList.remove('hidden');
+ const p=player(),pr=personalRound();round=pr;chosen=[];target=makeTarget(COUNTS[pr-1]);phase='show';lastPlayer=p;
+ $('turnLabel').textContent=(mode==='duo'?'P'+(p+1)+' ':'')+'ROUND '+pr+' / '+TOTAL;
+ $('scoreLabel').textContent=(mode==='duo'?'P1 '+scores[0]+'点 ／ P2 '+scores[1]+'点':'合計 '+scores[0]+'点');
+ $('message').textContent='⭐ 星を覚えて！ 4';$('hint').textContent='4秒間だけ星が光ります。';$('check').disabled=true;
+ showBoard('show');let left=4;
+ const tick=()=>{left--;if(left>0){$('message').textContent='⭐ 星を覚えて！ '+left;timer=setTimeout(tick,1000);}else{phase='pick';$('message').textContent='星が消えた！同じ場所をタップ';$('hint').textContent='覚えた場所を選んでください。選び直しもできます。';showBoard('pick');$('check').disabled=false;}};
+ timer=setTimeout(tick,1000);
+}
+function toggle(i){if(phase!=='pick')return;chosen=chosen.includes(i)?chosen.filter(x=>x!==i):[...chosen,i];showBoard('pick');$('check').disabled=chosen.length===0;}
+function check(){
+ if(phase!=='pick')return;phase='feedback';const p=player();
+ const correct=chosen.filter(x=>target.includes(x)).length,wrong=chosen.length-correct,miss=target.length-correct;
+ const exact=correct===target.length&&wrong===0;const earned=correct*2-wrong+(exact?3:0);scores[p]+=earned;
+ history[p].push({round,correct,total:target.length,wrong,miss,earned,exact});
+ $('scoreLabel').textContent=(mode==='duo'?'P1 '+scores[0]+'点 ／ P2 '+scores[1]+'点':'合計 '+scores[0]+'点');
+ $('message').textContent='答え合わせ！';$('hint').textContent='正解の星は緑、選び間違いは赤で表示されます。';showBoard('answer');$('check').disabled=true;
+ $('roundResult').innerHTML=(earned>=0?'+':'')+earned+'点<small>'+correct+'/'+target.length+'個正解'+(exact?'・パーフェクトボーナス！':'')+'</small>';
+ $('detail').textContent='正解 '+correct+'個 ／ 選び間違い '+wrong+'個 ／ 見逃し '+miss+'個';
+ $('feedback').classList.remove('hidden');
+ const totalTurns=mode==='duo'?TOTAL*2:TOTAL;$('next').textContent=turn+1>=totalTurns?'結果を見る':'次の星空へ';
+}
+function next(){
+ $('feedback').classList.add('hidden');turn++;
+ const totalTurns=mode==='duo'?TOTAL*2:TOTAL;
+ if(turn>=totalTurns){finish();return;}
+ prepareTurn();
+}
+function finish(){
+ clearTimeout(timer);phase='finish';$('play').classList.add('hidden');$('handoff').classList.add('hidden');$('finish').classList.remove('hidden');$('roundLabel').textContent='観測終了';
+ const max=COUNTS.reduce((a,n)=>a+n*2+3,0);
+ if(mode==='duo'){
+  const winner=scores[0]===scores[1]?'引き分け！':scores[0]>scores[1]?'プレイヤー1の勝ち！':'プレイヤー2の勝ち！';
+  $('finalScore').innerHTML=winner+'<small>P1 '+scores[0]+'点 ／ P2 '+scores[1]+'点</small>';
+  $('history').innerHTML=[0,1].map(p=>'<b>プレイヤー'+(p+1)+'</b>：'+history[p].map(h=>h.correct+'/'+h.total+'個・'+(h.earned>=0?'+':'')+h.earned+'点').join(' ／ ')).join('<br>');
+ }else{
+  const rank=scores[0]>=max-2?'星空マスター':scores[0]>=max-10?'星座ハンター':scores[0]>=15?'夜空の観測員':'見習い観測員';
+  $('finalScore').innerHTML=scores[0]+'点 / '+max+'点<small>'+rank+'</small>';
+  $('history').innerHTML=history[0].map(h=>'ROUND '+h.round+'：'+h.correct+'/'+h.total+'個正解、'+(h.earned>=0?'+':'')+h.earned+'点').join('<br>');
+ }
+ window.labShare&&labShare.finish();
+}
+$('solo').addEventListener('click',()=>begin('solo'));$('duo').addEventListener('click',()=>begin('duo'));
+$('ready').addEventListener('click',startRound);$('check').addEventListener('click',check);$('next').addEventListener('click',next);
+$('again').addEventListener('click',()=>{$('finish').classList.add('hidden');$('intro').classList.remove('hidden');$('roundLabel').textContent='全5ラウンド';});
+</script>
+</body>
+</html>
