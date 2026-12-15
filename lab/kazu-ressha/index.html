@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>かずのれっしゃ つなげっこ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="かずのれっしゃ つなげっこ｜試作ゲームラボ">
+<meta property="og:description" content="てふだの かずカードを、れっしゃの ひだり（ちいさい かず）か みぎ（おおきい かず）に つなげよう。7りょう つなげたら かち！ つなげない カードは すてて、つぎの カードを ひこう。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/kazu-ressha/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#eefaf6;--panel:#fff;--line:#bfe3d8;--text:#23423a;--sub:#5f7a72;--accent:#1f9d84;--accent2:#e8634a;--gold:#f2b53a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 14px;font-weight:bold;background:#dff3ec;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button.warn{background:#ffe4de;color:#9c3320}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+  .pl.now{border-color:var(--accent);background:#f2fbf8}
+  .pl .nm{font-weight:bold;font-size:14px}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .train{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+  .car{min-width:38px;text-align:center;background:#e8f6ff;border:2px solid #8fc7e8;border-radius:8px 8px 4px 4px;padding:3px 2px 1px;font-weight:bold;font-size:17px;line-height:1.15}
+  .car small{display:block;font-size:8px;color:var(--sub);letter-spacing:1px;min-height:10px}
+  .car.end{border-color:var(--gold);background:#fff6dd}
+  .join{color:var(--sub);font-size:12px}
+  .hand{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .card{background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;min-height:86px}
+  .card .num{font-size:34px;font-weight:bold;line-height:1.1}
+  .card .dots{font-size:10px;color:var(--sub);letter-spacing:2px;min-height:14px}
+  .card .hint{font-size:11px;color:var(--accent);font-weight:bold;min-height:16px}
+  .card.sel{border-color:var(--accent2);background:#fff1ec}
+  .card.cant{opacity:.55}
+  .card.cant .hint{color:var(--sub)}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
+  .count{font-size:13px;color:var(--sub);margin-top:6px}
+  .log{font-size:13px;color:var(--sub);max-height:140px;overflow:auto;margin:0;padding-left:18px}
+  .hidden{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(20,50,42,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
+  .modal h2{margin:0 0 8px;font-size:19px}
+  .modal ol{padding-left:20px;margin:6px 0 12px}
+  .modal li{margin-bottom:6px}
+  .small{font-size:12px;color:var(--sub)}
+  .back{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--sub)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "かずのれっしゃ つなげっこ", "item": "https://kuma-music.onrender.com/lab/kazu-ressha/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🚃 かずのれっしゃ つなげっこ</h1>
+    <span class="pill" id="pill">はじめる まえ</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>だれと あそぶ？</h2>
+    <div>CPUの かず：
+      <select id="cpuN"><option value="1">1にん</option><option value="2" selected>2にん</option><option value="3">3にん</option></select>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">🚃 スタート！</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+    <p class="small">てふだは3まい。れっしゃの ひだりには「いちばん ひだりより ちいさい かず」、みぎには「いちばん みぎより おおきい かず」だけ つなげられるよ。7りょう つなげたら かち！</p>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <p class="msg" id="msg"></p>
+      <div id="players"></div>
+      <div class="count" id="deckInfo"></div>
+    </div>
+    <div class="panel">
+      <h2>あなたの てふだ（1まい えらんでね）</h2>
+      <div class="hand" id="hand"></div>
+      <div class="btns" id="actions"></div>
+    </div>
+    <div class="panel">
+      <h2>きろく</h2>
+      <ul class="log" id="log"></ul>
+      <div class="btns">
+        <button id="rulesBtn2">あそびかた</button>
+        <button id="quitBtn">やめる</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ かずのれっしゃ つなげっこ v0.1</p>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>🚃 あそびかた</h2>
+    <ol>
+      <li>みんな、さいしょに 1りょうの れっしゃと、てふだ3まいを もらうよ。かずカードは 1〜10が 4まいずつ。</li>
+      <li>じゅんばんに、てふだから 1まい えらぶよ。れっしゃの <b>ひだり</b>には いちばん ひだりより <b>ちいさい</b> かず、<b>みぎ</b>には いちばん みぎより <b>おおきい</b> かずだけ つなげられるよ。</li>
+      <li>りょうほうに つなげられる カードは、ひだりか みぎか えらべるよ。つなげない カードや、のこしておきたくない カードは すてても いいよ。</li>
+      <li>カードを つなげたら／すてたら、やまふだから 1まい ひいて おわり。</li>
+      <li><b>7りょう</b> つなげたら その場で かち！ やまふだと てふだが なくなったら、いちばん ながい れっしゃの かちだよ。</li>
+    </ol>
+    <p class="small">コツ：はしっこの かずに ちかい カードから つなげると、あとで つなげられる かずが のこるよ。</p>
+    <div class="btns"><button class="main" id="rulesClose">わかった！</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="endOv">
+  <div class="modal">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <div class="btns">
+      <button class="main" id="againBtn">もういちど あそぶ</button>
+      <button id="endClose">れっしゃを みる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CPU_NAMES=[{ic:'🐰',name:'うさぎ'},{ic:'🐱',name:'ねこ'},{ic:'🐶',name:'いぬ'}];
+let G=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function dots(n){return '●'.repeat(n);}
+function canLeft(p,v){return v<p.train[0];}
+function canRight(p,v){return v>p.train[p.train.length-1];}
+
+function newGame(){
+  const cpuN=parseInt($('cpuN').value,10);
+  let deck=[];
+  for(let v=1;v<=10;v++)for(let k=0;k<4;k++)deck.push(v);
+  shuffle(deck);
+  const players=[{ic:'🙂',name:'あなた',cpu:false,train:[],hand:[]}];
+  for(let i=0;i<cpuN;i++)players.push({ic:CPU_NAMES[i].ic,name:CPU_NAMES[i].name,cpu:true,train:[],hand:[]});
+  // さいしょの1りょうは 4〜7（りょうほうに のばしやすい かず）
+  players.forEach(p=>{
+    let idx=deck.findIndex(v=>v>=4&&v<=7);
+    p.train=[deck.splice(idx,1)[0]];
+  });
+  players.forEach(p=>{for(let k=0;k<3;k++)p.hand.push(deck.pop());});
+  G={pl:players,deck:deck,turn:0,sel:-1,over:false,log:[]};
+  $('setup').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  $('pill').textContent='あそびちゅう';
+  addLog('🚃 しゅっぱつ！ 7りょう つなげたら かちだよ。');
+  render();
+}
+
+function addLog(t){G.log.unshift(t);}
+
+function draw(p){if(G.deck.length)p.hand.push(G.deck.pop());}
+
+function playCard(p,i,side){
+  const v=p.hand.splice(i,1)[0];
+  if(side==='L')p.train.unshift(v);else p.train.push(v);
+  addLog(p.ic+p.name+' は '+v+' を '+(side==='L'?'ひだり':'みぎ')+'に つなげた！（'+p.train.length+'りょう）');
+  draw(p);
+}
+function discardCard(p,i){
+  const v=p.hand.splice(i,1)[0];
+  addLog(p.ic+p.name+' は '+v+' を すてた。');
+  draw(p);
+}
+
+function checkEnd(){
+  const p=G.pl[G.turn];
+  if(p.train.length>=7){finish([p]);return true;}
+  if(!G.deck.length&&G.pl.every(q=>!q.hand.length)){
+    const max=Math.max.apply(null,G.pl.map(q=>q.train.length));
+    let winners=G.pl.filter(q=>q.train.length===max);
+    if(winners.length>1){
+      const span=q=>q.train[q.train.length-1]-q.train[0];
+      const minSpan=Math.min.apply(null,winners.map(span));
+      winners=winners.filter(q=>span(q)===minSpan);
+    }
+    finish(winners);return true;
+  }
+  return false;
+}
+
+function nextTurn(){
+  if(checkEnd()){render();return;}
+  G.sel=-1;
+  // てふだが ない人は とばす（やまふだが なくなった あと）
+  do{G.turn=(G.turn+1)%G.pl.length;}while(!G.pl[G.turn].hand.length&&!G.over);
+  render();
+  if(G.pl[G.turn].cpu&&!G.over)setTimeout(cpuTurn,900);
+}
+
+function cpuTurn(){
+  if(!G||G.over)return;
+  const p=G.pl[G.turn];
+  if(!p.cpu)return;
+  // つなげられる中で、はしに いちばん ちかい（すきまが ちいさい）カードを えらぶ
+  let best=null;
+  p.hand.forEach((v,i)=>{
+    if(canLeft(p,v)){const gap=p.train[0]-v;if(!best||gap<best.gap)best={i:i,side:'L',gap:gap};}
+    if(canRight(p,v)){const gap=v-p.train[p.train.length-1];if(!best||gap<best.gap)best={i:i,side:'R',gap:gap};}
+  });
+  if(best)playCard(p,best.i,best.side);
+  else{
+    // つなげない カード（まんなかの かず）を すてる。なければ いちばん おおきい／ちいさい ほう
+    let idx=p.hand.findIndex(v=>!canLeft(p,v)&&!canRight(p,v));
+    if(idx<0)idx=0;
+    discardCard(p,idx);
+  }
+  nextTurn();
+}
+
+function finish(winners){
+  G.over=true;
+  window.labShare&&labShare.finish();
+  const me=G.pl[0];
+  const iWon=winners.indexOf(me)>=0;
+  const names=winners.map(p=>p.ic+p.name).join(' と ');
+  $('endTitle').textContent=iWon?(winners.length>1?'🤝 ひきわけ！':'🎉 あなたの かち！'):'🏁 '+names+' の かち！';
+  $('endText').textContent=G.pl.map(p=>p.ic+p.name+'：'+p.train.join('−')+'（'+p.train.length+'りょう）').join('　／　');
+  if(window.labShare&&labShare.setResult)labShare.setResult('かずのれっしゃ つなげっこで '+(iWon?'かち！':'あそんだよ（'+me.train.length+'りょう）'));
+  $('pill').textContent='おしまい';
+  setTimeout(()=>$('endOv').classList.add('show'),500);
+}
+
+function render(){
+  if(!G)return;
+  const cur=G.pl[G.turn],me=G.pl[0];
+  $('players').innerHTML=G.pl.map((p,i)=>{
+    const cars=p.train.map((v,j)=>'<span class="car'+((j===0||j===p.train.length-1)?' end':'')+'">'+v+'<small>'+dots(v)+'</small></span>').join('<span class="join">−</span>');
+    return '<div class="pl'+(i===G.turn&&!G.over?' now':'')+'"><span class="nm">'+p.ic+' '+p.name+'</span> <span class="sub">'+p.train.length+'りょう／てふだ'+p.hand.length+'まい</span><div class="train">🚃'+cars+'</div></div>';
+  }).join('');
+  $('deckInfo').textContent='やまふだ：のこり '+G.deck.length+'まい　／　7りょうで かち！';
+  $('log').innerHTML=G.log.slice(0,12).map(t=>'<li>'+t+'</li>').join('');
+
+  const myTurn=!G.over&&cur===me;
+  $('hand').innerHTML='';
+  me.hand.forEach((v,i)=>{
+    const L=canLeft(me,v),R=canRight(me,v);
+    const b=document.createElement('button');
+    b.className='card'+(i===G.sel?' sel':'')+((!L&&!R)?' cant':'');
+    const hint=L&&R?'ひだり・みぎ OK':L?'ひだりに つなげる':R?'みぎに つなげる':'つなげないよ';
+    b.innerHTML='<div class="num">'+v+'</div><div class="dots">'+dots(v)+'</div><div class="hint">'+hint+'</div>';
+    b.disabled=!myTurn;
+    b.onclick=()=>{G.sel=i;render();};
+    $('hand').appendChild(b);
+  });
+
+  const a=$('actions');a.innerHTML='';
+  const add=(t,cls,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.className=cls;b.onclick=fn;b.disabled=!!dis;a.appendChild(b);};
+  if(G.over){$('msg').textContent='おしまい！';return;}
+  if(!myTurn){$('msg').textContent=cur.ic+cur.name+' の ばんだよ…';return;}
+  if(G.sel<0||G.sel>=me.hand.length){$('msg').textContent='あなたの ばん！ カードを 1まい えらんでね。';return;}
+  const v=me.hand[G.sel],L=canLeft(me,v),R=canRight(me,v);
+  $('msg').textContent=v+' を どうする？';
+  if(L)add('⬅️ ひだりに つなげる','main',()=>{playCard(me,G.sel,'L');nextTurn();});
+  if(R)add('みぎに つなげる ➡️','main',()=>{playCard(me,G.sel,'R');nextTurn();});
+  add('この カードを すてる','warn',()=>{discardCard(me,G.sel);nextTurn();});
+}
+
+$('startBtn').onclick=newGame;
+$('againBtn').onclick=()=>{$('endOv').classList.remove('show');newGame();};
+$('endClose').onclick=()=>$('endOv').classList.remove('show');
+const openRules=()=>$('rulesOv').classList.add('show');
+$('rulesBtn').onclick=openRules;$('rulesBtn2').onclick=openRules;
+$('rulesClose').onclick=()=>{$('rulesOv').classList.remove('show');try{localStorage.setItem('kazu-ressha-rules','1');}catch(e){}};
+$('quitBtn').onclick=()=>{if(G)G.over=true;$('game').classList.add('hidden');$('setup').classList.remove('hidden');$('pill').textContent='はじめる まえ';};
+try{if(!localStorage.getItem('kazu-ressha-rules'))openRules();}catch(e){openRules();}
+</script>
+</body>
+</html>
