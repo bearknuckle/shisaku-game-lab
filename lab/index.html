@@ -191,7 +191,7 @@ const GAMES=[
     id:'kazu-ressha', name:'かずのれっしゃ つなげっこ', icon:'🚃', color:'#1f9d84',
     desc:'てふだは3まい。れっしゃの ひだりには ちいさい かず、みぎには おおきい かずだけ つなげられる。つなげない カードは すてて ひきなおし、7りょう つなげたら かち！ かずの 大きさを くらべる れっしゃゲーム。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'こども',
-    added:'2026-12-15', version:'0.2', updated:'2026-12-15', isNew:true
+    added:'2026-12-15', version:'0.3', updated:'2026-12-15', isNew:true
   },
   {
     id:'bowling-strike', name:'ボウリング・ストライク', icon:'🎳', color:'#2563a8',
@@ -215,7 +215,7 @@ const GAMES=[
     id:'animal-naisho', name:'アニマル ないしょ便', icon:'📦', color:'#3f8f5a',
     desc:'伏せたカードを「これはイヌだよ」と言って相手に渡す。受け取った人は「ほんとう」か「うそ」かを当てる。外したほうがそのカードを引き取り、同じ動物が4枚たまったら負け。はったりと見やぶりの読み合い。',
     players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'アニマル', age:'6歳〜',
-    added:'2026-12-13', version:'0.1', updated:'2026-12-13', isNew:true
+    added:'2026-12-13', version:'0.2', updated:'2026-12-15', isNew:true
   },
   {
     id:'omocha-soroekko', name:'おもちゃばこ そろえっこ', icon:'🧸', color:'#4a7fd6',
@@ -363,7 +363,7 @@ const GAMES=[
   {
     id:'michi-tsunagi', name:'みちつなぎ', icon:'🛤️', color:'#2e7d6b',
     desc:'タイルを1枚ずつ置いて道をつなぐ。交差点や行き止まりで区切られた道が完成するたび、道の中の自分の色のタイルが1枚1点、ふさいだ人には+2点のボーナス。盤がうまるまでCPUと道の取り合い。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'ボドゲ', added:'2026-11-25', version:'0.8', updated:'2026-12-11', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'ボドゲ', added:'2026-11-25', version:'0.9', updated:'2026-12-15', isNew:true
   },
   {
     id:'horoyoi-call', name:'ほろよいコール', icon:'🥂', color:'#5a418f',
@@ -508,6 +508,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-15', id:'kazu-ressha', version:'0.3', text:'つなげられるカードに「◀ ひだり」「みぎ ▶」のバッジを表示'},
+ {date:'2026-12-15', id:'animal-naisho', version:'0.2', text:'同じ動物が3枚そろったプレイヤーに「あと1枚！」の警告表示'},
+ {date:'2026-12-15', id:'michi-tsunagi', version:'0.9', text:'置くと道が完成するマスに⭐の目印を表示'},
   {date:'2026-12-15', id:'kazu-ressha', version:'0.2', text:'CPUも、はしから遠いカードしかつなげられないときは、つなげられないカードを捨てて引き直すようになりました'},
   {date:'2026-12-15', id:'kazu-ressha', version:'0.1', text:'新しく登場：ひだりは ちいさい かず、みぎは おおきい かず。てふだを つなげて 7りょうの れっしゃを 作る、かずくらべゲームです'},
   {date:'2026-12-15', id:'maze-mon', version:'0.8', text:'連勝エンドレスモード（クリア後も相手が強くなりながら戦い続けられ、合成も続けられます）、相手の控えモンスター表示、通算成績と歴代エース記録を追加しました'},

@@ -46,7 +46,9 @@
   .card{background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;min-height:86px}
   .card .num{font-size:34px;font-weight:bold;line-height:1.1}
   .card .dots{font-size:10px;color:var(--sub);letter-spacing:2px;min-height:14px}
-  .card .hint{font-size:11px;color:var(--accent);font-weight:bold;min-height:16px}
+  .card .hint{font-size:11px;color:var(--accent);font-weight:bold;min-height:20px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;align-items:center}
+  .card .side{background:#dff3ec;border:1.5px solid var(--accent);border-radius:999px;padding:0 7px;line-height:1.5}
+  .card.ok{border-color:var(--accent)}
   .card.sel{border-color:var(--accent2);background:#fff1ec}
   .card.cant{opacity:.55}
   .card.cant .hint{color:var(--sub)}
@@ -108,7 +110,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ かずのれっしゃ つなげっこ v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ かずのれっしゃ つなげっこ v0.3</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -118,6 +120,7 @@
       <li>みんな、さいしょに 1りょうの れっしゃと、てふだ3まいを もらうよ。かずカードは 1〜10が 4まいずつ。</li>
       <li>じゅんばんに、てふだから 1まい えらぶよ。れっしゃの <b>ひだり</b>には いちばん ひだりより <b>ちいさい</b> かず、<b>みぎ</b>には いちばん みぎより <b>おおきい</b> かずだけ つなげられるよ。</li>
       <li>りょうほうに つなげられる カードは、ひだりか みぎか えらべるよ。つなげない カードや、のこしておきたくない カードは すてても いいよ。</li>
+      <li>てふだの カードの したに「◀ ひだり」「みぎ ▶」の めじるしが ついている カードは、その がわに つなげられるよ。</li>
       <li>カードを つなげたら／すてたら、やまふだから 1まい ひいて おわり。</li>
       <li><b>7りょう</b> つなげたら その場で かち！ やまふだと てふだが なくなったら、いちばん ながい れっしゃの かちだよ。</li>
     </ol>
@@ -257,8 +260,10 @@ function render(){
   me.hand.forEach((v,i)=>{
     const L=canLeft(me,v),R=canRight(me,v);
     const b=document.createElement('button');
-    b.className='card'+(i===G.sel?' sel':'')+((!L&&!R)?' cant':'');
-    const hint=L&&R?'ひだり・みぎ OK':L?'ひだりに つなげる':R?'みぎに つなげる':'つなげないよ';
+    b.className='card'+(i===G.sel?' sel':'')+((!L&&!R)?' cant':' ok');
+    const hint=(L||R)
+      ? (L?'<span class="side">◀ ひだり</span>':'')+(R?'<span class="side">みぎ ▶</span>':'')
+      : 'つなげないよ';
     b.innerHTML='<div class="num">'+v+'</div><div class="dots">'+dots(v)+'</div><div class="hint">'+hint+'</div>';
     b.disabled=!myTurn;
     b.onclick=()=>{G.sel=i;render();};

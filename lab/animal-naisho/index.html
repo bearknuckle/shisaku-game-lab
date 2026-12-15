@@ -41,6 +41,8 @@
   .shown{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
   .chip{background:#f3eee2;border-radius:8px;padding:1px 6px;font-size:14px}
   .chip.d3{background:#ffe2a8}
+  .pl.danger{border-color:var(--accent2);background:#fdf0ec}
+  .badge{display:inline-block;background:var(--accent2);color:#fff;font-weight:bold;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
   .grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
   .card{background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 0;text-align:center;display:flex;flex-direction:column;align-items:center}
   .card .ic{font-size:28px;line-height:1.15}
@@ -108,7 +110,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル ないしょ便 v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル ないしょ便 v0.2</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -123,6 +125,7 @@
       <li>自分の前に<b>同じ動物が4枚</b>そろった人が負け（ほかの人はみんな勝ち）。渡す番なのに手札がない人も負け。</li>
     </ol>
     <p class="small">コツ：前に3枚ある動物は、その人の「こわい動物」。その動物だと言って渡すと、うそでもドキッとさせられる。</p>
+    <p class="small">前に同じ動物が3枚ある人には「⚠️ あと1枚！」の警告が出るよ。その動物をもう1枚引き取ると負け。</p>
     <p class="small">紙で遊ぶとき：動物の絵のカードを6種類×5枚つくれば、同じように遊べます（人数で割り切れない分は、見ないで箱にもどす）。</p>
     <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
   </div>
@@ -266,7 +269,9 @@ function render(){
   $('pill').textContent=G.over?'おしまい':(G.phase==='judge'?G.pl[G.give.to].ic+G.pl[G.give.to].name+' が考え中':a.ic+a.name+' の番');
   $('players').innerHTML=G.pl.map((p,i)=>{
     const chips=AN.map((x,k)=>{const n=cnt(p.shown,k);return n?'<span class="chip'+(n>=3?' d3':'')+'">'+x.ic+'×'+n+'</span>':'';}).join('');
-    return '<div class="pl'+(i===G.active&&!G.over?' now':'')+'"><div class="row"><b>'+p.ic+p.name+'</b><span class="sub">手札 '+p.hand.length+'枚</span></div><div class="shown">'+(chips||'<span class="sub">まだなし</span>')+'</div></div>';
+    const danger=AN.filter((x,k)=>cnt(p.shown,k)===LOSE-1);
+    const badge=(!G.over&&danger.length)?'<span class="badge">⚠️ '+danger.map(x=>x.ic).join('・')+' あと1枚！'+(!p.cpu&&humans()<2?' きをつけて':'')+'</span>':'';
+    return '<div class="pl'+(i===G.active&&!G.over?' now':'')+((!G.over&&danger.length)?' danger':'')+'"><div class="row"><b>'+p.ic+p.name+'</b>'+badge+'<span class="sub">手札 '+p.hand.length+'枚</span></div><div class="shown">'+(chips||'<span class="sub">まだなし</span>')+'</div></div>';
   }).join('');
   const box=$('act');box.innerHTML='';
   const v=G.viewer, me=(v!=null)?G.pl[v]:null;
