@@ -190,7 +190,7 @@ const GAMES=[
   {
     id:'hoshizora-snap', name:'星空スナップ', icon:'🌌', color:'#28345f',
     desc:'4秒間だけ光る星の位置を覚えて、消えた夜空に再現する記憶パズル。全5ラウンドで星の数が少しずつ増えていく。正解で加点、選び間違いは減点。全部当ててパーフェクトボーナスをねらおう。',
-    players:'1〜2人（パス＆プレイ）', time:'3〜5分', genre:'ボドゲ', added:'2026-12-16', version:'0.1', updated:'2026-12-16', isNew:true
+    players:'1〜2人（同じ星空で対戦）', time:'3〜5分', genre:'ボドゲ', added:'2026-12-16', version:'0.2', updated:'2026-12-16', isNew:true
   },
   {
     id:'kazu-ressha', name:'かずのれっしゃ つなげっこ', icon:'🚃', color:'#1f9d84',
@@ -513,6 +513,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-16', id:'hoshizora-snap', version:'0.2', text:'2人が同じ星空で競う対戦方式、3段階の難易度、自己ベストとパーフェクト達成記録を追加'},
   {date:'2026-12-16', id:'hoshizora-snap', version:'0.1', text:'新しく登場。4秒間で星の並びを覚えて、夜空に再現する1〜2人用の記憶パズル'},
  {date:'2026-12-15', id:'kazu-ressha', version:'0.3', text:'つなげられるカードに「◀ ひだり」「みぎ ▶」のバッジを表示'},
  {date:'2026-12-15', id:'animal-naisho', version:'0.2', text:'同じ動物が3枚そろったプレイヤーに「あと1枚！」の警告表示'},
