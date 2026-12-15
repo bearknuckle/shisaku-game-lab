@@ -108,7 +108,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ かずのれっしゃ つなげっこ v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ かずのれっしゃ つなげっこ v0.2</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -219,13 +219,13 @@ function cpuTurn(){
     if(canLeft(p,v)){const gap=p.train[0]-v;if(!best||gap<best.gap)best={i:i,side:'L',gap:gap};}
     if(canRight(p,v)){const gap=v-p.train[p.train.length-1];if(!best||gap<best.gap)best={i:i,side:'R',gap:gap};}
   });
-  if(best)playCard(p,best.i,best.side);
-  else{
-    // つなげない カード（まんなかの かず）を すてる。なければ いちばん おおきい／ちいさい ほう
-    let idx=p.hand.findIndex(v=>!canLeft(p,v)&&!canRight(p,v));
-    if(idx<0)idx=0;
-    discardCard(p,idx);
-  }
+  // はしから 3以上 はなれた カードしか つなげられないときは、つなげられない
+  // カードが あれば そちらを すてて ひきなおす（はしに ちかい かずを まつ）。
+  // 6りょう（つなげたら かち）と やまふだが ないときは、そのまま つなげる
+  const dead=p.hand.findIndex(v=>!canLeft(p,v)&&!canRight(p,v));
+  if(best&&best.gap>=3&&p.train.length<6&&G.deck.length&&dead>=0)discardCard(p,dead);
+  else if(best)playCard(p,best.i,best.side);
+  else discardCard(p,dead>=0?dead:0);
   nextTurn();
 }
 
