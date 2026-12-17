@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アニマルはしごのぼり</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="アニマルはしごのぼり｜試作ゲームラボ">
+<meta property="og:description" content="場のどうぶつより大きいどうぶつを1まいずつ出して、木をのぼっていくカードゲーム。出せないときはパス、全員パスしたら場が流れます。1のねずみは10のぞうにだけ勝てる。先にてふだをなくした人が勝ちの3回戦です。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/animal-hashigo/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f3f7e8;--panel:#fff;--line:#d3e0b8;--text:#3a4020;--sub:#7a845c;--accent:#6b8e3d;--accent2:#e08a2e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 8px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .level{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:14px;font-weight:bold}
+  .level button{border:2px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}
+  .level button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .field{display:flex;justify-content:center;align-items:center;min-height:128px}
+  .card{border:3px solid var(--line);border-radius:14px;background:#fff;text-align:center;padding:10px 6px;width:104px}
+  .card .ic{font-size:44px;line-height:1.2}
+  .card .nm{font-weight:bold}
+  .card .sz{display:inline-block;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:13px;font-weight:bold;margin-top:3px}
+  .card.big{border-color:var(--accent2);width:120px}
+  .card.big .ic{font-size:54px}
+  .empty{color:var(--sub);font-size:14px;font-weight:bold}
+  .players{display:flex;flex-direction:column;gap:6px}
+  .prow{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+  .prow.now{border-color:var(--accent);background:var(--bg);font-weight:bold}
+  .prow .nm{font-weight:bold;min-width:5.5em}
+  .prow .stars{color:var(--accent2);font-weight:bold;white-space:nowrap}
+  .prow .act{color:var(--sub);font-size:13px}
+  .hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  button.card{cursor:pointer;font:inherit;color:inherit;width:88px}
+  button.card .ic{font-size:36px}
+  button.card.can{border-color:var(--accent)}
+  button.card.can:hover{transform:translateY(-3px)}
+  button.card:disabled{cursor:default;opacity:.45;transform:none}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:bold;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.sub2{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  .log{margin:0;padding-left:20px;font-size:13px;color:var(--sub)}
+  .result{text-align:center}
+  .result .big{font-size:26px;font-weight:bold;margin:6px 0}
+  ul.rules{margin:6px 0;padding-left:20px;font-size:14px}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  .hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "アニマルはしごのぼり", "item": "https://kuma-music.onrender.com/lab/animal-hashigo/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐿️ アニマルはしごのぼり</h1>
+    <div class="turn" id="turn">1 / 3 回戦</div>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">大きいどうぶつを出して、木をのぼろう！</p>
+    <div class="level" aria-label="CPUの人数"><span>CPUの人数</span><button type="button" data-cpu="1" aria-pressed="false">1人</button><button type="button" data-cpu="2" aria-pressed="true">2人</button><button type="button" data-cpu="3" aria-pressed="false">3人</button></div>
+    <div class="field" id="field"></div>
+    <p class="sub" style="text-align:center" id="fieldNote">場は空っぽ。すきなどうぶつを出してね。</p>
+  </div>
+
+  <div class="panel">
+    <h2>みんなのようす</h2>
+    <div class="players" id="players"></div>
+  </div>
+
+  <div class="panel">
+    <h2>あなたのてふだ</h2>
+    <div class="hand" id="hand"></div>
+    <div class="btns"><button class="btn sub2" id="passBtn" type="button">パスする</button></div>
+    <p class="sub" style="text-align:center">場より大きいどうぶつだけ出せます。1のねずみは、10のぞうにだけ勝てます。</p>
+  </div>
+
+  <div class="panel result hidden" id="result">
+    <div class="big" id="resultText"></div>
+    <p id="resultDetail"></p>
+    <div class="btns"><button class="btn" id="nextBtn" type="button">次の回戦へ</button><button class="btn hidden" id="againBtn" type="button">もう一回遊ぶ</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>最近のようす</h2>
+    <ul class="log" id="log"></ul>
+  </div>
+
+  <div class="panel">
+    <h2>遊び方</h2>
+    <ul class="rules">
+      <li>てふだは6まい。順番に、場のどうぶつより<b>大きいどうぶつ</b>を1まい出します。場が空っぽのときは、すきなどうぶつを出せます。</li>
+      <li>出せないときや、大きいどうぶつを取っておきたいときは<b>パス</b>できます。ほかの全員がパスしたら場が流れて、最後に出した人が次を出します。</li>
+      <li><b>1のねずみは、10のぞうにだけ勝てます</b>（ぞうはねずみがこわいのです）。</li>
+      <li>先にてふだをなくした人がその回戦の勝ちで、<b>★8こ</b>。ほかの人は、出した枚数のぶんだけ★がもらえます。最後の1まいが10のぞう、または1のねずみでぞうに勝ってあがると、<b>+2こ</b>のおまけです。</li>
+      <li>全3回戦。★の合計が一番多い人の勝ちです。大きいどうぶつをいつ使うかが勝負どころ。</li>
+      <li>カードは1〜10のどうぶつが4まいずつ、全部で40まいだけです。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルはしごのぼり v0.1</p>
+</div>
+
+<script>
+"use strict";
+const ANIMALS=[
+  {n:1, name:"ねずみ", icon:"🐭"},
+  {n:2, name:"うさぎ", icon:"🐰"},
+  {n:3, name:"ねこ",   icon:"🐱"},
+  {n:4, name:"いぬ",   icon:"🐶"},
+  {n:5, name:"ひつじ", icon:"🐑"},
+  {n:6, name:"ぶた",   icon:"🐷"},
+  {n:7, name:"しか",   icon:"🦌"},
+  {n:8, name:"くま",   icon:"🐻"},
+  {n:9, name:"きりん", icon:"🦒"},
+  {n:10,name:"ぞう",   icon:"🐘"}
+];
+const CPU_NAMES=["チーター","カメ","ヒツジ"];
+const ROUNDS=3, HAND=6, COPIES=4;
+let cpuCount=2;
+try{const v=parseInt(localStorage.getItem("animal-hashigo-cpu"),10); if(v>=1&&v<=3) cpuCount=v;}catch(e){}
+let players=[], round=1, turnIdx=0, field=null, fieldBy=-1, passes=0;
+let busy=false, roundOver=false, over=false, logs=[];
+
+function animalOf(n){return ANIMALS[n-1];}
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function canPlay(n){
+  if(field===null) return true;
+  if(n>field) return true;
+  if(field===10&&n===1) return true;
+  return false;
+}
+function addLog(s){
+  logs.unshift(s);
+  if(logs.length>6) logs.pop();
+}
+function cardHTML(n){
+  const a=animalOf(n);
+  return '<div class="ic">'+a.icon+'</div><div class="nm">'+a.name+'</div><div class="sz">'+n+'</div>';
+}
+function renderLevel(){
+  document.querySelectorAll("[data-cpu]").forEach(b=>{
+    b.setAttribute("aria-pressed", parseInt(b.dataset.cpu,10)===cpuCount ? "true" : "false");
+  });
+}
+function render(){
+  document.getElementById("turn").textContent = over ? "おわり" : (round+" / "+ROUNDS+" 回戦");
+  const f=document.getElementById("field");
+  if(field===null){
+    f.innerHTML='<span class="empty">🌳 場は空っぽ</span>';
+    document.getElementById("fieldNote").textContent="すきなどうぶつを出してね。";
+  }else{
+    f.innerHTML='<div class="card big">'+cardHTML(field)+'</div>';
+    const a=animalOf(field);
+    document.getElementById("fieldNote").textContent =
+      players[fieldBy].name+"が出した "+field+"の"+a.name+"。これより大きいどうぶつを出してね"+
+      (field===10 ? "（1のねずみでも勝てるよ）" : "。");
+  }
+  const pl=document.getElementById("players");
+  pl.innerHTML=players.map((p,i)=>
+    '<div class="prow'+((i===turnIdx&&!roundOver&&!over)?' now':'')+'">'+
+    '<span class="nm">'+(i===turnIdx&&!roundOver&&!over?"▶ ":"")+p.name+'</span>'+
+    '<span>てふだ '+p.hand.length+'まい</span>'+
+    '<span class="stars">★'+p.stars+'</span>'+
+    '<span class="act">'+p.last+'</span></div>'
+  ).join("");
+  const hand=document.getElementById("hand");
+  hand.innerHTML="";
+  const me=players[0];
+  if(me){
+    me.hand.forEach((n,i)=>{
+      const b=document.createElement("button");
+      b.type="button"; b.className="card"+(canPlay(n)?" can":"");
+      b.innerHTML=cardHTML(n);
+      b.disabled = busy||roundOver||over||turnIdx!==0||!canPlay(n);
+      b.setAttribute("aria-label", n+"の"+animalOf(n).name+"を出す");
+      b.addEventListener("click",()=>humanPlay(i));
+      hand.appendChild(b);
+    });
+    if(me.hand.length===0) hand.innerHTML='<span class="empty">てふだは空っぽ！</span>';
+  }
+  document.getElementById("passBtn").disabled = busy||roundOver||over||turnIdx!==0||field===null;
+  document.getElementById("log").innerHTML=logs.map(s=>"<li>"+s+"</li>").join("");
+  renderLevel();
+}
+function setMsg(s){document.getElementById("msg").textContent=s;}
+
+function startGame(){
+  players=[{name:"あなた", cpu:false, hand:[], stars:0, last:""}];
+  for(let i=0;i<cpuCount;i++) players.push({name:CPU_NAMES[i], cpu:true, hand:[], stars:0, last:""});
+  round=1; over=false; logs=[];
+  document.getElementById("result").classList.add("hidden");
+  startRound();
+}
+function startRound(){
+  const deck=[];
+  for(let n=1;n<=10;n++) for(let c=0;c<COPIES;c++) deck.push(n);
+  shuffle(deck);
+  players.forEach(p=>{p.hand=deck.splice(0,HAND).sort((a,b)=>a-b); p.last="";});
+  field=null; fieldBy=-1; passes=0; roundOver=false; busy=false;
+  turnIdx=(round-1)%players.length;
+  document.getElementById("result").classList.add("hidden");
+  addLog(round+"回戦スタート。最初は"+players[turnIdx].name+"から。");
+  setMsg(turnIdx===0 ? "あなたの番。すきなどうぶつを出してね！" : players[turnIdx].name+"の番…");
+  render();
+  maybeCpu();
+}
+function playCard(idx, handIdx){
+  const p=players[idx];
+  const n=p.hand.splice(handIdx,1)[0];
+  const beatElephant=(field===10&&n===1);
+  field=n; fieldBy=idx; passes=0;
+  p.last=n+"の"+animalOf(n).name+"を出した";
+  addLog(p.name+"が "+n+"の"+animalOf(n).name+" を出した。"+(beatElephant?"ねずみがぞうに勝った！":""));
+  if(p.hand.length===0){ endRound(idx, n, beatElephant); return; }
+  turnIdx=(idx+1)%players.length;
+  setMsg(turnIdx===0 ? "あなたの番。"+field+"より大きいどうぶつを出してね！" : players[turnIdx].name+"の番…");
+  render();
+  maybeCpu();
+}
+function passTurn(idx){
+  const p=players[idx];
+  p.last="パスした";
+  passes++;
+  addLog(p.name+"がパスした。");
+  if(passes>=players.length-1){
+    // ほかの全員がパス：場が流れて、最後に出した人が次を出す
+    field=null; passes=0;
+    turnIdx=fieldBy;
+    addLog("みんなパス！場が流れて、"+players[turnIdx].name+"が次を出す。");
+    setMsg(turnIdx===0 ? "場が流れたよ。あなたの番、すきなどうぶつを出してね！" : "場が流れたよ。"+players[turnIdx].name+"の番…");
+  }else{
+    turnIdx=(idx+1)%players.length;
+    setMsg(turnIdx===0 ? "あなたの番。"+field+"より大きいどうぶつを出してね！" : players[turnIdx].name+"の番…");
+  }
+  render();
+  maybeCpu();
+}
+function humanPlay(i){
+  if(busy||roundOver||over||turnIdx!==0) return;
+  if(!canPlay(players[0].hand[i])) return;
+  playCard(0,i);
+}
+function cpuChoose(idx){
+  const p=players[idx];
+  const hand=p.hand;
+  if(field===null){
+    // 先手：小さいどうぶつから出す。1しか小さいのがなければ1を出す
+    return hand.findIndex(n=>n>1)>=0 && hand[0]===1 && hand.length>2 ? hand.findIndex(n=>n>1) : 0;
+  }
+  const cands=[];
+  hand.forEach((n,i)=>{if(canPlay(n)) cands.push(i);});
+  if(cands.length===0) return -1;
+  if(hand.length===1) return cands[0];
+  // 1のねずみでぞうに勝てる場面：たいてい使う（場が流れて先手を取り戻せる）
+  const mouse=cands.find(i=>field===10&&hand[i]===1);
+  if(mouse!==undefined) return mouse;
+  const smallest=cands[0];
+  // 大きいどうぶつしか出せないときは、ときどき温存してパスする
+  if(hand[smallest]>=9 && field<=6 && hand.length>2 && Math.random()<0.5) return -1;
+  if(hand[smallest]===10 && field<=4 && hand.length>3 && Math.random()<0.4) return -1;
+  return smallest;
+}
+function maybeCpu(){
+  if(roundOver||over) return;
+  const p=players[turnIdx];
+  if(!p||!p.cpu) return;
+  busy=true; render();
+  setTimeout(()=>{
+    busy=false;
+    if(roundOver||over) return;
+    const choice=cpuChoose(turnIdx);
+    if(choice<0) passTurn(turnIdx);
+    else playCard(turnIdx, choice);
+  },700);
+}
+function endRound(winnerIdx, lastCard, beatElephant){
+  roundOver=true; busy=false;
+  const gains=players.map((p,i)=>{
+    if(i===winnerIdx){
+      let g=8;
+      if(lastCard===10||beatElephant) g+=2;
+      return g;
+    }
+    return HAND-p.hand.length;
+  });
+  players.forEach((p,i)=>{p.stars+=gains[i];});
+  const w=players[winnerIdx];
+  addLog(w.name+"が先にてふだをなくして、"+round+"回戦の勝ち！");
+  setMsg(w.name+"の勝ち！");
+  render();
+  const detail=players.map((p,i)=>p.name+" ★+"+gains[i]+"（合計★"+p.stars+"）").join(" ・ ");
+  document.getElementById("resultDetail").textContent=detail;
+  if(round>=ROUNDS){
+    finishGame();
+  }else{
+    document.getElementById("resultText").textContent=round+"回戦は"+w.name+"の勝ち！";
+    document.getElementById("nextBtn").classList.remove("hidden");
+    document.getElementById("againBtn").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+  }
+}
+function finishGame(){
+  over=true;
+  const sorted=players.map((p,i)=>({p,i})).sort((a,b)=>b.p.stars-a.p.stars);
+  const top=sorted[0].p.stars;
+  const winners=sorted.filter(s=>s.p.stars===top).map(s=>s.p.name);
+  const youWin=winners.includes("あなた");
+  document.getElementById("resultText").textContent=
+    winners.length>1 ? "引き分け！" : (youWin ? "あなたの優勝！" : winners[0]+"の優勝！");
+  document.getElementById("nextBtn").classList.add("hidden");
+  document.getElementById("againBtn").classList.remove("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  setMsg("3回戦おわり。おつかれさま！");
+  render();
+  if(window.labShare){
+    labShare.setResult("アニマルはしごのぼりで★"+players[0].stars+"こ"+(youWin?"、優勝！":""));
+    labShare.finish();
+  }
+}
+document.getElementById("passBtn").addEventListener("click",()=>{
+  if(busy||roundOver||over||turnIdx!==0||field===null) return;
+  passTurn(0);
+});
+document.getElementById("nextBtn").addEventListener("click",()=>{
+  round++;
+  startRound();
+});
+document.getElementById("againBtn").addEventListener("click",startGame);
+document.querySelectorAll("[data-cpu]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    cpuCount=parseInt(b.dataset.cpu,10);
+    try{localStorage.setItem("animal-hashigo-cpu",String(cpuCount));}catch(e){}
+    startGame();
+  });
+});
+startGame();
+</script>
+</body>
+</html>
