@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="アニマルはしごのぼり｜試作ゲームラボ">
-<meta property="og:description" content="場のどうぶつより大きいどうぶつを1まいずつ出して、木をのぼっていくカードゲーム。出せないときはパス、全員パスしたら場が流れます。1のねずみは10のぞうにだけ勝てる。先にてふだをなくした人が勝ちの3回戦です。">
+<meta property="og:description" content="場のどうぶつより大きいどうぶつを1まいずつ出して、木をのぼっていくカードゲーム。出せないときはパス、全員パスしたら場が流れます。1のねずみは10のぞうにだけ勝てる。先にてふだをなくした人が勝ち。1回戦か3回戦をえらべます。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/animal-hashigo/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -76,6 +76,7 @@
 
   <div class="panel">
     <p class="msg" id="msg">大きいどうぶつを出して、木をのぼろう！</p>
+    <div class="level" aria-label="回戦数"><span>回戦数</span><button type="button" data-rounds="1" aria-pressed="false">1回戦</button><button type="button" data-rounds="3" aria-pressed="true">3回戦</button></div>
     <div class="level" aria-label="CPUの人数"><span>CPUの人数</span><button type="button" data-cpu="1" aria-pressed="false">1人</button><button type="button" data-cpu="2" aria-pressed="true">2人</button><button type="button" data-cpu="3" aria-pressed="false">3人</button></div>
     <div class="field" id="field"></div>
     <p class="sub" style="text-align:center" id="fieldNote">場は空っぽ。すきなどうぶつを出してね。</p>
@@ -111,12 +112,12 @@
       <li>出せないときや、大きいどうぶつを取っておきたいときは<b>パス</b>できます。ほかの全員がパスしたら場が流れて、最後に出した人が次を出します。</li>
       <li><b>1のねずみは、10のぞうにだけ勝てます</b>（ぞうはねずみがこわいのです）。</li>
       <li>先にてふだをなくした人がその回戦の勝ちで、<b>★8こ</b>。ほかの人は、出した枚数のぶんだけ★がもらえます。最後の1まいが10のぞう、または1のねずみでぞうに勝ってあがると、<b>+2こ</b>のおまけです。</li>
-      <li>全3回戦。★の合計が一番多い人の勝ちです。大きいどうぶつをいつ使うかが勝負どころ。</li>
+      <li>回戦数は<b>1回戦か3回戦</b>をえらべます。★の合計が一番多い人の勝ちです。大きいどうぶつをいつ使うかが勝負どころ。</li>
       <li>カードは1〜10のどうぶつが4まいずつ、全部で40まいだけです。</li>
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルはしごのぼり v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルはしごのぼり v0.3</p>
 </div>
 
 <script>
@@ -134,7 +135,9 @@ const ANIMALS=[
   {n:10,name:"ぞう",   icon:"🐘"}
 ];
 const CPU_NAMES=["チーター","カメ","ヒツジ"];
-const ROUNDS=3, HAND=6, COPIES=4;
+const HAND=6, COPIES=4;
+let ROUNDS=3;
+try{const v=parseInt(localStorage.getItem("animal-hashigo-rounds"),10); if(v===1||v===3) ROUNDS=v;}catch(e){}
 let cpuCount=2;
 try{const v=parseInt(localStorage.getItem("animal-hashigo-cpu"),10); if(v>=1&&v<=3) cpuCount=v;}catch(e){}
 let players=[], round=1, turnIdx=0, field=null, fieldBy=-1, passes=0, startOffset=0;
@@ -162,6 +165,9 @@ function cardHTML(n){
 function renderLevel(){
   document.querySelectorAll("[data-cpu]").forEach(b=>{
     b.setAttribute("aria-pressed", parseInt(b.dataset.cpu,10)===cpuCount ? "true" : "false");
+  });
+  document.querySelectorAll("[data-rounds]").forEach(b=>{
+    b.setAttribute("aria-pressed", parseInt(b.dataset.rounds,10)===ROUNDS ? "true" : "false");
   });
 }
 function render(){
@@ -335,7 +341,7 @@ function finishGame(){
   document.getElementById("nextBtn").classList.add("hidden");
   document.getElementById("againBtn").classList.remove("hidden");
   document.getElementById("result").classList.remove("hidden");
-  setMsg("3回戦おわり。おつかれさま！");
+  setMsg(ROUNDS+"回戦おわり。おつかれさま！");
   render();
   if(window.labShare){
     labShare.setResult("アニマルはしごのぼりで★"+players[0].stars+"こ"+(youWin?"、優勝！":""));
@@ -355,6 +361,13 @@ document.querySelectorAll("[data-cpu]").forEach(b=>{
   b.addEventListener("click",()=>{
     cpuCount=parseInt(b.dataset.cpu,10);
     try{localStorage.setItem("animal-hashigo-cpu",String(cpuCount));}catch(e){}
+    startGame();
+  });
+});
+document.querySelectorAll("[data-rounds]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    ROUNDS=parseInt(b.dataset.rounds,10);
+    try{localStorage.setItem("animal-hashigo-rounds",String(ROUNDS));}catch(e){}
     startGame();
   });
 });

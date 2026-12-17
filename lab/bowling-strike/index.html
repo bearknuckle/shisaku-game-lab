@@ -74,7 +74,7 @@
       <tr><td>カーブ</td><td>3</td><td>5</td><td>7</td><td>8</td><td>9</td><td>10</td><td>高得点</td></tr>
       <tr><td>パワー</td><td>1</td><td>3</td><td>6</td><td>9</td><td>10</td><td>10</td><td>ストライク狙い</td></tr>
     </table>
-    <p class="small">残ったピンを狙うときは、サイコロの目＋投げ方の補正（まっすぐ+2／カーブ+1／パワー+0）が「残りピン＋2」以上で全部倒れます。足りない分だけピンが残ります。</p>
+    <p class="small">残ったピンを狙うときは、サイコロの目＋投げ方の補正（まっすぐ+2／カーブ+1／パワー+0）が「残りピン＋2」以上で全部倒れます。足りない分だけピンが残ります。投げ方のボタンには、全部倒せる確率（残り10本のときはストライクの確率）が「○/6」で表示されます。</p>
     <div class="btns" style="align-items:center">
       <label>CPU <select id="cpuNum"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select></label>
       <button class="main" id="startBtn">ゲームをはじめる</button>
@@ -95,7 +95,7 @@
     <div class="btns"><button id="quitBtn">やめて最初に戻る</button></div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ボウリング・ストライク v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ボウリング・ストライク v0.2</p>
 </div>
 <script>
 function $(id){return document.getElementById(id);}
@@ -169,7 +169,8 @@ function nextTurn(){
     setTimeout(function(){throwBall(cpuStyle(p));},800);
   }else{
     $("act").innerHTML='<div class="btns">'+STYLES.map(function(s,i){
-      return '<button data-style="'+i+'">'+s.icon+" "+s.name+"<small>"+s.note+"</small></button>";
+      var label=(standing===10?"ストライクの確率 ":"全部倒せる確率 ")+allDownChance(s,standing)+"/6";
+      return '<button data-style="'+i+'">'+s.icon+" "+s.name+"<small>"+s.note+"</small><small>"+label+"</small></button>";
     }).join("")+"</div>";
     Array.prototype.forEach.call($("act").querySelectorAll("button"),function(b){
       b.addEventListener("click",function(){if(!busy)throwBall(STYLES[parseInt(b.dataset.style,10)]);});
@@ -186,17 +187,21 @@ function cpuStyle(p){
   if(r<0.75)return STYLES[1];
   return STYLES[2];
 }
+function knockedFor(style,die,st){
+  if(st===10)return style.table[die-1];
+  var need=st+2,got=die+style.bonus;
+  return got>=need?st:Math.max(0,st-(need-got));
+}
+function allDownChance(style,st){
+  var c=0;
+  for(var die=1;die<=6;die++)if(knockedFor(style,die,st)===st)c++;
+  return c;
+}
 function throwBall(style){
   if(busy)return;busy=true;
   var p=players[turn];
   var die=1+Math.floor(Math.random()*6);
-  var knocked;
-  if(standing===10){
-    knocked=style.table[die-1];
-  }else{
-    var need=standing+2,got=die+style.bonus;
-    knocked=got>=need?standing:Math.max(0,standing-(need-got));
-  }
+  var knocked=knockedFor(style,die,standing);
   $("die").textContent=DICE[die-1];
   renderPins(10-standing+knocked);
   p.rolls.push(knocked);frameBalls.push(knocked);
