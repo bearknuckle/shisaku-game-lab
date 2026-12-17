@@ -191,7 +191,7 @@ const GAMES=[
     id:'animal-hashigo', name:'アニマルはしごのぼり', icon:'🐿️', color:'#6b8e3d',
     desc:'てふだ6まい。場のどうぶつより大きいどうぶつを1まいずつ出して、木をのぼっていく。出せない・出したくないときはパス、全員パスしたら場が流れて最後に出した人が次を出す。1のねずみは10のぞうにだけ勝てる。先にてふだをなくした人が★8こ、ほかの人は出した枚数ぶんの★。3回戦の合計で勝負。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'アニマル', age:'6歳〜',
-    added:'2026-12-17', version:'0.1', updated:'2026-12-17', isNew:true
+    added:'2026-12-17', version:'0.2', updated:'2026-12-17', isNew:true
   },
   {
     id:'hoshizora-snap', name:'星空スナップ', icon:'🌌', color:'#28345f',
@@ -519,6 +519,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-17', id:'animal-hashigo', version:'0.2', text:'最初の人をランダムに決めて回戦ごとに交代するようにしました。席による有利不利がなくなります'},
   {date:'2026-12-17', id:'animal-hashigo', version:'0.1', text:'新しく登場：場より大きいどうぶつを出して木をのぼる、てふだ6まいのアニマルはしごのぼりです'},
   {date:'2026-12-16', id:'hoshizora-snap', version:'0.2', text:'2人が同じ星空で競う対戦方式、3段階の難易度、自己ベストとパーフェクト達成記録を追加'},
   {date:'2026-12-16', id:'hoshizora-snap', version:'0.1', text:'新しく登場。4秒間で星の並びを覚えて、夜空に再現する1〜2人用の記憶パズル'},

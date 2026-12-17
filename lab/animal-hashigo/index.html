@@ -107,7 +107,7 @@
   <div class="panel">
     <h2>遊び方</h2>
     <ul class="rules">
-      <li>てふだは6まい。順番に、場のどうぶつより<b>大きいどうぶつ</b>を1まい出します。場が空っぽのときは、すきなどうぶつを出せます。</li>
+      <li>てふだは6まい。順番に、場のどうぶつより<b>大きいどうぶつ</b>を1まい出します。場が空っぽのときは、すきなどうぶつを出せます。最初の人はランダムに決めて、回戦ごとに順番に交代します。</li>
       <li>出せないときや、大きいどうぶつを取っておきたいときは<b>パス</b>できます。ほかの全員がパスしたら場が流れて、最後に出した人が次を出します。</li>
       <li><b>1のねずみは、10のぞうにだけ勝てます</b>（ぞうはねずみがこわいのです）。</li>
       <li>先にてふだをなくした人がその回戦の勝ちで、<b>★8こ</b>。ほかの人は、出した枚数のぶんだけ★がもらえます。最後の1まいが10のぞう、または1のねずみでぞうに勝ってあがると、<b>+2こ</b>のおまけです。</li>
@@ -116,7 +116,7 @@
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルはしごのぼり v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルはしごのぼり v0.2</p>
 </div>
 
 <script>
@@ -137,7 +137,7 @@ const CPU_NAMES=["チーター","カメ","ヒツジ"];
 const ROUNDS=3, HAND=6, COPIES=4;
 let cpuCount=2;
 try{const v=parseInt(localStorage.getItem("animal-hashigo-cpu"),10); if(v>=1&&v<=3) cpuCount=v;}catch(e){}
-let players=[], round=1, turnIdx=0, field=null, fieldBy=-1, passes=0;
+let players=[], round=1, turnIdx=0, field=null, fieldBy=-1, passes=0, startOffset=0;
 let busy=false, roundOver=false, over=false, logs=[];
 
 function animalOf(n){return ANIMALS[n-1];}
@@ -210,6 +210,9 @@ function startGame(){
   players=[{name:"あなた", cpu:false, hand:[], stars:0, last:""}];
   for(let i=0;i<cpuCount;i++) players.push({name:CPU_NAMES[i], cpu:true, hand:[], stars:0, last:""});
   round=1; over=false; logs=[];
+  // 1回戦の先手はランダム。以降の回戦は順番に交代する（席による有利不利をなくすため。
+  // 固定だと2人では席0が2回、4人では席3が一度も先手にならなかった）
+  startOffset=Math.floor(Math.random()*players.length);
   document.getElementById("result").classList.add("hidden");
   startRound();
 }
@@ -219,7 +222,7 @@ function startRound(){
   shuffle(deck);
   players.forEach(p=>{p.hand=deck.splice(0,HAND).sort((a,b)=>a-b); p.last="";});
   field=null; fieldBy=-1; passes=0; roundOver=false; busy=false;
-  turnIdx=(round-1)%players.length;
+  turnIdx=(startOffset+round-1)%players.length;
   document.getElementById("result").classList.add("hidden");
   addLog(round+"回戦スタート。最初は"+players[turnIdx].name+"から。");
   setMsg(turnIdx===0 ? "あなたの番。すきなどうぶつを出してね！" : players[turnIdx].name+"の番…");
