@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="株主総会｜試作ゲームラボ">
-<meta property="og:description" content="3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、決算で一番お金を持っている人の勝ち。決算後も資産を引き継いで次の期へ続けられます。">
+<meta property="og:description" content="3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、決算で一番お金を持っている人の勝ち。決算後も資産を引き継いで次の期へ続けられ、途中は自動保存して続きから再開できます。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/kabunushi-sokai/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -88,6 +88,14 @@
   <!-- ルール -->
   <div id="rulesView" class="panel rules">
     <h2>あそびかた</h2>
+    <div id="resumeBox" class="hidden" style="border:2px solid var(--accent);border-radius:12px;padding:10px;margin-bottom:12px;text-align:center;background:#eceff1">
+      <p class="msg" style="margin-bottom:4px">保存データがあります</p>
+      <p class="sub" id="resumeInfo"></p>
+      <div class="btns">
+        <button id="resumeBtn">続きからあそぶ</button>
+        <button class="sec" id="clearSaveBtn">保存データを消す</button>
+      </div>
+    </div>
     <ol>
       <li>あなたとCPUは3社（あかり電機・もみじ食品・くじら運輸）の株主です。はじめの資金は<b>¥1,000</b>、株価は3社とも<b>¥100</b>から始まります。</li>
       <li>全部で<b id="propTotal">6つの議案</b>を審議します。議案が出たら、まず<b>その会社の株を買う・売る（最大2株）・パスのどれか</b>を選びます。</li>
@@ -96,6 +104,7 @@
       <li><span id="propTotal2">6議案</span>が終わったら決算。現金＋持ち株を最終株価で換金した合計が一番多い人の勝ち。同点のときは持ち株が多い人、さらに同数なら現金が多い人の勝ち。決算のあとは<b>「次の期へ」</b>で、現金・持ち株・株価をそのまま引き継いで続けて遊べます。</li>
     </ol>
     <p class="sub">実物版のイメージ：議案カード12枚＋株券（3社分）＋お金チップだけで遊べます。</p>
+    <p class="sub" style="text-align:center;margin-top:10px">遊んでいる途中は自動で保存されます。ページを閉じても、次に開いたとき「続きからあそぶ」で再開できます。</p>
     <p class="sub" style="text-align:center;margin-top:10px">議案数は3議案（短め）か6議案（ふつう）を選べます。</p>
     <div class="level" aria-label="議案数"><span>議案数</span><button type="button" data-props="3" aria-pressed="false">3議案</button><button type="button" data-props="6" aria-pressed="true">6議案</button></div>
     <div class="btns">
@@ -115,6 +124,7 @@
       <div class="votes" id="votesBox"></div>
       <div class="btns" id="actBtns"></div>
       <p class="sub" id="hint" style="text-align:center"></p>
+      <p class="sub" id="saveNote" style="text-align:center"></p>
     </div>
     <div class="panel">
       <h2>総会ログ</h2>
@@ -128,6 +138,7 @@
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
     <p class="sub" style="text-align:center;margin-top:10px">「次の期へ」を押すと、現金・持ち株・株価を引き継いで次の議案に進みます。</p>
+    <p class="sub" id="resultSaveNote" style="text-align:center"></p>
     <div class="minutes hidden" id="minutesBox"></div>
     <div class="btns">
       <button id="continueBtn">次の期へ（続けてあそぶ）</button>
@@ -136,7 +147,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.5</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.6</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -174,6 +185,53 @@ function renderPropCount(){
   });
   $('propTotal').textContent=propCount+'つの議案';
   $('propTotal2').textContent=propCount+'議案';
+}
+const SAVE_KEY='kabunushi-sokai-save-v1';
+function saveGame(){
+  if(!S)return;
+  try{
+    const data={v:1,savedAt:Date.now(),propCount,phase,S,logHtml:$('log').innerHTML,votesHtml:$('votesBox').innerHTML};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+    const t=new Date(data.savedAt).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+    $('saveNote').textContent=`💾 自動保存済み（${t}）`;
+    $('resultSaveNote').textContent=`💾 自動保存済み（${t}）。閉じても続きから遊べます`;
+  }catch(e){}
+}
+function loadSave(){
+  try{
+    const data=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+    if(!data||data.v!==1||!data.S)return null;
+    const s=data.S;
+    if(!Array.isArray(s.prices)||s.prices.length!==3)return null;
+    if(!Array.isArray(s.players)||!s.players.length||!s.players.every(p=>typeof p.cash==='number'&&Array.isArray(p.shares)&&p.shares.length===3))return null;
+    if(!Array.isArray(s.props)||!s.props.length||typeof s.round!=='number'||s.round<1||s.round>s.props.length)return null;
+    if(!['trade','vote','result'].includes(data.phase))return null;
+    return data;
+  }catch(e){return null}
+}
+function refreshResume(){
+  const data=loadSave();
+  if(!data){$('resumeBox').classList.add('hidden');return}
+  const s=data.S;
+  const where=s.over?`第${s.term||1}期 決算`:`第${s.term||1}期・第${s.round}号議案`;
+  const when=data.savedAt?new Date(data.savedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  $('resumeInfo').textContent=`${where}まで進んでいます${when?`（${when}に保存）`:''}`;
+  $('resumeBtn').textContent=`続きからあそぶ（${where}）`;
+  $('resumeBox').classList.remove('hidden');
+}
+function resumeGame(){
+  const data=loadSave();
+  if(!data){refreshResume();return}
+  S=data.S; phase=data.phase;
+  if(data.propCount===3||data.propCount===6)propCount=data.propCount;
+  else if(S.total===3||S.total===6)propCount=S.total;
+  renderPropCount();
+  $('log').innerHTML=data.logHtml||'';
+  $('votesBox').innerHTML=data.votesHtml||'';
+  $('rulesView').classList.add('hidden');
+  if(S.over){finish(true);return}
+  $('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  render();
 }
 function assets(p){return p.cash+p.shares.reduce((s,n,i)=>s+n*S.prices[i],0)}
 function curProp(){return S.props[S.round-1]}
@@ -282,6 +340,7 @@ function render(){
       S.round++; phase='trade'; render();
     };
   }
+  saveGame();
 }
 function doTrade(n){
   const pr=curProp(), ci=pr.co, me=S.players[0], price=S.prices[ci];
@@ -315,8 +374,8 @@ function doVote(yes){
   $('msg').textContent=`${passed?'可決！':'否決！'} ${COS[ci].name}の株価は${fmt(S.prices[ci])}に`;
   phase='result'; render();
 }
-function finish(){window.labShare&&labShare.finish();
-  S.over=true;
+function finish(fromSave){if(!fromSave)window.labShare&&labShare.finish();
+  S.over=true; phase='result';
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent=`第${S.term||1}期 決算`;
   $('resultTitle').textContent=`第${S.term||1}期 決算結果`;
@@ -346,6 +405,7 @@ function finish(){window.labShare&&labShare.finish();
     mb.innerHTML='';
     mb.classList.add('hidden');
   }
+  saveGame();
 }
 document.querySelectorAll('[data-props]').forEach(b=>b.onclick=()=>{
   propCount=parseInt(b.dataset.props,10);
@@ -353,10 +413,17 @@ document.querySelectorAll('[data-props]').forEach(b=>b.onclick=()=>{
   renderPropCount();
 });
 renderPropCount();
+refreshResume();
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
+$('resumeBtn').onclick=()=>resumeGame();
+$('clearSaveBtn').onclick=()=>{
+  if(!confirm('保存データを消しますか？ 続きから遊べなくなります。'))return;
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  refreshResume();
+};
 $('continueBtn').onclick=()=>continueGame();
 $('againBtn').onclick=()=>startGame(S&&S.cpuCount?S.cpuCount:1);
-$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';refreshResume()};
 </script>
 </body>
 </html>
