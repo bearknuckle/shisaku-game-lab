@@ -39,6 +39,8 @@
   .company .nm{font-weight:bold;font-size:15px}
   .company .kind{display:inline-block;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:12px;font-weight:bold;margin:2px 0}
   .company .pool{font-size:13px;color:var(--sub)}
+  .company .prev{font-size:12px;color:var(--sub);margin-top:2px}
+  .company .prev b{color:var(--accent)}
   .focus-badge{position:absolute;top:-10px;right:8px;background:var(--accent2);color:#fff;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 10px}
   .alloc{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
   .alloc button{width:40px;height:40px;border-radius:50%;border:2px solid var(--accent);background:#fff;color:var(--accent);font-size:20px;font-weight:bold;cursor:pointer;line-height:1}
@@ -78,6 +80,7 @@
       <li>会社ごとにサイコロを振って、<b>配当の山</b>（コインの山）が決まります。山は、置かれたチップの枚数の割合で山分けです。</li>
       <li>みんなが集まる会社は、1枚あたりの取り分が薄くなります。<b>空いている会社</b>を読むのがカギ。</li>
       <li>毎ラウンド、どこか1社が「注目」になって山が<b>+6</b>。集まりすぎに注意。</li>
+      <li>2ラウンド目からは、各会社に<b>前回合計</b>（前ラウンドに置かれたチップの合計枚数）が表示されます。空き読みの参考に。</li>
       <li>全<b>6ラウンド</b>。コインを一番多く集めた人の勝ちです。</li>
     </ul>
     <p class="sub">会社の性格：🍞ほのぼの食品は安定（山9〜14）、✈️そらとび運輸はバランス（6〜16）、💡きらめきテックは成長（3〜18）、🚀ゆめみる宇宙は夢（0か12か36）。</p>
@@ -104,7 +107,7 @@
     <p class="sub" id="cpuHint">CPUの性格：あんてい＝安定好き／バランス＝ほどほど／ゆめみ＝夢好き。置き方を覚えて、空きをねらおう。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 配当シェア大作戦 v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 配当シェア大作戦 v0.2</p>
 </div>
 
 <script>
@@ -179,6 +182,7 @@ function renderCompanies(results){
       const r=results[i];
       html+='<div class="result"><span class="die">'+DICE[r.die]+'</span> 目'+r.die+'<br>山 <b>'+r.pool+'</b>コイン／チップ合計 '+r.total+'枚<br>あなたの取り分 <span class="gain">+'+r.myGain+'</span></div>';
     }else{
+      html+='<div class="prev">前回合計 '+(prevTotals?'<b>'+prevTotals[i]+'枚</b>':'—')+'</div>';
       html+='<div class="alloc"><button data-i="'+i+'" data-d="-1" aria-label="減らす">−</button>'
            +'<span class="n" id="allocN'+i+'">'+myAlloc[i]+'</span>'
            +'<button data-i="'+i+'" data-d="1" aria-label="増やす">＋</button></div>'

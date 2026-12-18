@@ -89,6 +89,7 @@
       <li>きき酒のヒントから、ありえない酒をしぼりこんでいきます。当てて正解なら、その時点のスコアで番が終わります。</li>
       <li>はずすと、その酒は候補から消え、スコアに+2されます。きき酒が0回になっても、当てることはできます。</li>
       <li>スコアは「きき酒の回数 + はずれ×2」。少ない人の勝ちです。</li>
+      <li>ベストスコアは、かんたん（8本）とふつう（12本）で別々に記録されます。</li>
     </ul>
     <p class="sub">味の3つのものさし：<b>甘さ</b>・<b>香り</b>・<b>キレ</b>（それぞれ1〜3）。たとえば「雪月花の甘さは、お題より高い」と分かれば、お題の甘さは雪月花より低いと分かります。</p>
     <p class="sub">お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</p>
@@ -141,7 +142,7 @@
   </div>
 
   <div class="foot">酒カード12まい（かんたんは8まい）と、きき酒チップ（おはじきなど）で、そのままあそべます。お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに。</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 利き酒チャレンジ v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 利き酒チャレンジ v0.3</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -155,13 +156,34 @@ let mode='normal';
 try{const m=localStorage.getItem(MODE_KEY);if(m==='easy'||m==='normal')mode=m;}catch(e){}
 function paintMode(){document.querySelectorAll('#rulesView .modebtn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));}
 document.querySelectorAll('#rulesView .modebtn[data-mode]').forEach(b=>{
-  b.onclick=()=>{mode=b.dataset.mode;try{localStorage.setItem(MODE_KEY,mode);}catch(e){}paintMode();};
+  b.onclick=()=>{mode=b.dataset.mode;try{localStorage.setItem(MODE_KEY,mode);}catch(e){}paintMode();showBest();};
 });
 paintMode();
-function bestScore(){try{const v=localStorage.getItem(BEST_KEY);return v===null?null:parseInt(v,10);}catch(e){return null;}}
+function bestKey(m){return BEST_KEY+'-'+m;}
+function bestScore(m){
+  m=m||mode;
+  try{
+    let v=localStorage.getItem(bestKey(m));
+    if(v===null&&m==='normal'){ // 旧・共通ベストはふつう（12本）の記録として引き継ぐ
+      v=localStorage.getItem(BEST_KEY);
+      if(v!==null)localStorage.setItem(bestKey('normal'),v);
+    }
+    return v===null?null:parseInt(v,10);
+  }catch(e){return null;}
+}
+function saveBest(m,ys){
+  try{
+    localStorage.setItem(bestKey(m),String(ys));
+    // 旧キーにも両モードのうち良い方を書き続ける（旧版に戻っても記録が残るように）
+    const e=bestScore('easy'),n=bestScore('normal');
+    const both=[e,n].filter(v=>v!==null);
+    if(both.length)localStorage.setItem(BEST_KEY,String(Math.min(...both)));
+  }catch(e){}
+}
+function modeLabel(m){return m==='easy'?'かんたん8本':'ふつう12本';}
 function showBest(){
-  const b=bestScore();
-  $('bestLine').textContent=b===null?'まだ記録がありません。少ないスコアで当てて、ベストをめざそう！':`あなたのベストスコア：${b}（少ないほどすごい）`;
+  const b=bestScore(mode);
+  $('bestLine').textContent=b===null?`まだ${modeLabel(mode)}の記録がありません。少ないスコアで当てて、ベストをめざそう！`:`あなたのベストスコア（${modeLabel(mode)}）：${b}（少ないほどすごい）`;
 }
 showBest();
 let S=null;
@@ -269,11 +291,12 @@ function finish(){window.labShare&&labShare.finish();
   $('resTable').innerHTML='<tr><th></th><th>スコア</th><th>きき酒</th><th>はずれ</th></tr>'
     +`<tr><td>🙂 あなた</td><td>${ys}</td><td>${S.youUsed}回</td><td>${S.youWrong}回</td></tr>`
     +`<tr><td>🤖 CPU</td><td>${cs}</td><td>${S.cpuUsed}回</td><td>${S.cpuWrong}回</td></tr>`;
-  const prev=bestScore();
+  const gm=S.n===8?'easy':'normal';
+  const prev=bestScore(gm);
   let bt='';
-  if(prev===null||ys<prev){try{localStorage.setItem(BEST_KEY,String(ys));}catch(e){}bt='🎉 ベストスコア更新！';}
-  else if(ys===prev)bt='ベストスコアとタイ！';
-  else bt=`ベストスコア：${prev}`;
+  if(prev===null||ys<prev){saveBest(gm,ys);bt=`🎉 ベストスコア更新！（${modeLabel(gm)}）`;}
+  else if(ys===prev)bt=`ベストスコアとタイ！（${modeLabel(gm)}）`;
+  else bt=`ベストスコア（${modeLabel(gm)}）：${prev}`;
   $('bestResult').textContent=bt;
 }
 

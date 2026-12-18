@@ -191,7 +191,7 @@ const GAMES=[
     id:'haitou-share', name:'配当シェア大作戦', icon:'💰', color:'#1e7a52',
     desc:'投資チップ6枚を4つの会社に分けて置く配当ゲーム。会社ごとのサイコロで配当の山が決まり、置いたチップの割合で山分け。みんなが集まる会社は1枚あたりが薄くなるので、空いている会社を読むのがカギ。毎ラウンド1社が注目で山+6。全6ラウンドで一番コインを集めた人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'株',
-    added:'2026-12-18', version:'0.1', updated:'2026-12-18', isNew:true
+    added:'2026-12-18', version:'0.2', updated:'2026-12-18', isNew:true
   },
   {
     id:'animal-hashigo', name:'アニマルはしごのぼり', icon:'🐿️', color:'#6b8e3d',
@@ -274,7 +274,7 @@ const GAMES=[
     id:'kabunushi-sokai', name:'株主総会', icon:'🗳️', color:'#455a64',
     desc:'3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、6つの議案を終えたとき一番お金を持っている人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株',
-    added:'2026-12-05', version:'0.3', updated:'2026-12-11', isNew:true
+    added:'2026-12-05', version:'0.4', updated:'2026-12-18', isNew:true
   },
   {
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
@@ -324,7 +324,7 @@ const GAMES=[
     id:'kikizake-challenge', name:'利き酒チャレンジ', icon:'🍶', color:'#7c5a2e',
     desc:'12本の日本酒から、お題の1本を当てきる利き酒推理ゲーム。酒を「きき酒」して甘さ・香り・キレがお題より高いか低いかを聞き出し、候補をしぼって当てよう。少ないきき酒で当てた人の勝ち。',
     players:'1人（CPU 1人）', time:'5〜10分', genre:'お酒',
-    added:'2026-11-30', version:'0.2', updated:'2026-11-30', isNew:true,
+    added:'2026-11-30', version:'0.3', updated:'2026-12-18', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
@@ -525,6 +525,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-18', id:'haitou-share', version:'0.2', text:'配分画面に前ラウンドの会社別チップ合計を表示'},
+ {date:'2026-12-18', id:'kabunushi-sokai', version:'0.4', text:'議案数を3議案／6議案から選べるように'},
+ {date:'2026-12-18', id:'kikizake-challenge', version:'0.3', text:'ベストスコアをかんたん8本／ふつう12本別に保存'},
  {date:'2026-12-18', id:'haitou-share', version:'0.1', text:'新しく登場：投資チップ6枚を4社に分けて配当の山を分け合う、配当シェア大作戦です'},
  {date:'2026-12-18', id:'hoshizora-snap', version:'0.4', text:'2人対戦はそれぞれ別の星空に挑戦する方式に。相手の答え合わせを見ても有利にならなくなります'},
  {date:'2026-12-17', id:'animal-hashigo', version:'0.3', text:'回戦数を1回戦／3回戦から選べるように'},

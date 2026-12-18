@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="株主総会｜試作ゲームラボ">
-<meta property="og:description" content="3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、6つの議案を終えたとき一番お金を持っている人の勝ち。">
+<meta property="og:description" content="3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、議案をすべて終えたとき一番お金を持っている人の勝ち。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/kabunushi-sokai/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -70,6 +70,9 @@
   .back a{color:var(--accent)}
   .rules ol,.rules ul{margin:6px 0;padding-left:22px}
   .rules li{margin-bottom:4px}
+  .level{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .level span{font-size:14px;font-weight:bold;color:var(--accent)}
+  .level button{padding:8px 16px;font-size:14px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "株主総会", "item": "https://kuma-music.onrender.com/lab/kabunushi-sokai/"}]}</script>
 <script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
@@ -87,12 +90,14 @@
     <h2>あそびかた</h2>
     <ol>
       <li>あなたとCPUは3社（あかり電機・もみじ食品・くじら運輸）の株主です。はじめの資金は<b>¥1,000</b>、株価は3社とも<b>¥100</b>から始まります。</li>
-      <li>全部で<b>6つの議案</b>を審議します。議案が出たら、まず<b>その会社の株を買う・売る（最大2株）・パスのどれか</b>を選びます。</li>
+      <li>全部で<b id="propTotal">6つの議案</b>を審議します。議案が出たら、まず<b>その会社の株を買う・売る（最大2株）・パスのどれか</b>を選びます。</li>
       <li>次に<b>投票</b>です。持ち株数がそのまま議決権（1株＝1票）。賛成票が反対票より多ければ<b>可決</b>、同数か少なければ<b>否決</b>です。</li>
       <li>可決か否決かで株価が動いたり、株主全員に<b>配当</b>が出たりします。配当は1株あたりでもらえます。</li>
-      <li>6議案が終わったら決算。現金＋持ち株を最終株価で換金した合計が一番多い人の勝ち。同点のときは持ち株が多い人、さらに同数なら現金が多い人の勝ち。</li>
+      <li><span id="propTotal2">6議案</span>が終わったら決算。現金＋持ち株を最終株価で換金した合計が一番多い人の勝ち。同点のときは持ち株が多い人、さらに同数なら現金が多い人の勝ち。</li>
     </ol>
     <p class="sub">実物版のイメージ：議案カード12枚＋株券（3社分）＋お金チップだけで遊べます。</p>
+    <p class="sub" style="text-align:center;margin-top:10px">議案数は3議案（短め）か6議案（ふつう）を選べます。</p>
+    <div class="level" aria-label="議案数"><span>議案数</span><button type="button" data-props="3" aria-pressed="false">3議案</button><button type="button" data-props="6" aria-pressed="true">6議案</button></div>
     <div class="btns">
       <button data-cpu="1">CPU 1人とあそぶ</button>
       <button data-cpu="2">CPU 2人とあそぶ</button>
@@ -129,7 +134,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.4</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -157,6 +162,17 @@ const DECK=[
   {co:2,title:'本社を移転する',yes:{dP:10,div:0},no:{dP:-10,div:0},yesText:'可決：株価+¥10',noText:'否決：株価−¥10'},
 ];
 let S=null, phase='trade';
+let propCount=6;
+try{const v=parseInt(localStorage.getItem('kabunushi-sokai-rounds'),10); if(v===3||v===6)propCount=v;}catch(e){}
+function renderPropCount(){
+  document.querySelectorAll('[data-props]').forEach(b=>{
+    const on=parseInt(b.dataset.props,10)===propCount;
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.classList.toggle('sec',!on);
+  });
+  $('propTotal').textContent=propCount+'つの議案';
+  $('propTotal2').textContent=propCount+'議案';
+}
 function assets(p){return p.cash+p.shares.reduce((s,n,i)=>s+n*S.prices[i],0)}
 function curProp(){return S.props[S.round-1]}
 function cpuGain(p,eff){return p.shares[curProp().co]*eff.dP+p.shares[curProp().co]*(eff.div||0)}
@@ -198,8 +214,8 @@ function cpuVote(p){
   return v;
 }
 function startGame(cpuCount){
-  S={prices:[100,100,100],round:1,over:false,minutes:[],
-     props:shuffle(DECK.slice()).slice(0,6),
+  S={prices:[100,100,100],round:1,total:propCount,over:false,minutes:[],
+     props:shuffle(DECK.slice()).slice(0,propCount),
      players:[{name:'あなた',cpu:false,cash:1000,shares:[0,0,0]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,cash:1000,shares:[0,0,0],style:['calm','bold','wild'][i]});
   phase='trade';
@@ -211,7 +227,7 @@ function startGame(cpuCount){
 function render(){
   if(!S)return;
   const pr=curProp(), ci=pr.co, me=S.players[0];
-  $('roundTag').textContent=`第${S.round}号議案（あと${6-S.round}議案）`;
+  $('roundTag').textContent=`第${S.round}号議案（あと${S.total-S.round}議案）`;
   $('playersBox').innerHTML=S.players.map(p=>{
     const sh=p.shares.map((n,i)=>n?`${COS[i].icon}${n}`:'').filter(Boolean).join(' ');
     const st=p.style?`（${{calm:'堅実',bold:'積極',wild:'気まぐれ'}[p.style]}）`:'';
@@ -242,10 +258,10 @@ function render(){
   }else{
     $('msg').textContent='決議の結果';
     $('hint').textContent='';
-    $('actBtns').innerHTML=`<button id="nextBtn">${S.round<6?'次の議案へ':'決算を見る'}</button>`;
+    $('actBtns').innerHTML=`<button id="nextBtn">${S.round<S.total?'次の議案へ':'決算を見る'}</button>`;
     $('nextBtn').onclick=()=>{
       $('votesBox').innerHTML='';
-      if(S.round>=6){finish();return}
+      if(S.round>=S.total){finish();return}
       S.round++; phase='trade'; render();
     };
   }
@@ -312,6 +328,12 @@ function finish(){window.labShare&&labShare.finish();
     mb.classList.add('hidden');
   }
 }
+document.querySelectorAll('[data-props]').forEach(b=>b.onclick=()=>{
+  propCount=parseInt(b.dataset.props,10);
+  try{localStorage.setItem('kabunushi-sokai-rounds',String(propCount))}catch(e){}
+  renderPropCount();
+});
+renderPropCount();
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
 $('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
