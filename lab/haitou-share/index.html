@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配当シェア大作戦</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="配当シェア大作戦｜試作ゲームラボ">
+<meta property="og:description" content="投資チップ6枚を4つの会社に分けて置く配当ゲーム。会社のサイコロで配当の山が決まり、置いたチップの割合で山分けします。みんなが集まる会社は1枚あたりが薄くなるので、空いている会社を読むのがカギ。全6ラウンド、CPU対戦。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/haitou-share/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#eef6f1;--panel:#fff;--line:#bcd8c6;--text:#22392c;--sub:#5f7a6a;--accent:#1e7a52;--accent2:#e0a02e;--danger:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 8px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .center{text-align:center}
+  .level{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:14px;font-weight:bold}
+  .level button{border:2px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}
+  .level button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .companies{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .company{border:3px solid var(--line);border-radius:14px;background:#fff;padding:10px;text-align:center;position:relative}
+  .company.focus{border-color:var(--accent2);background:#fffaf0}
+  .company .ic{font-size:36px;line-height:1.2}
+  .company .nm{font-weight:bold;font-size:15px}
+  .company .kind{display:inline-block;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:12px;font-weight:bold;margin:2px 0}
+  .company .pool{font-size:13px;color:var(--sub)}
+  .focus-badge{position:absolute;top:-10px;right:8px;background:var(--accent2);color:#fff;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 10px}
+  .alloc{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+  .alloc button{width:40px;height:40px;border-radius:50%;border:2px solid var(--accent);background:#fff;color:var(--accent);font-size:20px;font-weight:bold;cursor:pointer;line-height:1}
+  .alloc button:disabled{opacity:.3;cursor:default}
+  .alloc .n{font-size:22px;font-weight:bold;min-width:2.2em}
+  .chips{font-size:15px;letter-spacing:2px;min-height:1.4em}
+  .result{font-size:14px;margin-top:6px;min-height:3.2em}
+  .result .die{font-size:22px}
+  .bigbtn{display:block;width:100%;border:none;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:17px;font-weight:bold;padding:13px;cursor:pointer;margin-top:10px}
+  .bigbtn:disabled{background:#9db8a9;cursor:default}
+  .prow{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;margin-bottom:6px}
+  .prow.me{border-color:var(--accent);background:#f2faf5}
+  .prow .nm{font-weight:bold;flex:1}
+  .prow .alloc-txt{color:var(--sub);font-size:13px}
+  .prow .score{font-weight:bold;font-size:16px;white-space:nowrap}
+  .gain{color:var(--accent);font-weight:bold}
+  ul.rules{margin:6px 0;padding-left:1.3em;font-size:14px}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+  @media (max-width:420px){.companies{grid-template-columns:1fr 1fr;gap:8px}.company .nm{font-size:14px}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "配当シェア大作戦", "item": "https://kuma-music.onrender.com/lab/haitou-share/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💰 配当シェア大作戦</h1>
+    <span class="turn" id="turnBadge">準備中</span>
+  </header>
+
+  <div class="panel" id="startPanel">
+    <h2>あそびかた</h2>
+    <ul class="rules">
+      <li>投資チップ<b>6枚</b>を、4つの会社に好きなように分けて置きます。CPUも同時に置きます。</li>
+      <li>会社ごとにサイコロを振って、<b>配当の山</b>（コインの山）が決まります。山は、置かれたチップの枚数の割合で山分けです。</li>
+      <li>みんなが集まる会社は、1枚あたりの取り分が薄くなります。<b>空いている会社</b>を読むのがカギ。</li>
+      <li>毎ラウンド、どこか1社が「注目」になって山が<b>+6</b>。集まりすぎに注意。</li>
+      <li>全<b>6ラウンド</b>。コインを一番多く集めた人の勝ちです。</li>
+    </ul>
+    <p class="sub">会社の性格：🍞ほのぼの食品は安定（山9〜14）、✈️そらとび運輸はバランス（6〜16）、💡きらめきテックは成長（3〜18）、🚀ゆめみる宇宙は夢（0か12か36）。</p>
+    <div class="level" id="cpuLevel">
+      <span>CPUの人数</span>
+      <button data-n="1">1人</button>
+      <button data-n="2">2人</button>
+      <button data-n="3" aria-pressed="true">3人</button>
+    </div>
+    <button class="bigbtn" id="startBtn">スタート</button>
+  </div>
+
+  <div class="panel" id="gamePanel" hidden>
+    <p class="msg" id="msg"></p>
+    <div class="companies" id="companies"></div>
+    <p class="center" id="remainLine"></p>
+    <button class="bigbtn" id="decideBtn">この配分で決める</button>
+    <button class="bigbtn" id="nextBtn" hidden>つぎのラウンドへ</button>
+  </div>
+
+  <div class="panel" id="scorePanel" hidden>
+    <h2>順位</h2>
+    <div id="players"></div>
+    <p class="sub" id="cpuHint">CPUの性格：あんてい＝安定好き／バランス＝ほどほど／ゆめみ＝夢好き。置き方を覚えて、空きをねらおう。</p>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 配当シェア大作戦 v0.1</p>
+</div>
+
+<script>
+"use strict";
+const COMPANIES=[
+  {name:"ほのぼの食品",icon:"🍞",kind:"安定",desc:"山は 8＋目（9〜14）",ev:11.5,pool:d=>8+d},
+  {name:"そらとび運輸",icon:"✈️",kind:"バランス",desc:"山は 4＋目×2（6〜16）",ev:11,pool:d=>4+2*d},
+  {name:"きらめきテック",icon:"💡",kind:"成長",desc:"山は 目×3（3〜18）",ev:10.5,pool:d=>3*d},
+  {name:"ゆめみる宇宙",icon:"🚀",kind:"夢",desc:"目5で12、目6で36、ほか0",ev:8,pool:d=>d===6?36:(d===5?12:0)},
+];
+const CPU_DEFS=[
+  {name:"CPUあんてい",pref:[1.15,1.05,0.95,0.85]},
+  {name:"CPUバランス",pref:[1.0,1.08,1.08,0.95]},
+  {name:"CPUゆめみ",pref:[0.9,1.0,1.08,1.2]},
+];
+const ROUNDS=6, CHIPS=6, FOCUS_BONUS=6;
+const DICE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+
+let cpuCount=3;
+let players=[], round=0, focus=0, myAlloc=[0,0,0,0], prevTotals=null, phase="start", lastGains=null, lastAllocs=null;
+
+const $=id=>document.getElementById(id);
+
+document.querySelectorAll("#cpuLevel button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    cpuCount=Number(b.dataset.n);
+    document.querySelectorAll("#cpuLevel button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  });
+});
+$("startBtn").addEventListener("click",startGame);
+$("decideBtn").addEventListener("click",decide);
+$("nextBtn").addEventListener("click",()=>{
+  if(round>=ROUNDS){startGame();}else{nextRound();}
+});
+
+function startGame(){
+  players=[{name:"あなた",score:0,me:true}];
+  for(let i=0;i<cpuCount;i++)players.push({name:CPU_DEFS[i].name,score:0,pref:CPU_DEFS[i].pref});
+  round=0; prevTotals=null;
+  $("startPanel").hidden=true;
+  $("gamePanel").hidden=false;
+  $("scorePanel").hidden=false;
+  nextRound();
+}
+
+function nextRound(){
+  round++;
+  focus=Math.floor(Math.random()*4);
+  myAlloc=[0,0,0,0];
+  lastGains=null; lastAllocs=null;
+  phase="alloc";
+  $("turnBadge").textContent="ラウンド "+round+" / "+ROUNDS;
+  $("msg").textContent="注目は "+COMPANIES[focus].icon+COMPANIES[focus].name+"（山+"+FOCUS_BONUS+"）。チップ6枚を分けよう";
+  $("decideBtn").hidden=false;
+  $("nextBtn").hidden=true;
+  renderCompanies(null);
+  renderPlayers();
+  updateRemain();
+}
+
+function renderCompanies(results){
+  const box=$("companies");
+  box.innerHTML="";
+  COMPANIES.forEach((c,i)=>{
+    const div=document.createElement("div");
+    div.className="company"+(i===focus?" focus":"");
+    let html="";
+    if(i===focus)html+='<span class="focus-badge">注目 山+'+FOCUS_BONUS+'</span>';
+    html+='<div class="ic">'+c.icon+'</div><div class="nm">'+c.name+'</div>';
+    html+='<span class="kind">'+c.kind+'</span><div class="pool">'+c.desc+'</div>';
+    if(results){
+      const r=results[i];
+      html+='<div class="result"><span class="die">'+DICE[r.die]+'</span> 目'+r.die+'<br>山 <b>'+r.pool+'</b>コイン／チップ合計 '+r.total+'枚<br>あなたの取り分 <span class="gain">+'+r.myGain+'</span></div>';
+    }else{
+      html+='<div class="alloc"><button data-i="'+i+'" data-d="-1" aria-label="減らす">−</button>'
+           +'<span class="n" id="allocN'+i+'">'+myAlloc[i]+'</span>'
+           +'<button data-i="'+i+'" data-d="1" aria-label="増やす">＋</button></div>'
+           +'<div class="chips" id="chips'+i+'">'+chipStr(myAlloc[i])+'</div>';
+    }
+    div.innerHTML=html;
+    box.appendChild(div);
+  });
+  box.querySelectorAll(".alloc button").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const i=Number(b.dataset.i), d=Number(b.dataset.d);
+      const used=myAlloc.reduce((a,x)=>a+x,0);
+      if(d>0&&used>=CHIPS)return;
+      if(d<0&&myAlloc[i]<=0)return;
+      myAlloc[i]+=d;
+      $("allocN"+i).textContent=myAlloc[i];
+      $("chips"+i).textContent=chipStr(myAlloc[i]);
+      updateRemain();
+    });
+  });
+}
+
+function chipStr(n){return "🪙".repeat(n)||"　";}
+
+function updateRemain(){
+  const used=myAlloc.reduce((a,x)=>a+x,0);
+  const left=CHIPS-used;
+  $("remainLine").innerHTML=left>0
+    ? 'のこり <b>'+left+'</b> 枚'
+    : '<b>6枚ぜんぶ置きました</b>';
+  $("decideBtn").disabled=left!==0;
+}
+
+function cpuAlloc(pref){
+  const a=[0,0,0,0];
+  const othersBase=(players.length-1)*CHIPS/4;
+  const others=COMPANIES.map((c,i)=>{
+    let o=othersBase+(prevTotals?(prevTotals[i]-CHIPS)*0.2:0);
+    if(i===focus)o+=1.2;
+    return Math.max(1.5,o);
+  });
+  const ev=COMPANIES.map((c,i)=>(c.ev+(i===focus?FOCUS_BONUS:0))*pref[i]*(0.88+Math.random()*0.24));
+  for(let k=0;k<CHIPS;k++){
+    let best=0,bestVal=-1;
+    for(let i=0;i<4;i++){
+      const v=ev[i]*((a[i]+1)/(others[i]+a[i]+1)-a[i]/(others[i]+a[i]));
+      if(v>bestVal){bestVal=v;best=i;}
+    }
+    a[best]++;
+  }
+  return a;
+}
+
+function decide(){
+  if(phase!=="alloc")return;
+  phase="result";
+  const allocs=[myAlloc.slice()];
+  for(let p=1;p<players.length;p++)allocs.push(cpuAlloc(players[p].pref));
+  const totals=[0,0,0,0];
+  allocs.forEach(a=>a.forEach((n,i)=>totals[i]+=n));
+  const results=COMPANIES.map((c,i)=>{
+    const die=1+Math.floor(Math.random()*6);
+    const pool=c.pool(die)+(i===focus?FOCUS_BONUS:0);
+    return {die,pool,total:totals[i],myGain:0};
+  });
+  lastGains=players.map(()=>0);
+  allocs.forEach((a,p)=>{
+    a.forEach((n,i)=>{
+      if(n>0&&totals[i]>0){
+        const gain=Math.floor(results[i].pool*n/totals[i]);
+        lastGains[p]+=gain;
+        if(p===0)results[i].myGain=gain;
+      }
+    });
+  });
+  players.forEach((pl,p)=>pl.score+=lastGains[p]);
+  lastAllocs=allocs;
+  prevTotals=totals;
+  $("msg").textContent="ラウンド"+round+"の結果：あなたは +"+lastGains[0]+"コイン";
+  $("remainLine").innerHTML="";
+  $("decideBtn").hidden=true;
+  const nb=$("nextBtn");
+  nb.hidden=false;
+  nb.textContent=round>=ROUNDS?"もう一度あそぶ":"つぎのラウンドへ";
+  renderCompanies(results);
+  renderPlayers();
+  if(round>=ROUNDS)finishGame();
+}
+
+function renderPlayers(){
+  const box=$("players");
+  const order=players.map((pl,i)=>i).sort((x,y)=>players[y].score-players[x].score);
+  box.innerHTML="";
+  order.forEach((pi,rank)=>{
+    const pl=players[pi];
+    const div=document.createElement("div");
+    div.className="prow"+(pl.me?" me":"");
+    let allocTxt="";
+    if(lastAllocs){
+      allocTxt=COMPANIES.map((c,i)=>lastAllocs[pi][i]>0?c.icon+lastAllocs[pi][i]:"").filter(Boolean).join(" ");
+    }
+    div.innerHTML='<span>'+(rank+1)+'位</span><span class="nm">'+pl.name+'</span>'
+      +'<span class="alloc-txt">'+allocTxt+(lastGains?' <span class="gain">+'+lastGains[pi]+'</span>':'')+'</span>'
+      +'<span class="score">'+pl.score+'コイン</span>';
+    box.appendChild(div);
+  });
+}
+
+function finishGame(){
+  const my=players[0].score;
+  const best=Math.max(...players.map(p=>p.score));
+  const win=my===best;
+  $("turnBadge").textContent="終了";
+  $("msg").textContent=win?"🎉 優勝！ "+my+"コイン集めました":"終了。あなたは "+my+"コイン（1位は "+best+"コイン）";
+  if(window.labShare){
+    labShare.setResult("配当シェア大作戦で"+my+"コイン"+(win?"、優勝！":""));
+    labShare.finish();
+  }
+}
+</script>
+</body>
+</html>
