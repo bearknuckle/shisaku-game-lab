@@ -331,7 +331,7 @@ const GAMES=[
     id:'area-kabu', name:'エリア株バトル', icon:'📈', color:'#2f6fb2',
     desc:'4つの地区の株を売買するゲーム。株を買った地区に増資すると株価が上がり、株が2株もらえる。地区がにぎわうと株主に配当が出る。「買ってから増資」が一番おいしい読み合い。',
     players:'1人（CPU 2〜4人）', time:'5〜10分', genre:'株',
-    added:'2026-11-29', version:'0.7', updated:'2026-12-13', isNew:true
+    added:'2026-11-29', version:'0.8', updated:'2026-12-19', isNew:true
   },
   {
     id:'obake-memory', name:'おばけメモリー', icon:'👻', color:'#7b4bc9',
@@ -525,6 +525,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-19', id:'area-kabu', version:'0.8', text:'途中を自動保存して、閉じても「続きからあそぶ」で再開できるように'},
  {date:'2026-12-19', id:'kabunushi-sokai', version:'0.6', text:'途中を自動保存して、閉じても「続きからあそぶ」で再開できるように'},
  {date:'2026-12-19', id:'kabunushi-sokai', version:'0.5', text:'決算後も現金・持ち株・株価を引き継いで、次の期へ続けて遊べるように'},
  {date:'2026-12-18', id:'haitou-share', version:'0.3', text:'CPUが会社の混み具合を正しく見込むように。空いている会社をねらう読み合いが効くようになります'},

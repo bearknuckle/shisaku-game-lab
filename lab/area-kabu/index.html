@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="エリア株バトル｜試作ゲームラボ">
-<meta property="og:description" content="4つの地区の株を売買するゲーム。株を買った地区に増資すると株価が上がり、株が2株もらえる。地区がにぎわうと株主に配当が出る。「買ってから増資」が一番おいしい、株の読み合い。">
+<meta property="og:description" content="4つの地区の株を売買するゲーム。株を買った地区に増資すると株価が上がり、株が2株もらえる。地区がにぎわうと株主に配当が出る。「買ってから増資」が一番おいしい、株の読み合い。途中は自動保存して続きから再開できます。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/area-kabu/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -79,6 +79,14 @@
   <!-- ルール -->
   <div id="rulesView" class="panel rules">
     <h2>あそびかた</h2>
+    <div id="resumeBox" class="hidden" style="border:2px solid var(--accent);border-radius:12px;padding:10px;margin-bottom:12px;text-align:center;background:#eef3fa">
+      <p class="msg" style="margin-bottom:4px">保存データがあります</p>
+      <p class="sub" id="resumeInfo"></p>
+      <div class="btns">
+        <button id="resumeBtn">続きからあそぶ</button>
+        <button class="sec" id="clearSaveBtn">保存データを消す</button>
+      </div>
+    </div>
     <ol>
       <li>4つの地区（商店街・駅前・住宅街・港町）の株を売買します。全員、現金<b>1000円</b>からスタート。</li>
       <li>各ラウンドのはじめに、全員へ<b>収入50円</b>が入ります。</li>
@@ -90,6 +98,7 @@
       <li>ラウンドごとに先手が1人ずつずれます。<b>10ラウンド</b>終わったら、現金＋株（最終株価）の合計が高い人の勝ち。</li>
       <li>10ラウンド終わっても、結果画面の「<b>このまま続ける</b>」を押せば、所持金・保有株・株価をそのまま引き継いで、<b>+5ラウンド</b>ずつ何度でも延長して遊べます。</li>
       <li>通算成績（対戦数・勝利数・最高資産）は、この端末に記録されます。</li>
+      <li>遊んでいる途中は<b>自動で保存</b>されます。ページを閉じても、次に開いたとき「<b>続きからあそぶ</b>」で再開できます。</li>
     </ol>
     <p class="sub">実物版のイメージ：地区ボード4枚、株券、店価値マーカー、お金チップだけで遊べます。</p>
     <div class="btns">
@@ -108,6 +117,7 @@
       <div class="areas" id="areas"></div>
       <div class="btns" id="actBtns"></div>
       <p class="sub" id="hint" style="text-align:center"></p>
+      <p class="sub" id="saveNote" style="text-align:center"></p>
     </div>
     <div class="panel">
       <h2>取引ログ</h2>
@@ -121,6 +131,7 @@
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
     <p class="sub" id="recordLineRes" style="text-align:center;margin-top:8px"></p>
+    <p class="sub" id="resultSaveNote" style="text-align:center"></p>
     <div class="btns">
       <button id="contBtn">このまま続ける（+5ラウンド）</button>
       <button id="againBtn">もう一度あそぶ</button>
@@ -128,7 +139,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ エリア株バトル v0.7</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ エリア株バトル v0.8</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -139,12 +150,62 @@ const AREAS=[
  {name:'住宅街',e:'🏠',trait:'増資の効果が高い',divBonus:0,weight:1,gain:200},
  {name:'港町',e:'⚓',trait:'値動きが荒い',divBonus:0,weight:1,gain:100,volatile:100},
 ];
-let S=null;
+let S=null, phase='game';
 const REC_KEY='area-kabu-record';
 function loadRecord(){try{const r=JSON.parse(localStorage.getItem(REC_KEY));if(r&&typeof r.games==='number')return{games:r.games,wins:r.wins||0,best:r.best||0}}catch(e){}return{games:0,wins:0,best:0}}
 function saveRecord(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r))}catch(e){}}
 function recordText(r){return r.games>0?`通算 ${r.games}戦 ${r.wins}勝／最高資産 ${r.best}円`:''}
 function showRecord(){const s=recordText(loadRecord());$('recordLine').textContent=s;$('recordLineRes').textContent=s}
+const SAVE_KEY='area-kabu-save-v1';
+function saveGame(){
+  if(!S)return;
+  try{
+    const data={v:1,savedAt:Date.now(),phase,S,logHtml:$('log').innerHTML};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+    const t=new Date(data.savedAt).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+    $('saveNote').textContent=`💾 自動保存済み（${t}）`;
+    $('resultSaveNote').textContent=`💾 自動保存済み（${t}）。閉じても続きから遊べます`;
+  }catch(e){}
+}
+function loadSave(){
+  try{
+    const data=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+    if(!data||data.v!==1||!data.S)return null;
+    const s=data.S;
+    if(!Array.isArray(s.areas)||s.areas.length!==4||!s.areas.every(a=>a&&typeof a.value==='number'))return null;
+    if(!Array.isArray(s.players)||s.players.length<3||s.players.length>5||!s.players.every(p=>p&&typeof p.cash==='number'&&Array.isArray(p.stocks)&&p.stocks.length===4))return null;
+    if(typeof s.round!=='number'||s.round<1||typeof s.roundLimit!=='number'||s.roundLimit<1)return null;
+    if(!Array.isArray(s.pending)||s.pending.length!==4||!Array.isArray(s.history)||s.history.length!==4)return null;
+    if(!['game','result'].includes(data.phase))return null;
+    return data;
+  }catch(e){return null}
+}
+function refreshResume(){
+  const data=loadSave();
+  if(!data){$('resumeBox').classList.add('hidden');return}
+  const s=data.S;
+  const where=data.phase==='result'?`ラウンド ${s.roundLimit} / ${s.roundLimit} の結果`:`ラウンド ${Math.min(s.round,s.roundLimit)} / ${s.roundLimit}`;
+  const when=data.savedAt?new Date(data.savedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  $('resumeInfo').textContent=`${where}まで進んでいます（${s.players.length}人対戦）${when?`（${when}に保存）`:''}`;
+  $('resumeBtn').textContent=`続きからあそぶ（${where}）`;
+  $('resumeBox').classList.remove('hidden');
+}
+function resumeGame(){
+  const data=loadSave();
+  if(!data){refreshResume();return}
+  S=data.S; phase=data.phase;
+  S.areas=AREAS.map((a,d)=>({...a,value:S.areas[d].value}));
+  if(typeof S.sel!=='number'||S.sel<0||S.sel>3)S.sel=0;
+  if(typeof S.turnPos!=='number')S.turnPos=0;
+  if(typeof S.startSeat!=='number')S.startSeat=0;
+  $('log').innerHTML=data.logHtml||'';
+  $('rulesView').classList.add('hidden');
+  if(phase==='result'){finish(true);return}
+  $('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  render();
+  const cp=S.players[curIdx()];
+  if(cp.cpu)setTimeout(()=>{doAction(cp,cpuDecide(cp));advance()},700);
+}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 const price=d=>S.areas[d].value/10;
 const histText=d=>{const h=S.history[d];return (h.length>8?'…':'')+h.slice(-8).join('→')};
@@ -152,6 +213,7 @@ const divPer=d=>Math.floor(S.areas[d].value/100)+(S.areas[d].divBonus||0);
 function curIdx(){return (S.startSeat+S.turnPos)%S.players.length}
 function assets(p){return p.cash+p.stocks.reduce((s,n,d)=>s+n*price(d),0)}
 function startGame(cpuCount){
+  phase='game';
   S={recorded:false,recWin:false,round:1,roundLimit:ROUNDS,startSeat:0,turnPos:0,sel:0,pending:[0,0,0,0],areas:AREAS.map(a=>({...a,value:500})),history:AREAS.map(()=>[50]),
      players:[{name:'あなた',cpu:false,cash:1000,stocks:[0,0,0,0]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,cash:1000,stocks:[0,0,0,0]});
@@ -229,6 +291,7 @@ function render(){
     $('hint').textContent='';
     $('actBtns').innerHTML='';
   }
+  saveGame();
 }
 function advance(){
   S.turnPos++;
@@ -244,7 +307,7 @@ function advance(){
   const cp=S.players[curIdx()];
   if(cp.cpu)setTimeout(()=>{doAction(cp,cpuDecide(cp));advance()},700);
 }
-function finish(){window.labShare&&labShare.finish();
+function finish(restored){phase='result';if(!restored)window.labShare&&labShare.finish();
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='結果発表';
   const ps=[...S.players].sort((a,b)=>assets(b)-assets(a));
@@ -252,7 +315,7 @@ function finish(){window.labShare&&labShare.finish();
   $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
   $('resTable').innerHTML='<tr><th>名前</th><th>現金</th><th>株の価値</th><th>総資産</th></tr>'+
     ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${p.cash}円</td><td>${assets(p)-p.cash}円</td><td>${assets(p)}円</td></tr>`).join('');
-  log(`${S.roundLimit}ラウンド終了。結果発表！`);
+  if(!restored)log(`${S.roundLimit}ラウンド終了。結果発表！`);
   const me=S.players[0],myAssets=assets(me),won=assets(top)===myAssets;
   const rec=loadRecord();
   if(!S.recorded){rec.games++;S.recorded=true}
@@ -262,8 +325,10 @@ function finish(){window.labShare&&labShare.finish();
   if(myAssets>rec.best)rec.best=myAssets;
   saveRecord(rec);
   showRecord();
+  saveGame();
 }
 function continueGame(){
+  phase='game';
   S.roundLimit+=5;
   S.startSeat=(S.round-1)%S.players.length;
   $('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
@@ -274,10 +339,17 @@ function continueGame(){
   if(cp.cpu)setTimeout(()=>{doAction(cp,cpuDecide(cp));advance()},700);
 }
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>startGame(+b.dataset.cpu));
+$('resumeBtn').onclick=()=>resumeGame();
+$('clearSaveBtn').onclick=()=>{
+  if(!confirm('保存データを消しますか？ 続きから遊べなくなります。'))return;
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  refreshResume();
+};
 $('contBtn').onclick=()=>continueGame();
-$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた'};
-$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';showRecord()};
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';refreshResume()};
+$('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';showRecord();refreshResume()};
 showRecord();
+refreshResume();
 </script>
 </body>
 </html>
