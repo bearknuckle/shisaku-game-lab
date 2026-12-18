@@ -272,9 +272,9 @@ const GAMES=[
   },
   {
     id:'kabunushi-sokai', name:'株主総会', icon:'🗳️', color:'#455a64',
-    desc:'3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、6つの議案を終えたとき一番お金を持っている人の勝ち。',
+    desc:'3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、決算で一番お金を持っている人の勝ち。決算後も資産を引き継いで次の期へ続けられます。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株',
-    added:'2026-12-05', version:'0.4', updated:'2026-12-18', isNew:true
+    added:'2026-12-05', version:'0.5', updated:'2026-12-19', isNew:true
   },
   {
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
@@ -525,6 +525,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-19', id:'kabunushi-sokai', version:'0.5', text:'決算後も現金・持ち株・株価を引き継いで、次の期へ続けて遊べるように'},
  {date:'2026-12-18', id:'haitou-share', version:'0.3', text:'CPUが会社の混み具合を正しく見込むように。空いている会社をねらう読み合いが効くようになります'},
  {date:'2026-12-18', id:'haitou-share', version:'0.2', text:'配分画面に前ラウンドの会社別チップ合計を表示'},
  {date:'2026-12-18', id:'kabunushi-sokai', version:'0.4', text:'議案数を3議案／6議案から選べるように'},
