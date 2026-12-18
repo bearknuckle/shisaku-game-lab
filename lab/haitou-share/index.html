@@ -107,7 +107,7 @@
     <p class="sub" id="cpuHint">CPUの性格：あんてい＝安定好き／バランス＝ほどほど／ゆめみ＝夢好き。置き方を覚えて、空きをねらおう。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 配当シェア大作戦 v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 配当シェア大作戦 v0.3</p>
 </div>
 
 <script>
@@ -220,9 +220,11 @@ function cpuAlloc(pref){
   const a=[0,0,0,0];
   const othersBase=(players.length-1)*CHIPS/4;
   const others=COMPANIES.map((c,i)=>{
-    let o=othersBase+(prevTotals?(prevTotals[i]-CHIPS)*0.2:0);
-    if(i===focus)o+=1.2;
-    return Math.max(1.5,o);
+    // 混み具合の見込み: 期待値の高い会社ほど集まり、注目はさらに集まって他は空く。
+    // 前回合計は平均（人数×6÷4）との差で見る（人数が少ないときもずれないように）
+    let o=othersBase*(c.ev/10.25)+(i===focus?0.7*(players.length-1):-0.7*(players.length-1)/3);
+    if(prevTotals)o+=(prevTotals[i]-players.length*CHIPS/4)*0.2;
+    return Math.max(0.5,o);
   });
   const ev=COMPANIES.map((c,i)=>(c.ev+(i===focus?FOCUS_BONUS:0))*pref[i]*(0.88+Math.random()*0.24));
   for(let k=0;k<CHIPS;k++){

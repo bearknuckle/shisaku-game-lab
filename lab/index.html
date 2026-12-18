@@ -191,7 +191,7 @@ const GAMES=[
     id:'haitou-share', name:'配当シェア大作戦', icon:'💰', color:'#1e7a52',
     desc:'投資チップ6枚を4つの会社に分けて置く配当ゲーム。会社ごとのサイコロで配当の山が決まり、置いたチップの割合で山分け。みんなが集まる会社は1枚あたりが薄くなるので、空いている会社を読むのがカギ。毎ラウンド1社が注目で山+6。全6ラウンドで一番コインを集めた人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'株',
-    added:'2026-12-18', version:'0.2', updated:'2026-12-18', isNew:true
+    added:'2026-12-18', version:'0.3', updated:'2026-12-18', isNew:true
   },
   {
     id:'animal-hashigo', name:'アニマルはしごのぼり', icon:'🐿️', color:'#6b8e3d',
@@ -525,6 +525,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-18', id:'haitou-share', version:'0.3', text:'CPUが会社の混み具合を正しく見込むように。空いている会社をねらう読み合いが効くようになります'},
  {date:'2026-12-18', id:'haitou-share', version:'0.2', text:'配分画面に前ラウンドの会社別チップ合計を表示'},
  {date:'2026-12-18', id:'kabunushi-sokai', version:'0.4', text:'議案数を3議案／6議案から選べるように'},
  {date:'2026-12-18', id:'kikizake-challenge', version:'0.3', text:'ベストスコアをかんたん8本／ふつう12本別に保存'},
