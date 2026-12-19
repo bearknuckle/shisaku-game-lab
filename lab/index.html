@@ -268,7 +268,7 @@ const GAMES=[
     id:'pace-marathon', name:'ペース配分マラソン', icon:'🏃', color:'#d35400',
     desc:'5区間／8区間のコースを、4枚のペースカード（ゆっくり・ふつう・はやい・スパート）を内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。上り・下りも見ながら、8区間後に一番前にいる人の勝ち。',
     players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ',
-    added:'2026-12-08', version:'0.2', updated:'2026-12-11', isNew:true
+    added:'2026-12-08', version:'0.3', updated:'2026-12-20', isNew:true
   },
   {
     id:'animal-parade', name:'アニマルパレード', icon:'🐾', color:'#4c8c3f',
@@ -306,13 +306,13 @@ const GAMES=[
     id:'pittari-truck', name:'ピッタリトラック', icon:'🚚', color:'#d98a1f',
     desc:'荷物カード3枚に全員がトラックカードを同時に出す運送ゲーム。数字が一番近い人が荷物をゲット。ぴったり一致でボーナス+2点。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'ボドゲ',
-    added:'2026-12-02', version:'0.2', updated:'2026-12-05', isNew:true
+    added:'2026-12-02', version:'0.3', updated:'2026-12-20', isNew:true
   },
   {
     id:'saikoro-ryochi', name:'サイコロ領地', icon:'🏰', color:'#795548',
     desc:'サイコロ2個を振って、出た合計と同じ数字の領地を取っていく陣取りゲーム。タテ・ヨコ・ナナメで3つそろえたら勝ち。ゾロ目なら好きな領地が取れる。',
     players:'1人（CPU 1人）', time:'5分', genre:'ボドゲ',
-    added:'2026-12-02', version:'0.3', updated:'2026-12-14', isNew:true
+    added:'2026-12-02', version:'0.4', updated:'2026-12-20', isNew:true
   },
   {
     id:'fes-booking', name:'フェス・ブッキング', icon:'🎸', color:'#c2185b',
@@ -531,6 +531,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-20', id:'pace-marathon', version:'0.3', text:'ペースカードに着地プレビュー「選ぶと○マス地点／体力○」を表示'},
+ {date:'2026-12-20', id:'pittari-truck', version:'0.3', text:'確認文に差を表示。差0なら「ぴったり！+2点」'},
+ {date:'2026-12-20', id:'saikoro-ryochi', version:'0.4', text:'リーチの空きマスを光らせて表示（自分は緑・CPUは赤）'},
  {date:'2026-12-19', id:'shosetsu-pittari', version:'0.1', text:'新しく登場：1〜4拍の音符カードで4拍の小節をぴったり作る、小節ぴったりです'},
  {date:'2026-12-19', id:'kanzuke-meijin', version:'0.3', text:'おちょこが同じときは熱燗（50℃以上）にした回数で勝ちが決まるように。CPUもぴったり熱燗で攻めてくるようになりました'},
  {date:'2026-12-19', id:'area-kabu', version:'0.8', text:'途中を自動保存して、閉じても「続きからあそぶ」で再開できるように'},

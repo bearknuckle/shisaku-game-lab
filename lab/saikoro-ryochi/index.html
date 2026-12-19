@@ -51,13 +51,20 @@
   .cell .who{font-size:13px;margin-top:4px}
   .cell.me{background:#e8f5e9;border-color:var(--me)}
   .cell.cpu{background:#fdecea;border-color:var(--cpu)}
+  .cell.reach-me{background:#f1f8e9;border-color:var(--me);box-shadow:inset 0 0 0 3px rgba(46,125,50,.5);animation:reachPulse 1.2s ease-in-out infinite}
+  .cell.reach-cpu{background:#fff3f0;border-color:var(--cpu);box-shadow:inset 0 0 0 3px rgba(198,40,40,.5);animation:reachPulse 1.2s ease-in-out infinite}
+  .cell.reach-me.reach-cpu{border-color:#6a1b9a;box-shadow:inset 0 0 0 3px rgba(46,125,50,.55),0 0 0 3px rgba(198,40,40,.55)}
+  .cell.reach-me .who{color:var(--me);font-weight:bold}
+  .cell.reach-cpu .who{color:var(--cpu);font-weight:bold}
+  .cell.reach-me.reach-cpu .who{color:#6a1b9a}
+  @keyframes reachPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.07)}}
   .cell.pick{cursor:pointer;background:#ffecb3;border-color:#f9a825;box-shadow:0 0 0 3px rgba(249,168,37,.6),0 0 16px rgba(249,168,37,.75);animation:pickGlow 1s ease-in-out infinite}
   .cell.pick:active{transform:scale(.96)}
   .cell.pick .num{color:#e65100}
   .cell.pick .who{color:#b26a00;font-weight:bold}
   .cell.pick .who::before{content:"✨とれる"}
   @keyframes pickGlow{0%,100%{box-shadow:0 0 0 3px rgba(249,168,37,.55),0 0 10px rgba(249,168,37,.55)}50%{box-shadow:0 0 0 4px rgba(249,168,37,.85),0 0 20px rgba(249,168,37,.95)}}
-  @media (prefers-reduced-motion: reduce){.cell.pick{animation:none}}
+  @media (prefers-reduced-motion: reduce){.cell.pick,.cell.reach-me,.cell.reach-cpu{animation:none}}
   .dice{display:flex;gap:10px;justify-content:center;align-items:center;margin:6px 0}
   .die{width:52px;height:52px;border-radius:12px;background:#fff;border:2px solid var(--line);
     display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold}
@@ -91,6 +98,7 @@
       <li>自分の番にサイコロ2個をふる。出た合計と同じ数字の空き領地があれば、自分のものになるよ。</li>
       <li>ゾロ目が出たら、合計に関係なく好きな空き領地を1つえらべるよ。</li>
       <li>合計に合う空き領地がなければパス。タテ・ヨコ・ナナメで3つそろえたら勝ち！</li>
+      <li>あと1つで3つそろう空き領地には「リーチ」と光って表示されるよ（🟢はあなたのリーチ、🔴はCPUくまのリーチ）。</li>
       <li>ボードが全部うまったら、領地の多い人の勝ち。同数なら数字の合計が多い人の勝ち。</li>
     </ol>
     <p class="sub">実物で遊ぶなら：領地カード9枚＋サイコロ2個＋色チップがあればOK。</p>
@@ -204,11 +212,31 @@ function sumOf(who){return S.board.filter(c=>c.owner===who).reduce((a,c)=>a+c.nu
 function lineWin(who){return LINES.some(l=>l.every(i=>S.board[i].owner===who));}
 function boardFull(){return S.board.every(c=>c.owner);}
 
+// あと1つで3つそろう空きマス（リーチ）の番号を返す
+function reachCells(who){
+  const set=new Set();
+  if(!S||S.over)return set;
+  for(const l of LINES){
+    const mine=l.filter(i=>S.board[i].owner===who);
+    const empty=l.filter(i=>!S.board[i].owner);
+    if(mine.length===2&&empty.length===1)set.add(empty[0]);
+  }
+  return set;
+}
+
 function render(){
   const b=document.getElementById('board');
+  const reachMe=reachCells('me'), reachCpu=reachCells('cpu');
   b.innerHTML=S.board.map((c,i)=>{
-    const cls=c.owner==='me'?'me':c.owner==='cpu'?'cpu':'';
-    const who=c.owner==='me'?'🟢 あなた':c.owner==='cpu'?'🔴 CPUくま':'';
+    let cls=c.owner==='me'?'me':c.owner==='cpu'?'cpu':'';
+    let who=c.owner==='me'?'🟢 あなた':c.owner==='cpu'?'🔴 CPUくま':'';
+    if(!c.owner){
+      if(reachMe.has(i))cls+=' reach-me';
+      if(reachCpu.has(i))cls+=' reach-cpu';
+      if(reachMe.has(i)&&reachCpu.has(i))who='🟢🔴 リーチ';
+      else if(reachMe.has(i))who='🟢 リーチ';
+      else if(reachCpu.has(i))who='🔴 リーチ';
+    }
     return `<div class="cell ${cls}" id="cell${i}" onclick="pickCell(${i})"><div class="num">${c.num}</div><div class="who">${who}</div></div>`;
   }).join('');
   document.getElementById('meCount').textContent=countOf('me');

@@ -53,6 +53,8 @@
   .card .t{font-weight:bold;font-size:14px}
   .card .d{font-size:11px;color:var(--sub);line-height:1.35;text-align:center}
   .card.sel{border-color:var(--gold);background:#4a3c22}
+  .card .pv{font-size:11px;color:var(--gold);line-height:1.35;text-align:center;margin-top:3px;border-top:1px dashed var(--line);padding-top:3px}
+  .card .pv.warn{color:var(--red);font-weight:bold}
   .msg{font-size:14px;margin-bottom:8px}
   table.res{width:100%;border-collapse:collapse;font-size:13px}
   table.res td,table.res th{padding:4px;border-bottom:1px solid var(--line);text-align:center}
@@ -137,7 +139,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペース配分マラソン v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペース配分マラソン v0.3</p>
 </div>
 
 <!-- ルール -->
@@ -151,6 +153,7 @@
       <li><b>風よけ</b>：区間のはじめに自分より前に誰かいれば、はやい・スパートの体力が1少なくなります。</li>
       <li>⛰️<b>上り</b>：はやい・スパートの体力が+1。⬇️<b>下り</b>：ゆっくりでも2マス進めます。</li>
       <li>体力が足りないカードは出せません（体力は0より下になりません）。</li>
+      <li>カードの下に「選ぶと ○マス地点・体力○」と、選んだあとの着地と残り体力が出ます（風よけ・上り込み）。</li>
       <li>同じマスでゴールしたら、体力が多く残っている人が上。それも同じなら同着。</li>
     </ul>
     <p class="small">紙で遊ぶとき：各自4枚のペースカードと体力メモ、コースは区間カード（8区間なら平地4・上り2・下り2、5区間なら平地3・上り1・下り1）を並べて、コマを紙のマス目で進めます。</p>
@@ -250,7 +253,9 @@ function showChoose(i){
     const e=effect(p,pc,S.leg,dr);
     const b=document.createElement('button');
     b.className='card'; b.dataset.k=pc.k;
-    b.innerHTML='<span class="ic">'+pc.ic+'</span><span class="t">'+pc.name+'</span><span class="d">'+e.mv+'マス<br>体力'+(e.cost<0?'+'+(-e.cost):e.cost===0?'±0':'−'+e.cost)+'</span>';
+    const pvPos=p.pos+e.mv, pvSt=p.st-e.cost;
+    b.innerHTML='<span class="ic">'+pc.ic+'</span><span class="t">'+pc.name+'</span><span class="d">'+e.mv+'マス<br>体力'+(e.cost<0?'+'+(-e.cost):e.cost===0?'±0':'−'+e.cost)+'</span>'
+      +'<span class="pv'+(pvSt<=0?' warn':'')+'">選ぶと '+pvPos+'マス地点<br>体力'+pvSt+(pvSt<=0?'（つかいきる！）':'')+'</span>';
     b.disabled=e.cost>p.st;
     b.onclick=()=>{S.sel=pc.k;[...box.children].forEach(c=>c.classList.toggle('sel',c.dataset.k===pc.k));$('goBtn').disabled=false;};
     box.appendChild(b);
