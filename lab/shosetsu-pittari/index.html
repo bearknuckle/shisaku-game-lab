@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小節ぴったり</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="小節ぴったり｜試作ゲームラボ">
+<meta property="og:description" content="1〜4拍の音符カードを組み合わせて、4拍の小節をぴったり作る音楽のカードゲーム。小節ごとのお題を満たすとボーナス。CPUと競う。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/shosetsu-pittari/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f6f1e7;--panel:#fff;--line:#e3d5b8;--text:#3a2f1d;--sub:#8a7a5c;--accent:#8a5a1e;--accent2:#7a4fd0;--gold:#e9b33b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#f0e6d2;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button.on{background:var(--accent2);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+  .pl.me{border-color:var(--accent2)}
+  .pl.turn{box-shadow:0 0 0 3px rgba(233,179,59,.55)}
+  .pl .row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .bar{display:flex;height:30px;border:2px solid #c9b586;border-radius:8px;overflow:hidden;margin-top:6px;background:repeating-linear-gradient(90deg,#faf6ec 0,#faf6ec calc(25% - 1px),#e3d5b8 calc(25% - 1px),#e3d5b8 25%)}
+  .seg{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:13px;border-right:2px solid #fff}
+  .seg:last-child{border-right:none}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cards.market{grid-template-columns:repeat(3,1fr)}
+  .card{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;width:100%}
+  .card .nm{font-size:24px;font-weight:bold;line-height:1.15}
+  .card .note{font-size:17px;line-height:1.2}
+  .card .lenbar{height:7px;border-radius:4px;margin:7px auto 4px}
+  .card .pt{font-size:11px;color:var(--sub);font-weight:normal}
+  .card.fit{border-color:var(--gold);box-shadow:0 0 0 2px rgba(233,179,59,.5)}
+  .card:disabled{opacity:.45}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
+  .log{font-size:13px;color:var(--sub);max-height:150px;overflow:auto;margin:0;padding-left:18px}
+  .hidden{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(50,38,18,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
+  .modal h2{margin:0 0 8px;font-size:19px}
+  .modal ol{padding-left:20px;margin:6px 0 12px}
+  .modal li{margin-bottom:6px}
+  .small{font-size:12px;color:var(--sub)}
+  .back{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--sub)}
+  .result{font-size:17px;font-weight:bold;text-align:center;margin:6px 0}
+  .breakdown{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+  .breakdown.me{border-color:var(--accent2)}
+  .breakdown table{width:100%;border-collapse:collapse;font-size:13px}
+  .breakdown td{padding:2px 0;color:var(--sub)}
+  .breakdown td.pt{text-align:right;color:var(--text);font-weight:bold;white-space:nowrap}
+  .breakdown tr.total td{border-top:1px solid var(--line);color:var(--text);font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "小節ぴったり", "item": "https://kuma-music.onrender.com/lab/shosetsu-pittari/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎵 小節ぴったり</h1>
+    <span class="pill" id="pill">はじめる前</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>音符カードで、4拍の小節をぴったり作ろう</h2>
+    <p class="small" style="margin:0">手札の1〜4拍のカードを1枚ずつ小節に入れて、合計をちょうど4拍にすると小節が完成します。小節ごとのお題を満たすとボーナス点。全12ターンで一番点の高い人の勝ちです。</p>
+    <div style="margin-top:10px">CPUの人数：
+      <select id="cpuN"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <h2>みんなの小節</h2>
+      <div id="players"></div>
+    </div>
+    <div class="panel" id="actPanel">
+      <h2 id="actTitle"></h2>
+      <p class="msg" id="msg"></p>
+      <div id="act"></div>
+      <div class="btns">
+        <button id="soundBtn">🔊 音あり</button>
+        <button id="rulesBtn2">あそびかた</button>
+        <button id="quitBtn">最初の画面へ</button>
+      </div>
+    </div>
+    <div class="panel" id="resultPanel" style="display:none"></div>
+    <div class="panel">
+      <h2>できごと</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 小節ぴったり v0.1</p>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>🎵 あそびかた</h2>
+    <ol>
+      <li>音符カードは1拍・2拍・3拍・4拍の4種類。手札は4枚、場には表向きのカードが3枚あります。</li>
+      <li>自分の番に、手札から1枚を自分の小節に入れます。小節の合計が<b>ちょうど4拍</b>になったら完成で<b>10点</b>。4拍を超えるカードは入れられません。</li>
+      <li>小節には毎回<b>お題</b>が付きます（例：「1拍を2枚以上」+3点、「2枚で完成」+3点）。完成したときに満たしていればボーナス点が付きます。</li>
+      <li>入れたいカードがないときは、手札を1枚<b>すてて引き直す</b>こともできます。</li>
+      <li>カードを使ったら、場の表向きカードか山札から1枚引いて手札を4枚に戻します（最後のターンだけ引きません）。</li>
+      <li>全12ターンが終わったら、作りかけの小節の拍数もそのまま点になります。合計点が一番高い人の勝ち（同点は引き分け）。</li>
+    </ol>
+    <div class="btns"><button class="main" id="rulesClose">とじる</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var TURNS=12;
+var COLORS={1:"#7a4fd0",2:"#2f8f5f",3:"#d97706",4:"#c0392b"};
+var NOTES={1:"♩",2:"♩♩",3:"♩♩♩",4:"♩♩♩♩"};
+var THEMES=[
+  {id:"one2",label:"1拍を2枚以上",pts:3,test:function(c){return c.filter(function(x){return x===1;}).length>=2;}},
+  {id:"has2",label:"2拍を入れる",pts:2,test:function(c){return c.indexOf(2)>=0;}},
+  {id:"has3",label:"3拍を入れる",pts:3,test:function(c){return c.indexOf(3)>=0;}},
+  {id:"pair",label:"同じ拍を2枚",pts:2,test:function(c){for(var i=0;i<c.length;i++){if(c.indexOf(c[i])!==i)return true;}return false;}},
+  {id:"two",label:"2枚で完成",pts:3,test:function(c){return c.length===2;}},
+  {id:"four",label:"4枚で完成",pts:4,test:function(c){return c.length===4;}}
+];
+var CPU_DEFS=[{name:"CPU サックス",icon:"🎷"},{name:"CPU ピアノ",icon:"🎹"},{name:"CPU ドラム",icon:"🥁"}];
+var players=[],deck=[],discard=[],market=[],order=[],round=1,pos=0,phase="idle",mode="play",soundOn=true,gameToken=0,finished=false;
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function sum(a){return a.reduce(function(s,x){return s+x;},0);}
+function newTheme(){return THEMES[Math.floor(Math.random()*THEMES.length)];}
+function log(msg){var li=document.createElement("li");li.textContent=msg;$("log").prepend(li);}
+function tone(beats){
+  if(!soundOn)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    tone.ctx=tone.ctx||new AC();
+    var ctx=tone.ctx,o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value={1:523.25,2:440,3:349.23,4:261.63}[beats]||440;
+    g.gain.setValueAtTime(0.14,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+beats*0.24);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+beats*0.24+0.02);
+  }catch(e){}
+}
+function refillDeck(){
+  if(deck.length===0&&discard.length>0){deck=shuffle(discard);discard=[];}
+}
+function drawDeck(){refillDeck();return deck.length?deck.pop():null;}
+function curPlayer(){return players[order[pos]];}
+
+function startGame(){
+  gameToken++;finished=false;
+  var n=parseInt($("cpuN").value,10);
+  deck=shuffle([].concat(Array(24).fill(1),Array(18).fill(2),Array(10).fill(3),Array(4).fill(4)));
+  discard=[];market=[];
+  players=[{name:"あなた",icon:"🎵",isCpu:false,hand:[],cur:[],score:0,meas:0,bonus:0,theme:newTheme()}];
+  for(var i=0;i<n;i++)players.push({name:CPU_DEFS[i].name,icon:CPU_DEFS[i].icon,isCpu:true,hand:[],cur:[],score:0,meas:0,bonus:0,theme:newTheme()});
+  players.forEach(function(p){for(var k=0;k<4;k++)p.hand.push(deck.pop());});
+  for(var m=0;m<3;m++)market.push(deck.pop());
+  var start=Math.floor(Math.random()*players.length);
+  order=players.map(function(_,i){return (start+i)%players.length;});
+  round=1;pos=0;phase="play";mode="play";
+  $("setup").classList.add("hidden");$("game").classList.remove("hidden");
+  $("resultPanel").style.display="none";$("log").innerHTML="";
+  log("スタート！ 最初は"+curPlayer().name+"から。全"+TURNS+"ターンです。");
+  render();maybeCpu();
+}
+function render(){
+  $("pill").textContent=finished?"おわり":("ターン "+round+" / "+TURNS);
+  var cur=finished?null:curPlayer();
+  $("players").innerHTML=players.map(function(p){
+    var s=sum(p.cur),rem=4-s;
+    var segs=p.cur.map(function(c){return '<div class="seg" style="width:'+(c*25)+'%;background:'+COLORS[c]+'">'+c+'拍</div>';}).join("");
+    return '<div class="pl'+(p.isCpu?"":" me")+(p===cur?" turn":"")+'">'+
+      '<div class="row"><b>'+p.icon+" "+esc(p.name)+'</b><span><b>'+p.score+'点</b> ・ 小節 '+p.meas+'こ'+(p.isCpu?' ・ 手札 '+p.hand.length+'枚':"")+'</span></div>'+
+      '<div class="sub">お題：'+esc(p.theme.label)+'（+'+p.theme.pts+'点）　あと '+rem+'拍で完成</div>'+
+      '<div class="bar">'+segs+'</div></div>';
+  }).join("");
+  renderAct();
+}
+function cardHtml(c,attrs,extra){
+  return '<button class="card '+(extra||"")+'" '+attrs+'>'+
+    '<div class="note" style="color:'+COLORS[c]+'">'+NOTES[c]+'</div>'+
+    '<div class="nm" style="color:'+COLORS[c]+'">'+c+'<span style="font-size:14px">拍</span></div>'+
+    '<div class="lenbar" style="width:'+(c*22)+'%;background:'+COLORS[c]+'"></div>'+
+    '<div class="pt">'+(c===4?"これ1枚で完成":c+"拍ぶん進む")+'</div></button>';
+}
+function renderAct(){
+  var act=$("act"),msg=$("msg"),title=$("actTitle");
+  if(finished){title.textContent="結果";msg.textContent="おつかれさまでした！";act.innerHTML="";return;}
+  var p=curPlayer(),me=players[0],rem=4-sum(me.cur);
+  if(p.isCpu){
+    title.textContent=p.icon+" "+p.name+" の番";
+    msg.textContent=phase==="draw"?(p.name+"がカードを引いています…"):(p.name+"が考えています…");
+    act.innerHTML='<p class="small">あなたの手札：'+me.hand.map(function(c){return c+"拍";}).join("・")+'（あと'+rem+'拍で完成）</p>';
+    return;
+  }
+  if(phase==="draw"){
+    title.textContent="カードを1枚引こう";
+    msg.textContent="場のカードか山札から1枚選んでください。次の小節のお題は「"+me.theme.label+"」（+"+me.theme.pts+"点）、あと"+rem+"拍で完成です。";
+    var html='<div class="cards market">';
+    market.forEach(function(c,i){
+      html+=c?cardHtml(c,'data-draw="'+i+'"',c===rem?"fit":""):'<button class="card" disabled><div class="nm">―</div><div class="pt">なし</div></button>';
+    });
+    html+='</div><div class="btns"><button id="deckBtn">🂠 山札から引く（のこり'+(deck.length+discard.length)+'枚）</button></div>';
+    act.innerHTML=html;
+    act.querySelectorAll("[data-draw]").forEach(function(b){b.onclick=function(){playerDraw(parseInt(b.getAttribute("data-draw"),10));};});
+    var db=$("deckBtn");if(db)db.onclick=function(){playerDraw(-1);};
+    return;
+  }
+  title.textContent="あなたの番";
+  var fits=me.hand.filter(function(c){return c<=rem;});
+  msg.textContent=mode==="discard"
+    ?"すてるカードを選んでください。すてたあと、場か山札から1枚引きます。"
+    :(fits.length?"小節に入れるカードを選んでください（あと"+rem+"拍で完成、お題「"+me.theme.label+"」+"+me.theme.pts+"点）。":"入るカードがありません。「すてて引き直す」で手札を入れ替えましょう。");
+  var html='<div class="btns" style="margin:0 0 10px">'+
+    '<button id="modePlay" class="'+(mode==="play"?"on":"")+'">小節に入れる</button>'+
+    '<button id="modeDiscard" class="'+(mode==="discard"?"on":"")+'">すてて引き直す</button></div>'+
+    '<div class="cards">';
+  me.hand.forEach(function(c,i){
+    var ok=mode==="discard"||c<=rem;
+    html+=cardHtml(c,'data-hand="'+i+'"'+(ok?"":" disabled"),(mode==="play"&&c===rem)?"fit":"");
+  });
+  html+='</div><p class="small">場のカード：'+market.map(function(c){return c?c+"拍":"―";}).join("・")+'（引くときに選べます）</p>';
+  act.innerHTML=html;
+  $("modePlay").onclick=function(){mode="play";render();};
+  $("modeDiscard").onclick=function(){mode="discard";render();};
+  act.querySelectorAll("[data-hand]").forEach(function(b){b.onclick=function(){playerPlay(parseInt(b.getAttribute("data-hand"),10));};});
+}
+function applyPlay(p,idx,isDiscard){
+  var c=p.hand.splice(idx,1)[0];
+  if(isDiscard){
+    discard.push(c);
+    log(p.name+"は"+c+"拍のカードをすてました。");
+    return c;
+  }
+  p.cur.push(c);
+  if(!p.isCpu)tone(c);
+  if(sum(p.cur)===4){
+    var b=p.theme.test(p.cur)?p.theme.pts:0;
+    p.score+=10+b;p.bonus+=b;p.meas++;
+    log(p.name+"の小節が完成！（"+p.cur.join("+")+"拍）10点"+(b?"＋お題ボーナス"+b+"点":"")+"。");
+    discard=discard.concat(p.cur);p.cur=[];p.theme=newTheme();
+  }else{
+    log(p.name+"は"+c+"拍を入れました（あと"+(4-sum(p.cur))+"拍）。");
+  }
+  return c;
+}
+function afterPlay(){
+  if(round>=TURNS){nextTurn();return;}
+  phase="draw";render();maybeCpuDraw();
+}
+function playerPlay(idx){
+  var me=players[0];if(curPlayer()!==me||phase!=="play")return;
+  if(mode==="play"&&me.hand[idx]>4-sum(me.cur))return;
+  applyPlay(me,idx,mode==="discard");
+  mode="play";afterPlay();
+}
+function doDraw(p,marketIdx){
+  var c=null;
+  if(marketIdx>=0&&market[marketIdx]){
+    c=market[marketIdx];market[marketIdx]=drawDeck();
+  }else{
+    c=drawDeck();
+    if(!c){for(var i=0;i<market.length;i++){if(market[i]){c=market[i];market[i]=null;break;}}}
+  }
+  if(c)p.hand.push(c);
+  log(p.name+"がカードを1枚引きました。");
+}
+function playerDraw(marketIdx){
+  var me=players[0];if(curPlayer()!==me||phase!=="draw")return;
+  doDraw(me,marketIdx);nextTurn();
+}
+function nextTurn(){
+  pos++;
+  if(pos>=order.length){pos=0;round++;}
+  if(round>TURNS){finish();return;}
+  phase="play";mode="play";render();maybeCpu();
+}
+function potential(theme,cards){
+  switch(theme.id){
+    case "one2":return theme.pts*Math.min(cards.filter(function(x){return x===1;}).length,2)/2;
+    case "has2":return cards.indexOf(2)>=0?theme.pts:theme.pts*0.3;
+    case "has3":return cards.indexOf(3)>=0?theme.pts:theme.pts*0.2;
+    case "pair":return theme.test(cards)?theme.pts:theme.pts*0.3;
+    case "two":return cards.length===1?theme.pts:0;
+    case "four":return cards.every(function(x){return x===1;})?theme.pts*cards.length/4:0;
+  }
+  return 0;
+}
+function cpuChoose(p){
+  var rem=4-sum(p.cur),best=null;
+  p.hand.forEach(function(c,i){
+    if(c>rem)return;
+    var nc=p.cur.concat([c]),s=c*2+potential(p.theme,nc)*3+Math.random()*1.5;
+    if(sum(nc)===4)s+=20+(p.theme.test(nc)?p.theme.pts*4:0);
+    if(rem-c===1&&p.hand.indexOf(1)<0&&market.indexOf(1)<0)s-=3;
+    if(!best||s>best.s)best={s:s,idx:i,c:c};
+  });
+  if(!best){
+    var di=p.hand.indexOf(Math.max.apply(null,p.hand));
+    return {idx:di,isDiscard:true};
+  }
+  // 完成できない番に、入らないカードを持っていて場に完成カードがあるなら、すてて取りにいくことがある
+  var big=p.hand.map(function(c,i){return {c:c,i:i};}).filter(function(x){return x.c>rem;});
+  if(best.c!==rem&&big.length&&market.indexOf(rem)>=0&&Math.random()<0.5){
+    return {idx:big[0].i,isDiscard:true};
+  }
+  return {idx:best.idx,isDiscard:false};
+}
+function cpuDrawChoice(p){
+  if(Math.random()<0.15)return -1;
+  var rem=4-sum(p.cur),best=-1,bestS=-1e9;
+  market.forEach(function(c,i){
+    if(!c)return;
+    var s=(c===rem?10:(c<rem?c:1))+(c===1?1:0)+Math.random();
+    if(s>bestS){bestS=s;best=i;}
+  });
+  return best;
+}
+function maybeCpu(){
+  var p=curPlayer();if(!p.isCpu||finished)return;
+  var token=gameToken;
+  setTimeout(function(){
+    if(token!==gameToken||finished||curPlayer()!==p||phase!=="play")return;
+    var choice=cpuChoose(p);
+    applyPlay(p,choice.idx,choice.isDiscard);
+    afterPlay();
+  },750);
+}
+function maybeCpuDraw(){
+  var p=curPlayer();if(!p.isCpu||finished)return;
+  var token=gameToken;
+  setTimeout(function(){
+    if(token!==gameToken||finished||curPlayer()!==p||phase!=="draw")return;
+    doDraw(p,cpuDrawChoice(p));
+    nextTurn();
+  },600);
+}
+function finish(){
+  finished=true;phase="done";
+  players.forEach(function(p){p.leftover=sum(p.cur);p.score+=p.leftover;});
+  var ranked=players.slice().sort(function(a,b){return b.score-a.score||b.meas-a.meas;});
+  var best=ranked[0].score,winners=ranked.filter(function(p){return p.score===best;});
+  var me=players[0],iWon=winners.indexOf(me)>=0;
+  var head=winners.length===1?(iWon?"🎉 あなたの勝ち！":winners[0].icon+" "+winners[0].name+" の勝ち"):"🤝 引き分け（"+winners.map(function(p){return p.name;}).join("・")+"）";
+  var html='<h2>結果</h2><p class="result">'+esc(head)+'</p>';
+  ranked.forEach(function(p){
+    html+='<div class="breakdown'+(p.isCpu?"":" me")+'"><b>'+p.icon+" "+esc(p.name)+'</b><table>'+
+      '<tr><td>完成した小節 '+p.meas+'こ</td><td class="pt">'+(p.meas*10)+'点</td></tr>'+
+      '<tr><td>お題ボーナス</td><td class="pt">'+p.bonus+'点</td></tr>'+
+      '<tr><td>作りかけの小節（'+p.leftover+'拍）</td><td class="pt">'+p.leftover+'点</td></tr>'+
+      '<tr class="total"><td>合計</td><td class="pt">'+p.score+'点</td></tr></table></div>';
+  });
+  html+='<div class="btns"><button class="main" id="againBtn">もう一度あそぶ</button><button id="backBtn">最初の画面へ</button></div>';
+  var rp=$("resultPanel");rp.innerHTML=html;rp.style.display="block";
+  log("おわり！ "+head+"（"+best+"点）");
+  render();
+  $("againBtn").onclick=startGame;
+  $("backBtn").onclick=quit;
+  rp.scrollIntoView({behavior:"smooth",block:"start"});
+  if(window.labShare&&labShare.setResult)labShare.setResult("小節ぴったりで"+(iWon&&winners.length===1?"優勝！":me.score+"点でした！"));
+  window.labShare&&labShare.finish();
+}
+function quit(){
+  gameToken++;finished=false;phase="idle";
+  $("game").classList.add("hidden");$("setup").classList.remove("hidden");
+  $("pill").textContent="はじめる前";
+}
+$("startBtn").onclick=startGame;
+$("quitBtn").onclick=quit;
+$("soundBtn").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊 音あり":"🔇 音なし";};
+function openRules(){$("rulesOv").classList.add("show");}
+$("rulesBtn").onclick=openRules;$("rulesBtn2").onclick=openRules;
+$("rulesClose").onclick=function(){$("rulesOv").classList.remove("show");};
+$("rulesOv").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
+</script>
+</body>
+</html>
