@@ -131,7 +131,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 燗つけ名人 v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 燗つけ名人 v0.3</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -142,7 +142,7 @@
       <li>手札は<b>3枚</b>。自分の番に1枚出して温度を変え、山札から1枚引きます。</li>
       <li>出した結果、温度が<b>55℃を超えたら</b>（56℃以上）「熱すぎ！」。出した人はおちょこを1つ失い、温度は20℃にもどります。</li>
       <li>カードの下の「出すと○℃」は出したあとの温度。<b>赤いカード</b>は55℃を超えて熱すぎになるので注意。</li>
-      <li>だれかのおちょこが0になったら終わり。おちょこがいちばん多く残っている人の勝ち（同じなら引き分け）。</li>
+      <li>だれかのおちょこが0になったら終わり。おちょこがいちばん多く残っている人の勝ち。おちょこが同じなら、<b>50℃以上（熱燗）にした回数</b>が多い人の勝ち（それも同じなら引き分け）。</li>
     </ol>
     <b>火加減カード</b>
     <table class="lv">
@@ -154,7 +154,7 @@
       <tr><td>🎯 =50℃</td><td>ぴったり熱燗（温度を50℃にする）</td></tr>
     </table>
     <p class="small">コツ：切り札（💧⏸🎯）は温度がギリギリのときのために取っておくと安心。でも、次の人を55℃の手前まで追いこむのも名人の技。</p>
-    <p class="small">紙で遊ぶとき：上のカードを +1・+2・+3 各8枚、+5 4枚、+10 2枚、−10 4枚、±0 4枚、=50℃ 2枚（全40枚）作り、温度はメモでつけます。</p>
+    <p class="small">紙で遊ぶとき：上のカードを +1・+2・+3 各8枚、+5 4枚、+10 2枚、−10 4枚、±0 4枚、=50℃ 2枚（全40枚）作り、温度と「50℃以上にした回数」はメモでつけます。</p>
     <p class="small">🔞 飲みながら遊ぶときは20歳以上で、飲みすぎ注意。</p>
     <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
   </div>
@@ -206,7 +206,7 @@ function newGame(){
     for(let i=0;i<+$('humN').value;i++)pl.push({name:(i+1)+'番の人',ic:ic[i],cpu:false});
   }
   G={pl,deck:newDeck(),discard:[],temp:START,cur:Math.floor(Math.random()*pl.length),over:false,sel:-1,last:'',viewer:null};
-  G.pl.forEach(p=>{p.cups=CUPS;p.hand=[];for(let i=0;i<HAND;i++)p.hand.push(draw());});
+  G.pl.forEach(p=>{p.cups=CUPS;p.hot=0;p.hand=[];for(let i=0;i<HAND;i++)p.hand.push(draw());});
   $('log').innerHTML='';
   addLog('スタート！ とっくりは20℃。'+G.pl[G.cur].ic+G.pl[G.cur].name+' から。');
   $('setup').classList.add('hidden');$('game').classList.remove('hidden');
@@ -239,7 +239,8 @@ function play(i){
     G.temp=START;
     addLog(line);G.last='🔥 '+line+'。とっくりは20℃にもどった。';
   }else{
-    G.temp=t;addLog(line+'（'+level(t)+'）');G.last=line+'（'+level(t)+'）';
+    G.temp=t;if(t>=50)p.hot++;
+    addLog(line+'（'+level(t)+'）');G.last=line+'（'+level(t)+'）';
   }
   p.hand.push(draw());
   if(p.cups<=0){finish();return;}
@@ -247,7 +248,9 @@ function play(i){
   beginTurn();
 }
 
-// CPU：55℃を超えない中でいちばん大きく温めるカード。切り札はギリギリのときまで取っておく
+// CPU：55℃を超えない中でいちばん大きく温めるカード。🎯ぴったり熱燗は低温のときに
+// 50℃へ跳ね上げて次の人を追い込む攻めにも使う（riskが高いほど積極的）。
+// 切り札しか安全でない高温時は、いちばん冷ますカードで逃げる
 function cpuTurn(){
   if(G.over)return;
   const p=G.pl[G.cur], t=G.temp;
@@ -257,13 +260,11 @@ function cpuTurn(){
   if(!safe.length){pick=opts.reduce((a,b)=>a.to<b.to?a:b);}
   else{
     const normal=safe.filter(o=>!o.sp);
-    if(normal.length){
-      normal.sort((a,b)=>b.to-a.to);
-      // 慎重なCPUは、次の人の手番で50℃台にならないよう少し控えめにすることもある
-      pick=(normal.length>1&&Math.random()<p.risk*0.4&&normal[0].to>=50)?normal[1]:normal[0];
-    }else{
-      safe.sort((a,b)=>b.to-a.to);pick=safe[0];
-    }
+    const bestNormal=normal.length?Math.max(...normal.map(o=>o.to)):-1;
+    const s50=safe.find(o=>o.k==='s50');
+    if(s50&&t<=44&&bestNormal<50&&Math.random()<p.risk){pick=s50;}
+    else if(normal.length){normal.sort((a,b)=>b.to-a.to);pick=normal[0];}
+    else{safe.sort((a,b)=>t>=50?a.to-b.to:b.to-a.to);pick=safe[0];}
   }
   play(pick.i);
 }
@@ -271,13 +272,14 @@ function cpuTurn(){
 function finish(){
   G.over=true;
   const mx=Math.max(...G.pl.map(p=>p.cups));
-  const win=G.pl.filter(p=>p.cups===mx);
+  let win=G.pl.filter(p=>p.cups===mx);
+  if(win.length>1){const mh=Math.max(...win.map(p=>p.hot));win=win.filter(p=>p.hot===mh);}
   G.viewer=humans()<2?0:null;render();
   let title;
   if(humans()<2){const me=G.pl[0];title=win.includes(me)?(win.length>1?'🤝 引き分け（名人ならび）':'🏆 あなたが燗つけ名人！'):win.map(p=>p.ic+p.name).join('・')+' の勝ち';}
   else title=(win.length>1?'🤝 引き分け：':'🏆 燗つけ名人：')+win.map(p=>p.ic+p.name).join('・');
   $('endTitle').textContent=title;
-  $('endBody').innerHTML=G.pl.slice().sort((a,b)=>b.cups-a.cups).map(p=>'<div style="margin:4px 0">'+p.ic+p.name+'：'+('🍶'.repeat(p.cups)||'なし')+'</div>').join('')+'<p class="small">のこったおちょこの数です。</p>';
+  $('endBody').innerHTML=G.pl.slice().sort((a,b)=>(b.cups-a.cups)||(b.hot-a.hot)).map(p=>'<div style="margin:4px 0">'+p.ic+p.name+'：'+('🍶'.repeat(p.cups)||'なし')+'（熱燗'+p.hot+'回）</div>').join('')+'<p class="small">のこったおちょこの数です。おちょこが同じときは熱燗（50℃以上）にした回数で決まります。</p>';
   if(window.labShare){const me=G.pl[0];labShare.setResult(humans()<2?(win.includes(me)?'燗つけ名人で勝った！':'燗つけ名人で負けちゃった…'):title);}
   window.labShare&&labShare.finish();
   $('endOv').classList.add('show');
@@ -291,7 +293,7 @@ function render(){
   $('cover').style.width=(100-pct)+'%';
   $('last').textContent=G.last;
   $('deckInfo').textContent='山札 '+G.deck.length+'枚・捨て札 '+G.discard.length+'枚';
-  $('players').innerHTML=G.pl.map((q,i)=>'<div class="pl'+(i===G.cur&&!G.over?' now':'')+(q.cups<=0?' out':'')+'"><b>'+q.ic+q.name+'</b><span>'+('🍶'.repeat(q.cups)||'—')+'</span></div>').join('');
+  $('players').innerHTML=G.pl.map((q,i)=>'<div class="pl'+(i===G.cur&&!G.over?' now':'')+(q.cups<=0?' out':'')+'"><b>'+q.ic+q.name+'</b><span>'+('🍶'.repeat(q.cups)||'—')+' <small>熱燗'+q.hot+'回</small></span></div>').join('');
   const v=G.viewer, me=v==null?null:G.pl[v];
   const h=$('hand'),a=$('actions');h.innerHTML='';a.innerHTML='';
   if(G.over){$('actTitle').textContent='おしまい';$('msg').textContent='';return;}
