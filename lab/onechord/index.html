@@ -25,7 +25,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"M PLUS Rounded 1c",system-ui,sans-serif}
-body{min-height:100vh;display:flex;justify-content:center;overflow-x:hidden}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+#kmbar-host,#kmfoot-host{width:100%;align-self:stretch}
 #app{width:100%;max-width:520px;padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px;min-width:0}
 #app>*{min-width:0;max-width:100%}
 header{display:flex;align-items:center;justify-content:space-between}
