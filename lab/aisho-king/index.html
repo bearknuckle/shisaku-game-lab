@@ -93,6 +93,7 @@
 
   <div class="panel concept">カードの強さは決まっていない。<br>強いのは、いまの王様に合うカードだけ。
     <div class="sub hidden" id="recordLine" style="margin-top:6px"></div>
+    <div class="btns" id="modeBtns"><button data-mode="normal">通常モード（山札15枚）</button><button data-mode="short">短縮モード（山札10枚）</button></div>
   </div>
 
   <div class="panel">
@@ -148,13 +149,14 @@
     <ul class="rules">
       <li>カードは5属性×6枚の30枚だけ。数値もレアも能力差もなく、どのカードも絶対的には強くない</li>
       <li>各プレイヤーは山札15枚（各属性3枚ずつ）を持ち、手札は5枚。最初の王様はCPUの山札の一番上</li>
+      <li>短縮モードでは山札が10枚（各属性2枚ずつ）になり、短く遊べます。上のボタンで切り替えられます（選んだモードは覚えています）</li>
       <li>手番では手札から1枚出す。王様に勝てる相性なら、そのカードが新しい王様になり、倒した王様は自分の得点山へ。負け・引き分けなら出したカードは捨て札で、王様はそのまま</li>
       <li>出したら山札から1枚引く。攻守は毎手番交代する</li>
       <li>どちらかの山札と手札が尽きたら終了。得点＝得点山の枚数＋（全5属性が1枚以上揃えば+3点）。多い方の勝ち</li>
     </ul>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ あいしょうキング v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ あいしょうキング v0.3</p>
 </div>
 
 <script>
@@ -181,10 +183,18 @@ function shuffle(arr){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
+let gameMode='normal';
+try{ gameMode=localStorage.getItem('aisho-king-mode')==='short'?'short':'normal'; }catch(e){}
 function buildDeck(){
+  const per=gameMode==='short'?2:3;
   const d=[];
-  ATTRS.forEach(a=>{for(let i=0;i<3;i++) d.push(a.id);});
+  ATTRS.forEach(a=>{for(let i=0;i<per;i++) d.push(a.id);});
   return shuffle(d);
+}
+function renderMode(){
+  document.querySelectorAll('#modeBtns button').forEach(b=>{
+    b.classList.toggle('sec', b.dataset.mode!==gameMode);
+  });
 }
 function scoreOf(pile){
   let s=pile.length;
@@ -370,6 +380,16 @@ function finish(){window.labShare&&labShare.finish();
 }
 
 document.getElementById('restartBtn').addEventListener('click', init);
+document.querySelectorAll('#modeBtns button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    if(gameMode===b.dataset.mode) return;
+    gameMode=b.dataset.mode;
+    try{ localStorage.setItem('aisho-king-mode', gameMode); }catch(e){}
+    renderMode();
+    init();
+  });
+});
+renderMode();
 init();
 </script>
 </body>

@@ -136,7 +136,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おちょこタワー v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おちょこタワー v0.2</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -146,7 +146,7 @@
       <li>先手はランダム。順番に、1回に1つだけ積むか、タワーを支えます。1人6回ずつで終わります。</li>
       <li><b>小さなおちょこ</b>：+2点、ぐらつき+1。</li>
       <li><b>大きなとっくり</b>：+3点、ぐらつき+2。1人3つまで。</li>
-      <li><b>そっと支える</b>：点は入らないけれど、ぐらつき−2。1人1回まで。</li>
+      <li><b>そっと支える</b>：点は入らないけれど、ぐらつき−2。1人1回まで。ボタンに支えた後のぐらつきが表示されます。</li>
       <li>積んだらサイコロを1個振ります。出た目がぐらつきより小さいとタワーが倒れ、積んだ人は−4点（0点未満にはなりません）。倒れたらタワーとぐらつきは最初に戻ります。</li>
       <li>タワーが5段・10段・15段…に届いた人は「見事！」で+2点。倒れても、この点はそのままです。</li>
       <li>全員が6回終えたら、一番点の高い人の勝ち。同点なら引き分けです。</li>
@@ -232,12 +232,12 @@ function renderActions(){
     return;
   }
   msg.textContent="あなたの番です。どう積みますか？";
-  var smallW=wobble+1,bigW=wobble+2;
+  var smallW=wobble+1,bigW=wobble+2,supW=Math.max(0,wobble-2);
   var milestone=(pieces.length+1)%5===0;
   box.innerHTML=
     '<button class="act" id="actSmall"><b>小さなおちょこ +2点'+(milestone?"（見事+2点）":"")+'</b><span>ぐらつき '+smallW+" ・ 倒れる確率 約"+pct(smallW)+"%</span></button>"
     +'<button class="act big" id="actBig"'+(p.tokkuri<=0?" disabled":"")+'><b>大きなとっくり +3点'+(milestone?"（見事+2点）":"")+'</b><span>ぐらつき '+bigW+" ・ 倒れる確率 約"+pct(bigW)+"% ・ 残り"+p.tokkuri+"つ</span></button>"
-    +'<button class="act support" id="actSupport"'+(p.support<=0||wobble===0?" disabled":"")+'><b>そっと支える</b><span>ぐらつき−2（点は入りません）・ 残り'+p.support+"回</span></button>";
+    +'<button class="act support" id="actSupport"'+(p.support<=0||wobble===0?" disabled":"")+'><b>そっと支える</b><span>支えるとぐらつき '+supW+"（点は入りません）・ 残り"+p.support+"回</span></button>";
   $("actSmall").onclick=function(){doAction("small");};
   $("actBig").onclick=function(){doAction("big");};
   $("actSupport").onclick=function(){doAction("support");};

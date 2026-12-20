@@ -115,7 +115,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 小節ぴったり v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 小節ぴったり v0.2</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -125,6 +125,7 @@
       <li>音符カードは1拍・2拍・3拍・4拍の4種類。手札は4枚、場には表向きのカードが3枚あります。</li>
       <li>自分の番に、手札から1枚を自分の小節に入れます。小節の合計が<b>ちょうど4拍</b>になったら完成で<b>10点</b>。4拍を超えるカードは入れられません。</li>
       <li>小節には毎回<b>お題</b>が付きます（例：「1拍を2枚以上」+3点、「2枚で完成」+3点）。完成したときに満たしていればボーナス点が付きます。</li>
+      <li>小節を完成させる手札カードには「完成！10点」と表示されます。お題ボーナスが付くときは「（お題達成 +○点）」も併記されます。</li>
       <li>入れたいカードがないときは、手札を1枚<b>すてて引き直す</b>こともできます。</li>
       <li>カードを使ったら、場の表向きカードか山札から1枚引いて手札を4枚に戻します（最後のターンだけ引きません）。</li>
       <li>全12ターンが終わったら、作りかけの小節の拍数もそのまま点になります。合計点が一番高い人の勝ち（同点は引き分け）。</li>
@@ -202,12 +203,16 @@ function render(){
   }).join("");
   renderAct();
 }
-function cardHtml(c,attrs,extra){
+function cardHtml(c,attrs,extra,ptText){
   return '<button class="card '+(extra||"")+'" '+attrs+'>'+
     '<div class="note" style="color:'+COLORS[c]+'">'+NOTES[c]+'</div>'+
     '<div class="nm" style="color:'+COLORS[c]+'">'+c+'<span style="font-size:14px">拍</span></div>'+
     '<div class="lenbar" style="width:'+(c*22)+'%;background:'+COLORS[c]+'"></div>'+
-    '<div class="pt">'+(c===4?"これ1枚で完成":c+"拍ぶん進む")+'</div></button>';
+    '<div class="pt">'+(ptText||(c===4?"これ1枚で完成":c+"拍ぶん進む"))+'</div></button>';
+}
+function completeText(p,c){
+  var b=p.theme.test(p.cur.concat([c]))?p.theme.pts:0;
+  return "完成！10点"+(b?"（お題達成 +"+b+"点）":"");
 }
 function renderAct(){
   var act=$("act"),msg=$("msg"),title=$("actTitle");
@@ -243,7 +248,8 @@ function renderAct(){
     '<div class="cards">';
   me.hand.forEach(function(c,i){
     var ok=mode==="discard"||c<=rem;
-    html+=cardHtml(c,'data-hand="'+i+'"'+(ok?"":" disabled"),(mode==="play"&&c===rem)?"fit":"");
+    var completes=mode==="play"&&c===rem;
+    html+=cardHtml(c,'data-hand="'+i+'"'+(ok?"":" disabled"),completes?"fit":"",completes?completeText(me,c):null);
   });
   html+='</div><p class="small">場のカード：'+market.map(function(c){return c?c+"拍":"―";}).join("・")+'（引くときに選べます）</p>';
   act.innerHTML=html;

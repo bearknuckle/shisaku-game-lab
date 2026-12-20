@@ -191,14 +191,14 @@ const GAMES=[
     id:'ochoko-tower', name:'おちょこタワー', icon:'🍶', color:'#9c3d2e',
     desc:'おちょこととっくりを順番に積んでいくタワーゲーム。小さなおちょこは2点でぐらつき+1、大きなとっくりは3点でぐらつき+2。積んだあとサイコロを振り、ぐらつきより小さい目が出たら倒れて4点減点。5段ごとに「見事！」で+2点、そっと支えてぐらつきを減らすこともできる。1人6回ずつ積んで一番点の高い人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'お酒',
-    added:'2026-12-20', version:'0.1', updated:'2026-12-20', isNew:true,
+    added:'2026-12-20', version:'0.2', updated:'2026-12-20', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'shosetsu-pittari', name:'小節ぴったり', icon:'🎵', color:'#8a5a1e',
     desc:'1〜4拍の音符カードを手札から1枚ずつ入れて、4拍の小節をぴったり作る音楽カードゲーム。完成で10点、小節ごとのお題（1拍を2枚以上、2枚で完成など）を満たすとボーナス。入るカードがないときは、すてて引き直しもできる。全12ターンで一番点の高い人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽',
-    added:'2026-12-19', version:'0.1', updated:'2026-12-19', isNew:true
+    added:'2026-12-19', version:'0.2', updated:'2026-12-20', isNew:true
   },
   {
     id:'haitou-share', name:'配当シェア大作戦', icon:'💰', color:'#1e7a52',
@@ -300,7 +300,7 @@ const GAMES=[
     id:'aisho-king', name:'あいしょうキング', icon:'👑', color:'#c9a227',
     desc:'カードに数値もレアもない、5属性の相性だけで王様を取り合うカードゲーム。王様に勝てる相性のカードを出せば王様交代で、倒した王様が得点になる。得点山に全5属性をそろえるとボーナス+3点。どのカードも絶対的には強くなく、強いのは「いまの王様に合うカード」だけ。',
     players:'1人（CPU対戦）', time:'5分', genre:'ボドゲ',
-    added:'2026-12-04', version:'0.2', updated:'2026-12-05', isNew:true
+    added:'2026-12-04', version:'0.3', updated:'2026-12-20', isNew:true
   },
   {
     id:'maze-mon', name:'まぜモン', icon:'🧬', color:'#7a4fd0',
@@ -538,6 +538,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-20', id:'ochoko-tower', version:'0.2', text:'「そっと支える」に支えた後のぐらつきを表示'},
+ {date:'2026-12-20', id:'shosetsu-pittari', version:'0.2', text:'完成するカードに「完成！○点」を表示（お題ボーナスも併記）'},
+ {date:'2026-12-20', id:'aisho-king', version:'0.3', text:'山札10枚の短縮モードを追加'},
  {date:'2026-12-20', id:'pittari-truck', version:'0.4', text:'コピー荷物を追加。ゲット済みの自分の荷物と同じ数字として狙える'},
  {date:'2026-12-20', id:'ochoko-tower', version:'0.1', text:'新しく登場：おちょこととっくりを積んでいく、倒れたら減点のおちょこタワーです'},
  {date:'2026-12-20', id:'onechord', version:'0.9', text:'画面の表示位置がずれて盤面が見えなくなっていた不具合を修正'},
