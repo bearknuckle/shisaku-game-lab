@@ -90,6 +90,7 @@
       <li><b>ぴったり一致ならボーナス+2点</b>。使ったトラックは全員捨てて、5枚になるまで補充します。</li>
       <li>荷物とトラックを選ぶと、確認文に<b>差</b>が表示されます。差0なら「ぴったり！ +2点」と出ます。</li>
       <li>荷物デッキ（通常モード24枚／短縮モード12枚）がなくなったら終わり。合計点が一番高い人の勝ち。</li>
+      <li><b>コピー荷物</b>（🪞）は、狙う人の「ゲット済みの荷物」と同じ数字として扱います。どの荷物をコピーするか選べます（まだ持っていない人は1点）。ゲットすると、その数字の荷物になります。</li>
     </ol>
     <p class="sub">実物版のイメージ：カード2種類（トラックカード＋荷物カード）だけで遊べます。</p>
     <p class="sub" style="text-align:center;margin-bottom:0">モードをえらぶ</p>
@@ -114,6 +115,7 @@
       <p class="sub" style="text-align:center">あなたのトラックカード</p>
       <div class="hand" id="hand"></div>
       <div class="btns" id="actBtns"></div>
+      <div class="btns" id="copyPick"></div>
       <p class="sub" id="hint" style="text-align:center"></p>
     </div>
     <div class="panel">
@@ -133,11 +135,14 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ピッタリトラック v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ピッタリトラック v0.4</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let S=null, selLug=-1, selCard=-1, phase='pick';
+let S=null, selLug=-1, selCard=-1, selCopy=0, phase='pick';
+function copyValOf(p,choice){if(!p.taken.length)return 1;return choice&&p.taken.includes(choice)?choice:Math.max(...p.taken)}
+function lugValFor(lug,p,choice){return lug==='copy'?copyValOf(p,choice):lug}
+function lugLabel(lug){return lug==='copy'?'コピー荷物':'荷物'+lug}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 function mkTruckDeck(){const d=[];for(let v=1;v<=12;v++)for(let i=0;i<3;i++)d.push(v);return shuffle(d)}
@@ -150,8 +155,9 @@ function dealField(){while(S.field.length<3&&S.lugDeck.length)S.field.push(S.lug
 function cpuChoose(p){
   let best=null;
   for(let li=0;li<S.field.length;li++)for(let ci=0;ci<p.hand.length;ci++){
-    const diff=Math.abs(p.hand[ci]-S.field[li]);
-    const score=S.field[li]-diff*3+(diff===0?2:0)+Math.random()*0.5;
+    const val=lugValFor(S.field[li],p);
+    const diff=Math.abs(p.hand[ci]-val);
+    const score=val-diff*3+(diff===0?2:0)+Math.random()*0.5;
     if(!best||score>best.score)best={li,ci,score};
   }
   return best;
@@ -163,14 +169,15 @@ function resolveRound(plays){
   for(const pl of plays){(byLug[pl.li]=byLug[pl.li]||[]).push(pl)}
   for(const li of Object.keys(byLug)){
     const lug=S.field[+li], group=byLug[li];
-    const sorted=[...group].sort((a,b)=>Math.abs(a.card-lug)-Math.abs(b.card-lug)||a.card-b.card);
+    for(const pl of group)pl.val=lugValFor(lug,S.players[pl.pi],pl.copyChoice);
+    const sorted=[...group].sort((a,b)=>Math.abs(a.card-a.val)-Math.abs(b.card-b.val)||a.card-b.card);
     const top=sorted[0];
-    const tied=sorted.length>1&&Math.abs(sorted[1].card-lug)===Math.abs(top.card-lug)&&sorted[1].card===top.card;
-    if(tied){log(`荷物${lug}：まったく同じで決まらず、残りました`);continue}
+    const tied=sorted.length>1&&Math.abs(sorted[1].card-sorted[1].val)===Math.abs(top.card-top.val)&&sorted[1].card===top.card;
+    if(tied){log(`${lugLabel(lug)}：まったく同じで決まらず、残りました`);continue}
     const w=S.players[top.pi];
-    const exact=top.card===lug;
-    w.taken.push(lug); w.score+=lug+(exact?2:0);
-    log(`${w.name}：トラック${top.card}で荷物${lug}をゲット${exact?'（ぴったり！ +2点）':''}`);
+    const exact=top.card===top.val;
+    w.taken.push(top.val); w.score+=top.val+(exact?2:0);
+    log(`${w.name}：トラック${top.card}で${lug==='copy'?`コピー荷物（${top.val}）`:'荷物'+lug}をゲット${exact?'（ぴったり！ +2点）':''}`);
     taken.add(+li);
   }
   for(const pl of plays){
@@ -185,13 +192,13 @@ function resolveRound(plays){
 }
 function startGame(cpuCount){
   S={truckDeck:mkTruckDeck(),truckDisc:[],
-     lugDeck:(()=>{const d=shuffle(Array.from({length:24},(_,i)=>(i%12)+1));return gameMode==='short'?d.slice(0,12):d})(),
+     lugDeck:(()=>{const d=shuffle(Array.from({length:24},(_,i)=>(i%12)+1));if(gameMode==='short'){const e=d.slice(0,11);e.push('copy');return shuffle(e)}d.splice(0,2);d.push('copy','copy');return shuffle(d)})(),
      field:[],round:1,over:false,
      players:[{name:'あなた',cpu:false,hand:[],taken:[],score:0}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,hand:[],taken:[],score:0});
   for(const p of S.players)fillHand(p);
   dealField();
-  selLug=-1;selCard=-1;phase='pick';
+  selLug=-1;selCard=-1;selCopy=0;phase='pick';
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';$('reveal').innerHTML='';
   log('運送開始！ 荷物に一番近いトラックを出そう');
@@ -201,14 +208,24 @@ function render(){
   if(!S)return;
   $('roundTag').textContent=`ラウンド ${S.round}（荷物あと ${S.lugDeck.length+S.field.length}枚）`;
   $('playersBox').innerHTML=S.players.map(p=>`<div class="box${p.cpu?'':' me'}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${p.score}点</span></div><div class="det">ゲットした荷物：${p.taken.join('・')||'なし'}</div></div>`).join('');
-  $('field').innerHTML=S.field.map((n,i)=>`<div class="lug${phase==='pick'?' tap':''}${i===selLug?' sel':''}" data-li="${i}"><div class="em">📦</div><div class="num">${n}</div><div class="pt">${n}点の荷物</div></div>`).join('');
+  $('field').innerHTML=S.field.map((n,i)=>n==='copy'
+    ?`<div class="lug${phase==='pick'?' tap':''}${i===selLug?' sel':''}" data-li="${i}"><div class="em">🪞</div><div class="num">コピー</div><div class="pt">自分の荷物と同じ数字</div></div>`
+    :`<div class="lug${phase==='pick'?' tap':''}${i===selLug?' sel':''}" data-li="${i}"><div class="em">📦</div><div class="num">${n}</div><div class="pt">${n}点の荷物</div></div>`).join('');
   const me=S.players[0];
   $('hand').innerHTML=me.hand.map((v,i)=>`<div class="tcard${phase==='pick'?' tap':''}${i===selCard?' sel':''}" data-ci="${i}"><span class="ic">🚚</span>${v}</div>`).join('');
   if(phase==='pick'){
     $('msg').textContent='狙う荷物と、出すトラックを選んでください';
+    const cp=$('copyPick');
+    if(selLug>=0&&S.field[selLug]==='copy'&&me.taken.length){
+      const vals=[...new Set(me.taken)].sort((a,b)=>b-a);
+      if(!vals.includes(selCopy))selCopy=vals[0];
+      cp.innerHTML='<span class="sub">コピーする荷物：</span>'+vals.map(v=>`<button data-copy="${v}" class="${v===selCopy?'':'sec'}">${v}</button>`).join('');
+      cp.querySelectorAll('[data-copy]').forEach(el=>el.onclick=()=>{selCopy=+el.dataset.copy;render()});
+    }else cp.innerHTML='';
     if(selLug>=0&&selCard>=0){
-      const diff=Math.abs(me.hand[selCard]-S.field[selLug]);
-      $('hint').textContent=`荷物${S.field[selLug]}にトラック${me.hand[selCard]}を出します（差 ${diff}${diff===0?'・ぴったり！ +2点':''}）`;
+      const val=lugValFor(S.field[selLug],me,selCopy);
+      const diff=Math.abs(me.hand[selCard]-val);
+      $('hint').textContent=`${S.field[selLug]==='copy'?`コピー荷物（${val}）`:'荷物'+val}にトラック${me.hand[selCard]}を出します（差 ${diff}${diff===0?'・ぴったり！ +2点':''}）`;
     }else{
       $('hint').textContent='荷物をタップ → トラックをタップ';
     }
@@ -218,20 +235,20 @@ function render(){
     document.querySelectorAll('[data-ci]').forEach(el=>el.onclick=()=>{selCard=+el.dataset.ci;render()});
   }else{
     $('msg').textContent='結果';
-    $('hint').textContent='';
+    $('hint').textContent='';$('copyPick').innerHTML='';
     $('actBtns').innerHTML=`<button id="nextBtn">${S.field.length||S.lugDeck.length?'次のラウンドへ':'結果を見る'}</button>`;
     $('nextBtn').onclick=()=>{
       $('reveal').innerHTML='';
       if(!S.field.length&&!S.lugDeck.length){finish();return}
-      selLug=-1;selCard=-1;phase='pick';render();
+      selLug=-1;selCard=-1;selCopy=0;phase='pick';render();
     };
   }
 }
 function playRound(){
   const me=S.players[0];
-  const plays=[{pi:0,li:selLug,ci:selCard,card:me.hand[selCard]}];
+  const plays=[{pi:0,li:selLug,ci:selCard,card:me.hand[selCard],copyChoice:selCopy}];
   S.players.forEach((p,i)=>{if(p.cpu){const c=cpuChoose(p);plays.push({pi:i,li:c.li,ci:c.ci,card:p.hand[c.ci]})}});
-  $('reveal').innerHTML=plays.map(pl=>`<div>${S.players[pl.pi].cpu?'🤖':'🧑'} ${S.players[pl.pi].name}：荷物${S.field[pl.li]}にトラック${pl.card}（差 ${Math.abs(pl.card-S.field[pl.li])}）</div>`).join('');
+  $('reveal').innerHTML=plays.map(pl=>{const v=lugValFor(S.field[pl.li],S.players[pl.pi],pl.copyChoice);return `<div>${S.players[pl.pi].cpu?'🤖':'🧑'} ${S.players[pl.pi].name}：${S.field[pl.li]==='copy'?`コピー荷物（${v}）`:'荷物'+v}にトラック${pl.card}（差 ${Math.abs(pl.card-v)}）</div>`}).join('');
   resolveRound(plays);
   if(S.round>40){S.field=[];S.lugDeck=[]}
   phase='reveal';
