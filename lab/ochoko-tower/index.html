@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おちょこタワー</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="おちょこタワー｜試作ゲームラボ">
+<meta property="og:description" content="おちょこととっくりを順番に積んでいくタワーゲーム。大きく積むほど点は高いけれど、ぐらつきが増えて倒れやすくなる。倒したら4点減点。CPUと競う。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/ochoko-tower/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f7f1e6;--panel:#fff;--line:#e3d3b4;--text:#3a2c1c;--sub:#8a7558;--accent:#9c3d2e;--accent2:#2e6b8a;--gold:#e9b33b;--danger:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#f0e4cf;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .small{font-size:12px;color:var(--sub)}
+  .note{background:#fdf3e3;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:10px}
+  .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+  .pl.me{border-color:var(--accent2)}
+  .pl.turn{box-shadow:0 0 0 3px rgba(233,179,59,.6)}
+  .pl .score{font-size:20px;font-weight:bold}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .towerBox{text-align:center;padding:6px 0 2px}
+  .tower{display:flex;flex-direction:column-reverse;align-items:center;min-height:118px;justify-content:flex-start}
+  .piece{border:2px solid #b98d5e;background:#fff8ec;border-radius:6px 6px 14px 14px;margin-top:-2px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#7a5a34;transition:transform .25s}
+  .piece.smallCup{width:92px;height:24px}
+  .piece.bigCup{width:64px;height:40px;border-radius:16px 16px 12px 12px;background:#f6e3da;border-color:#b06a52;color:#8a4630}
+  .piece:nth-child(odd){transform:rotate(-1.6deg)}
+  .piece:nth-child(even){transform:rotate(1.6deg)}
+  .tower.shaky .piece:nth-child(odd){transform:rotate(-3.4deg) translateX(-2px)}
+  .tower.shaky .piece:nth-child(even){transform:rotate(3.4deg) translateX(2px)}
+  .table{width:190px;height:10px;background:#8a5a34;border-radius:5px;margin:2px auto 0}
+  .emptyTower{color:var(--sub);font-size:13px;padding:34px 0 10px}
+  .wobble{font-size:15px;font-weight:bold;margin-top:8px}
+  .wobble .danger{color:var(--danger)}
+  .meter{display:flex;gap:4px;justify-content:center;margin-top:5px}
+  .meter span{width:34px;height:10px;border-radius:5px;background:#eadfc8}
+  .meter span.on{background:var(--gold)}
+  .meter span.on.hot{background:var(--danger)}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 4px}
+  .actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+  @media(min-width:520px){.actions{grid-template-columns:1fr 1fr 1fr}}
+  .act{text-align:left;line-height:1.35}
+  .act b{display:block;font-size:15px}
+  .act span{font-size:12px;font-weight:normal;opacity:.85}
+  .act.big{background:var(--accent);color:#fff}
+  .act.support{background:#dcebf2}
+  .log{font-size:13px;color:var(--sub);max-height:150px;overflow:auto;margin:0;padding-left:18px}
+  .hidden{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(50,38,18,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
+  .modal h2{margin:0 0 8px;font-size:19px}
+  .modal ol{padding-left:20px;margin:6px 0 12px}
+  .modal li{margin-bottom:6px}
+  .back{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--sub)}
+  .result{font-size:17px;font-weight:bold;text-align:center;margin:6px 0}
+  .breakdown{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+  .breakdown.me{border-color:var(--accent2)}
+  .breakdown table{width:100%;border-collapse:collapse;font-size:13px}
+  .breakdown td{padding:2px 0;color:var(--sub)}
+  .breakdown td.pt{text-align:right;color:var(--text);font-weight:bold;white-space:nowrap}
+  .breakdown tr.total td{border-top:1px solid var(--line);color:var(--text);font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "おちょこタワー", "item": "https://kuma-music.onrender.com/lab/ochoko-tower/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍶 おちょこタワー</h1>
+    <span class="pill" id="pill">はじめる前</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>倒さないように、そっと積んでいこう</h2>
+    <p class="small" style="margin:0">順番におちょこやとっくりを1つずつ積みます。大きなとっくりは3点だけど、ぐらつきが2増えて倒れやすくなります。積んだあとサイコロを振り、ぐらつきより小さい目が出たらタワーは倒れて4点減点。5段・10段…に届いた人は「見事！」で+2点。1人6回ずつ積んで、一番点の高い人の勝ちです。</p>
+    <div style="margin-top:10px">CPUの人数：
+      <select id="cpuN"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+    <p class="note">お酒を飲まなくても遊べます。飲むときは20歳以上で、飲みすぎに注意してください。</p>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <h2>みんなの点数</h2>
+      <div class="players" id="players"></div>
+    </div>
+    <div class="panel">
+      <h2>タワー</h2>
+      <div class="towerBox">
+        <div class="tower" id="tower"></div>
+        <div class="table"></div>
+        <div class="wobble" id="wobbleText"></div>
+        <div class="meter" id="meter"></div>
+      </div>
+    </div>
+    <div class="panel" id="actPanel">
+      <p class="msg" id="msg"></p>
+      <div class="actions" id="actions"></div>
+      <div class="btns">
+        <button id="rulesBtn2">あそびかた</button>
+        <button id="quitBtn">最初の画面へ</button>
+      </div>
+    </div>
+    <div class="panel" id="resultPanel" style="display:none"></div>
+    <div class="panel">
+      <h2>できごと</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おちょこタワー v0.1</p>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>あそびかた</h2>
+    <ol>
+      <li>先手はランダム。順番に、1回に1つだけ積むか、タワーを支えます。1人6回ずつで終わります。</li>
+      <li><b>小さなおちょこ</b>：+2点、ぐらつき+1。</li>
+      <li><b>大きなとっくり</b>：+3点、ぐらつき+2。1人3つまで。</li>
+      <li><b>そっと支える</b>：点は入らないけれど、ぐらつき−2。1人1回まで。</li>
+      <li>積んだらサイコロを1個振ります。出た目がぐらつきより小さいとタワーが倒れ、積んだ人は−4点（0点未満にはなりません）。倒れたらタワーとぐらつきは最初に戻ります。</li>
+      <li>タワーが5段・10段・15段…に届いた人は「見事！」で+2点。倒れても、この点はそのままです。</li>
+      <li>全員が6回終えたら、一番点の高い人の勝ち。同点なら引き分けです。</li>
+    </ol>
+    <p class="small">使うものは、おちょこととっくりのコマ、支えるチップ、サイコロ1個だけです。お酒を飲まなくても遊べます。飲むときは20歳以上で、飲みすぎに注意してください。</p>
+    <div class="btns"><button class="main" id="rulesClose">とじる</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var CPU_DEFS=[
+  {name:"CPU さくら",icon:"🌸",style:"慎重",bias:-0.55},
+  {name:"CPU ごんた",icon:"🦊",style:"強気",bias:0.55},
+  {name:"CPU ゆき",icon:"❄️",style:"バランス",bias:0}
+];
+var DICE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+var players=[],pieces=[],wobble=0,turnIdx=0,turnCount=0,totalTurns=0,finished=false,gameToken=0,busy=false;
+function curPlayer(){return players[turnIdx];}
+function toppleChance(w){return Math.max(0,Math.min(6,w-1))/6;}
+function pct(w){return Math.round(toppleChance(w)*100);}
+function log(text){
+  var li=document.createElement("li");li.textContent=text;
+  var ul=$("log");ul.insertBefore(li,ul.firstChild);
+}
+function startGame(){
+  gameToken++;finished=false;busy=false;
+  var n=parseInt($("cpuN").value,10);
+  players=[{name:"あなた",icon:"🙂",isCpu:false,score:0,stacked:0,bonus:0,penalty:0,topples:0,tokkuri:3,support:1,turns:0}];
+  for(var i=0;i<n;i++){
+    var d=CPU_DEFS[i];
+    players.push({name:d.name,icon:d.icon,isCpu:true,style:d.style,bias:d.bias,score:0,stacked:0,bonus:0,penalty:0,topples:0,tokkuri:3,support:1,turns:0});
+  }
+  pieces=[];wobble=0;turnCount=0;totalTurns=players.length*6;
+  turnIdx=Math.floor(Math.random()*players.length);
+  $("setup").classList.add("hidden");$("game").classList.remove("hidden");
+  $("resultPanel").style.display="none";$("log").innerHTML="";
+  log("スタート！ 先手は "+curPlayer().name+" です。");
+  render();
+  maybeCpu();
+}
+function render(){
+  $("pill").textContent=finished?"おわり":("あと "+(totalTurns-turnCount)+" 回");
+  var ph="";
+  players.forEach(function(p,i){
+    ph+='<div class="pl'+(p.isCpu?"":" me")+(i===turnIdx&&!finished?" turn":"")+'">'
+      +'<div>'+p.icon+" "+esc(p.name)+(p.isCpu?' <span class="sub">（'+esc(p.style)+'）</span>':"")+'</div>'
+      +'<div class="score">'+p.score+'点</div>'
+      +'<div class="sub">とっくり残り '+p.tokkuri+" ・ 支える "+p.support+" ・ "+p.turns+"/6回</div></div>";
+  });
+  $("players").innerHTML=ph;
+  var tw=$("tower");
+  tw.className="tower"+(wobble>=4?" shaky":"");
+  if(pieces.length===0){
+    tw.innerHTML='<div class="emptyTower">まだ何も積んでいません</div>';
+  }else{
+    tw.innerHTML=pieces.map(function(pc){
+      return pc==="big"
+        ?'<div class="piece bigCup">🍶 とっくり</div>'
+        :'<div class="piece smallCup">おちょこ</div>';
+    }).join("");
+  }
+  var danger=wobble>=4;
+  $("wobbleText").innerHTML="高さ "+pieces.length+"段 ・ ぐらつき "
+    +'<span class="'+(danger?"danger":"")+'">'+wobble+"</span>"
+    +(wobble<=1?"（いまは倒れません）":"（サイコロ "+(wobble-1)+" 以下で倒れます）");
+  var mh="";
+  for(var i=1;i<=7;i++){
+    mh+='<span class="'+(i<=wobble?("on"+(i>=4?" hot":"")):"")+'"></span>';
+  }
+  $("meter").innerHTML=mh;
+  renderActions();
+}
+function renderActions(){
+  var box=$("actions"),msg=$("msg");
+  if(finished){msg.textContent="おわりです。";box.innerHTML="";return;}
+  var p=curPlayer();
+  if(p.isCpu){
+    msg.textContent=p.icon+" "+p.name+" の番です…";
+    box.innerHTML="";
+    return;
+  }
+  msg.textContent="あなたの番です。どう積みますか？";
+  var smallW=wobble+1,bigW=wobble+2;
+  var milestone=(pieces.length+1)%5===0;
+  box.innerHTML=
+    '<button class="act" id="actSmall"><b>小さなおちょこ +2点'+(milestone?"（見事+2点）":"")+'</b><span>ぐらつき '+smallW+" ・ 倒れる確率 約"+pct(smallW)+"%</span></button>"
+    +'<button class="act big" id="actBig"'+(p.tokkuri<=0?" disabled":"")+'><b>大きなとっくり +3点'+(milestone?"（見事+2点）":"")+'</b><span>ぐらつき '+bigW+" ・ 倒れる確率 約"+pct(bigW)+"% ・ 残り"+p.tokkuri+"つ</span></button>"
+    +'<button class="act support" id="actSupport"'+(p.support<=0||wobble===0?" disabled":"")+'><b>そっと支える</b><span>ぐらつき−2（点は入りません）・ 残り'+p.support+"回</span></button>";
+  $("actSmall").onclick=function(){doAction("small");};
+  $("actBig").onclick=function(){doAction("big");};
+  $("actSupport").onclick=function(){doAction("support");};
+}
+function doAction(act){
+  if(finished||busy)return;
+  var p=curPlayer();
+  if(act==="big"&&p.tokkuri<=0)return;
+  if(act==="support"&&(p.support<=0||wobble===0))return;
+  busy=true;
+  p.turns++;turnCount++;
+  if(act==="support"){
+    p.support--;wobble=Math.max(0,wobble-2);
+    log(p.name+" はそっと支えた。ぐらつきは "+wobble+" に。");
+    render();
+    setTimeout(nextTurn,450);
+    return;
+  }
+  var gain=act==="big"?3:2;
+  if(act==="big")p.tokkuri--;
+  pieces.push(act);
+  wobble+=act==="big"?2:1;
+  p.score+=gain;p.stacked+=gain;
+  var milestone=pieces.length%5===0;
+  if(milestone){p.score+=2;p.bonus+=2;}
+  log(p.name+" は"+(act==="big"?"大きなとっくり":"小さなおちょこ")+"を積んで +"+gain+"点"
+    +(milestone?"。"+pieces.length+"段に届いて見事！ +2点":"")+"。ぐらつき "+wobble+"。");
+  render();
+  var token=gameToken;
+  setTimeout(function(){
+    if(token!==gameToken||finished)return;
+    var roll=1+Math.floor(Math.random()*6);
+    if(roll<wobble){
+      var lost=Math.min(4,p.score);
+      p.score-=lost;p.penalty+=lost;p.topples++;
+      log("サイコロは "+DICE[roll]+" "+roll+"。タワーが倒れた！ "+p.name+" は −"+lost+"点。");
+      pieces=[];wobble=0;
+    }else{
+      log("サイコロは "+DICE[roll]+" "+roll+"。タワーは立ったまま。");
+    }
+    render();
+    setTimeout(nextTurn,550);
+  },650);
+}
+function nextTurn(){
+  busy=false;
+  if(turnCount>=totalTurns){finish();return;}
+  turnIdx=(turnIdx+1)%players.length;
+  render();
+  maybeCpu();
+}
+function cpuChoose(p){
+  var milestone=(pieces.length+1)%5===0;
+  var bigLimit=p.bias>0.3?2:(p.bias<-0.3?0:1);
+  var supportLimit=p.bias>0.3?6:(p.bias<-0.3?4:5);
+  var act="small";
+  if(wobble>=supportLimit&&p.support>0&&p.turns<5&&!milestone){
+    act="support";
+  }else if(p.tokkuri>0&&(wobble<=bigLimit||(milestone&&wobble<=3)||(p.turns>=4&&wobble<=2))){
+    act="big";
+  }
+  if(Math.random()<0.08){
+    act=Math.random()<0.5||p.tokkuri<=0?"small":"big";
+  }
+  return act;
+}
+function maybeCpu(){
+  var p=curPlayer();
+  if(!p||!p.isCpu||finished)return;
+  var token=gameToken;
+  setTimeout(function(){
+    if(token!==gameToken||finished||curPlayer()!==p||busy)return;
+    doAction(cpuChoose(p));
+  },800);
+}
+function finish(){
+  finished=true;busy=false;
+  var ranked=players.slice().sort(function(a,b){return b.score-a.score;});
+  var best=ranked[0].score;
+  var winners=ranked.filter(function(p){return p.score===best;});
+  var me=players[0],iWon=winners.indexOf(me)>=0;
+  var head=winners.length===1
+    ?(iWon?"🎉 あなたの勝ち！":winners[0].icon+" "+winners[0].name+" の勝ち")
+    :"🤝 引き分け（"+winners.map(function(p){return p.name;}).join("・")+"）";
+  var html='<h2>結果</h2><p class="result">'+esc(head)+"</p>";
+  ranked.forEach(function(p){
+    html+='<div class="breakdown'+(p.isCpu?"":" me")+'"><b>'+p.icon+" "+esc(p.name)+"</b><table>"
+      +"<tr><td>積んで得た点</td><td class=\"pt\">"+p.stacked+"点</td></tr>"
+      +"<tr><td>見事ボーナス</td><td class=\"pt\">"+p.bonus+"点</td></tr>"
+      +"<tr><td>倒した回数 "+p.topples+"回</td><td class=\"pt\">−"+p.penalty+"点</td></tr>"
+      +'<tr class="total"><td>合計</td><td class="pt">'+p.score+"点</td></tr></table></div>";
+  });
+  html+='<div class="btns"><button class="main" id="againBtn">もう一度あそぶ</button><button id="backBtn">最初の画面へ</button></div>';
+  var rp=$("resultPanel");rp.innerHTML=html;rp.style.display="block";
+  log("おわり！ "+head+"（"+best+"点）");
+  render();
+  $("againBtn").onclick=startGame;
+  $("backBtn").onclick=quit;
+  rp.scrollIntoView({behavior:"smooth",block:"start"});
+  if(window.labShare&&labShare.setResult)labShare.setResult("おちょこタワーで"+(iWon&&winners.length===1?"優勝！":me.score+"点でした！"));
+  window.labShare&&labShare.finish();
+}
+function quit(){
+  gameToken++;finished=false;busy=false;
+  $("game").classList.add("hidden");$("setup").classList.remove("hidden");
+  $("pill").textContent="はじめる前";
+}
+$("startBtn").onclick=startGame;
+$("quitBtn").onclick=quit;
+function openRules(){$("rulesOv").classList.add("show");}
+$("rulesBtn").onclick=openRules;$("rulesBtn2").onclick=openRules;
+$("rulesClose").onclick=function(){$("rulesOv").classList.remove("show");};
+$("rulesOv").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
+</script>
+</body>
+</html>
