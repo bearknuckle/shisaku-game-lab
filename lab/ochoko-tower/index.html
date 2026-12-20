@@ -136,7 +136,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おちょこタワー v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おちょこタワー v0.3</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -292,7 +292,7 @@ function nextTurn(){
 function cpuChoose(p){
   var milestone=(pieces.length+1)%5===0;
   var bigLimit=p.bias>0.3?2:(p.bias<-0.3?0:1);
-  var supportLimit=p.bias>0.3?6:(p.bias<-0.3?4:5);
+  var supportLimit=4; /* ぐらつき4以上は積む期待値がマイナスなので、強気でも支える */
   var act="small";
   if(wobble>=supportLimit&&p.support>0&&p.turns<5&&!milestone){
     act="support";

@@ -191,7 +191,7 @@ const GAMES=[
     id:'ochoko-tower', name:'おちょこタワー', icon:'🍶', color:'#9c3d2e',
     desc:'おちょこととっくりを順番に積んでいくタワーゲーム。小さなおちょこは2点でぐらつき+1、大きなとっくりは3点でぐらつき+2。積んだあとサイコロを振り、ぐらつきより小さい目が出たら倒れて4点減点。5段ごとに「見事！」で+2点、そっと支えてぐらつきを減らすこともできる。1人6回ずつ積んで一番点の高い人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'お酒',
-    added:'2026-12-20', version:'0.2', updated:'2026-12-20', isNew:true,
+    added:'2026-12-20', version:'0.3', updated:'2026-12-20', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
@@ -538,6 +538,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-20', id:'ochoko-tower', version:'0.3', text:'CPUがぐらつき4以上では支えるように。強気なごんたも倒しすぎなくなりました'},
  {date:'2026-12-20', id:'ochoko-tower', version:'0.2', text:'「そっと支える」に支えた後のぐらつきを表示'},
  {date:'2026-12-20', id:'shosetsu-pittari', version:'0.2', text:'完成するカードに「完成！○点」を表示（お題ボーナスも併記）'},
  {date:'2026-12-20', id:'aisho-king', version:'0.3', text:'山札10枚の短縮モードを追加'},
