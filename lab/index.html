@@ -1106,6 +1106,9 @@ loadGlobal();
 .stp-info b{color:var(--text);font-size:15px}
 .stp-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 0}
 .stp-bar i{display:block;height:100%;background:linear-gradient(90deg,#f08a24,#ffcf5a);border-radius:99px}
+.stp-filter{display:flex;gap:8px;margin:10px 0 0}
+.stp-filter button{flex:1;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.stp-filter button[aria-pressed="true"]{background:#d9472b;border-color:#d9472b;color:#fff;font-weight:700}
 .stp-toggle{margin:10px 0 0;width:100%;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .stp-cat{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:14px;font-weight:800}
 .stp-cat span{color:var(--dim);font-weight:500;font-size:12px}
@@ -1120,7 +1123,8 @@ loadGlobal();
 `;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const TITLES=[[1,'はじめの一歩'],[5,'ラボの常連'],[10,'試作ハンター'],[20,'ラボの達人'],[35,'ラボの主']];
-  let open=false;
+  let open=false,onlyPlayed=false;
+  try{onlyPlayed=localStorage.getItem('labStampsOnly')==='1';}catch(e){}
   function load(){try{return JSON.parse(localStorage.getItem('labStamps')||'{}')||{};}catch(e){return {};}}
   function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
   function draw(){
@@ -1137,9 +1141,11 @@ loadGlobal();
       `<div class="stp-bar"><i style="width:${total?Math.round(got/total*100):0}%"></i></div>`+
       `<button type="button" class="stp-toggle">${open?'閉じる':'スタンプを見る'}</button>`;
     if(open){
-      CATS.forEach(c=>{const list=games.filter(g=>g.genre===c.id);if(!list.length)return;
-        const n=list.filter(g=>S[g.id]).length;
-        h+=`<div class="stp-cat">${c.icon} ${esc(c.label)} <span>${n} / ${list.length}</span>${n===list.length?'<em>コンプリート！</em>':''}</div><div class="stp-grid">`;
+      h+=`<div class="stp-filter" role="group" aria-label="スタンプの表示"><button type="button" data-stp-all aria-pressed="${!onlyPlayed}">全部見る</button><button type="button" data-stp-played aria-pressed="${onlyPlayed}">遊んだゲームだけ</button></div>`;
+      if(onlyPlayed&&!got)h+='<p class="catnote" style="margin:12px 0 0">まだスタンプがありません。ゲームを最後まで遊ぶと、ここに表示されます</p>';
+      CATS.forEach(c=>{const all=games.filter(g=>g.genre===c.id);const list=onlyPlayed?all.filter(g=>S[g.id]):all;if(!list.length)return;
+        const n=all.filter(g=>S[g.id]).length;
+        h+=`<div class="stp-cat">${c.icon} ${esc(c.label)} <span>${n} / ${all.length}</span>${n===all.length?'<em>コンプリート！</em>':''}</div><div class="stp-grid">`;
         list.forEach(g=>{const on=!!S[g.id];
           h+=`<a class="stp-cell${on?' on':''}" href="${g.id}/" title="${esc(g.name)}${on?'（'+S[g.id].n+'回クリア）':''}"><span class="st">${g.icon}</span><span class="nm">${esc(g.name)}</span></a>`;});
         h+='</div>';});
@@ -1147,6 +1153,9 @@ loadGlobal();
     }
     box.innerHTML=h+'</div>';
     box.querySelector('.stp-toggle').onclick=()=>{open=!open;draw();};
+    const ba=box.querySelector('[data-stp-all]'),bp=box.querySelector('[data-stp-played]');
+    if(ba)ba.onclick=()=>{onlyPlayed=false;try{localStorage.setItem('labStampsOnly','0');}catch(e){}draw();};
+    if(bp)bp.onclick=()=>{onlyPlayed=true;try{localStorage.setItem('labStampsOnly','1');}catch(e){}draw();};
   }
   if(location.hash==='#stamps')open=true;
   draw();
