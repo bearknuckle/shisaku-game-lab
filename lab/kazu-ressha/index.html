@@ -82,11 +82,14 @@
     <div>CPUの かず：
       <select id="cpuN"><option value="1">1にん</option><option value="2" selected>2にん</option><option value="3">3にん</option></select>
     </div>
+    <div>れっしゃの ながさ：
+      <select id="winLen"><option value="5">5りょうで かち</option><option value="7" selected>7りょうで かち</option></select>
+    </div>
     <div class="btns">
       <button class="main" id="startBtn">🚃 スタート！</button>
       <button id="rulesBtn">あそびかた</button>
     </div>
-    <p class="small">てふだは3まい。れっしゃの ひだりには「いちばん ひだりより ちいさい かず」、みぎには「いちばん みぎより おおきい かず」だけ つなげられるよ。7りょう つなげたら かち！</p>
+    <p class="small">てふだは3まい。れっしゃの ひだりには「いちばん ひだりより ちいさい かず」、みぎには「いちばん みぎより おおきい かず」だけ つなげられるよ。えらんだ りょうすう つなげたら かち！</p>
   </div>
 
   <div id="game" class="hidden">
@@ -110,7 +113,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ かずのれっしゃ つなげっこ v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ かずのれっしゃ つなげっこ v0.4</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -122,7 +125,8 @@
       <li>りょうほうに つなげられる カードは、ひだりか みぎか えらべるよ。つなげない カードや、のこしておきたくない カードは すてても いいよ。</li>
       <li>てふだの カードの したに「◀ ひだり」「みぎ ▶」の めじるしが ついている カードは、その がわに つなげられるよ。</li>
       <li>カードを つなげたら／すてたら、やまふだから 1まい ひいて おわり。</li>
-      <li><b>7りょう</b> つなげたら その場で かち！ やまふだと てふだが なくなったら、いちばん ながい れっしゃの かちだよ。</li>
+      <li><b>5りょう</b>か<b>7りょう</b>（はじめに えらべるよ）つなげたら その場で かち！ やまふだと てふだが なくなったら、いちばん ながい れっしゃの かちだよ。</li>
+      <li>ながさは「5りょうで かち」と「7りょうで かち」から えらべるよ。えらんだ ながさは つぎも おぼえているよ。</li>
     </ol>
     <p class="small">コツ：はしっこの かずに ちかい カードから つなげると、あとで つなげられる かずが のこるよ。</p>
     <div class="btns"><button class="main" id="rulesClose">わかった！</button></div>
@@ -163,11 +167,11 @@ function newGame(){
     p.train=[deck.splice(idx,1)[0]];
   });
   players.forEach(p=>{for(let k=0;k<3;k++)p.hand.push(deck.pop());});
-  G={pl:players,deck:deck,turn:0,sel:-1,over:false,log:[]};
+  G={pl:players,deck:deck,turn:0,sel:-1,over:false,log:[],win:parseInt($('winLen').value,10)===5?5:7};
   $('setup').classList.add('hidden');
   $('game').classList.remove('hidden');
   $('pill').textContent='あそびちゅう';
-  addLog('🚃 しゅっぱつ！ 7りょう つなげたら かちだよ。');
+  addLog('🚃 しゅっぱつ！ '+G.win+'りょう つなげたら かちだよ。');
   render();
 }
 
@@ -189,7 +193,7 @@ function discardCard(p,i){
 
 function checkEnd(){
   const p=G.pl[G.turn];
-  if(p.train.length>=7){finish([p]);return true;}
+  if(p.train.length>=G.win){finish([p]);return true;}
   if(!G.deck.length&&G.pl.every(q=>!q.hand.length)){
     const max=Math.max.apply(null,G.pl.map(q=>q.train.length));
     let winners=G.pl.filter(q=>q.train.length===max);
@@ -224,9 +228,9 @@ function cpuTurn(){
   });
   // はしから 3以上 はなれた カードしか つなげられないときは、つなげられない
   // カードが あれば そちらを すてて ひきなおす（はしに ちかい かずを まつ）。
-  // 6りょう（つなげたら かち）と やまふだが ないときは、そのまま つなげる
+  // あと1りょう（つなげたら かち）と やまふだが ないときは、そのまま つなげる
   const dead=p.hand.findIndex(v=>!canLeft(p,v)&&!canRight(p,v));
-  if(best&&best.gap>=3&&p.train.length<6&&G.deck.length&&dead>=0)discardCard(p,dead);
+  if(best&&best.gap>=3&&p.train.length<G.win-1&&G.deck.length&&dead>=0)discardCard(p,dead);
   else if(best)playCard(p,best.i,best.side);
   else discardCard(p,dead>=0?dead:0);
   nextTurn();
@@ -252,7 +256,7 @@ function render(){
     const cars=p.train.map((v,j)=>'<span class="car'+((j===0||j===p.train.length-1)?' end':'')+'">'+v+'<small>'+dots(v)+'</small></span>').join('<span class="join">−</span>');
     return '<div class="pl'+(i===G.turn&&!G.over?' now':'')+'"><span class="nm">'+p.ic+' '+p.name+'</span> <span class="sub">'+p.train.length+'りょう／てふだ'+p.hand.length+'まい</span><div class="train">🚃'+cars+'</div></div>';
   }).join('');
-  $('deckInfo').textContent='やまふだ：のこり '+G.deck.length+'まい　／　7りょうで かち！';
+  $('deckInfo').textContent='やまふだ：のこり '+G.deck.length+'まい　／　'+G.win+'りょうで かち！';
   $('log').innerHTML=G.log.slice(0,12).map(t=>'<li>'+t+'</li>').join('');
 
   const myTurn=!G.over&&cur===me;
@@ -282,6 +286,8 @@ function render(){
   add('この カードを すてる','warn',()=>{discardCard(me,G.sel);nextTurn();});
 }
 
+try{const savedLen=localStorage.getItem('kazu-ressha-length');if(savedLen==='5'||savedLen==='7')$('winLen').value=savedLen;}catch(e){}
+$('winLen').onchange=()=>{try{localStorage.setItem('kazu-ressha-length',$('winLen').value);}catch(e){}};
 $('startBtn').onclick=newGame;
 $('againBtn').onclick=()=>{$('endOv').classList.remove('show');newGame();};
 $('endClose').onclick=()=>$('endOv').classList.remove('show');

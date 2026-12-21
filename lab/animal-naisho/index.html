@@ -110,7 +110,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル ないしょ便 v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル ないしょ便 v0.3</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -126,6 +126,7 @@
     </ol>
     <p class="small">コツ：前に3枚ある動物は、その人の「こわい動物」。その動物だと言って渡すと、うそでもドキッとさせられる。</p>
     <p class="small">前に同じ動物が3枚ある人には「⚠️ あと1枚！」の警告が出るよ。その動物をもう1枚引き取ると負け。</p>
+    <p class="small">「ほんとう？ うそ？」の画面では、言われた動物が前に合計何枚出ているか（全部で5枚）が表示されるよ。</p>
     <p class="small">紙で遊ぶとき：動物の絵のカードを6種類×5枚つくれば、同じように遊べます（人数で割り切れない分は、見ないで箱にもどす）。</p>
     <div class="btns"><button class="main" id="rulesClose">わかった</button></div>
   </div>
@@ -155,6 +156,8 @@ let mode='solo', G=null;
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function cnt(arr,k){return arr.filter(x=>x===k).length;}
+function shownTotal(k){return G.pl.reduce((a,p)=>a+cnt(p.shown,k),0);}
+function claimInfo(k){return AN[k].ic+AN[k].nm+'は、前に合計'+shownTotal(k)+'枚出ているよ（全部で'+PER+'枚）';}
 function addLog(t){const li=document.createElement('li');li.textContent=t;$('log').prepend(li);}
 function humans(){return G.pl.filter(p=>!p.cpu).length;}
 function others(i){return G.pl.map((_,j)=>j).filter(j=>j!==i);}
@@ -294,12 +297,12 @@ function render(){
     const g=G.give,from=G.pl[g.from];
     if(me&&v===g.to){
       $('actTitle').textContent='ほんとう？ うそ？';
-      $('msg').innerHTML=from.ic+from.name+' が伏せたカードを渡してきた。<br>「これは <b>'+AN[g.claim].ic+AN[g.claim].nm+'</b> だよ」';
+      $('msg').innerHTML=from.ic+from.name+' が伏せたカードを渡してきた。<br>「これは <b>'+AN[g.claim].ic+AN[g.claim].nm+'</b> だよ」<br>'+claimInfo(g.claim);
       box.innerHTML='<div class="big">🂠</div><div class="btns"><button class="main" id="jT">ほんとう</button><button class="warn" id="jL">うそ</button></div>'+handHtml(me);
       $('jT').onclick=()=>doJudge(true);$('jL').onclick=()=>doJudge(false);
     }else{
       $('actTitle').textContent=G.pl[g.to].ic+G.pl[g.to].name+' が考え中';
-      $('msg').textContent=from.ic+from.name+'「これは '+AN[g.claim].ic+AN[g.claim].nm+' だよ」';
+      $('msg').innerHTML=from.ic+from.name+'「これは '+AN[g.claim].ic+AN[g.claim].nm+' だよ」<br>'+claimInfo(g.claim);
       if(me)box.innerHTML=handHtml(me);
     }
   }else if(G.phase==='reveal'){

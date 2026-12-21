@@ -227,7 +227,7 @@ const GAMES=[
     id:'kazu-ressha', name:'かずのれっしゃ つなげっこ', icon:'🚃', color:'#1f9d84',
     desc:'てふだは3まい。れっしゃの ひだりには ちいさい かず、みぎには おおきい かずだけ つなげられる。つなげない カードは すてて ひきなおし、7りょう つなげたら かち！ かずの 大きさを くらべる れっしゃゲーム。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'こども',
-    added:'2026-12-15', version:'0.3', updated:'2026-12-15', isNew:true
+    added:'2026-12-15', version:'0.4', updated:'2026-12-21', isNew:true
   },
   {
     id:'bowling-strike', name:'ボウリング・ストライク', icon:'🎳', color:'#2563a8',
@@ -251,7 +251,7 @@ const GAMES=[
     id:'animal-naisho', name:'アニマル ないしょ便', icon:'📦', color:'#3f8f5a',
     desc:'伏せたカードを「これはイヌだよ」と言って相手に渡す。受け取った人は「ほんとう」か「うそ」かを当てる。外したほうがそのカードを引き取り、同じ動物が4枚たまったら負け。はったりと見やぶりの読み合い。',
     players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'アニマル', age:'6歳〜',
-    added:'2026-12-13', version:'0.2', updated:'2026-12-15', isNew:true
+    added:'2026-12-13', version:'0.3', updated:'2026-12-21', isNew:true
   },
   {
     id:'omocha-soroekko', name:'おもちゃばこ そろえっこ', icon:'🧸', color:'#4a7fd6',
@@ -389,7 +389,7 @@ const GAMES=[
 {
     id:'kabuka-bingo', name:'株価ビンゴ', icon:'📊', color:'#7b1fa2',
     desc:'9つの会社が並んだ3×3のボードで株のビンゴ。市場カードを1枚ずつめくって、タテ・ヨコ・ナナメをそろえよう。配当でコツコツ、暴落でガタガタ。作戦カードでねらいを変えて、3ラウンドの合計点で勝負。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-26', version:'0.4', updated:'2026-11-29', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-26', version:'0.5', updated:'2026-12-21', isNew:true
   },
   {
     id:'animal-baseball', name:'アニマルベースボール', icon:'🐻', color:'#1b4a30',
@@ -544,6 +544,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-21', id:'kazu-ressha', version:'0.4', text:'「5りょうでかち／7りょうでかち」の選択を追加'},
+ {date:'2026-12-21', id:'animal-naisho', version:'0.3', text:'判定画面に言われた動物の出た合計枚数を表示'},
+ {date:'2026-12-21', id:'kabuka-bingo', version:'0.5', text:'市場カード残りの内訳（会社・配当・暴落）を表示'},
  {date:'2026-12-21', id:'ekiden-order', version:'0.1', text:'新しく登場：選手7人から5人を選んで区間ごとのオーダーを組む、駅伝オーダーです'},
  {date:'2026-12-21', id:'haitou-share', version:'0.4', text:'配分を決める前に「つぎのラウンドへ」が押せてしまう不具合を修正'},
  {date:'2026-12-21', id:'draft-kaigi', version:'0.6', text:'バグチェックで見つかった表示の不具合をまとめて修正（文字の重なり・折り返し・案内文の残りなど）'},

@@ -134,6 +134,7 @@ table.stats th:nth-child(n+2),table.stats td:nth-child(n+2){text-align:center}
       <li>「市場カードを引く」を押すと、市場カードが1枚めくれます。<b>会社カード</b>なら、ボードにあればそのマスがめくれます</li>
       <li>タテ・ヨコ・ナナメの3マスがそろえば <b>ビンゴ！</b> 10点＋そろったラインの配当★の合計点</li>
       <li>📈 <b>配当</b>：全員、めくれているマスの数だけ点（最大3点）／📉 <b>暴落</b>：全員、めくれたマスを1つ失います。失うマスはあなたが選べます</li>
+      <li>画面の上に、市場カードの残りの内訳（会社・配当・暴落）が表示されます</li>
       <li id="roundRule">ラウンドは3回。合計点がいちばん多い人の勝ち</li>
     </ol>
     <table class="stats" id="coTable" style="margin-top:10px"></table>
@@ -544,7 +545,8 @@ function boardHTML(p,who){
 function render(){
   const me=S.players[0];
   const duo=playMode==='duo';
-  document.getElementById('deckInfo').textContent=`ラウンド ${S.round}/${S.total}・市場カード残り ${S.deck.length}枚`;
+  const dc={co:0,haito:0,boraku:0};S.deck.forEach(c=>dc[c.type]++);
+  document.getElementById('deckInfo').textContent=`ラウンド ${S.round}/${S.total}・市場カード残り ${S.deck.length}枚（会社${dc.co}・配当${dc.haito}・暴落${dc.boraku}）`;
   document.getElementById('myBoardLabel').textContent=duo?'プレイヤー1のボード':'あなたのボード';
   document.getElementById('myTac').textContent=`作戦：${tacName(me.tac)}`;
   document.getElementById('myBoard').innerHTML=boardHTML(me,0);
