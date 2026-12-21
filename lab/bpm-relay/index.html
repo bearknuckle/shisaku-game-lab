@@ -82,9 +82,9 @@ select{padding:5px 8px;border-radius:8px;border:1px solid var(--line);background
 table{border-collapse:collapse;font-size:13px;width:100%}
 td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
 .hidden{display:none}
-.floors{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.fc{border:1px dashed #6b5a9e;border-radius:10px;padding:6px 7px;font-size:11px;color:var(--muted);line-height:1.4;background:#15121f}
-.fc b{display:block;color:var(--ink);font-size:12px}
+.floors{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin-top:10px}
+.fc{border:1px dashed #6b5a9e;border-radius:10px;padding:7px 9px;font-size:12px;color:var(--muted);line-height:1.55;background:#15121f;word-break:keep-all;overflow-wrap:anywhere}
+.fc b{display:block;color:var(--ink);font-size:13px;word-break:keep-all}
 .fc.near{border-style:solid;border-color:var(--ok)}
 .eq{display:flex;gap:3px;align-items:flex-end;height:18px}
 .eq i{display:block;width:4px;background:var(--accent);border-radius:2px;height:4px;transition:height .1s}
@@ -549,7 +549,7 @@ function roundEnd(wi){
     if(DK.on)DK.stopAt=DK.next+barSec()*4;
     const rank=[...S.players].sort((a,b)=>total(a)-total(b));
     const tie=rank[1]&&total(rank[1])===total(rank[0]);
-    log(`<b>🏁 最終結果</b><br>${rank.map((p,i)=>`${i+1}位 ${p.name}（${sgn(total(p))}点）`).join('<br>')}`);
+    log(`<b>🏁 最終結果</b><br>${rank.map((p,i)=>`${i+1}位 ${p.name}（合計${sgn(total(p))}点＝ラウンド別 ${p.scores.map(sgn).join('＋')}）`).join('<br>')}<br><span style="font-size:12px;color:var(--muted)">各ラウンドの点数＝残った手札の減点（曲カード1枚＝1点、特殊カード1枚＝3点）−チップ2枚ごとに1点（切り捨て）−お題カード1枚＝2点。3ラウンドの合計が少ないほど上位です。</span>`);
     render(tie?'同点で優勝が並びました！':(S.mode==='duo'?`🏆 ${rank[0].name}の優勝！ フロアは大盛り上がり`:(rank[0].human?'🏆 あなたが優勝！ フロアは大盛り上がり':`${rank[0].name}の優勝です`)));
     return;
   }
@@ -648,7 +648,7 @@ document.addEventListener('click',e=>{
   else if(act==='call'){const ci=S.mode==='duo'?+a.dataset.v:S.view;if(callTaps[ci]==null){callTaps[ci]=performance.now();blip(1200);render();if(callResolve&&S.players.every((p,i)=>!p.human||callTaps[i]!=null))setTimeout(()=>callResolve&&callResolve(),250)}}
   else if(act==='catch'){if(callResolve)callResolve()}
   else if(act==='next'){S.round++;startRound()}
-  else if(act==='again'){document.getElementById('setup').classList.remove('hidden');document.getElementById('game').classList.add('hidden');S.phase='setup';deckStop()}
+  else if(act==='again'){document.getElementById('setup').classList.remove('hidden');document.getElementById('game').classList.add('hidden');S.phase='setup';S.log=[];S.sel=null;document.getElementById('prompt').textContent='';document.getElementById('actions').innerHTML='';document.getElementById('log').innerHTML='';document.getElementById('hand').innerHTML='';document.getElementById('opps').innerHTML='';deckStop()}
 });
 document.getElementById('hint').onchange=()=>{if(S.phase!=='setup')render()};
 const modeSel=document.getElementById('mode');
@@ -657,7 +657,9 @@ function syncModeUI(){const duo=modeSel.value==='duo';document.getElementById('n
 modeSel.onchange=syncModeUI;syncModeUI();
 document.getElementById('passBtn').onclick=()=>{if(passResolve){const r=passResolve;passResolve=null;r()}};
 document.getElementById('startBtn').onclick=startGame;
-document.getElementById('sound').onchange=()=>{initAudio();if(!S.top||S.phase==='setup')return;
+function syncStartBtn(){const m=soundMode();document.getElementById('startBtn').textContent=m==='off'?'スタート（音なし）':(m==='short'?'スタート（出したときだけ音が出ます）':'スタート（音が出ます）')}
+syncStartBtn();
+document.getElementById('sound').onchange=()=>{syncStartBtn();initAudio();if(!S.top||S.phase==='setup')return;
   if(soundMode()==='loop'){if(DK.on)DK.stopAt=Infinity;else deckStart(S.top.g,S.top.bpm||DK.target,S.top.key)}
   else if(soundMode()==='short'&&DK.on)DK.stopAt=DK.next+barSec()*2};
 document.getElementById('rulesBtn').onclick=()=>document.getElementById('rules').classList.add('show');

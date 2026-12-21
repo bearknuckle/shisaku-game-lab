@@ -26,23 +26,24 @@
   .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
   .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
   .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
-  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 6px;min-height:1.5em}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 6px;min-height:1.5em;text-wrap:balance}
   .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
   .scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
   .scorebox{border:2px solid var(--line);border-radius:12px;padding:8px 4px;background:#fbfef7}
   .scorebox .who{font-size:13px;color:var(--sub);font-weight:bold}
   .scorebox .pts{font-size:24px;font-weight:bold;color:var(--accent)}
-  .scorebox .detail{font-size:12px;color:var(--sub)}
-  .scorebox .status{font-size:12px;font-weight:bold;color:var(--accent2);min-height:1.4em}
+  .scorebox .detail{font-size:12px;color:var(--sub);white-space:nowrap;letter-spacing:-.02em}
+  .scorebox .status{font-size:11px;font-weight:bold;color:var(--accent2);min-height:1.4em;text-wrap:balance;line-height:1.35}
   .scorebox .status.good{color:var(--accent)}
   .table{display:flex;gap:14px;justify-content:center;align-items:flex-start;min-height:132px;padding-top:6px}
   .slot{text-align:center;width:96px}
   .slot .who{font-size:13px;font-weight:bold;color:var(--sub);margin-bottom:4px}
   .card{border:3px solid var(--line);border-radius:14px;background:#fff;text-align:center;padding:6px 2px;width:84px;min-height:104px;margin:0 auto}
-  .card .suit{font-size:12px;font-weight:bold}
+  .card .suit{font-size:11px;font-weight:bold;line-height:1.35;text-wrap:balance;letter-spacing:-.03em}
+  .hand .card .suit{white-space:nowrap}
   .card .ic{font-size:40px;line-height:1.25}
-  .card .nm{font-size:12px;font-weight:bold}
-  .card .rank{font-size:15px;font-weight:bold;color:var(--accent2)}
+  .card .nm{font-size:12px;font-weight:bold;white-space:nowrap}
+  .card .rank{font-size:15px;font-weight:bold;color:var(--accent2);white-space:nowrap}
   .card.empty{border-style:dashed;color:var(--sub);display:flex;align-items:center;justify-content:center;font-size:13px}
   .card.win{box-shadow:0 0 0 3px #ffd54d}
   .hand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}

@@ -528,8 +528,8 @@ function whyRound(n,orders,before){
   const buy=orders.filter(o=>o.stock===n&&o.act==='buy').length;
   const sell=orders.filter(o=>o.stock===n&&o.act==='sell').length;
   const d=S.price[n]-before[n], cnt=`買いたい人${buy}人・売りたい人${sell}人`;
-  if(d>0)return `${cnt} → 買いたい人が多かったから上がったよ`;
-  if(d<0)return `${cnt} → 売りたい人が多かったから下がったよ`;
+  if(d>0)return `${cnt} → 買いたい人が多かったから上がったよ`+(before[n]+buy-sell>maxP()?'（ねだんが一番上まで）':'');
+  if(d<0)return `${cnt} → 売りたい人が多かったから下がったよ`+(before[n]+buy-sell<1?'（ねだんが一番下まで）':'');
   if(buy===sell)return `${cnt} → 同じくらいだったから そのまま`;
   return buy>sell?`${cnt} → 買いたい人が多かったけど、ねだんが一番上で そのまま`:`${cnt} → 売りたい人が多かったけど、ねだんが一番下で そのまま`;
 }

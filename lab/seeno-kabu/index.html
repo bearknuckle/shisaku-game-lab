@@ -452,7 +452,7 @@ function resolveOrders(orders){
   const rows=[...document.querySelectorAll('.rv')];
   rows.forEach((r,i)=>setTimeout(()=>r.classList.add('show'),250*i+100));
   setTimeout(()=>{
-    $('moveTxt').innerHTML=NAMES.map(n=>`${n}社 ${before[n]}→<b>${S.price[n]}</b> <small style="color:var(--sub)">（買い${buys[n]}人・売り${sells[n]}人 → ${sgn(net[n])}）</small>`).join('　');
+    $('moveTxt').innerHTML=NAMES.map(n=>{const d=S.price[n]-before[n],capped=d!==net[n],cap=net[n]>0?'上限':'下限',mv=!capped?(d===0?'±0':sgn(d)):d===0?cap+'のため±0':sgn(d)+'（'+cap+'）';return `${n}社 ${before[n]}→<b>${S.price[n]}</b> <small style="color:var(--sub)">（買い${buys[n]}人・売り${sells[n]}人 → ${mv}）</small>`}).join('　');
     S.log.push(`R${S.round}：`+orders.map((o,i)=>`${S.players[i].name} ${o.act==='pass'?'見送り':o.act==='peek'?'調べもの':o.stock+(o.act==='buy'?'買':'売')}`).join('、')+` ／ `+NAMES.map(n=>`${n}${S.price[n]}(買${buys[n]}売${sells[n]})`).join(' '));
     S.round++;
     save('round');

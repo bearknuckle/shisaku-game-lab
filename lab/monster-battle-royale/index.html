@@ -290,6 +290,7 @@ async function applyAttack(atkP, defP, moveIdx){
   const mv = movesOf(atkMon)[moveIdx];
   defMon.damage += dmg;
   log(`${atkP.name}の${monInfo(atkMon).name}「${mv.name}」→ ${defP.name}の${monInfo(defMon).name}に${dmg}ダメージ${weak?'（弱点！）':''}`);
+  setMsg(`${atkP.name}の攻撃！`, `${monInfo(atkMon).name}「${mv.name}」→ ${defP.name}の${monInfo(defMon).name}に${dmg}ダメージ${weak?'（弱点！）':''}`);
   shakeIdx = G.players.indexOf(defP);
   render(); await sleep(650); shakeIdx = -1;
   if(remainHp(defMon) <= 0){

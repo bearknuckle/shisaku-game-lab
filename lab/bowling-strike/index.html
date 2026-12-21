@@ -242,7 +242,7 @@ function finish(){
   var winners=ranked.filter(function(x){return x.s===best;});
   var iWon=winners.some(function(x){return !x.p.cpu;});
   var title=iWon?(winners.length===1?"🎉 あなたの優勝！":"🤝 同点優勝！"):"優勝は"+winners.map(function(x){return x.p.name;}).join("・");
-  $("msg").textContent=title;
+  $("msg").textContent="";
   $("act").innerHTML='<p class="result">'+title+'</p>'+ranked.map(function(x,i){
     return '<p style="margin:4px 0;text-align:center">'+(i+1)+"位 "+x.p.icon+" "+x.p.name+"：<b>"+x.s+"点</b></p>";
   }).join("")+'<div class="btns"><button class="main" id="againBtn">もう一度遊ぶ</button></div>';

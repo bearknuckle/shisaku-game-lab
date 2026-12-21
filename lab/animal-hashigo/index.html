@@ -230,6 +230,9 @@ function startRound(){
   field=null; fieldBy=-1; passes=0; roundOver=false; busy=false;
   turnIdx=(startOffset+round-1)%players.length;
   document.getElementById("result").classList.add("hidden");
+  document.getElementById("resultText").textContent="";
+  document.getElementById("resultDetail").textContent="";
+  document.getElementById("passBtn").classList.remove("hidden");
   addLog(round+"回戦スタート。最初は"+players[turnIdx].name+"から。");
   setMsg(turnIdx===0 ? "あなたの番。すきなどうぶつを出してね！" : players[turnIdx].name+"の番…");
   render();
@@ -317,8 +320,10 @@ function endRound(winnerIdx, lastCard, beatElephant){
   players.forEach((p,i)=>{p.stars+=gains[i];});
   const w=players[winnerIdx];
   addLog(w.name+"が先にてふだをなくして、"+round+"回戦の勝ち！");
-  setMsg(w.name+"の勝ち！");
+  setMsg("");
   render();
+  document.getElementById("fieldNote").textContent="";
+  document.getElementById("passBtn").classList.add("hidden");
   const detail=players.map((p,i)=>p.name+" ★+"+gains[i]+"（合計★"+p.stars+"）").join(" ・ ");
   document.getElementById("resultDetail").textContent=detail;
   if(round>=ROUNDS){
@@ -341,8 +346,10 @@ function finishGame(){
   document.getElementById("nextBtn").classList.add("hidden");
   document.getElementById("againBtn").classList.remove("hidden");
   document.getElementById("result").classList.remove("hidden");
-  setMsg(ROUNDS+"回戦おわり。おつかれさま！");
+  setMsg("");
   render();
+  document.getElementById("fieldNote").textContent="";
+  document.getElementById("passBtn").classList.add("hidden");
   if(window.labShare){
     labShare.setResult("アニマルはしごのぼりで★"+players[0].stars+"こ"+(youWin?"、優勝！":""));
     labShare.finish();

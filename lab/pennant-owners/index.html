@@ -58,10 +58,10 @@ h1,h2,h3{margin:0}
 .board table{border-collapse:collapse;width:100%;min-width:360px}
 .board th{color:#a9b9ab;font-weight:400;font-size:12px;padding:2px}
 .board td{text-align:center;font-size:18px;padding:3px 2px;border-top:1px solid #2c3f32;min-width:22px}
-.board td.tn{text-align:left;font-family:"Zen Kaku Gothic New";font-size:12px;font-weight:700;white-space:normal;word-break:keep-all;min-width:76px;padding-right:6px}
+.board td.tn{text-align:left;font-family:"Zen Kaku Gothic New";font-size:12px;font-weight:700;white-space:normal;word-break:keep-all;min-width:92px;padding-right:6px}
 .board td.tot{color:var(--gold);font-size:22px}
 .board td.now{background:#2b4a36}
-.situ{margin-top:8px;font-weight:900;font-size:15px;text-align:center}
+.situ{margin-top:8px;font-weight:900;font-size:15px;text-align:center;line-height:1.5;overflow-wrap:anywhere}
 .bats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .bat{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;min-height:92px}
 .bat .die{width:38px;height:38px;margin:6px auto 2px;border-radius:8px;border:2px dashed #ccc;display:flex;align-items:center;justify-content:center;font-family:"DotGothic16",monospace;font-size:22px}
@@ -308,7 +308,7 @@ function render(){
       <div style="margin-top:12px">${seriesOver()?`<button class="btn wide" onclick="S.phase='end';render()">シリーズの結果へ</button>`:`<button class="btn wide" onclick="startGame()">第${S.gameNo+1}戦 プレイボール！</button>`}</div>`;
     }else if(G.need==='read'&&S.mode==='duo'){
       const atk=atkOf(), def=1-atk;
-      const situ=`<div class="situ">${halfName()}${G.inning>LAST?'（延長）':'（最終回）'}　${T(G.away).name.slice(0,3)} ${tot(G.away)} − ${tot(G.home)} ${T(G.home).name.slice(0,3)}</div>`;
+      const situ=`<div class="situ">${halfName()}${G.inning>LAST?'（延長）':'（最終回）'}　${T(G.away).name} ${tot(G.away)} − ${tot(G.home)} ${T(G.home).name}</div>`;
       const pcts=`<div class="mute" style="margin-top:4px">この回の打者のヒット率：${bats(atk).map(p=>hitPct(p.val,pitcher(def).val)+'%').join(' ／ ')} → 読みが当たれば ${bats(atk).map(p=>hitPct(p.val+2,pitcher(def).val)+'%').join(' ／ ')}</div>`;
       if(G.readStage==='aimWait'||G.readStage==='pitchWait'){
         const p=G.readStage==='aimWait'?atk:def;
@@ -326,7 +326,7 @@ function render(){
       }
     }else if(G.need==='read'){
       const me=atkOf()===0;
-      h+=`<div class="situ">${halfName()}${G.inning>LAST?'（延長）':'（最終回）'}　${T(G.away).name.slice(0,3)} ${tot(G.away)} − ${tot(G.home)} ${T(G.home).name.slice(0,3)}</div>
+      h+=`<div class="situ">${halfName()}${G.inning>LAST?'（延長）':'（最終回）'}　${T(G.away).name} ${tot(G.away)} − ${tot(G.home)} ${T(G.home).name}</div>
       <div class="read"><h3>${me?'どっちを狙う？':'どっちで勝負する？'}</h3>
       <div class="mute" style="margin-top:4px">${me?'当たれば、あなたの打者全員が打力＋2。':'読まれたら、相手の打者全員が打力＋2。'}</div>
       <div class="mute" style="margin-top:4px">この回の打者のヒット率：${bats(atkOf()).map(p=>hitPct(p.val,pitcher(1-atkOf()).val)+'%').join(' ／ ')} → 読みが当たれば ${bats(atkOf()).map(p=>hitPct(p.val+2,pitcher(1-atkOf()).val)+'%').join(' ／ ')}</div>

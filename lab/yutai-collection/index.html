@@ -480,13 +480,13 @@ function settle(){
         const ys=p.yutai.filter(y=>y.co===c.id);
         if(!ys.length)return '';
         const sum=ys.reduce((t,y)=>t+y.pts,0);
-        return `${c.emo}${c.yu} ${sum}点（${ys.map(y=>y.pts+(y.long?'⟲':'')).join('・')}）`;
+        return `${c.emo}${c.yu} ${sum}点（${ys.map(y=>y.pts+(y.long?'（長期）':'')).join('・')}）`;
       }).filter(Boolean);
       const k=coKinds(p);
       parts.push(`🗂 コレクション${k}社 ＋${bonusOf(p)}点`);
       return `<tr><td>${p.icon} ${p.name}</td><td style="text-align:left">${parts.join('<br>')}</td><td>${total(p)}点</td></tr>`;
     }).join('')+'</table>'+
-    `<p style="font-size:13px;color:var(--sub);margin-top:8px">⟲は長期保有（2枚引いて良い方を取った優待）。実物版：会社カード${S.coTotal}枚＋権利確定日3枚＋優待カード24枚の${S.coTotal+KANTEI_N+24}枚で遊べます</p>`;
+    `<p style="font-size:13px;color:var(--sub);margin-top:8px">「長期」と付いたものは長期保有（2枚引いて良い方を取った優待）。実物版：会社カード${S.coTotal}枚＋権利確定日3枚＋優待カード24枚の${S.coTotal+KANTEI_N+24}枚で遊べます</p>`;
   window.labShare&&labShare.finish();
   show('end');
 }
@@ -502,8 +502,8 @@ function render(){
   if(S.duo){
     p2p.classList.remove('hidden');
     const p2=S.players[1];
-    const hold2=COMPANIES.filter(c=>sh(p2,c.id)).map(c=>c.emo+'×'+sh(p2,c.id)+(sd(p2,c.id)?'⟲':'')).join(' ')||'株なし';
-    const chips2=p2.yutai.length?p2.yutai.map(y=>`<span class="yu">${co(y.co).emo}${y.name} <small>${y.pts}点${y.long?'⟲':''}</small></span>`).join(''):'<span style="font-size:13px;color:var(--sub)">まだ優待なし</span>';
+    const hold2=COMPANIES.filter(c=>sh(p2,c.id)).map(c=>c.emo+'×'+sh(p2,c.id)+(sd(p2,c.id)?'（横向き）':'')).join(' ')||'株なし';
+    const chips2=p2.yutai.length?p2.yutai.map(y=>`<span class="yu">${co(y.co).emo}${y.name} <small>${y.pts}点${y.long?'（長期）':''}</small></span>`).join(''):'<span style="font-size:13px;color:var(--sub)">まだ優待なし</span>';
     p2p.innerHTML=`<h3>${p2.icon} ${p2.name}の持ち株と優待（${total(p2)}点）</h3><div class="yutai-row" style="margin:2px 0 6px">${chips2}</div><div style="font-size:13px">${hold2}</div>`;
   }else{
     p2p.classList.add('hidden');
@@ -516,7 +516,7 @@ function render(){
     return `<div class="fcard ${yLeft(c.id)?'':'dead'}" onclick="takeField(${i})"><div class="emo">${c.emo}</div><div class="nm">${c.name}</div><div class="pt">${pt}</div></div>`;
   }).join('');
   document.getElementById('drawBtn').disabled=!myTurn||S.deck.length===0;
-  document.getElementById('myYutai').innerHTML=me.yutai.length?me.yutai.map(y=>`<span class="yu">${co(y.co).emo}${y.name} <small>${y.pts}点${y.long?'⟲':''}</small></span>`).join(''):'<span style="font-size:13px;color:var(--sub)">まだ優待なし</span>';
+  document.getElementById('myYutai').innerHTML=me.yutai.length?me.yutai.map(y=>`<span class="yu">${co(y.co).emo}${y.name} <small>${y.pts}点${y.long?'（長期）':''}</small></span>`).join(''):'<span style="font-size:13px;color:var(--sub)">まだ優待なし</span>';
   document.getElementById('yutaiDeckInfo').textContent='優待の残り：'+COMPANIES.map(c=>`${c.emo}${yLeft(c.id)}`).join(' ');
   const myPr=prospect(me);
   document.getElementById('myProspect').textContent=myPr>0&&kanteiLeft()>0?`📅 権利確定日が来たら、優待${myPr}枚もらえる見込み（そのあと1枚ずつ権利落ち）`:'';
@@ -529,7 +529,7 @@ function render(){
     const can=canClaim(me,c.id)&&canClaimNow;
     const long=side>0&&n>=3;
     const rest=n===2?` <span class="rest">あと1枚で優待！</span>`:(n===1?` <span class="rest2">あと2枚</span>`:'');
-    const sideTag=side>0?`<span class="side">⟲横向き${side}枚</span>`:'';
+    const sideTag=side>0?`<span class="side">横向き${side}枚</span>`:'';
     const yu=left.length?`${c.yu} 残り${left.length}枚（${left.map(y=>y.pts).sort((a,b)=>a-b).join('・')}点）`:`${c.yu} 品切れ`;
     return `<div class="sh ${canClaim(me,c.id)?'can':''}">
       <div><div class="sh-n">${c.emo} ${c.name} <small>（株${coCount(c)}枚）</small></div><div class="sh-c">持ち株 <b>${n}</b>枚${sideTag}${rest}</div><div class="sh-y">優待：${yu}</div></div>
@@ -541,11 +541,11 @@ function render(){
   const cur=S.players[S.turn];
   document.getElementById('phase').textContent=S.over?'':(isHumanTurn()?(S.duo?`${cur.icon}${cur.name}の番：カードを取る／山札から引く／優待をもらう のどれか1つ`:'あなたの番：カードを取る／山札から引く／優待をもらう のどれか1つ'):`${cur.icon}${cur.name}の番…`);
   document.getElementById('players').innerHTML=S.players.map((p,i)=>{
-    const hold=COMPANIES.filter(c=>sh(p,c.id)).map(c=>{const n=sh(p,c.id);return c.emo+'×'+n+(sd(p,c.id)?'⟲':'')+(n===2?'（あと1枚）':n>=3?'（優待可）':'')}).join(' ')||'株なし';
+    const hold=COMPANIES.filter(c=>sh(p,c.id)).map(c=>{const n=sh(p,c.id);return c.emo+'×'+n+(sd(p,c.id)?'（横向き）':'')+(n===2?'（あと1枚）':n>=3?'（優待可）':'')}).join(' ')||'株なし';
     return `<div class="pl ${p.me?'me':''} ${i===S.turn&&!S.over?'turn':''}"><div class="nm"><span>${p.icon} ${p.name}</span></div><div class="tot">${total(p)}<small style="font-size:11px">点（優待${yutaiPts(p)}＋${coKinds(p)}社ボーナス${bonusOf(p)}）</small></div><div class="detail">${hold}</div></div>`;
   }).join('');
   document.getElementById('allYutai').innerHTML=S.players.map(p=>{
-    const chips=p.yutai.length?p.yutai.map(y=>`<span class="yu">${co(y.co).emo}${y.name} <small>${y.pts}点${y.long?'⟲':''}</small></span>`).join(''):'<span style="font-size:13px;color:var(--sub)">まだ優待なし</span>';
+    const chips=p.yutai.length?p.yutai.map(y=>`<span class="yu">${co(y.co).emo}${y.name} <small>${y.pts}点${y.long?'（長期）':''}</small></span>`).join(''):'<span style="font-size:13px;color:var(--sub)">まだ優待なし</span>';
     return `<div class="ayu-row"><div class="ayu-nm">${p.icon} ${p.name} <small>（優待${p.yutai.length}枚・${yutaiPts(p)}点）</small></div><div class="yutai-row" style="margin:2px 0 0">${chips}</div></div>`;
   }).join('');
   document.getElementById('log').innerHTML=S.log.map(l=>`<div>${l}</div>`).join('');

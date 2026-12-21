@@ -55,7 +55,7 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
 .pl{flex:1;min-width:120px;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 10px;border:1.5px solid rgba(247,239,221,.08)}
 .pl.turn{border-color:var(--amber);box-shadow:0 0 0 2px rgba(242,184,75,.35)}
 .pl .nm{font-weight:900;font-size:14px;display:flex;gap:6px;align-items:center}
-.pl .st{font-size:12px;opacity:.85;margin-top:3px;line-height:1.5}
+.pl .st{font-size:13px;opacity:.9;margin-top:3px;line-height:1.5}
 .pl .st b{color:var(--amber2)}
 /* ふたり対戦：プレイヤー2側の表示を逆向きにする */
 .flip{transform:rotate(180deg)}
@@ -75,7 +75,7 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
 .kdie.hit{border-color:var(--red);background:#ffe1de}
 .kdie.roll{animation:shake .12s infinite}
 @keyframes shake{0%{transform:rotate(-9deg) translateY(-2px)}50%{transform:rotate(9deg) translateY(2px)}100%{transform:rotate(-9deg) translateY(-2px)}}
-.hint{font-size:13px;opacity:.9;min-height:20px;text-align:center;line-height:1.5}
+.hint{font-size:14px;opacity:.95;min-height:21px;text-align:center;line-height:1.5}
 .hint b{color:var(--amber2)}
 /* big announcement */
 .bigshow{text-align:center;min-height:0;margin-top:4px}
@@ -87,15 +87,15 @@ button{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-rad
 .turnmsg{font-weight:900;font-size:16px;text-align:center;min-height:24px;margin-top:10px}
 .controls{margin-top:10px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:52px}
 .choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
-.log{margin-top:12px;max-height:190px;overflow-y:auto;font-size:13px;line-height:1.7}
+.log{margin-top:12px;max-height:190px;overflow-y:auto;font-size:14px;line-height:1.7}
 .log div{border-bottom:1px dashed rgba(247,239,221,.15);padding:3px 0}
 .log b{color:var(--amber2)}
 /* brand lists */
 .brands{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0}
-.brands div{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.55}
+.brands div{background:rgba(0,0,0,.22);border-radius:8px;padding:7px 9px;font-size:13px;line-height:1.6}
 .brands b{color:var(--amber2)}
 .brands .pts{color:var(--amber);font-weight:900}
-.brands .dsc{display:block;opacity:.85;font-size:11.5px;margin-top:2px}
+.brands .dsc{display:block;opacity:.9;font-size:12.5px;margin-top:2px;line-height:1.65}
 .brands div.taken{opacity:.55}
 .brands div.taken b{color:var(--paper)}
 .brands .star{color:var(--amber);font-weight:900}
@@ -466,6 +466,7 @@ async function takeTurn(p){
   G.keep = [false,false,false,false];
   G.canKeep = false;
   clearBig();
+  $('hint').innerHTML = '';
   renderScore(); renderDice(); showHint();
   setTurnMsg(`${p.name}の手番（あと${p.turnsLeft}手番）`);
   addLog(`―― <b>${p.name}</b>の手番 ――`);
@@ -544,6 +545,7 @@ async function takeTurn(p){
     p.brands.push(brand);
     p.score += brand.pts;
     showBig(brand, p.name);
+    setTurnMsg(`🍶 ${p.name}が「${brand.name}」を獲得！ ＋${brand.pts}点`);
     addLog(`🍶 <b>${p.name}</b>は銘柄「<b>${brand.name}</b>」（${brand.reading}）をそろえた！ ＋${brand.pts}点 ―― ${brand.desc}`);
     if(p.isHuman && recordZukan(brand)){
       addLog(`📖 図鑑に「<b>${brand.name}</b>」を新しく記録！（★ ${zukan.size}/${BRANDS.length} 銘柄）`);
@@ -555,6 +557,7 @@ async function takeTurn(p){
     setTurnMsg('そろわなかった…次の人へ');
   }
   p.turnsLeft--;
+  $('hint').innerHTML = '';
   renderScore(); renderBoard(); renderDice();
   await sleep(p.isHuman ? 700 : 900);
 }

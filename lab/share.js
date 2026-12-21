@@ -340,7 +340,14 @@
     pop.querySelector('.lab-stamp-x').addEventListener('click', function (e) { stop(e); pop.remove(); });
     pop.addEventListener('click', function (e) { e.stopPropagation(); });
     document.body.appendChild(pop);
-    setTimeout(function () { if (pop.isConnected) pop.remove(); }, 12000);
+    // 案内の外を押したら消す（再プレイ後に上部へ残らないように）
+    function onOutside(e) { if (!pop.contains(e.target)) dismiss(); }
+    function dismiss() {
+      document.removeEventListener('pointerdown', onOutside, true);
+      if (pop.isConnected) pop.remove();
+    }
+    document.addEventListener('pointerdown', onOutside, true);
+    setTimeout(dismiss, 8000);
   }
 
   // ゲームの最後に呼ぶ。続けて呼ばれても1回だけ数える

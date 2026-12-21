@@ -267,6 +267,7 @@ function pick(i){
   }
 }
 function showResult(){window.labShare&&labShare.finish();
+  document.getElementById("msg").textContent="";
   const m=scoreOf(mine).total, c=scoreOf(cpu).total;
   const el=document.getElementById("result");
   el.classList.remove("hidden");
@@ -282,6 +283,8 @@ function start(){
   mine=[]; cpu=[]; round=1; busy=false; over=false;
   pool=deck.splice(0,3);
   document.getElementById("result").classList.add("hidden");
+  document.getElementById("resultText").textContent="";
+  document.getElementById("resultDetail").textContent="";
   document.getElementById("msg").textContent="場の3枚から1枚選んでね";
   render();
 }

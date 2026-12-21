@@ -44,9 +44,10 @@
   /* モンスターカード */
   .mon{border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff;position:relative}
   .mon .ic{font-size:34px;text-align:center;line-height:1.2}
-  .mon .nm{font-weight:bold;text-align:center;font-size:14px}
-  .mon .st{font-size:12px;text-align:center;color:var(--sub)}
-  .mon .ab{font-size:11px;text-align:center;color:var(--accent);min-height:1.3em}
+  .mon .nm{font-weight:bold;text-align:center;font-size:13px;letter-spacing:-.03em;line-height:1.35;text-wrap:balance}
+  .mon .nm .sub{font-size:.82em;white-space:nowrap}
+  .mon .st{font-size:11px;text-align:center;color:var(--sub);white-space:nowrap;letter-spacing:-.02em}
+  .mon .ab{font-size:11px;text-align:center;color:var(--accent);min-height:1.3em;text-wrap:balance}
   .mon .cost{position:absolute;top:6px;right:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:bold;border-radius:999px;padding:1px 7px}
   .attr{display:inline-block;font-size:11px;font-weight:bold;color:#fff;border-radius:999px;padding:0 8px}
   .attr.ほのお{background:var(--fire)} .attr.みず{background:var(--water)}
@@ -55,7 +56,7 @@
   .hpfill{height:100%;background:var(--good);border-radius:999px}
   .hpfill.low{background:var(--warn)}
   /* デッキ構築グリッド */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:8px}
   .grid .mon{cursor:pointer}
   .grid .mon.sel{border-color:var(--accent);background:#efe9fd;box-shadow:0 0 0 2px var(--accent) inset}
   .grid .mon.fused-pick{border-color:var(--warn);background:#fdf0e9;box-shadow:0 0 0 2px var(--warn) inset}
@@ -70,8 +71,8 @@
   .bench .mon.pick:hover{background:#efe9fd}
   .bench .mon.dead{opacity:.35}
   .bench .mon .ic{font-size:22px}
-  .bench .mon .nm{font-size:11px}
-  .bench .mon .st{font-size:10px}
+  .bench .mon .nm{font-size:10.5px;letter-spacing:-.04em}
+  .bench .mon .st{font-size:9.5px}
   .bench .mon .ab{display:block;font-size:10px;line-height:1.4;min-height:0}
   .log{background:#2e2450;color:#efeaff;border-radius:12px;padding:10px 12px;font-size:13px;min-height:96px;max-height:150px;overflow-y:auto;white-space:pre-line}
   .remain{font-size:13px;color:var(--sub);text-align:center;margin-top:4px}

@@ -54,7 +54,7 @@
   .used span.u{background:transparent;color:#b9c4ae;text-decoration:line-through}
 
   .food{display:flex;justify-content:center}
-  .fcard{width:110px;height:132px;border-radius:14px;border:3px solid var(--gold);background:#fffbe9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
+  .fcard{width:110px;height:132px;white-space:nowrap;border-radius:14px;border:3px solid var(--gold);background:#fffbe9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
   .fcard .e{font-size:46px;line-height:1.1}
   .fcard .k{font-size:10px;color:var(--sub);margin-top:1px}
   .fcard .v{font-size:20px;font-weight:bold}
@@ -62,8 +62,8 @@
   .fcard.bad .v{color:var(--bad)}
   .menu{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;text-align:center}
   .menu .t{font-size:12px;color:var(--sub);margin-bottom:4px}
-  .menu .cards{display:flex;justify-content:center;gap:6px}
-  .mcard{width:62px;border:2px solid var(--line);border-radius:10px;padding:3px 0;font-size:10px;background:#fffdf4}
+  .menu .cards{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+  .mcard{width:66px;border:2px solid var(--line);border-radius:10px;padding:3px 0;font-size:9.5px;background:#fffdf4;white-space:nowrap;letter-spacing:-.03em}
   .mcard .e{font-size:22px;line-height:1.2}
   .mcard .v{font-weight:bold;font-size:12px}
   .mcard.bad{background:#eef4e2}
@@ -80,7 +80,7 @@
   .ncard.lose{border-color:var(--bad);box-shadow:0 0 0 3px #f3c6bb}
   .ncard.tie{border-color:var(--gold);box-shadow:0 0 0 3px #fbe6a8}
   .jk{font-size:22px;min-height:28px}
-  .badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;background:#eee;margin-top:2px}
+  .badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;background:#eee;margin-top:2px;white-space:nowrap}
   .badge.g{background:#d9f2e3;color:#2a7a4c}
   .badge.r{background:#fae0d9;color:var(--bad)}
 

@@ -216,12 +216,19 @@ function finish(){window.labShare&&labShare.finish();
   $("resultText").textContent=mine>cpu?"🎉 あなたの勝ち！":mine<cpu?"CPUの勝ち…":"引き分け！";
   $("resultDetail").textContent="あなた "+mine+"点 ・ CPU "+cpu+"点";
   $("result").classList.remove("hidden");
+  $("drawBtn").classList.add("hidden");
+  $("stopBtn").classList.add("hidden");
   render();
 }
 function start(){
   gen++;clearTimeout(timer);
   round=1;baskets={player:[0,0,0,0],cpu:[0,0,0,0]};
   $("result").classList.add("hidden");
+  $("resultText").textContent="";
+  $("resultDetail").textContent="";
+  $("preview").textContent="";
+  $("drawBtn").classList.remove("hidden");
+  $("stopBtn").classList.remove("hidden");
   startTurn("player");
 }
 $("drawBtn").addEventListener("click",()=>{

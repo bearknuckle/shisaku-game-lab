@@ -47,7 +47,7 @@ h1{font-size:20px;margin:4px 0 2px}
 .cell.done{background:#d8ead9}
 .cell.last{box-shadow:inset 0 0 0 3px #00000040}
 .stat .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
-.cell .rotmark{position:absolute;top:0;right:3px;font-size:12px;font-weight:bold;color:var(--you)}
+.cell .rotmark{position:absolute;top:1px;right:2px;font-size:11px;font-weight:bold;color:var(--you);background:rgba(255,255,255,.85);padding:0 4px;border-radius:999px;line-height:1.4;pointer-events:none}
 .cell .gainmark{position:absolute;left:2px;bottom:2px;font-size:11px;font-weight:bold;color:#7a4b00;background:rgba(255,255,255,.85);padding:0 4px;border-radius:999px;line-height:1.4;pointer-events:none}
 .cell .donemark{position:absolute;top:1px;left:2px;font-size:13px;line-height:1.2;pointer-events:none}
 .cell.legal.willdone{outline:2px solid #e07b1e;outline-offset:-3px}
@@ -97,11 +97,11 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
     </div>
     <ul class="rules">
       <li>手番では手札3枚から1枚を選び、回転させて、すでにあるタイルのとなりの空きマスに置きます。置いたら山札から1枚引いて補充。</li>
-      <li>となりのタイルと接する辺は、道どうし・道なしどうしをそろえます（黄色＝そのまま置ける、青色↻＝回転すると置ける）。</li>
+      <li>となりのタイルと接する辺は、道どうし・道なしどうしをそろえます（黄色＝そのまま置ける、青色の「回」＝回転すると置ける）。</li>
       <li>道は、行き止まり・T字・十字のタイル（まん中に丸があるタイル）で区切られます。盤の外に向いた道は、盤の端で行き止まり。</li>
       <li>道の両端がふさがって完成したら得点。道の中の<b>自分の色のタイル1枚につき1点</b>、<b>ふさいだ人はさらに+2点</b>。他の人の色のタイルの点はその人に入ります。</li>
       <li>置けるタイルがないときは、手札を山札の下に戻して3枚引き直し、パス。盤がうまるか、タイルがなくなるか、全員が続けてパスしたら終了。いちばん点数の多い人の勝ち。同点の場合は、ふさいだボーナスをのぞいた「タイルの点」が多い人の勝ち。それも同点なら、いちばん後の手番の人の勝ちです（先手有利をならすためのルール）。</li>
-      <li>⭐のついたマスに置くと道が完成します（青色↻の⭐は、回転して置くと完成）。</li>
+      <li>⭐のついたマスに置くと道が完成します（青色の「回」の⭐は、回転して置くと完成）。</li>
       <li>実物版のイメージ：タイルカード24枚と、自分の色を示すマーカー、得点チップだけのシンプルな作りです。</li>
     </ul>
   </div>
@@ -113,8 +113,8 @@ select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #c9b896;bac
     <div class="tilebox">
       <div class="hand" id="hand"></div>
       <div class="btns">
-        <button id="rotBtn">↻ 回転する</button>
-        <div style="font-size:13px;color:var(--mute)">手札をタップして選び、光るマスに置く<br>緑のマス＝道が完成したタイル<br>黄色＝そのまま置ける／青色↻＝回転すると置ける<br>黄色マスの「+○」＝置くと自分に入る点<br>⭐＝置くと道が完成（青色↻は回転して置くと完成）<br>残りタイル：<b id="deckLeft">24</b>枚</div>
+        <button id="rotBtn">回転する</button>
+        <div style="font-size:13px;color:var(--mute)">手札をタップして選び、光るマスに置く<br>緑のマス＝道が完成したタイル<br>黄色＝そのまま置ける／青色の「回」＝回転すると置ける<br>黄色マスの「+○」＝置くと自分に入る点<br>⭐＝置くと道が完成（青色の「回」は回転して置くと完成）<br>残りタイル：<b id="deckLeft">24</b>枚</div>
       </div>
     </div>
   </div>
@@ -430,7 +430,7 @@ function renderBoard(){
     var t=board[i];
     if(t) cell.innerHTML=tileSVG(rotMask(t.mask,t.rot),COLORS[t.owner]);
     else if(legalSet[i]) cell.innerHTML=(doneSet[i]?'<span class="donemark">⭐</span>':'')+'<span class="gainmark">+'+gainSet[i]+'</span>';
-    else if(rotSet[i]) cell.innerHTML='<span class="rotmark">↻</span>'+(rotDoneSet[i]?'<span class="donemark">⭐</span>':'');
+    else if(rotSet[i]) cell.innerHTML='<span class="rotmark">回</span>'+(rotDoneSet[i]?'<span class="donemark">⭐</span>':'');
     (function(cx,cy){
       cell.addEventListener("click",function(){ onCell(cx,cy); });
     })(x,y);

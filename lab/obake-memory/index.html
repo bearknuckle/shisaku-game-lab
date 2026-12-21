@@ -175,6 +175,9 @@ function start(){
      you:[], cpu:[], youGhost:0, cpuGhost:0, mem:{}, log:[]};
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';
+  $('msg').textContent=S.turn==='you'?'あなたの番。カードを2まいめくってね':'くまCPUが めくっています…';
+  $('winner').textContent='';$('resTable').innerHTML='';$('resultRecord').textContent='';
+  $('newRecord').classList.add('hidden');
   $('roundTag').textContent='おばけメモリー';
   render();
   if(S.turn==='cpu')cpuTurn();

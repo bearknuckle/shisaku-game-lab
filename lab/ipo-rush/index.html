@@ -74,7 +74,15 @@ button{font-family:inherit;cursor:pointer;border:none}
 
 /* market */
 .market{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-.co{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"n s p" "b b b";align-items:center;column-gap:10px;row-gap:8px}
+.co{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n s p" "b b b";align-items:center;column-gap:10px;row-gap:8px}
+.co-n{min-width:0}
+.co-name,.own,.cpu-hold,.ipo .name,.peek .ptxt,.rk .nm{word-break:keep-all;overflow-wrap:anywhere}
+.own,.cpu-hold{line-height:1.55}
+.co-s{white-space:nowrap}
+.preview{word-break:keep-all}
+.pcard{flex:none}
+.peek .ptxt{min-width:0}
+@media(max-width:400px){.co{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "s p" "b b"}.co-s{text-align:left}}
 .co.is-new{border-color:var(--accent)}
 .co-n{grid-area:n}
 .co-name{font-weight:800;font-size:16px}
@@ -478,11 +486,14 @@ function settle(){
   if(S.mode==='duo'){
     msg=(rank.length>1&&rank[0].tot===rank[1].tot)?'🤝 引き分け！同点の名勝負':`🏆 ${rank[0].p.icon} ${rank[0].p.name}の勝ち！`;
   }else{
-    const myRank=rank.findIndex(r=>r.p.me)+1;
-    msg=myRank===1?'🏆 優勝！いちばんのお金持ち！':(myRank===2?'🥈 2位！あと少し！':`🏁 ${myRank}位でフィニッシュ`);
+    const myTot=rank.find(r=>r.p.me).tot;
+    const myRank=rank.filter(r=>r.tot>myTot).length+1;
+    const tiedTop=myRank===1&&rank.filter(r=>r.tot===myTot).length>1;
+    msg=tiedTop?'🏆 同率優勝！いちばんのお金持ち！':(myRank===1?'🏆 優勝！いちばんのお金持ち！':(myRank===2?'🥈 2位！あと少し！':`🏁 ${myRank}位でフィニッシュ`));
   }
   document.getElementById('endMsg').textContent=msg;
-  document.getElementById('rank').innerHTML=rank.map((r,i)=>`<div class="rk ${r.p.me?'me':''}"><div class="no">${i+1}</div><div class="nm">${r.p.icon} ${r.p.name}</div><div class="v">${r.tot}<small style="font-size:12px">コイン</small></div></div>`).join('');
+  const hasTie=rank.some((r,i)=>i>0&&r.tot===rank[i-1].tot);
+  document.getElementById('rank').innerHTML=rank.map(r=>`<div class="rk ${r.p.me?'me':''}"><div class="no">${rank.filter(x=>x.tot>r.tot).length+1}</div><div class="nm">${r.p.icon} ${r.p.name}</div><div class="v">${r.tot}<small style="font-size:12px">コイン</small></div></div>`).join('')+(hasTie?'<div style="text-align:center;font-size:13px;color:var(--sub)">同点は同順位です</div>':'');
   const me=S.players[0];
   if(S.mode==='duo'){
     document.getElementById('endStats').innerHTML='<h3>決算の内訳</h3><table class="stats"><tr><th>会社</th><th>公募→初値</th><th>業績カード</th><th>最終</th><th>プレイヤー1</th><th>プレイヤー2</th></tr>'+

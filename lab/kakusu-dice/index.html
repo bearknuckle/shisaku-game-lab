@@ -216,7 +216,7 @@
       <div class="rollresult" id="rollResult"></div>
       <div class="tray" id="tray"></div>
       <div class="actions">
-        <button class="btn" id="flipBtn">🔃 最後のダイスを裏返す</button>
+        <button class="btn" id="flipBtn">最後のダイスを裏返す</button>
         <button class="btn sub" id="giveupBtn" style="display:none">あきらめる</button>
       </div>
     </div>
@@ -253,7 +253,7 @@
     <ul>
       <li>場の漢字カードを1枚選んで「この字は○画！」と<strong>宣言</strong>します（画数はカードの裏にあって見えません）。</li>
       <li>6面ダイス（4個）を<strong>1個ずつ</strong>振って足していき、宣言の数に<strong>ぴったり</strong>なら成功。超えたり、ダイスが尽きて足りなかったら失敗。</li>
-      <li>🔃 1回の挑戦で1回だけ、最後に振ったダイスを<strong>裏返せます</strong>（1⇔6・2⇔5・3⇔4）。</li>
+      <li>裏返し：1回の挑戦で1回だけ、最後に振ったダイスを<strong>裏返せます</strong>（1と6・2と5・3と4が入れ替わります）。</li>
       <li>成功したらカードを裏返し、宣言が本当の画数と合っていれば獲得。失敗したカードは画数を見せたまま、だれかが取るまで場に残ります（次の人のチャンス）。</li>
       <li>全員が<strong>7回ずつ</strong>挑戦したら終わり。得点は取ったカードの画数の合計で、いちばん多い人の勝ち！</li>
     </ul>
@@ -264,7 +264,7 @@
 
 <script id="game-logic">
 'use strict';
-/* ===== 画数ダイス v2.8 純粋ロジック ===== */
+/* ===== 画数ダイス v2.7 純粋ロジック ===== */
 /* [漢字, 画数, 部首]。部首は参考データ（今のルールでは使っていない） */
 const DECK = [
   ['手',4,'手'],['日',4,'日'],['月',4,'月'],['木',4,'木'],['火',4,'火'],['水',4,'水'],['中',4,'丨'],['太',4,'大'],['牛',4,'牛'],
@@ -433,7 +433,7 @@ function renderRoll(){
   const canRe = S.phase==='bust' && false;
   const last=S.rolls[S.rolls.length-1];
   $('flipBtn').style.display = (!S.flipUsed && last) ? '' : 'none';
-  if(last) $('flipBtn').textContent='🔃 最後のダイスを裏返す（'+last.v+'→'+flipValue(last.f,last.v)+'）';
+  if(last) $('flipBtn').textContent='最後のダイスを裏返す（'+last.v+'→'+flipValue(last.f,last.v)+'）';
   $('giveupBtn').style.display = S.phase==='bust' ? '' : 'none';
 }
 function humanRollOne(i){
@@ -445,7 +445,7 @@ function checkProgress(seat){
   const tot=S.rolls.reduce((s,r)=>s+r.v,0);
   if(tot===S.declared){ resolve(seat, tot, true); return; }
   if(tot>S.declared){
-    if(seat===0 && !S.flipUsed){ S.phase='bust'; setMsg('合計 '+tot+' で宣言を超えてしまった…'+(!S.flipUsed?'🔃裏返しで取り返せるかも':''),'bad'); renderAll(); return; }
+    if(seat===0 && !S.flipUsed){ S.phase='bust'; setMsg('合計 '+tot+' で宣言を超えてしまった…'+(!S.flipUsed?'「裏返し」で取り返せるかも':''),'bad'); renderAll(); return; }
     resolve(seat, tot, false); return;
   }
   if(!S.left.length){ resolve(seat, tot, false); return; }
@@ -519,7 +519,7 @@ async function cpuTurn(seat){
     S.left.splice(S.left.indexOf(f),1);
     S.rolls.push({f, v:rollDie(f,rng)});
     { const r=S.rolls[S.rolls.length-1]; const need=S.declared-(S.rolls.reduce((s,x)=>s+x.v,0)-r.v);
-      if(!S.flipUsed && flipIsBetter(S.left, need, r.f, r.v)){ const o=r.v; r.v=flipValue(r.f,r.v); S.flipUsed=true; log('🔃 '+playerName(seat)+'は'+r.f+'面を裏返した（'+o+'→'+r.v+'）'); } }
+      if(!S.flipUsed && flipIsBetter(S.left, need, r.f, r.v)){ const o=r.v; r.v=flipValue(r.f,r.v); S.flipUsed=true; log('裏返し：'+playerName(seat)+'は'+r.f+'面を裏返した（'+o+'→'+r.v+'）'); } }
     const t2=S.rolls.reduce((s,r)=>s+r.v,0);
     $('cpuRoll').innerHTML=S.rolls.map(r=>'<div class="rolled" title="'+r.f+'面">'+r.v+'</div>').join('')+'<div class="sum">＝ '+t2+' ／ 宣言 '+S.declared+'</div>';
     await wait(650);
@@ -618,7 +618,7 @@ function init(){
 $('declareCancel').addEventListener('click',()=>{ S.sel=[]; S.phase='aim'; setMsg('挑戦するカードを選び直そう'); renderAll(); });
 $('flipBtn').addEventListener('click',()=>{
   const r=S.rolls[S.rolls.length-1]; if(!r||S.flipUsed) return;
-  const o=r.v; r.v=flipValue(r.f,r.v); S.flipUsed=true; log('🔃 あなたは'+r.f+'面を裏返した（'+o+'→'+r.v+'）');
+  const o=r.v; r.v=flipValue(r.f,r.v); S.flipUsed=true; log('裏返し：あなたは'+r.f+'面を裏返した（'+o+'→'+r.v+'）');
   S.phase='roll'; setMsg(''); checkProgress(0);
 });
 $('giveupBtn').addEventListener('click',()=>{ const tot=S.rolls.reduce((s,r)=>s+r.v,0); resolve(0,tot,false); });

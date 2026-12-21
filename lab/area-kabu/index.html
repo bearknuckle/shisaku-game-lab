@@ -218,6 +218,7 @@ function startGame(cpuCount){
      players:[{name:'あなた',cpu:false,cash:1000,stocks:[0,0,0,0]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,cash:1000,stocks:[0,0,0,0]});
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
+  $('saveNote').textContent='';$('resultSaveNote').textContent='';$('resumeBox').classList.add('hidden');
   $('log').innerHTML='';
   log('開幕！ 全員1000円からスタート');
   payIncome();
@@ -346,7 +347,7 @@ $('clearSaveBtn').onclick=()=>{
   refreshResume();
 };
 $('contBtn').onclick=()=>continueGame();
-$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';refreshResume()};
+$('againBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';$('resumeBox').classList.add('hidden');$('saveNote').textContent='';$('resultSaveNote').textContent=''};
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';showRecord();refreshResume()};
 showRecord();
 refreshResume();

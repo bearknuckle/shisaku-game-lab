@@ -189,6 +189,8 @@ function newGame(){
   $('log').innerHTML='';
   addLog('スタート！ '+G.pl[G.cur].name+' から はじめるよ。');
   $('setup').classList.add('hidden');$('game').classList.remove('hidden');
+  $('msg').textContent='';$('actions').innerHTML='';$('count').textContent='';
+  $('endTitle').textContent='';$('endBody').innerHTML='';
   beginTurn();
 }
 function humans(){return G.pl.filter(p=>!p.cpu).length;}

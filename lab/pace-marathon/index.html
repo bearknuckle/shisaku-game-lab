@@ -220,6 +220,8 @@ function newGame(){
   S={players, course:shuffle(LEGS===5?['flat','flat','flat','up','down']:['flat','flat','flat','flat','up','up','down','down']), leg:0, turn:0, phase:'choose', log:[]};
   $('setup').classList.add('hidden'); $('game').classList.remove('hidden');
   $('log').innerHTML='';
+  $('chooseMsg').innerHTML=''; $('resTable').innerHTML=''; $('resTitle').textContent='区間の結果';
+  $('endTitle').textContent=''; $('endTable').innerHTML='';
   startLeg();
 }
 
@@ -227,6 +229,7 @@ function startLeg(){
   S.players.forEach(p=>p.choice=null);
   S.turn=0;
   $('resultPanel').classList.add('hidden');
+  $('chooseMsg').innerHTML='';
   render();
   nextChooser();
 }
