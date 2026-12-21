@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>駅伝オーダー</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="駅伝オーダー｜試作ゲームラボ">
+<meta property="og:description" content="選手7人から5人を選び、区間ごとの得意を見てオーダーを組む駅伝ゲーム。のぼり、長距離、アンカーのラストスパート。タスキをつないでCPUチームと競おう。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/ekiden-order/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#fdf3e7;--panel:#fff;--line:#ecd3b3;--text:#3d2c1e;--sub:#8a715c;--accent:#c2410c;--accent2:#1e7a52;--gold:#e9b33b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#f7e3cb;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1;min-width:100px}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .legs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
+  .leg{border:2px solid var(--line);border-radius:10px;text-align:center;padding:6px 2px;font-size:11px;min-height:74px;background:#fffaf3}
+  .leg b{display:block;font-size:13px}
+  .leg .who{display:block;font-weight:bold;color:var(--accent);margin-top:2px;word-break:break-all}
+  .leg.now{border-color:var(--gold);background:#fff6dd}
+  .leg.done{border-color:var(--accent2)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+  .card{text-align:left;background:#fffaf3;border:2px solid var(--line);padding:9px 10px;font-weight:normal}
+  .card .nm{font-weight:bold;font-size:15px}
+  .card .type{font-size:11px;color:var(--sub)}
+  .card .stats{font-size:12px;margin-top:3px;line-height:1.7}
+  .card .fit{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:bold;margin-top:4px}
+  .card.used{opacity:.35}
+  .msg{text-align:center;font-weight:bold;min-height:26px;margin:4px 0}
+  .team{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+  .team.me{border-color:var(--accent)}
+  .team .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .team .sub{font-size:12px;color:var(--sub)}
+  .rank{display:inline-block;min-width:30px;text-align:center;background:#f7e3cb;border-radius:999px;font-weight:bold;padding:1px 6px;margin-right:6px}
+  .rank.first{background:var(--gold);color:#fff}
+  .log{font-size:13px;color:var(--sub);max-height:170px;overflow:auto}
+  .log p{margin:3px 0}
+  .result{font-size:19px;font-weight:bold;text-align:center}
+  .small{font-size:12px;color:var(--sub)}
+  .hidden{display:none}
+  .back{font-size:13px}
+  .back a{color:var(--accent)}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  td,th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "駅伝オーダー", "item": "https://kuma-music.onrender.com/lab/ekiden-order/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>🎽 駅伝オーダー</h1><span class="pill" id="pill">はじめる前</span></header>
+
+  <div class="panel" id="setup">
+    <h2>あそびかた</h2>
+    <p style="margin:0">あなたのチームの選手は<b>7人</b>。その中から<b>5人</b>を選んで、1区から5区までのオーダーを組みます。区間ごとに活きる得意が違うので、誰をどこに置くかが勝負どころ。選ばれなかった2人は応援にまわります。</p>
+    <table style="margin-top:8px">
+      <tr><th>区間</th><th>コース</th><th>活きる得意</th></tr>
+      <tr><td>1区</td><td>平坦なスタート</td><td>⚡スピード</td></tr>
+      <tr><td>2区</td><td>のぼり坂</td><td>⛰️のぼり</td></tr>
+      <tr><td>3区</td><td>長い直線</td><td>🔥スタミナ</td></tr>
+      <tr><td>4区</td><td>くだり坂</td><td>⚡スピード</td></tr>
+      <tr><td>5区</td><td>アンカー</td><td>💨ラスト</td></tr>
+    </table>
+    <p class="small">各区間の得点＝選手の「基本」＋その区間の得意＋サイコロのボーナス（目1・2は+0／3・4は+1／5は+2／6は+3）。🌱ルーキーはサイコロのボーナスにさらに+1。5区間の合計点が高いチームの勝ちです。選手カードの「この区間 ○」が、基本＋得意の数字です。</p>
+    <div class="btns" style="align-items:center">
+      <label>CPUチーム <select id="cpuNum"><option value="1">1チーム</option><option value="2" selected>2チーム</option><option value="3">3チーム</option></select></label>
+      <button class="main" id="startBtn">選手を集める</button>
+    </div>
+  </div>
+
+  <div id="order" class="hidden">
+    <div class="panel">
+      <h2>オーダーを組もう</h2>
+      <div class="legs" id="legs"></div>
+      <p class="msg" id="orderMsg"></p>
+      <div class="cards" id="cards"></div>
+      <div class="btns">
+        <button id="undoBtn">1人戻す</button>
+        <button id="resetBtn">組み直す</button>
+        <button class="main" id="raceBtn" disabled>このオーダーで出走！</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="race" class="hidden">
+    <div class="panel">
+      <p class="msg" id="raceMsg"></p>
+      <div id="board"></div>
+      <div class="btns"><button class="main" id="nextBtn">1区スタート</button></div>
+      <div class="btns hidden" id="againBtns">
+        <button class="main" id="againBtn">新しい選手でもう一度</button>
+        <button id="quitBtn">最初に戻る</button>
+      </div>
+    </div>
+    <div class="panel"><h2>きろく</h2><div class="log" id="log"></div></div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 駅伝オーダー v0.1</p>
+</div>
+<script>
+function $(id){return document.getElementById(id);}
+var LEGS=[
+  {name:"1区",course:"平坦なスタート",trait:"speed",traitName:"⚡スピード"},
+  {name:"2区",course:"のぼり坂",trait:"hill",traitName:"⛰️のぼり"},
+  {name:"3区",course:"長い直線",trait:"stamina",traitName:"🔥スタミナ"},
+  {name:"4区",course:"くだり坂",trait:"speed",traitName:"⚡スピード"},
+  {name:"5区",course:"アンカー",trait:"last",traitName:"💨ラスト"}
+];
+var TYPES=[
+  {type:"エース",base:6,speed:1,hill:1,stamina:1,last:1},
+  {type:"スピード型",base:5,speed:2,hill:0,stamina:0,last:1},
+  {type:"のぼり型",base:5,speed:0,hill:2,stamina:1,last:0},
+  {type:"スタミナ型",base:5,speed:0,hill:1,stamina:2,last:0},
+  {type:"ラスト型",base:5,speed:1,hill:0,stamina:0,last:2},
+  {type:"バランス型",base:6,speed:1,hill:0,stamina:1,last:0},
+  {type:"🌱ルーキー",base:4,speed:2,hill:1,stamina:1,last:2,rookie:true}
+];
+var NAMES=["あおき","いとう","うえだ","えんどう","おおた","かとう","きむら","くどう","こばやし","さとう","しみず","すずき","たかはし","たなか","つちや","とみた","なかむら","にしだ","ぬまた","のぐち","はしもと","ひらた","ふじた","ほんだ","まつだ","みうら","むらた","もりた","やまだ","よしだ","わたなべ","いしだ"];
+var CPU_TEAMS=[["🔵","CPUアオ"],["🦊","CPUキツネ"],["🐼","CPUパンダ"]];
+var DICE=["⚀","⚁","⚂","⚃","⚄","⚅"];
+var teams=[],myOrder=[],legIdx=0,finished=false;
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function makeRunners(names){
+  return shuffle(TYPES.slice()).map(function(t,i){
+    return {name:names[i],type:t.type,base:t.base,speed:t.speed,hill:t.hill,stamina:t.stamina,last:t.last,rookie:!!t.rookie};
+  });
+}
+function fit(r,leg){return r.base+r[leg.trait];}
+function log(s){var p=document.createElement("p");p.textContent=s;var l=$("log");l.insertBefore(p,l.firstChild);}
+
+function start(){
+  var n=Number($("cpuNum").value);
+  var names=shuffle(NAMES.slice());
+  teams=[{icon:"🎽",name:"あなた",me:true,runners:makeRunners(names.splice(0,7)),order:[],total:0,legs:[]}];
+  for(var i=0;i<n;i++){
+    teams.push({icon:CPU_TEAMS[i][0],name:CPU_TEAMS[i][1],me:false,runners:makeRunners(names.splice(0,7)),order:[],total:0,legs:[]});
+  }
+  myOrder=[];legIdx=0;finished=false;
+  $("setup").classList.add("hidden");
+  $("race").classList.add("hidden");
+  $("order").classList.remove("hidden");
+  $("pill").textContent="オーダー決め";
+  renderOrder();
+}
+function renderOrder(){
+  var legs=$("legs");legs.innerHTML="";
+  LEGS.forEach(function(leg,i){
+    var d=document.createElement("div");
+    d.className="leg"+(i===myOrder.length&&myOrder.length<5?" now":i<myOrder.length?" done":"");
+    d.innerHTML="<b>"+leg.name+"</b>"+leg.course+"<br>"+leg.traitName+"<span class='who'>"+(myOrder[i]?myOrder[i].name:"―")+"</span>";
+    legs.appendChild(d);
+  });
+  var cur=LEGS[myOrder.length];
+  $("orderMsg").textContent=myOrder.length<5
+    ? cur.name+"（"+cur.course+"）を走る選手をタップ。"+cur.traitName+"が活きます"
+    : "オーダー完成！ 出走できます";
+  var cards=$("cards");cards.innerHTML="";
+  teams[0].runners.forEach(function(r){
+    var used=myOrder.indexOf(r)>=0;
+    var b=document.createElement("button");
+    b.className="card"+(used?" used":"");
+    b.disabled=used||myOrder.length>=5;
+    b.innerHTML="<span class='nm'>"+r.name+"</span> <span class='type'>"+r.type+"</span>"+
+      "<div class='stats'>基本 "+r.base+"　⚡"+r.speed+" ⛰️"+r.hill+" 🔥"+r.stamina+" 💨"+r.last+(r.rookie?"<br>サイコロ+1":"")+"</div>"+
+      (cur&&!used?"<span class='fit'>この区間 "+fit(r,cur)+"</span>":"");
+    b.onclick=function(){myOrder.push(r);renderOrder();};
+    cards.appendChild(b);
+  });
+  $("undoBtn").disabled=myOrder.length===0;
+  $("resetBtn").disabled=myOrder.length===0;
+  $("raceBtn").disabled=myOrder.length!==5;
+}
+function cpuOrder(team){
+  var rest=team.runners.slice(),order=[];
+  LEGS.forEach(function(leg){
+    var best=null,bestScore=-1;
+    rest.forEach(function(r){
+      var s=fit(r,leg)+(r.rookie?0.5:0)+Math.random()*0.9;
+      if(s>bestScore){bestScore=s;best=r;}
+    });
+    order.push(best);rest.splice(rest.indexOf(best),1);
+  });
+  return order;
+}
+function startRace(){
+  teams[0].order=myOrder.slice();
+  teams.forEach(function(t){if(!t.me)t.order=cpuOrder(t);t.total=0;t.legs=[];});
+  legIdx=0;finished=false;
+  $("order").classList.add("hidden");
+  $("race").classList.remove("hidden");
+  $("log").innerHTML="";
+  $("againBtns").classList.add("hidden");
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").textContent="1区スタート";
+  $("pill").textContent="レース前";
+  $("raceMsg").textContent="タスキの準備はいいですか？";
+  log("出走："+teams.map(function(t){return t.name;}).join("／"));
+  renderBoard(null);
+}
+function dieBonus(d){return d<=2?0:d<=4?1:d===5?2:3;}
+function runLeg(){
+  if(finished)return;
+  var leg=LEGS[legIdx];
+  var results=teams.map(function(t){
+    var r=t.order[legIdx];
+    var die=1+Math.floor(Math.random()*6);
+    var bonus=dieBonus(die)+(r.rookie?1:0);
+    var pts=fit(r,leg)+bonus;
+    t.total+=pts;
+    t.legs.push({runner:r,die:die,pts:pts});
+    return {team:t,runner:r,die:die,bonus:bonus,pts:pts};
+  });
+  results.slice().sort(function(a,b){return b.pts-a.pts;}).forEach(function(x){
+    log(leg.name+" "+x.team.name+"："+x.runner.name+" "+DICE[x.die-1]+" で "+x.pts+"点（合計"+x.team.total+"点）");
+  });
+  legIdx++;
+  if(legIdx>=5){finish(results);}
+  else{
+    $("pill").textContent=leg.name+"終了";
+    $("raceMsg").textContent=leg.name+"終了。つぎは"+LEGS[legIdx].name+"（"+LEGS[legIdx].course+"）です";
+    $("nextBtn").textContent=LEGS[legIdx].name+"スタート";
+    renderBoard(results);
+  }
+}
+function ranks(){
+  var sorted=teams.slice().sort(function(a,b){return b.total-a.total;});
+  var map={};
+  sorted.forEach(function(t,i){map[t.name]=(i>0&&sorted[i-1].total===t.total)?map[sorted[i-1].name]:i+1;});
+  return map;
+}
+function renderBoard(lastResults){
+  var rk=ranks();
+  var leader=Math.max.apply(null,teams.map(function(t){return t.total;}));
+  var board=$("board");board.innerHTML="";
+  teams.slice().sort(function(a,b){return b.total-a.total;}).forEach(function(t){
+    var d=document.createElement("div");
+    d.className="team"+(t.me?" me":"");
+    var last=t.legs[t.legs.length-1];
+    var sub=t.legs.length
+      ? "直近："+LEGS[t.legs.length-1].name+" "+last.runner.name+" "+DICE[last.die-1]+" "+last.pts+"点"
+      : "オーダー："+t.order.map(function(r){return r.name;}).join("→");
+    var gap=leader-t.total;
+    d.innerHTML="<div class='row'><span><span class='rank"+(rk[t.name]===1?" first":"")+"'>"+rk[t.name]+"位</span>"+t.icon+" "+t.name+"</span><b>"+t.total+"点</b></div>"+
+      "<div class='sub'>"+sub+(t.legs.length&&gap>0?"　首位と"+gap+"点差":"")+"</div>";
+    board.appendChild(d);
+  });
+}
+function finish(lastResults){
+  finished=true;
+  renderBoard(lastResults);
+  var rk=ranks();
+  var winners=teams.filter(function(t){return rk[t.name]===1;});
+  var iWon=rk[teams[0].name]===1;
+  $("pill").textContent="ゴール";
+  $("raceMsg").innerHTML="<span class='result'>"+(iWon&&winners.length===1?"🏆 優勝！ タスキがつながりました":iWon?"同点で1位！":"優勝は"+winners.map(function(t){return t.name;}).join("と"))+"</span>";
+  log("ゴール："+teams.slice().sort(function(a,b){return b.total-a.total;}).map(function(t){return t.name+" "+t.total+"点";}).join("／"));
+  $("nextBtn").classList.add("hidden");
+  $("againBtns").classList.remove("hidden");
+  if(window.labShare&&labShare.setResult)labShare.setResult("駅伝オーダーで"+(iWon&&winners.length===1?"優勝！":teams[0].total+"点でした！"));
+  window.labShare&&labShare.finish();
+}
+$("startBtn").onclick=start;
+$("undoBtn").onclick=function(){myOrder.pop();renderOrder();};
+$("resetBtn").onclick=function(){myOrder=[];renderOrder();};
+$("raceBtn").onclick=startRace;
+$("nextBtn").onclick=runLeg;
+$("againBtn").onclick=start;
+$("quitBtn").onclick=function(){
+  $("race").classList.add("hidden");
+  $("setup").classList.remove("hidden");
+  $("pill").textContent="はじめる前";
+};
+</script>
+</body>
+</html>
