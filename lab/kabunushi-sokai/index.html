@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="株主総会｜試作ゲームラボ">
-<meta property="og:description" content="3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、決算で一番お金を持っている人の勝ち。決算後も資産を引き継いで次の期へ続けられ、途中は自動保存して続きから再開できます。">
+<meta property="og:description" content="3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。可決か否決かで株価が動き、配当も出る。議案の前に株を買うか売るか、決算で一番お金を持っている人の勝ち。CPUの投票意向を読み、大株主ボーナスをねらう読み合い。決算後も資産を引き継いで次の期へ続けられ、途中は自動保存して続きから再開できます。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/kabunushi-sokai/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -99,11 +99,11 @@
     <ol>
       <li>あなたとCPUは3社（あかり電機・もみじ食品・くじら運輸）の株主です。はじめの資金は<b>¥1,000</b>、株価は3社とも<b>¥100</b>から始まります。</li>
       <li>全部で<b id="propTotal">6つの議案</b>を審議します。議案が出たら、まず<b>その会社の株を買う・売る（最大2株）・パスのどれか</b>を選びます。</li>
-      <li>次に<b>投票</b>です。持ち株数がそのまま議決権（1株＝1票）。賛成票が反対票より多ければ<b>可決</b>、同数か少なければ<b>否決</b>です。</li>
+      <li>次に<b>投票</b>です。持ち株数がそのまま議決権（1株＝1票）。賛成票が反対票より多ければ<b>可決</b>、同数か少なければ<b>否決</b>です。売買の前に、各CPUの<b>投票意向（賛成寄り／反対寄り／読めない）</b>が表示されます。意向どおりとは限らないので読み合いです。</li>
       <li>可決か否決かで株価が動いたり、株主全員に<b>配当</b>が出たりします。配当は1株あたりでもらえます。</li>
-      <li><span id="propTotal2">6議案</span>が終わったら決算。現金＋持ち株を最終株価で換金した合計が一番多い人の勝ち。同点のときは持ち株が多い人、さらに同数なら現金が多い人の勝ち。決算のあとは<b>「次の期へ」</b>で、現金・持ち株・株価をそのまま引き継いで続けて遊べます。</li>
+      <li><span id="propTotal2">6議案</span>が終わったら決算。会社ごとに一番株を持っている<b>大株主👑</b>には、決算で1社につき<b>ボーナス¥50</b>が入ります（同数なら誰ももらえません）。現金＋持ち株を最終株価で換金した合計が一番多い人の勝ち。同点のときは持ち株が多い人、さらに同数なら現金が多い人の勝ち。決算のあとは<b>「次の期へ」</b>で、現金・持ち株・株価をそのまま引き継いで続けて遊べます。期ごとの資産推移と優勝回数は<b>通算記録</b>に残ります。</li>
     </ol>
-    <p class="sub">実物版のイメージ：議案カード12枚＋株券（3社分）＋お金チップだけで遊べます。</p>
+    <p class="sub">実物版のイメージ：議案カード12枚＋株券（3社分）＋お金チップ＋大株主マーカー3枚だけで遊べます。</p>
     <p class="sub" style="text-align:center;margin-top:10px">遊んでいる途中は自動で保存されます。ページを閉じても、次に開いたとき「続きからあそぶ」で再開できます。</p>
     <p class="sub" style="text-align:center;margin-top:10px">議案数は3議案（短め）か6議案（ふつう）を選べます。</p>
     <div class="level" aria-label="議案数"><span>議案数</span><button type="button" data-props="3" aria-pressed="false">3議案</button><button type="button" data-props="6" aria-pressed="true">6議案</button></div>
@@ -121,6 +121,7 @@
       <p class="msg" id="msg"></p>
       <div class="cos" id="cosBox"></div>
       <div class="prop" id="propBox"></div>
+      <div class="votes" id="intentBox"></div>
       <div class="votes" id="votesBox"></div>
       <div class="btns" id="actBtns"></div>
       <p class="sub" id="hint" style="text-align:center"></p>
@@ -139,6 +140,7 @@
     <table class="res" id="resTable"></table>
     <p class="sub" style="text-align:center;margin-top:10px">「次の期へ」を押すと、現金・持ち株・株価を引き継いで次の議案に進みます。</p>
     <p class="sub" id="resultSaveNote" style="text-align:center"></p>
+    <div class="minutes hidden" id="historyBox"></div>
     <div class="minutes hidden" id="minutesBox"></div>
     <div class="btns">
       <button id="continueBtn">次の期へ（続けてあそぶ）</button>
@@ -147,7 +149,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.6</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.7</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -236,6 +238,33 @@ function resumeGame(){
 function assets(p){return p.cash+p.shares.reduce((s,n,i)=>s+n*S.prices[i],0)}
 function curProp(){return S.props[S.round-1]}
 function cpuGain(p,eff){return p.shares[curProp().co]*eff.dP+p.shares[curProp().co]*(eff.div||0)}
+function majorHolders(){
+  // 会社ごとに一番株を持っている人（同数・0株なら -1）
+  return COS.map((c,i)=>{
+    let best=-1,bestN=0,tied=false;
+    S.players.forEach((p,idx)=>{
+      if(p.shares[i]>bestN){best=idx;bestN=p.shares[i];tied=false}
+      else if(p.shares[i]===bestN&&bestN>0)tied=true;
+    });
+    return tied?-1:best;
+  });
+}
+function intendedVote(p){
+  const pr=curProp();
+  const yesGain=(pr.yes.dP||0)+(pr.yes.div||0);
+  const noGain=(pr.no.dP||0)+(pr.no.div||0);
+  if(p.shares[pr.co]===0)return yesGain>noGain;
+  return cpuGain(p,pr.yes)>=cpuGain(p,pr.no);
+}
+function ensureIntent(){
+  if(S.intent&&S.intent.term===(S.term||1)&&S.intent.round===S.round)return;
+  // 投票意向の予告：気まぐれは読みにくく、他もたまに読めない
+  S.intent={term:S.term||1,round:S.round,votes:S.players.map(p=>{
+    if(!p.cpu)return null;
+    const unknownP=p.style==='wild'?0.7:0.2;
+    return Math.random()<unknownP?null:intendedVote(p);
+  })};
+}
 function cpuTrade(p){
   const pr=curProp(), ci=pr.co, price=S.prices[ci];
   // 議案の良い結論（可決・否決のどちらが株主にとって得か）で判断
@@ -262,7 +291,13 @@ function cpuTrade(p){
     log(`${p.name}：${COS[ci].name}を${n}株売った`);
   }
 }
-function cpuVote(p){
+function cpuVote(p,idx){
+  ensureIntent();
+  const intent=S.intent.votes[idx];
+  if(intent!==null&&intent!==undefined){
+    // 予告どおりが基本。たまに裏切る
+    return Math.random()<0.15?!intent:intent;
+  }
   const pr=curProp();
   const sh=p.shares[pr.co];
   const yesGain=(pr.yes.dP||0)+(pr.yes.div||0);
@@ -274,7 +309,7 @@ function cpuVote(p){
   return v;
 }
 function startGame(cpuCount){
-  S={prices:[100,100,100],round:1,total:propCount,term:1,cpuCount,over:false,minutes:[],
+  S={prices:[100,100,100],round:1,total:propCount,term:1,cpuCount,over:false,minutes:[],history:[],wins:[],intent:null,lastBonus:[],
      props:shuffle(DECK.slice()).slice(0,propCount),
      players:[{name:'あなた',cpu:false,cash:1000,shares:[0,0,0]}]};
   for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,cash:1000,shares:[0,0,0],style:['calm','bold','wild'][i]});
@@ -292,6 +327,9 @@ function continueGame(){
   S.total=propCount;
   S.over=false;
   S.minutes=[];
+  S.intent=null; S.lastBonus=[];
+  if(!Array.isArray(S.history))S.history=[];
+  if(!Array.isArray(S.wins))S.wins=[];
   S.props=shuffle(DECK.slice()).slice(0,propCount);
   phase='trade';
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
@@ -301,15 +339,27 @@ function continueGame(){
 }
 function render(){
   if(!S)return;
+  ensureIntent();
   const pr=curProp(), ci=pr.co, me=S.players[0];
+  const majors=majorHolders();
   $('roundTag').textContent=`第${S.term||1}期・第${S.round}号議案（あと${S.total-S.round}議案）`;
   $('playersBox').innerHTML=S.players.map(p=>{
     const sh=p.shares.map((n,i)=>n?`${COS[i].icon}${n}`:'').filter(Boolean).join(' ');
     const st=p.style?`（${{calm:'堅実',bold:'積極',wild:'気まぐれ'}[p.style]}）`:'';
     return `<div class="box${p.cpu?'':' me'}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}${st}</span><span class="sc">${fmt(assets(p))}</span></div><div class="det">現金 ${fmt(p.cash)}${sh?' ／ 持ち株 '+sh:''}</div></div>`;
   }).join('');
-  $('cosBox').innerHTML=COS.map((c,i)=>`<div class="co${i===ci?' hot':''}"><div class="em">${c.icon}</div><div class="nm">${c.name}</div><div class="pr">${fmt(S.prices[i])}</div><div class="sh">あなたの持ち株：${me.shares[i]}株</div></div>`).join('');
+  $('cosBox').innerHTML=COS.map((c,i)=>`<div class="co${i===ci?' hot':''}"><div class="em">${c.icon}</div><div class="nm">${c.name}</div><div class="pr">${fmt(S.prices[i])}</div><div class="sh">あなたの持ち株：${me.shares[i]}株</div><div class="sh">${majors[i]>=0?`大株主：👑${S.players[majors[i]].name}`:'大株主：なし'}</div></div>`).join('');
   $('propBox').innerHTML=`<div class="t">第${S.round}号議案：${COS[ci].name}「${pr.title}」</div><div class="e">🟢 ${pr.yesText}<br>🔴 ${pr.noText}</div>`;
+  if(phase==='result'){
+    $('intentBox').innerHTML='';
+  }else{
+    $('intentBox').innerHTML='<div><b>CPUの投票意向</b></div>'+S.players.map((p,idx)=>{
+      if(!p.cpu)return '';
+      const v=S.intent.votes[idx];
+      const label=v===null||v===undefined?'❓ 読めない':v?'🟢 賛成寄り':'🔴 反対寄り';
+      return `<div>🤖 ${p.name}：${label}（${p.shares[ci]}票）</div>`;
+    }).join('');
+  }
   if(phase==='trade'){
     $('msg').textContent='まず売買：この会社の株をどうしますか？';
     $('hint').textContent=`株価 ${fmt(S.prices[ci])} ／ あなたの現金 ${fmt(me.cash)} ／ 持ち株 ${me.shares[ci]}株`;
@@ -352,7 +402,7 @@ function doTrade(n){
 }
 function doVote(yes){
   const pr=curProp(), ci=pr.co;
-  const votes=S.players.map((p,i)=>({p,yes:i===0?yes:cpuVote(p)}));
+  const votes=S.players.map((p,i)=>({p,yes:i===0?yes:cpuVote(p,i)}));
   let y=0,n=0;
   votes.forEach(v=>{const t=v.p.shares[ci]; if(v.yes)y+=t; else n+=t;});
   $('votesBox').innerHTML=votes.map(v=>`<div>${v.p.cpu?'🤖':'🧑'} ${v.p.name}：${v.yes?'🟢 賛成':'🔴 反対'}（${v.p.shares[ci]}票）</div>`).join('')+
@@ -380,16 +430,56 @@ function finish(fromSave){if(!fromSave)window.labShare&&labShare.finish();
   $('roundTag').textContent=`第${S.term||1}期 決算`;
   $('resultTitle').textContent=`第${S.term||1}期 決算結果`;
   $('continueBtn').textContent=`第${(S.term||1)+1}期へ（続けてあそぶ）`;
+  if(!Array.isArray(S.history))S.history=[];
+  if(!Array.isArray(S.wins))S.wins=[];
+  // 大株主ボーナス：会社ごとに一番株を持っている人に¥50（期に1回だけ）
+  if(S.bonusPaidTerm!==(S.term||1)){
+    S.lastBonus=S.players.map(()=>0);
+    majorHolders().forEach(idx=>{
+      if(idx>=0){S.players[idx].cash+=50;S.lastBonus[idx]+=50}
+    });
+    S.bonusPaidTerm=S.term||1;
+    const paid=S.players.map((p,i)=>S.lastBonus[i]?`${p.name}に${fmt(S.lastBonus[i])}`:'').filter(Boolean).join('、');
+    if(paid)log(`第${S.term||1}期 決算：大株主ボーナス ${paid}`);
+  }
+  if(!Array.isArray(S.lastBonus))S.lastBonus=S.players.map(()=>0);
   const totShares=p=>p.shares.reduce((s,n)=>s+n,0);
   const ps=[...S.players].sort((a,b)=>assets(b)-assets(a)||totShares(b)-totShares(a)||b.cash-a.cash);
   const top=ps[0];
   const tied=ps.filter(p=>assets(p)===assets(top)&&totShares(p)===totShares(top)&&p.cash===top.cash);
   $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
-  $('resTable').innerHTML='<tr><th>名前</th><th>現金</th><th>持ち株の価値</th><th>合計資産</th></tr>'+
+  // 通算記録：期に1回だけ記録する
+  if(S.historyRecordedTerm!==(S.term||1)){
+    S.history.push({term:S.term||1,myAssets:assets(S.players[0]),assets:S.players.map(p=>assets(p)),winners:tied.map(p=>p.name)});
+    tied.forEach(p=>{
+      const idx=S.players.indexOf(p);
+      S.wins[idx]=(S.wins[idx]||0)+1;
+    });
+    S.historyRecordedTerm=S.term||1;
+  }
+  $('resTable').innerHTML='<tr><th>名前</th><th>現金（ボーナス込）</th><th>持ち株の価値</th><th>大株主ボーナス</th><th>合計資産</th></tr>'+
     ps.map(p=>{
       const sv=p.shares.reduce((s,n,i)=>s+n*S.prices[i],0);
-      return `<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${fmt(p.cash)}</td><td>${fmt(sv)}</td><td><b>${fmt(assets(p))}</b></td></tr>`;
+      const bonus=S.lastBonus[S.players.indexOf(p)]||0;
+      return `<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}</td><td>${fmt(p.cash)}</td><td>${fmt(sv)}</td><td>${bonus?fmt(bonus):'—'}</td><td><b>${fmt(assets(p))}</b></td></tr>`;
     }).join('');
+  const hb=$('historyBox');
+  if(S.history.length){
+    const maxA=Math.max(...S.history.map(h=>h.myAssets),2000);
+    const winsTxt=S.players.map((p,i)=>`${p.name} ${S.wins[i]||0}回`).join(' ／ ');
+    hb.innerHTML='<h2>📈 通算記録</h2>'+
+      `<div>優勝回数：${winsTxt}</div>`+
+      S.history.map(h=>{
+        const w=Math.max(4,Math.round(h.myAssets/maxA*100));
+        const crown=h.winners.includes('あなた')?' 👑':'';
+        return `<div>第${h.term}期 あなたの資産 ${fmt(h.myAssets)}${crown}<div style="background:#eceff1;border-radius:6px;height:12px;margin:2px 0 6px"><div style="background:var(--accent);border-radius:6px;height:12px;width:${w}%"></div></div></div>`;
+      }).join('')+
+      (assets(S.players[0])>=2000?'<div><b>🎉 資産¥2,000達成！ 大株主チャンピオンです</b></div>':`<div class="sub">目標：資産¥2,000まであと${fmt(2000-assets(S.players[0]))}</div>`);
+    hb.classList.remove('hidden');
+  }else{
+    hb.innerHTML='';
+    hb.classList.add('hidden');
+  }
   const mb=$('minutesBox');
   if(S.minutes&&S.minutes.length){
     mb.innerHTML=`<h2>📋 第${S.term||1}期 議事録</h2>`+S.minutes.map(m=>{
