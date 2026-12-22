@@ -210,7 +210,7 @@ const GAMES=[
     id:'haitou-share', name:'配当シェア大作戦', icon:'💰', color:'#1e7a52',
     desc:'投資チップ6枚を4つの会社に分けて置く配当ゲーム。会社ごとのサイコロで配当の山が決まり、置いたチップの割合で山分け。みんなが集まる会社は1枚あたりが薄くなるので、空いている会社を読むのがカギ。毎ラウンド1社が注目で山+6。全6ラウンドで一番コインを集めた人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'株',
-    added:'2026-12-18', version:'0.4', updated:'2026-12-21', isNew:true
+    added:'2026-12-18', version:'0.5', updated:'2026-12-22', isNew:true
   },
   {
     id:'animal-hashigo', name:'アニマルはしごのぼり', icon:'🐿️', color:'#6b8e3d',
@@ -293,7 +293,7 @@ const GAMES=[
     id:'kabunushi-sokai', name:'株主総会', icon:'🗳️', color:'#455a64',
     desc:'3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。CPUの投票意向を読み、大株主ボーナスをねらう読み合い。決算後も資産を引き継いで次の期へ続けられ、途中は自動保存して続きから再開できます。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株',
-    added:'2026-12-05', version:'0.7', updated:'2026-12-22', isNew:true
+    added:'2026-12-05', version:'0.8', updated:'2026-12-22', isNew:true
   },
   {
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
@@ -384,12 +384,12 @@ const GAMES=[
   {
     id:'rikaku-chicken', name:'利確チキンレース', icon:'🐔', color:'#d9822b',
     desc:'株価カードを1枚ずつめくり、めくるたびに全員で「せーの」で持つか売るかを決める。粘るほど値上がりするけれど、同じ悪材料（決算ミス・不祥事・増資）が2枚出たら暴落して0円。同時に売る人が多いほど値下がりするので、一歩早く売るか粘るかの読み合い。5社で一番お金を持っている人の勝ち。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-27', version:'0.5', updated:'2026-12-11', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-27', version:'0.6', updated:'2026-12-22', isNew:true
   },
 {
     id:'kabuka-bingo', name:'株価ビンゴ', icon:'📊', color:'#7b1fa2',
     desc:'9つの会社が並んだ3×3のボードで株のビンゴ。市場カードを1枚ずつめくって、タテ・ヨコ・ナナメをそろえよう。配当でコツコツ、暴落でガタガタ。作戦カードでねらいを変えて、3ラウンドの合計点で勝負。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-26', version:'0.5', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-26', version:'0.6', updated:'2026-12-22', isNew:true
   },
   {
     id:'animal-baseball', name:'アニマルベースボール', icon:'🐻', color:'#1b4a30',
@@ -544,6 +544,10 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-22', id:'kabuka-bingo', version:'0.6', text:'会社名を共通12社に統一（さくらんぼ商事→シネマ座）'},
+  {date:'2026-12-22', id:'rikaku-chicken', version:'0.6', text:'会社名を共通12社に統一'},
+  {date:'2026-12-22', id:'kabunushi-sokai', version:'0.8', text:'会社名を共通12社に統一'},
+  {date:'2026-12-22', id:'haitou-share', version:'0.5', text:'会社名を共通12社に統一'},
   {date:'2026-12-22', id:'maze-mon', version:'0.9', text:'途中自動保存と「続きからあそぶ」、2回目の合成から名前が混ざる進化、バトル中の交代（交代したターンは相手の攻撃を受けます）を追加しました'},
  {date:'2026-12-22', id:'kabunushi-sokai', version:'0.7', text:'大株主ボーナス・CPUの投票意向の予告・通算記録（資産推移と優勝回数）を追加'},
  {date:'2026-12-22', id:'area-kabu', version:'0.9', text:'大株主ボーナス（最終結果で1地区+100円）、にぎわい予告（候補2地区）、CPUの性格分け（堅実・積極・港町好き）と順位・トップとの差表示を追加'},

@@ -97,7 +97,7 @@
       </div>
     </div>
     <ol>
-      <li>あなたとCPUは3社（あかり電機・もみじ食品・くじら運輸）の株主です。はじめの資金は<b>¥1,000</b>、株価は3社とも<b>¥100</b>から始まります。</li>
+      <li>あなたとCPUは3社（さくら電機・ももパン・かもめ航空）の株主です。はじめの資金は<b>¥1,000</b>、株価は3社とも<b>¥100</b>から始まります。</li>
       <li>全部で<b id="propTotal">6つの議案</b>を審議します。議案が出たら、まず<b>その会社の株を買う・売る（最大2株）・パスのどれか</b>を選びます。</li>
       <li>次に<b>投票</b>です。持ち株数がそのまま議決権（1株＝1票）。賛成票が反対票より多ければ<b>可決</b>、同数か少なければ<b>否決</b>です。売買の前に、各CPUの<b>投票意向（賛成寄り／反対寄り／読めない）</b>が表示されます。意向どおりとは限らないので読み合いです。</li>
       <li>可決か否決かで株価が動いたり、株主全員に<b>配当</b>が出たりします。配当は1株あたりでもらえます。</li>
@@ -149,7 +149,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.7</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.8</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -157,9 +157,9 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
 function fmt(n){return '¥'+n.toLocaleString()}
 const COS=[
-  {name:'あかり電機', icon:'💡'},
-  {name:'もみじ食品', icon:'🍁'},
-  {name:'くじら運輸', icon:'🐳'},
+  {name:'さくら電機', icon:'🔌'},
+  {name:'ももパン', icon:'🍞'},
+  {name:'かもめ航空', icon:'✈️'},
 ];
 // 議案：co=対象会社の番号 / yes・no=可決時・否決時の効果（dP=株価の変化、div=1株あたり配当、bonus=全株主に1株追加）
 const DECK=[
