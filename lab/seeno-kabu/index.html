@@ -100,7 +100,7 @@
     <div class="panel">
       <h2>ルール</h2>
       <ol class="rules">
-        <li>銘柄は <b>A・B・C</b> の3つ。株価は全部 <b>5</b> から。あなたは <b>30コイン</b> で始めます。</li>
+        <li>銘柄は <b>🎮うみゲーム・🍞ももパン・☀️ひまわり電力</b> の3社。株価は全部 <b>5</b> から。あなたは <b>30コイン</b> で始めます。</li>
         <li>各社には裏向きの<b>業績カード</b>（−3／−1／+1／+3 のどれか）があり、あなたは<b>1社だけ</b>こっそり見られます。CPUもそれぞれ1社ずつ知っています。</li>
         <li>毎ラウンド、全員が「銘柄」と「買う／売る／見送り」を1つ選び、<b>せーの</b>で公開。</li>
         <li>銘柄ごとに <b>買いの数 − 売りの数</b> だけ株価が動き（1〜10。じっくりモードは1〜20）、<b>動いた後の値段</b>で全員の注文が成立します。1注文は1株。</li>
@@ -216,7 +216,8 @@
 </main>
 
 <script>
-const NAMES=['A','B','C'];
+const NAMES=['A','B','C']; // 内部ID（保存データ用）。表示名は LABEL
+const LABEL={A:'🎮うみゲーム',B:'🍞ももパン',C:'☀️ひまわり電力'};
 const COLORS={A:'var(--A)',B:'var(--B)',C:'var(--C)'};
 const ROUNDS=6, START_CASH=30, START_PRICE=5;
 const CPU_NAMES=['ハヤミ','コツコツ','マネル'];
@@ -252,7 +253,7 @@ function startPeriod(){
   // 誰がどの会社を知っているか（4人で3社→1社は2人が知る）
   const know=(S.players.length===2?shuffle([0,1,2]).slice(0,2):shuffle([0,1,2,Math.floor(Math.random()*3)])).map(i=>NAMES[i]);
   S.players.forEach((p,i)=>{p.knows=know[i];p.extra=[]});
-  if(S.periods>1||S.period>1)S.log.push(`── 第${S.period}期スタート（`+NAMES.map(n=>`${n}${S.price[n]}`).join(' ')+`）──`);
+  if(S.periods>1||S.period>1)S.log.push(`── 第${S.period}期スタート（`+NAMES.map(n=>`${LABEL[n]}${S.price[n]}`).join(' ')+`）──`);
   $('title').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');
   resetOrderUI(); render(); window.scrollTo({top:0});
   if(S.duo)showHandover();
@@ -262,9 +263,9 @@ function startPeriod(){
 const EVENTS=[
   {id:'boom',  icon:'☀️',name:'好景気',   w:3, txt:()=>'全社の株価 +1'},
   {id:'slump', icon:'🌧️',name:'不景気',   w:3, txt:()=>'全社の株価 −1'},
-  {id:'fad',   icon:'🔥',name:'ブーム',   w:2, one:true, txt:t=>`${t}社の株価 +2`},
-  {id:'scandal',icon:'💣',name:'不祥事', w:2, one:true, txt:t=>`${t}社の株価 −2`},
-  {id:'order', icon:'📦',name:'大型受注', w:2, one:true, txt:t=>`${t}社の業績 +2（決算で効く・みんなが知っている）`},
+  {id:'fad',   icon:'🔥',name:'ブーム',   w:2, one:true, txt:t=>`${LABEL[t]}の株価 +2`},
+  {id:'scandal',icon:'💣',name:'不祥事', w:2, one:true, txt:t=>`${LABEL[t]}の株価 −2`},
+  {id:'order', icon:'📦',name:'大型受注', w:2, one:true, txt:t=>`${LABEL[t]}の業績 +2（決算で効く・みんなが知っている）`},
   {id:'calm',  icon:'🍵',name:'平穏',     w:2, txt:()=>'何も起きない'},
 ];
 function drawEvent(){
@@ -363,16 +364,16 @@ function render(){
     const bn=(S.bonus&&S.bonus[n])||0;
     const memo=!me?(bn?`業績 ？${sgn(bn)}`:'業績 ？'):kn(me,n)?`業績メモ：<b style="color:${S.earn[n]>0?'var(--buy)':'var(--sell)'}">${sgn(S.earn[n])}</b>`:(bn?`業績 ？${sgn(bn)}`:'業績 ？');
     return `<div class="stock" style="border-color:${COLORS[n]}">
-      <div class="nm" style="color:${COLORS[n]}">${n}社</div>
+      <div class="nm" style="color:${COLORS[n]}">${LABEL[n]}</div>
       <div class="pr">${S.price[n]}</div>
       <div class="dl ${d>0?'up':d<0?'down':''}">${S.round>1||d?(d>0?'▲'+d:d<0?'▼'+(-d):'±0'):''}</div>
       ${spark(n)}
       <div class="memo">${memo}</div></div>`}).join('');
   $('orderTitle').textContent=S.duo?(me?me.name+'の注文':'注文公開中'):'あなたの注文';
-  $('me').innerHTML=me?`<span>所持金 <b>${me.cash}</b></span>`+NAMES.map(n=>`<span>${n}社 <b>${me.sh[n]}</b>株</span>`).join('')+
+  $('me').innerHTML=me?`<span>所持金 <b>${me.cash}</b></span>`+NAMES.map(n=>`<span>${LABEL[n]} <b>${me.sh[n]}</b>株</span>`).join('')+
     `<span>評価額 <b>${worth(me)}</b></span>`:'<span>せーの！ 全員の注文を公開中</span>';
   if(me){
-  $('pick').innerHTML=NAMES.map(n=>`<button data-s="${n}" class="${S.pick===n?'on':''}" style="${S.pick===n?'background:'+COLORS[n]+';border-color:'+COLORS[n]:'color:'+COLORS[n]}">${n}社</button>`).join('');
+  $('pick').innerHTML=NAMES.map(n=>`<button data-s="${n}" class="${S.pick===n?'on':''}" style="${S.pick===n?'background:'+COLORS[n]+';border-color:'+COLORS[n]:'color:'+COLORS[n]}">${LABEL[n]}</button>`).join('');
   $('pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pick=b.dataset.s;if(S.act==='pass')S.act=null;render()});
   document.querySelectorAll('.act button').forEach(b=>{
     const a=b.dataset.a; b.classList.toggle('on',S.act===a);
@@ -382,19 +383,19 @@ function render(){
   let h='';
   if(!S.act&&!S.pick)h='銘柄を選んでから、買う・売るを選んでください。';
   else if(S.pick&&!S.act){
-    if(kn(me,S.pick)&&me.knows!==S.pick)h=`${S.pick}社の業績は調べてあります。`;
-    else if(!legal(me,S.pick,'buy'))h=`お金が足りないので${S.pick}社は買えません。`;
+    if(kn(me,S.pick)&&me.knows!==S.pick)h=`${LABEL[S.pick]}の業績は調べてあります。`;
+    else if(!legal(me,S.pick,'buy'))h=`お金が足りないので${LABEL[S.pick]}は買えません。`;
     else h='動いた後の値段で成立します。みんなと同じ注文だと不利になるかも？';
   }
   else if(S.act==='pass')h='今回は様子を見ます。';
-  else if(S.act==='buy')h=`${S.pick}社を1株買います。値上がり後に払えないと不成立になります。`;
-  else if(S.act==='sell')h=`${S.pick}社を1株売ります。`;
-  else if(S.act==='peek')h=`${PEEK_COST}コイン払って${S.pick}社の業績を調べます。この回は売り買いできません（ほかの人には「調べもの」とだけ見えます）。`;
+  else if(S.act==='buy')h=`${LABEL[S.pick]}を1株買います。値上がり後に払えないと不成立になります。`;
+  else if(S.act==='sell')h=`${LABEL[S.pick]}を1株売ります。`;
+  else if(S.act==='peek')h=`${PEEK_COST}コイン払って${LABEL[S.pick]}の業績を調べます。この回は売り買いできません（ほかの人には「調べもの」とだけ見えます）。`;
   $('hint').textContent=h;
   $('goBtn').disabled=!(S.act==='pass'||(S.act&&S.pick));
   }
 
-  $('players').innerHTML=`<tr><th class="l">名前</th><th>お金</th><th>A</th><th>B</th><th>C</th><th>評価額</th></tr>`+
+  $('players').innerHTML=`<tr><th class="l">名前</th><th>お金</th><th>🎮うみゲーム</th><th>🍞ももパン</th><th>☀️ひまわり電力</th><th>評価額</th></tr>`+
     S.players.map(p=>`<tr><td class="l">${p.name}</td><td>${p.cash}</td>${NAMES.map(n=>`<td>${p.sh[n]}</td>`).join('')}<td><b>${worth(p)}</b></td></tr>`).join('');
   $('log').innerHTML=S.log.length?S.log.slice().reverse().map(t=>`<div>${t}</div>`).join(''):'<div>まだ取引はありません。</div>';
 }
@@ -408,7 +409,7 @@ function spark(n){
   const line=pts.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
   const marks=(S.marks||[]).filter(m=>m>=from).map(m=>`<line x1="${x(m-from)}" x2="${x(m-from)}" y1="2" y2="${HH-2}" stroke="var(--line)" stroke-dasharray="2 2"/>`).join('');
   const last=pts.length-1;
-  return `<svg class="spark" viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" aria-label="${n}社の株価の動き">
+  return `<svg class="spark" viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" aria-label="${LABEL[n]}の株価の動き">
     <line x1="0" x2="${W}" y1="${y(S.base?S.base[n]:START_PRICE)}" y2="${y(S.base?S.base[n]:START_PRICE)}" stroke="var(--line)"/>
     ${marks}
     <path d="${line}" fill="none" stroke="${COLORS[n]}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
@@ -417,8 +418,8 @@ function spark(n){
 }
 const worth=p=>p.cash+NAMES.reduce((t,n)=>t+p.sh[n]*S.price[n],0);
 const actLabel=(o,i)=>o.act==='pass'?'<span class="chip" style="background:var(--pass)">見送り</span>':
-  o.act==='peek'?(i===0&&!S.duo?`<span class="chip" style="background:${COLORS[o.stock]}">${o.stock}社</span> `:'')+'<span class="chip" style="background:var(--gold)">🔍 調べもの</span>':
-  `<span class="chip" style="background:${COLORS[o.stock]}">${o.stock}社</span> <span class="chip" style="background:${o.act==='buy'?'var(--buy)':'var(--sell)'}">${o.act==='buy'?'買い':'売り'}</span>`;
+  o.act==='peek'?(i===0&&!S.duo?`<span class="chip" style="background:${COLORS[o.stock]}">${LABEL[o.stock]}</span> `:'')+'<span class="chip" style="background:var(--gold)">🔍 調べもの</span>':
+  `<span class="chip" style="background:${COLORS[o.stock]}">${LABEL[o.stock]}</span> <span class="chip" style="background:${o.act==='buy'?'var(--buy)':'var(--sell)'}">${o.act==='buy'?'買い':'売り'}</span>`;
 
 function go(){
   const orders=S.players.map((p,i)=>i===0?{stock:S.act==='pass'?null:S.pick,act:S.act}:cpuOrder(p,i-1));
@@ -452,8 +453,8 @@ function resolveOrders(orders){
   const rows=[...document.querySelectorAll('.rv')];
   rows.forEach((r,i)=>setTimeout(()=>r.classList.add('show'),250*i+100));
   setTimeout(()=>{
-    $('moveTxt').innerHTML=NAMES.map(n=>{const d=S.price[n]-before[n],capped=d!==net[n],cap=net[n]>0?'上限':'下限',mv=!capped?(d===0?'±0':sgn(d)):d===0?cap+'のため±0':sgn(d)+'（'+cap+'）';return `${n}社 ${before[n]}→<b>${S.price[n]}</b> <small style="color:var(--sub)">（買い${buys[n]}人・売り${sells[n]}人 → ${mv}）</small>`}).join('　');
-    S.log.push(`R${S.round}：`+orders.map((o,i)=>`${S.players[i].name} ${o.act==='pass'?'見送り':o.act==='peek'?'調べもの':o.stock+(o.act==='buy'?'買':'売')}`).join('、')+` ／ `+NAMES.map(n=>`${n}${S.price[n]}(買${buys[n]}売${sells[n]})`).join(' '));
+    $('moveTxt').innerHTML=NAMES.map(n=>{const d=S.price[n]-before[n],capped=d!==net[n],cap=net[n]>0?'上限':'下限',mv=!capped?(d===0?'±0':sgn(d)):d===0?cap+'のため±0':sgn(d)+'（'+cap+'）';return `${LABEL[n]} ${before[n]}→<b>${S.price[n]}</b> <small style="color:var(--sub)">（買い${buys[n]}人・売り${sells[n]}人 → ${mv}）</small>`}).join('　');
+    S.log.push(`R${S.round}：`+orders.map((o,i)=>`${S.players[i].name} ${o.act==='pass'?'見送り':o.act==='peek'?'調べもの':LABEL[o.stock]+(o.act==='buy'?'買':'売')}`).join('、')+` ／ `+NAMES.map(n=>`${LABEL[n]}${S.price[n]}(買${buys[n]}売${sells[n]})`).join(' '));
     S.round++;
     save('round');
     render();
@@ -485,12 +486,12 @@ function finish(){
   $('game').classList.add('hidden');$('result').classList.remove('hidden');
   $('settleTitle').textContent=many?`第${S.period}期 決算発表`:'決算発表';
   $('finalStocks').innerHTML=`<tr><th class="l">銘柄</th><th>市場の株価</th><th>業績</th><th>決算後</th></tr>`+
-    NAMES.map(n=>`<tr><td class="l"><b style="color:${COLORS[n]}">${n}社</b></td><td>${mkt[n]}</td><td class="${S.earn[n]>0?'up':'down'}"><b>${sgn(S.earn[n])}</b></td><td><b>${S.price[n]}</b>${broke.includes(n)?' <span class="chip" style="background:var(--ink)">倒産</span>':''}</td></tr>`).join('');
+    NAMES.map(n=>`<tr><td class="l"><b style="color:${COLORS[n]}">${LABEL[n]}</b></td><td>${mkt[n]}</td><td class="${S.earn[n]>0?'up':'down'}"><b>${sgn(S.earn[n])}</b></td><td><b>${S.price[n]}</b>${broke.includes(n)?' <span class="chip" style="background:var(--ink)">倒産</span>':''}</td></tr>`).join('');
   const notes=[];
   if(multi)notes.push('💰 配当：'+(divLines.length?divLines.join('、'):'なし'));
   broke.forEach(n=>{
     const who=S.players.filter((p,i)=>lost[n][i]>0).map((p,i)=>p.name);
-    notes.push(`💥 ${n}社が倒産。`+(who.length?who.join('・')+'の持ち株は紙くずに。':'')+(final?'':'次の期は新しい会社として5から再上場します。'));
+    notes.push(`💥 ${LABEL[n]}が倒産。`+(who.length?who.join('・')+'の持ち株は紙くずに。':'')+(final?'':'次の期は新しい会社として5から再上場します。'));
   });
   $('divs').innerHTML=notes.join('<br>');
   S.pastEarn.push({...S.earn});
@@ -503,13 +504,13 @@ function finish(){
   else if(final) $('winTxt').innerHTML=(many?`<small style="font-size:13px;color:var(--sub);display:block">${S.period}期を終えて</small>`:'')+(iWin?'あなたの勝ち！':`${ranked[0].p.name}の勝ち`);
   else $('winTxt').textContent=`第${S.period}期を終えての順位`+(ranked[0].p.cpu?'':'（あなたが首位！）');
   $('finalPlayers').innerHTML=`<tr><th class="l">順位</th><th class="l">名前</th><th>知っていた業績</th>${multi?'<th>配当計</th>':''}<th>${final?'最終資産':'評価額'}</th></tr>`+
-    ranked.map((r,i)=>`<tr><td class="l">${i+1}</td><td class="l">${r.p.name}</td><td>${knownList(r.p).map(s=>`${s}社 ${sgn(S.earn[s])}`).join('<br>')}</td>${multi?`<td>${r.p.div}</td>`:''}<td><b>${r.v}</b></td></tr>`).join('');
+    ranked.map((r,i)=>`<tr><td class="l">${i+1}</td><td class="l">${r.p.name}</td><td>${knownList(r.p).map(s=>`${LABEL[s]} ${sgn(S.earn[s])}`).join('<br>')}</td>${multi?`<td>${r.p.div}</td>`:''}<td><b>${r.v}</b></td></tr>`).join('');
   // ふりかえり
   const tips=[];
   const hot=NAMES.reduce((a,n)=>mkt[n]-S.base[n]>mkt[a]-S.base[a]?n:a,'A');
-  if(S.earn[hot]<0&&mkt[hot]>S.base[hot])tips.push(`この期いちばん買われた<b>${hot}社</b>は業績が${sgn(S.earn[hot])}。人気で上がった株価と本当の価値はズレることがあります。`);
+  if(S.earn[hot]<0&&mkt[hot]>S.base[hot])tips.push(`この期いちばん買われた<b>${LABEL[hot]}</b>は業績が${sgn(S.earn[hot])}。人気で上がった株価と本当の価値はズレることがあります。`);
   const cheap=NAMES.reduce((a,n)=>mkt[n]-S.base[n]<mkt[a]-S.base[a]?n:a,'A');
-  if(S.earn[cheap]>0&&cheap!==hot)tips.push(`人気がなかった<b>${cheap}社</b>は業績が${sgn(S.earn[cheap])}。みんなが見落とした株が「割安株」です。`);
+  if(S.earn[cheap]>0&&cheap!==hot)tips.push(`人気がなかった<b>${LABEL[cheap]}</b>は業績が${sgn(S.earn[cheap])}。みんなが見落とした株が「割安株」です。`);
   if(multi&&divLines.length)tips.push('業績の良い会社を決算まで持っていると配当がもらえます。売り買いの差額で稼ぐのが「投機」、持ち続けて配当を受け取るのが「投資」に近い考え方です。');
   const peekers=S.players.filter(p=>(p.extra||[]).length).map(p=>p.name);
   if(peekers.length)tips.push(`${peekers.join('・')}が情報を買いました。会社を調べるにもお金と時間がかかります。プロの投資家も、情報にお金を払って判断の精度を上げています。`);

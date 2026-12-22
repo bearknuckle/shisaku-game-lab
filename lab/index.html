@@ -437,7 +437,7 @@ const GAMES=[
   {
     id:'ipo-rush', name:'IPOラッシュ', icon:'🚀', color:'#1565c0',
     desc:'新規上場（IPO）株を申し込むゲーム。業績カード3枚のうち1枚だけこっそり見て、何株申し込むか決める。人気が集まると初値が上がり、すぐ売るのもアリ。赤字や上場廃止のカードもある。選んだ社数（3社／5社）が上場したら決算、いちばんお金を持っている人の勝ち。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-22', version:'0.8', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-22', version:'0.9', updated:'2026-12-22', isNew:true
   },
   {
     id:'bodoge-shop-story', name:'ボドゲショップ物語', icon:'🏪', color:'#1e6b41',
@@ -529,12 +529,12 @@ const GAMES=[
   {
     id:'seeno-kabu', name:'せーの株', icon:'🫴', color:'#c8951e',
     desc:'全員が「せーの」で同時に注文。買いが多いほど値上がりし、動いた後の値段で成立する。需給で株価が動くしくみと、株価と本当の価値のズレが身につく。3期くり返して配当・倒産もある「じっくり」モードつき。期ごとの景気カードで毎回展開が変わる。終わった後も続けて遊べて、自動保存で途中から再開できる。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'株', added:'2026-11-18', version:'1.1', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'株', added:'2026-11-18', version:'1.2', updated:'2026-12-22', isNew:true
   },
   {
     id:'uwasa-kabu', name:'ウワサ株', icon:'📈', color:'#d1453b',
     desc:'ニュースのウワサを見て株を売り買い。裏返して答え合わせ。遊びながら株取引のキホンが身につく。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-18', version:'1.2', updated:'2026-12-11', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-18', version:'1.3', updated:'2026-12-22', isNew:true
   },
   {
     id:'monster-battle-royale', name:'モンスター・バトルロイヤル', icon:'🐲', color:'#6c3fd4',
@@ -544,6 +544,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-22', id:'seeno-kabu', version:'1.2', text:'銘柄A・B・Cを共通12社のうみゲーム・ももパン・ひまわり電力に統一'},
+  {date:'2026-12-22', id:'uwasa-kabu', version:'1.3', text:'会社名を共通12社に統一（うみゲーム・ももパン・ひまわり電力）'},
+  {date:'2026-12-22', id:'ipo-rush', version:'0.9', text:'会社名を共通12社に統一'},
   {date:'2026-12-22', id:'yutai-collection', version:'1.0', text:'会社名と優待品を共通12社に統一'},
   {date:'2026-12-22', id:'kabuka-bingo', version:'0.6', text:'会社名を共通12社に統一（さくらんぼ商事→シネマ座）'},
   {date:'2026-12-22', id:'rikaku-chicken', version:'0.6', text:'会社名を共通12社に統一'},
