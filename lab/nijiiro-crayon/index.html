@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>にじいろクレヨン あつめっこ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="にじいろクレヨン あつめっこ｜試作ゲームラボ">
+<meta property="og:description" content="まんなかの3本からクレヨンを1本ずつとって、8回あつめよう。おなじ色がふえるほど点がふえて、6色ぜんぶそろうと「にじボーナス」+8点！">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/nijiiro-crayon/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#fff7e8;--panel:#fff;--line:#f0d9ae;--text:#43331d;--sub:#857052;--accent:#e05299;--accent2:#2f9e6e;--gold:#f2b53a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 14px;font-weight:bold;background:#fdeeda;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button:disabled{opacity:.45;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+  .pl.now{border-color:var(--accent);background:#fff3f8}
+  .pl .nm{font-weight:bold;font-size:14px}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .pl .score{float:right;font-weight:bold;color:var(--accent);font-size:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .chip{border:2px solid;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:bold;background:#fff}
+  .chip.none{opacity:.35}
+  .market{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .crayon{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 4px 8px;text-align:center}
+  .crayon:not(:disabled):hover{border-color:var(--accent)}
+  .stick{width:34px;height:74px;margin:0 auto 6px;border-radius:6px 6px 4px 4px;position:relative;box-shadow:inset -7px 0 rgba(0,0,0,.14),inset 0 -14px rgba(255,255,255,.35)}
+  .stick:before{content:"";position:absolute;left:50%;top:-17px;transform:translateX(-50%);border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:18px solid currentColor}
+  .crayon .cname{font-weight:bold;font-size:15px}
+  .crayon .hint{font-size:12px;color:var(--accent2);font-weight:bold;min-height:1.4em}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
+  .count{font-size:13px;color:var(--sub);margin-top:6px}
+  .log{font-size:13px;color:var(--sub);max-height:140px;overflow:auto;margin:0;padding-left:18px}
+  .hidden{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(67,51,29,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px}
+  .modal h2{margin:0 0 8px;font-size:19px}
+  .modal ol{padding-left:20px;margin:6px 0 12px}
+  .modal li{margin-bottom:6px}
+  .small{font-size:12px;color:var(--sub)}
+  .back{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+  .back a{color:var(--sub)}
+  .rainbow{height:10px;border-radius:999px;background:linear-gradient(90deg,#e05252,#f2994a,#f2c94c,#57b368,#4a90d9,#9b59c9);margin:8px 0 2px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "にじいろクレヨン あつめっこ", "item": "https://kuma-music.onrender.com/lab/nijiiro-crayon/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🖍️ にじいろクレヨン あつめっこ</h1>
+    <span class="pill" id="pill">はじめる まえ</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <div class="rainbow"></div>
+    <h2>だれと あそぶ？</h2>
+    <div>CPUの かず：
+      <select id="cpuN"><option value="1">1にん</option><option value="2" selected>2にん</option><option value="3">3にん</option></select>
+    </div>
+    <div class="btns">
+      <button class="main" id="startBtn">🖍️ スタート！</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+    <p class="small">まんなかの3本から1本ずつとって、8回あつめるよ。おなじ色がふえるほど点がふえて、6色ぜんぶそろうと「にじボーナス」+8点！</p>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <p class="msg" id="msg"></p>
+      <div class="market" id="market"></div>
+      <div class="count" id="deckInfo"></div>
+    </div>
+    <div class="panel">
+      <h2>みんなの クレヨンばこ</h2>
+      <div id="players"></div>
+    </div>
+    <div class="panel">
+      <h2>きろく</h2>
+      <ul class="log" id="log"></ul>
+      <div class="btns">
+        <button id="rulesBtn2">あそびかた</button>
+        <button id="quitBtn">やめる</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ にじいろクレヨン あつめっこ v0.1</p>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>🖍️ あそびかた</h2>
+    <div class="rainbow"></div>
+    <ol>
+      <li>クレヨンは6色（あか・だいだい・きいろ・みどり・あお・むらさき）が7本ずつ。まんなかに3本ならんでいるよ。</li>
+      <li>じゅんばんに、まんなかの3本から<b>1本</b>えらんで、じぶんのクレヨンばこに入れるよ。とったところには、やまから新しいクレヨンがくるよ。</li>
+      <li>ひとり<b>8回</b>とったらおしまい。点は色ごとに数えるよ：1本で1点、2本で3点、3本で6点、4本で10点、5本いじょうで15点。</li>
+      <li>6色<b>ぜんぶ</b>そろうと「にじボーナス」で<b>+8点</b>！</li>
+      <li>いちばん点の多い人の勝ちだよ。クレヨンの下に「とると +○点」と出るので、くらべてみてね。</li>
+    </ol>
+    <p class="small">コツ：おなじ色をたくさん集めるか、6色そろえてにじボーナスをねらうか。あいてがほしそうな色を先にとるのも作戦だよ。</p>
+    <div class="btns"><button class="main" id="rulesClose">わかった！</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="endOv">
+  <div class="modal">
+    <h2 id="endTitle"></h2>
+    <div class="rainbow"></div>
+    <p id="endText"></p>
+    <div class="btns">
+      <button class="main" id="againBtn">もういちど あそぶ</button>
+      <button id="endClose">クレヨンばこを みる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const COLORS=[
+  {name:'あか',css:'#e05252'},
+  {name:'だいだい',css:'#f2994a'},
+  {name:'きいろ',css:'#e8b91e'},
+  {name:'みどり',css:'#57b368'},
+  {name:'あお',css:'#4a90d9'},
+  {name:'むらさき',css:'#9b59c9'}
+];
+const POINTS=[0,1,3,6,10,15,15,15,15];
+const ROUNDS=8;
+const CPU_NAMES=[{ic:'🐰',name:'うさぎ'},{ic:'🐱',name:'ねこ'},{ic:'🐶',name:'いぬ'}];
+let G=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function scoreOf(counts){
+  let s=0;
+  counts.forEach(n=>{s+=POINTS[Math.min(n,8)];});
+  if(counts.every(n=>n>0))s+=8;
+  return s;
+}
+function gainOf(p,c){
+  const before=scoreOf(p.counts);
+  p.counts[c]++;
+  const gain=scoreOf(p.counts)-before;
+  p.counts[c]--;
+  return gain;
+}
+
+function newGame(){
+  const cpuN=parseInt($('cpuN').value,10);
+  let deck=[];
+  for(let c=0;c<6;c++)for(let k=0;k<7;k++)deck.push(c);
+  shuffle(deck);
+  const players=[{ic:'🙂',name:'あなた',cpu:false,counts:[0,0,0,0,0,0],picks:0}];
+  for(let i=0;i<cpuN;i++)players.push({ic:CPU_NAMES[i].ic,name:CPU_NAMES[i].name,cpu:true,counts:[0,0,0,0,0,0],picks:0});
+  G={pl:players,deck:deck,market:[deck.pop(),deck.pop(),deck.pop()],turn:0,over:false,busy:false,log:[]};
+  $('setup').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  $('pill').textContent='あそびちゅう';
+  addLog('🖍️ スタート！ ひとり8回ずつ クレヨンをとるよ。');
+  render();
+}
+
+function addLog(t){G.log.unshift(t);}
+
+function take(p,slot){
+  const c=G.market[slot];
+  const gain=gainOf(p,c);
+  p.counts[c]++;
+  p.picks++;
+  addLog(p.ic+p.name+' は '+COLORS[c].name+' をとった！（+'+gain+'点）');
+  if(p.counts.every(n=>n>0)&&p.counts[c]===1)addLog('🌈 '+p.ic+p.name+' は 6色そろって にじボーナス +8点！');
+  G.market[slot]=G.deck.length?G.deck.pop():null;
+}
+
+function checkEnd(){
+  if(G.pl.every(p=>p.picks>=ROUNDS)){finish();return true;}
+  return false;
+}
+
+function nextTurn(){
+  if(checkEnd()){render();return;}
+  G.turn=(G.turn+1)%G.pl.length;
+  if(G.pl[G.turn].cpu&&!G.over){G.busy=true;render();setTimeout(cpuTurn,850);}
+  else{G.busy=false;render();}
+}
+
+function cpuTurn(){
+  if(!G||G.over)return;
+  const p=G.pl[G.turn];
+  if(!p.cpu){G.busy=false;return;}
+  const missing=p.counts.filter(n=>n===0).length;
+  const left=ROUNDS-p.picks;
+  let bestSlot=0,bestVal=-1;
+  G.market.forEach((c,slot)=>{
+    if(c===null)return;
+    let v=gainOf(p,c);
+    // あたらしい色は、にじボーナスに ちかづくぶん 少しうれしい
+    if(p.counts[c]===0&&missing>0&&left>=missing)v+=1.2;
+    // ちょっとだけ きまぐれ（子どもでも勝てるように）
+    v+=Math.random()*0.9;
+    if(v>bestVal){bestVal=v;bestSlot=slot;}
+  });
+  take(p,bestSlot);
+  nextTurn();
+}
+
+function finish(){
+  G.over=true;
+  G.busy=false;
+  window.labShare&&labShare.finish();
+  const scored=G.pl.map(p=>({p:p,score:scoreOf(p.counts)})).sort((a,b)=>b.score-a.score);
+  const top=scored[0].score;
+  const winners=scored.filter(s=>s.score===top).map(s=>s.p);
+  const me=G.pl[0];
+  const iWon=winners.indexOf(me)>=0;
+  const names=winners.map(p=>p.ic+p.name).join(' と ');
+  $('endTitle').textContent=iWon?(winners.length>1?'🤝 ひきわけ！':'🎉 あなたの かち！'):'🏁 '+names+' の かち！';
+  $('endText').textContent=scored.map(s=>s.p.ic+s.p.name+'：'+s.score+'点').join('　／　');
+  if(window.labShare&&labShare.setResult)labShare.setResult('にじいろクレヨン あつめっこで '+(iWon?'かち！':'あそんだよ（'+scoreOf(me.counts)+'点）'));
+  $('pill').textContent='おしまい';
+  setTimeout(()=>$('endOv').classList.add('show'),500);
+}
+
+function render(){
+  if(!G)return;
+  const cur=G.pl[G.turn],me=G.pl[0];
+  const myTurn=!G.over&&!G.busy&&cur===me;
+  $('msg').textContent=G.over?'おしまい！':(myTurn?'あなたの ばん！ クレヨンを 1本 えらんでね。':cur.ic+cur.name+' の ばんだよ…');
+  $('market').innerHTML='';
+  G.market.forEach((c,slot)=>{
+    const b=document.createElement('button');
+    b.className='crayon';
+    if(c===null){b.disabled=true;b.innerHTML='<div class="cname">—</div>';}
+    else{
+      b.innerHTML='<div class="stick" style="background:'+COLORS[c].css+';color:'+COLORS[c].css+'"></div>'
+        +'<div class="cname" style="color:'+COLORS[c].css+'">'+COLORS[c].name+'</div>'
+        +'<div class="hint">'+(myTurn?'とると +'+gainOf(me,c)+'点':'')+'</div>';
+      b.disabled=!myTurn;
+      b.onclick=()=>{if(G.busy||G.over||G.pl[G.turn]!==me)return;G.busy=true;take(me,slot);nextTurn();};
+    }
+    $('market').appendChild(b);
+  });
+  $('deckInfo').textContent='のこり：あなた あと '+(ROUNDS-me.picks)+'回とれるよ　／　やまの クレヨン '+G.deck.length+'本';
+  $('players').innerHTML=G.pl.map((p,i)=>{
+    const chips=COLORS.map((col,c)=>'<span class="chip'+(p.counts[c]?'':' none')+'" style="border-color:'+col.css+';color:'+col.css+'">'+col.name+' ×'+p.counts[c]+'</span>').join('');
+    const kinds=p.counts.filter(n=>n>0).length;
+    return '<div class="pl'+(i===G.turn&&!G.over?' now':'')+'"><span class="score">'+scoreOf(p.counts)+'点</span>'
+      +'<span class="nm">'+p.ic+' '+p.name+'</span> <span class="sub">'+p.picks+'／'+ROUNDS+'本・'+kinds+'色'+(kinds===6?' 🌈にじボーナス！':'')+'</span>'
+      +'<div class="chips">'+chips+'</div></div>';
+  }).join('');
+  $('log').innerHTML=G.log.slice(0,12).map(t=>'<li>'+t+'</li>').join('');
+}
+
+$('startBtn').onclick=newGame;
+$('againBtn').onclick=()=>{$('endOv').classList.remove('show');newGame();};
+$('endClose').onclick=()=>$('endOv').classList.remove('show');
+const openRules=()=>$('rulesOv').classList.add('show');
+$('rulesBtn').onclick=openRules;$('rulesBtn2').onclick=openRules;
+$('rulesClose').onclick=()=>{$('rulesOv').classList.remove('show');try{localStorage.setItem('nijiiro-crayon-rules','1');}catch(e){}};
+$('quitBtn').onclick=()=>{if(G)G.over=true;$('game').classList.add('hidden');$('setup').classList.remove('hidden');$('pill').textContent='はじめる まえ';};
+try{if(!localStorage.getItem('nijiiro-crayon-rules'))openRules();}catch(e){openRules();}
+</script>
+</body>
+</html>
