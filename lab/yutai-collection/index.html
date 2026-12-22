@@ -214,12 +214,12 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
 // 会社ごとに株の枚数（通常n／短縮ns）と優待カード（各4枚の点数）がちがう
 // 枚数が少ない会社ほど集めにくいが、優待の点数が高い
 const COMPANIES=[
-  {id:'oyatsu', name:'おやつ工房',   emo:'🍪', sector:'お菓子', n:12, ns:8, yu:'お菓子セット',   pts:[1,1,1,2]},
-  {id:'okome',  name:'おこめ農園',   emo:'🌾', sector:'食品',   n:11, ns:7, yu:'お米券',         pts:[1,1,2,2]},
+  {id:'oyatsu', name:'ももパン',     emo:'🍞', sector:'食品',   n:12, ns:8, yu:'パンセット',     pts:[1,1,1,2]},
+  {id:'okome',  name:'りんご通信',   emo:'📱', sector:'通信',   n:11, ns:7, yu:'通信ポイント',   pts:[1,1,2,2]},
   {id:'cinema', name:'シネマ座',     emo:'🎬', sector:'映画',   n:10, ns:6, yu:'映画鑑賞券',     pts:[1,2,2,3]},
-  {id:'hon',    name:'ほんの森書店', emo:'📚', sector:'本',     n:10, ns:6, yu:'図書カード',     pts:[2,2,2,2]},
-  {id:'yado',   name:'たびの宿',     emo:'🏨', sector:'旅行',   n:9, ns:5, yu:'宿泊券',         pts:[2,2,3,3]},
-  {id:'tetsudo',name:'てつどう社',   emo:'🚂', sector:'鉄道',   n:8, ns:4, yu:'株主優待乗車券', pts:[3,3,4,4]},
+  {id:'hon',    name:'ほし薬品',     emo:'💊', sector:'医薬',   n:10, ns:6, yu:'健康セット',     pts:[2,2,2,2]},
+  {id:'yado',   name:'かもめ航空',   emo:'✈️', sector:'空運',   n:9, ns:5, yu:'旅行券',         pts:[2,2,3,3]},
+  {id:'tetsudo',name:'くま鉄道',     emo:'🚃', sector:'鉄道',   n:8, ns:4, yu:'乗車券',         pts:[3,3,4,4]},
 ];
 // コレクションボーナス（何社分の優待を持っているか）
 const BONUS=[0,0,1,3,6,10,15];
