@@ -76,16 +76,21 @@
   <div id="rulesView" class="panel rules">
     <h2>あそびかた</h2>
     <ol>
-      <li>おかしカード <b>12組</b>と、おばけカード <b>1まい</b>をならべます。</li>
+      <li>おかしカードと、おばけカード <b>1まい</b>をならべます。</li>
       <li>じゅんばんにカードを <b>2まい</b>めくります。</li>
       <li>おなじおかしなら、そのペアをもらえて <b>もう1回</b>めくれます。</li>
       <li>ちがうおかしなら、カードをもどして <b>ばんこうたい</b>。</li>
       <li>👻<b>おばけ</b>をめくると、そのばんはおわり。おばけがおかしを <b>1こ</b>食べて、<b>あいてに1点</b>はいります。</li>
-      <li>おかし12組がなくなったらおわり。ペアをたくさんとった人の <b>かち</b>！</li>
+      <li>おかしがなくなったらおわり。ペアをたくさんとった人の <b>かち</b>！</li>
+      <li>おかしの組数は <b>8組（短め）</b>と <b>12組（通常）</b>からえらべます。きろくは組数ごとにのこります。</li>
     </ol>
     <div class="kinds">🍪🍩🍰🍭🍮🍫🍓🍉🍇🍊🍎🍌</div>
     <p class="sub">コツ：めくったカードの場所をよくおぼえておこう。くまCPUも場所をおぼえているよ。</p>
     <p class="sub" id="recordLine" style="text-align:center;margin:8px 0 0"></p>
+    <div class="btns" id="pairsBtns">
+      <button data-pairs="8">8組（短め）</button>
+      <button data-pairs="12">12組（通常）</button>
+    </div>
     <div class="btns">
       <button id="startBtn">あそぶ（CPUとたいせん）</button>
     </div>
@@ -121,8 +126,8 @@
     </div>
   </div>
 
-  <div class="foot">紙のカード25まい（おかし12組＋おばけ1まい）で、2人でそのままあそべます</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おばけメモリー v0.2</p>
+  <div class="foot">紙のカード（おかし8組なら17まい／12組なら25まい＋おばけ1まい）で、2人でそのままあそべます</div>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おばけメモリー v0.3</p>
 </div>
 <script>
 const SNACKS=[
@@ -144,18 +149,21 @@ const KIND=Object.fromEntries(SNACKS.map(k=>[k.id,k]));KIND.ghost=GHOST;
 const $=id=>document.getElementById(id);
 let S=null;
 
-// 通算成績・自己ベスト（最多ペア）の保存
+// 組数選択（8組／12組）と、組数ごとの通算成績・自己ベスト（最多ペア）の保存
+let pairs=12;
+try{pairs=localStorage.getItem('obake-memory-pairs')==='8'?8:12;}catch(e){}
 const REC_KEY='obake-memory-best';
-function loadRec(){
+function recKey(p){return p===8?'obake-memory-best-8':REC_KEY;}
+function loadRec(p){
   try{
-    const r=JSON.parse(localStorage.getItem(REC_KEY));
+    const r=JSON.parse(localStorage.getItem(recKey(p===undefined?pairs:p)));
     if(r&&typeof r.best==='number')return {best:r.best,games:r.games||0,wins:r.wins||0,losses:r.losses||0,draws:r.draws||0};
   }catch(e){}
   return null;
 }
-function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r));}catch(e){}}
-function recText(r){
-  return `これまでのきろく： 最多ペア ${r.best}組 ／ ${r.wins}勝 ${r.losses}敗`+(r.draws?` ${r.draws}分け`:'')+`（${r.games}回あそんだ）`;
+function saveRec(r,p){try{localStorage.setItem(recKey(p===undefined?pairs:p),JSON.stringify(r));}catch(e){}}
+function recText(r,p){
+  return `これまでのきろく（${p===undefined?pairs:p}組）： 最多ペア ${r.best}組 ／ ${r.wins}勝 ${r.losses}敗`+(r.draws?` ${r.draws}分け`:'')+`（${r.games}回あそんだ）`;
 }
 function showRecord(){
   const r=loadRec();
@@ -168,10 +176,10 @@ function nameOf(p){return p==='you'?'あなた':'くまCPU';}
 
 function start(){
   const deck=[];
-  SNACKS.forEach(k=>{deck.push(k.id);deck.push(k.id);});
+  shuffle([...SNACKS]).slice(0,pairs).forEach(k=>{deck.push(k.id);deck.push(k.id);});
   deck.push('ghost');
   shuffle(deck);
-  S={deck, matched:new Set(), flipped:[], lock:false, turn:Math.random()<.5?'you':'cpu',
+  S={deck, pairs, matched:new Set(), flipped:[], lock:false, turn:Math.random()<.5?'you':'cpu',
      you:[], cpu:[], youGhost:0, cpuGhost:0, mem:{}, log:[]};
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('log').innerHTML='';
@@ -203,7 +211,7 @@ function render(){
     }
     b.appendChild(d);
   });
-  const left=12-S.you.length-S.cpu.length;
+  const left=S.pairs-S.you.length-S.cpu.length;
   $('hint').textContent=`のこりのペア：${left}組 ／ おばけはまだ${S.deck.some((k,i)=>k==='ghost'&&!S.matched.has(i))?' どこかにいるよ':'—'}`;
 }
 
@@ -242,7 +250,7 @@ function evaluate(){
     $('msg').textContent=`🎉 ${nameOf(me)}が${KIND[ka].e}${KIND[ka].n}のペアをゲット！もう1回！`;
     S.flipped=[];S.lock=false;
     render();
-    if(S.you.length+S.cpu.length>=12){setTimeout(finish,700);return;}
+    if(S.you.length+S.cpu.length>=S.pairs){setTimeout(finish,700);return;}
     if(me==='cpu')setTimeout(cpuTurn,900);
     return;
   }
@@ -315,17 +323,29 @@ function finish(){window.labShare&&labShare.finish();
   $('resTable').innerHTML=rows;
   $('winner').textContent=y>c?'🎉 あなたのかち！':y<c?'🎉 くまCPUのかち！':'🤝 ひきわけ！';
   // きろくを更新して保存
-  const prev=loadRec();
+  const prev=loadRec(S.pairs);
   const rec=prev||{best:0,games:0,wins:0,losses:0,draws:0};
   const isNewRecord=!!prev&&S.you.length>prev.best;
   if(S.you.length>rec.best)rec.best=S.you.length;
   rec.games++;
   if(y>c)rec.wins++;else if(y<c)rec.losses++;else rec.draws++;
-  saveRec(rec);
+  saveRec(rec,S.pairs);
   $('newRecord').classList.toggle('hidden',!isNewRecord);
   if(isNewRecord)$('newRecord').textContent=`🎉 新記録！最多ペア ${S.you.length}組！`;
-  $('resultRecord').textContent=recText(rec);
+  $('resultRecord').textContent=recText(rec,S.pairs);
 }
+function renderPairs(){
+  document.querySelectorAll('[data-pairs]').forEach(b=>{
+    b.classList.toggle('sec',+b.dataset.pairs!==pairs);
+  });
+  showRecord();
+}
+document.querySelectorAll('[data-pairs]').forEach(b=>b.onclick=()=>{
+  pairs=+b.dataset.pairs;
+  try{localStorage.setItem('obake-memory-pairs',String(pairs));}catch(e){}
+  renderPairs();
+});
+renderPairs();
 $('startBtn').onclick=start;
 $('againBtn').onclick=start;
 $('rulesBtn').onclick=()=>{$('resultView').classList.add('hidden');$('rulesView').classList.remove('hidden');$('roundTag').textContent='あそびかた';showRecord();};

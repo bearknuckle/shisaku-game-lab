@@ -81,7 +81,7 @@
       <tr><td>4区</td><td>くだり坂</td><td>⚡スピード</td></tr>
       <tr><td>5区</td><td>アンカー</td><td>💨ラスト</td></tr>
     </table>
-    <p class="small">各区間の得点＝選手の「基本」＋その区間の得意＋サイコロのボーナス（目1・2は+0／3・4は+1／5は+2／6は+3）。🌱ルーキーはサイコロのボーナスにさらに+1。5区間の合計点が高いチームの勝ちです。選手カードの「この区間 ○」が、基本＋得意の数字です。</p>
+    <p class="small">各区間の得点＝選手の「基本」＋その区間の得意＋サイコロのボーナス（目1・2は+0／3・4は+1／5は+2／6は+3）。🌱ルーキーはサイコロのボーナスにさらに+1。5区間の合計点が高いチームの勝ちです。選手カードの「この区間 ○」が、基本＋得意の数字です。結果画面では、同じ選手のままオーダーを組み直して再戦もできます。</p>
     <div class="btns" style="align-items:center">
       <label>CPUチーム <select id="cpuNum"><option value="1">1チーム</option><option value="2" selected>2チーム</option><option value="3">3チーム</option></select></label>
       <button class="main" id="startBtn">選手を集める</button>
@@ -108,14 +108,15 @@
       <div id="board"></div>
       <div class="btns"><button class="main" id="nextBtn">1区スタート</button></div>
       <div class="btns hidden" id="againBtns">
-        <button class="main" id="againBtn">新しい選手でもう一度</button>
+        <button class="main" id="sameBtn">同じ選手で組み直して再戦</button>
+        <button id="againBtn">新しい選手でもう一度</button>
         <button id="quitBtn">最初に戻る</button>
       </div>
     </div>
     <div class="panel"><h2>きろく</h2><div class="log" id="log"></div></div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 駅伝オーダー v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 駅伝オーダー v0.2</p>
 </div>
 <script>
 function $(id){return document.getElementById(id);}
@@ -285,6 +286,16 @@ $("undoBtn").onclick=function(){myOrder.pop();renderOrder();};
 $("resetBtn").onclick=function(){myOrder=[];renderOrder();};
 $("raceBtn").onclick=startRace;
 $("nextBtn").onclick=runLeg;
+function restartSame(){
+  teams.forEach(function(t){t.order=[];t.total=0;t.legs=[];});
+  myOrder=[];legIdx=0;finished=false;
+  $("setup").classList.add("hidden");
+  $("race").classList.add("hidden");
+  $("order").classList.remove("hidden");
+  $("pill").textContent="オーダー決め";
+  renderOrder();
+}
+$("sameBtn").onclick=restartSame;
 $("againBtn").onclick=start;
 $("quitBtn").onclick=function(){
   $("race").classList.add("hidden");

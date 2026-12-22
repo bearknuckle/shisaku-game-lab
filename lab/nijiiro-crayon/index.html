@@ -106,7 +106,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ にじいろクレヨン あつめっこ v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ にじいろクレヨン あつめっこ v0.2</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -119,6 +119,7 @@
       <li>ひとり<b>8回</b>とったらおしまい。点は色ごとに数えるよ：1本で1点、2本で3点、3本で6点、4本で10点、5本いじょうで15点。</li>
       <li>6色<b>ぜんぶ</b>そろうと「にじボーナス」で<b>+8点</b>！</li>
       <li>いちばん点の多い人の勝ちだよ。クレヨンの下に「とると +○点」と出るので、くらべてみてね。</li>
+      <li>「あと○色でにじ」「にじボーナス+8込み」の内訳も出るよ。</li>
     </ol>
     <p class="small">コツ：おなじ色をたくさん集めるか、6色そろえてにじボーナスをねらうか。あいてがほしそうな色を先にとるのも作戦だよ。</p>
     <div class="btns"><button class="main" id="rulesClose">わかった！</button></div>
@@ -165,6 +166,18 @@ function gainOf(p,c){
   const gain=scoreOf(p.counts)-before;
   p.counts[c]--;
   return gain;
+}
+function hintOf(p,c){
+  const gain=gainOf(p,c);
+  let note='';
+  if(p.counts[c]===0){
+    const missing=p.counts.filter(n=>n===0).length; // この色をとる前のもっていない色数
+    if(missing===1)note='（にじボーナス+8込み）';
+    else note='（あと'+(missing-1)+'色でにじ）';
+  }else{
+    note='（'+COLORS[c].name+' '+(p.counts[c]+1)+'本目）';
+  }
+  return 'とると +'+gain+'点'+note;
 }
 
 function newGame(){
@@ -256,7 +269,7 @@ function render(){
     else{
       b.innerHTML='<div class="stick" style="background:'+COLORS[c].css+';color:'+COLORS[c].css+'"></div>'
         +'<div class="cname" style="color:'+COLORS[c].css+'">'+COLORS[c].name+'</div>'
-        +'<div class="hint">'+(myTurn?'とると +'+gainOf(me,c)+'点':'')+'</div>';
+        +'<div class="hint">'+(myTurn?hintOf(me,c):'')+'</div>';
       b.disabled=!myTurn;
       b.onclick=()=>{if(G.busy||G.over||G.pl[G.turn]!==me)return;G.busy=true;take(me,slot);nextTurn();};
     }
