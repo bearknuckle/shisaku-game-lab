@@ -191,7 +191,7 @@ const GAMES=[
     id:'animal-ouchi', name:'アニマルおうちづくり', icon:'🏠', color:'#c47b2d',
     desc:'まんなかの4まいから材料タイルを1まいとって、自分の設計図（3×3）においていくおうちづくり。設計図とおなじ材料なら2点、ちがっても1点。横1列ぜんぶ設計図どおりにそろうと+3点。ほしい材料をCPUにとられる前にとるか、自分の設計図を優先するか。9まいで完成、一番点の高い人の勝ち。',
     players:'1人（CPU 2人）', time:'5分', genre:'アニマル', age:'6歳〜',
-    added:'2026-12-23', version:'0.2', updated:'2026-12-23', isNew:true
+    added:'2026-12-23', version:'0.3', updated:'2026-12-23', isNew:true
   },
   {
     id:'nijiiro-crayon', name:'にじいろクレヨン あつめっこ', icon:'🖍️', color:'#e05299',
@@ -556,6 +556,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-23', id:'animal-ouchi', version:'0.3', text:'CPUが列を意識して置くようになり、気まぐれも少し減って手ごたえが上がりました'},
  {date:'2026-12-23', id:'animal-ouchi', version:'0.2', text:'列ボーナスのリーチ表示を追加'},
  {date:'2026-12-23', id:'nijiiro-crayon', version:'0.3', text:'同点は「にじを早く完成させた人の勝ち」に'},
  {date:'2026-12-23', id:'setori-shokunin', version:'1.4', text:'ツアー制で前の公演の使用曲が次の公演でお休みに'},
