@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アニマルおうちづくり</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="アニマルおうちづくり｜試作ゲームラボ">
+<meta property="og:description" content="まんなかの4まいから材料タイルを1まいえらんで、自分の設計図（3×3）においていくおうちづくり。設計図とおなじ材料なら2点、ちがっても1点。1列ぜんぶそろうと+3点。CPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/animal-ouchi/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#fdf6e9;--panel:#fff;--line:#ecd9b0;--text:#4a3a20;--sub:#8a7a5c;--accent:#c47b2d;--accent2:#6b8e3d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .market{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .tile{width:72px;height:72px;border:3px solid var(--line);border-radius:14px;background:#fffdf6;font:inherit;cursor:pointer;text-align:center;padding:6px 2px}
+  .tile .ic{font-size:32px;line-height:1.15;display:block}
+  .tile .nm{font-size:13px;font-weight:bold}
+  .tile.sel{border-color:var(--accent);background:#fdeeda;transform:translateY(-3px)}
+  .tile:disabled{opacity:.55;cursor:default}
+  .scores{display:flex;gap:8px;flex-wrap:wrap}
+  .score{flex:1;min-width:100px;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-weight:bold}
+  .score.active{border-color:var(--accent);background:#fdeeda}
+  .score .pt{font-size:20px}
+  .house{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto}
+  .cell{aspect-ratio:1;border:3px dashed var(--line);border-radius:14px;background:#fffdf6;font:inherit;cursor:pointer;position:relative;text-align:center;padding:4px}
+  .cell .want{position:absolute;top:4px;right:7px;font-size:17px;opacity:.45}
+  .cell .got{font-size:38px;line-height:1.5;display:block}
+  .cell .rowlab{font-size:12px;color:var(--sub);font-weight:bold}
+  .cell.filled{border-style:solid;cursor:default}
+  .cell.match{background:#eef6df;border-color:var(--accent2)}
+  .cell:disabled{color:var(--text)}
+  .cpus{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .cpu{text-align:center}
+  .cpu .nm{font-weight:bold;font-size:14px;margin-bottom:4px}
+  .mini{display:grid;grid-template-columns:repeat(3,34px);gap:4px}
+  .mini div{width:34px;height:34px;border:2px dashed var(--line);border-radius:8px;background:#fffdf6;font-size:18px;line-height:30px;text-align:center}
+  .mini div.filled{border-style:solid}
+  .mini div.match{background:#eef6df;border-color:var(--accent2)}
+  .btn{display:block;margin:12px auto 0;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 28px;font:inherit;font-weight:bold;font-size:16px;cursor:pointer}
+  .rules{font-size:14px}
+  .rules li{margin-bottom:4px}
+  .back{font-size:14px}
+  .back a{color:var(--accent);font-weight:bold}
+  .result{font-size:18px;font-weight:bold;text-align:center}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "アニマルおうちづくり", "item": "https://kuma-music.onrender.com/lab/animal-ouchi/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏠 アニマルおうちづくり</h1>
+    <span class="turn" id="turn">あと9まい</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">まんなかの材料を1まいえらんでね</p>
+    <p class="sub" id="sub">えらんだら、下のおうちの空いているマスをタップ</p>
+  </div>
+
+  <div class="panel">
+    <h2>まんなかの材料（のこり <span id="deckn"></span> まい）</h2>
+    <div class="market" id="market"></div>
+  </div>
+
+  <div class="panel">
+    <div class="scores" id="scores"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🐻 あなたのおうち（右上の小さい絵が設計図）</h2>
+    <div class="house" id="house"></div>
+    <div id="result"></div>
+    <button class="btn" id="again" hidden>もういちどあそぶ</button>
+  </div>
+
+  <div class="panel">
+    <h2>CPUのおうち</h2>
+    <div class="cpus" id="cpus"></div>
+  </div>
+
+  <div class="panel rules">
+    <h2>あそびかた</h2>
+    <ul>
+      <li>あなたとCPU2人（🐰うさぎ・🦊きつね）で、順番にまんなかの4まいから材料タイルを1まいとります。</li>
+      <li>とったタイルは、自分の設計図（3×3）の空いているマスにおきます。右上の小さい絵が、そのマスにほしい材料です。</li>
+      <li>設計図とおなじ材料なら<b>2点</b>、ちがう材料でもおうちはできるので<b>1点</b>。</li>
+      <li>横1列（やね・かべ・ゆか）が、ぜんぶ設計図どおりにそろうと<b>+3点</b>。</li>
+      <li>ほしい材料をCPUにとられる前にとるか、自分の設計図を優先するか。9まいでおうちが完成したら、一番点の高い人の勝ちです。</li>
+    </ul>
+    <p class="sub">材料タイルと設計図のボードだけであそべる、6歳〜の目安です。</p>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルおうちづくり v0.1</p>
+</div>
+
+<script>
+"use strict";
+const MATS=[
+  {ic:"🪵",nm:"き"},
+  {ic:"🍃",nm:"はっぱ"},
+  {ic:"🪨",nm:"いし"},
+  {ic:"🌾",nm:"わら"}
+];
+const ROWS=["やね","かべ","ゆか"];
+let players,deck,market,sel,turnIdx,busy,over;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function makeBlueprint(){
+  // 4種の材料がかならず入る設計図（3・2・2・2まい）
+  const base=[0,0,0,1,1,2,2,3,3];
+  const map=shuffle([0,1,2,3]);
+  return shuffle(base.map(m=>map[m]));
+}
+
+function start(){
+  players=[
+    {name:"あなた",ic:"🐻",cpu:false,plan:makeBlueprint(),cells:Array(9).fill(-1),score:0},
+    {name:"うさぎ",ic:"🐰",cpu:true,plan:makeBlueprint(),cells:Array(9).fill(-1),score:0},
+    {name:"きつね",ic:"🦊",cpu:true,plan:makeBlueprint(),cells:Array(9).fill(-1),score:0}
+  ];
+  // 山札：みんなの設計図ぶん＋予備12まい。ほしい材料は山のどこかにある
+  deck=[];
+  players.forEach(p=>p.plan.forEach(m=>deck.push(m)));
+  for(let i=0;i<12;i++)deck.push(Math.floor(Math.random()*4));
+  shuffle(deck);
+  market=deck.splice(0,4);
+  sel=-1;turnIdx=0;busy=false;over=false;
+  document.getElementById("again").hidden=true;
+  document.getElementById("result").innerHTML="";
+  setMsg("まんなかの材料を1まいえらんでね","えらんだら、下のおうちの空いているマスをタップ");
+  render();
+}
+
+function setMsg(m,s){
+  document.getElementById("msg").textContent=m;
+  if(s!==undefined)document.getElementById("sub").textContent=s;
+}
+
+function placed(p){return p.cells.filter(c=>c>=0).length;}
+
+function render(){
+  document.getElementById("deckn").textContent=deck.length;
+  const left=9-placed(players[0]);
+  document.getElementById("turn").textContent=over?"完成！":"あと"+left+"まい";
+
+  const mk=document.getElementById("market");
+  mk.innerHTML="";
+  market.forEach((m,i)=>{
+    const b=document.createElement("button");
+    b.className="tile"+(i===sel?" sel":"");
+    b.disabled=busy||over;
+    b.innerHTML='<span class="ic">'+MATS[m].ic+'</span><span class="nm">'+MATS[m].nm+'</span>';
+    b.onclick=()=>{sel=i;setMsg(MATS[m].ic+" "+MATS[m].nm+" をえらんだよ","おくマスをタップしてね（右上の小さい絵が設計図）");render();};
+    mk.appendChild(b);
+  });
+
+  const sc=document.getElementById("scores");
+  sc.innerHTML="";
+  players.forEach((p,i)=>{
+    const d=document.createElement("div");
+    d.className="score"+(!over&&i===turnIdx?" active":"");
+    d.innerHTML=p.ic+" "+p.name+'<br><span class="pt">'+p.score+'</span> 点';
+    sc.appendChild(d);
+  });
+
+  const hs=document.getElementById("house");
+  hs.innerHTML="";
+  const me=players[0];
+  me.cells.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="cell"+(c>=0?" filled":"")+(c>=0&&c===me.plan[i]?" match":"");
+    b.disabled=c>=0||busy||over;
+    b.innerHTML='<span class="want">'+MATS[me.plan[i]].ic+'</span>'+
+      (c>=0?'<span class="got">'+MATS[c].ic+'</span>':'<span class="got">&nbsp;</span>')+
+      '<span class="rowlab">'+ROWS[Math.floor(i/3)]+(c>=0&&c===me.plan[i]?" ○":"")+'</span>';
+    b.onclick=()=>placeMine(i);
+    hs.appendChild(b);
+  });
+
+  const cp=document.getElementById("cpus");
+  cp.innerHTML="";
+  players.slice(1).forEach(p=>{
+    const wrap=document.createElement("div");wrap.className="cpu";
+    let cells="";
+    p.cells.forEach((c,i)=>{
+      cells+='<div class="'+(c>=0?"filled":"")+(c>=0&&c===p.plan[i]?" match":"")+'">'+(c>=0?MATS[c].ic:MATS[p.plan[i]].ic)+'</div>';
+    });
+    wrap.innerHTML='<div class="nm">'+p.ic+" "+p.name+"（"+p.score+'点）</div><div class="mini">'+cells+'</div>';
+    cp.appendChild(wrap);
+  });
+}
+
+// タイルを置いて点をつける。もらえた点を返す
+function put(p,cell,mat){
+  p.cells[cell]=mat;
+  let gain=(mat===p.plan[cell])?2:1;
+  const r=Math.floor(cell/3);
+  const rowCells=[r*3,r*3+1,r*3+2];
+  if(rowCells.every(i=>p.cells[i]>=0&&p.cells[i]===p.plan[i]))gain+=3;
+  p.score+=gain;
+  return gain;
+}
+
+function takeFromMarket(i){
+  const mat=market[i];
+  market.splice(i,1);
+  if(deck.length)market.push(deck.pop());
+  return mat;
+}
+
+function placeMine(cell){
+  if(busy||over)return;
+  if(sel<0){setMsg("さきに、まんなかの材料をえらんでね");return;}
+  const mat=takeFromMarket(sel);sel=-1;
+  const gain=put(players[0],cell,mat);
+  setMsg(MATS[mat].ic+" をおいたよ。+"+gain+"点！","CPUの番です…");
+  render();
+  if(checkEnd())return;
+  busy=true;turnIdx=1;render();
+  setTimeout(cpuTurn,650);
+}
+
+function cpuChoose(p){
+  // 設計図に合うタイルを優先。列がそろう置き方はもっと優先。たまに気まぐれ
+  let best=null;
+  market.forEach((mat,mi)=>{
+    p.cells.forEach((c,cell)=>{
+      if(c>=0)return;
+      let v=(mat===p.plan[cell])?2:1;
+      const r=Math.floor(cell/3);
+      const rowCells=[r*3,r*3+1,r*3+2];
+      if(mat===p.plan[cell]&&rowCells.every(i=>i===cell||(p.cells[i]>=0&&p.cells[i]===p.plan[i])))v+=3;
+      v+=Math.random()*0.6;
+      if(!best||v>best.v)best={v:v,mi:mi,cell:cell};
+    });
+  });
+  if(Math.random()<0.15){
+    const empties=p.cells.map((c,i)=>c<0?i:-1).filter(i=>i>=0);
+    best={mi:Math.floor(Math.random()*market.length),cell:empties[Math.floor(Math.random()*empties.length)]};
+  }
+  return best;
+}
+
+function cpuTurn(){
+  const p=players[turnIdx];
+  const ch=cpuChoose(p);
+  const mat=takeFromMarket(ch.mi);
+  const gain=put(p,ch.cell,mat);
+  setMsg(p.ic+" "+p.name+"は "+MATS[mat].ic+" "+MATS[mat].nm+" をおいて +"+gain+"点",
+         turnIdx===1?"つぎは きつね の番です…":"あなたの番です");
+  render();
+  if(checkEnd())return;
+  if(turnIdx===1){turnIdx=2;render();setTimeout(cpuTurn,650);}
+  else{turnIdx=0;busy=false;render();}
+}
+
+function checkEnd(){
+  if(!players.every(p=>placed(p)===9))return false;
+  over=true;busy=false;
+  const sorted=[...players].sort((a,b)=>b.score-a.score);
+  const top=sorted[0].score;
+  const winners=sorted.filter(p=>p.score===top);
+  const youWin=winners.includes(players[0]);
+  const line=winners.map(p=>p.ic+" "+p.name).join("と")+" の勝ち！（"+top+"点）";
+  setMsg("おうちが完成したよ！",sorted.map(p=>p.ic+p.name+" "+p.score+"点").join(" ／ "));
+  document.getElementById("result").innerHTML='<p class="result">🏠 '+line+'</p>';
+  document.getElementById("again").hidden=false;
+  render();
+  if(window.labShare){
+    labShare.setResult("アニマルおうちづくりで"+players[0].score+"点"+(youWin?"、優勝！":""));
+    labShare.finish();
+  }
+  return true;
+}
+
+document.getElementById("again").onclick=start;
+start();
+</script>
+</body>
+</html>
