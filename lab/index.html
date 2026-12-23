@@ -191,13 +191,13 @@ const GAMES=[
     id:'animal-ouchi', name:'アニマルおうちづくり', icon:'🏠', color:'#c47b2d',
     desc:'まんなかの4まいから材料タイルを1まいとって、自分の設計図（3×3）においていくおうちづくり。設計図とおなじ材料なら2点、ちがっても1点。横1列ぜんぶ設計図どおりにそろうと+3点。ほしい材料をCPUにとられる前にとるか、自分の設計図を優先するか。9まいで完成、一番点の高い人の勝ち。',
     players:'1人（CPU 2人）', time:'5分', genre:'アニマル', age:'6歳〜',
-    added:'2026-12-23', version:'0.1', updated:'2026-12-23', isNew:true
+    added:'2026-12-23', version:'0.2', updated:'2026-12-23', isNew:true
   },
   {
     id:'nijiiro-crayon', name:'にじいろクレヨン あつめっこ', icon:'🖍️', color:'#e05299',
     desc:'まんなかの3本からクレヨンを1本ずつとって、8回あつめる色あつめ。おなじ色がふえるほど点がふえて（2本3点・3本6点・4本10点）、6色ぜんぶそろうと「にじボーナス」+8点。集めるか、そろえるか、えらぶのが楽しい。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'こども',
-    added:'2026-12-22', version:'0.2', updated:'2026-12-22', isNew:true
+    added:'2026-12-22', version:'0.3', updated:'2026-12-23', isNew:true
   },
   {
     id:'ekiden-order', name:'駅伝オーダー', icon:'🎽', color:'#c2410c',
@@ -531,7 +531,7 @@ const GAMES=[
   {
     id:'setori-shokunin', name:'セトリ職人', icon:'🎤', color:'#e07b39',
     desc:'ライブのセットリストを組むカードゲーム。取った曲はすぐ1〜8曲目の枠に置き、あとからは動かせない。中盤で一度落とす聴かせどころから、アンコールまで上げきって点数を競う。',
-    players:'1人（CPU 1人）', time:'5分', genre:'音楽', added:'2026-11-18', version:'1.3', updated:'2026-12-03', isNew:true
+    players:'1人（CPU 1人）', time:'5分', genre:'音楽', added:'2026-11-18', version:'1.4', updated:'2026-12-23', isNew:true
   },
   {
     id:'doubutsu-kabu', name:'アニマル株', icon:'🦦', color:'#3f8f5a',
@@ -556,6 +556,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-23', id:'animal-ouchi', version:'0.2', text:'列ボーナスのリーチ表示を追加'},
+ {date:'2026-12-23', id:'nijiiro-crayon', version:'0.3', text:'同点は「にじを早く完成させた人の勝ち」に'},
+ {date:'2026-12-23', id:'setori-shokunin', version:'1.4', text:'ツアー制で前の公演の使用曲が次の公演でお休みに'},
  {date:'2026-12-23', id:'animal-ouchi', version:'0.1', text:'新しく登場：まんなかの材料タイルをとって設計図どおりのおうちを作る、アニマルおうちづくりです'},
  {date:'2026-12-22', id:'nijiiro-crayon', version:'0.2', text:'「とると +○点」に内訳を表示（にじボーナス込み等）'},
  {date:'2026-12-22', id:'ekiden-order', version:'0.2', text:'結果画面に「同じ選手で組み直して再戦」を追加'},

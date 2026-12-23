@@ -167,7 +167,7 @@
         <li><b>ドラフト：</b>全8ラウンド。毎回3枚が場に出て、<b>あなたとCPU店長が1枚ずつ取り合います</b>（残りの1枚は捨て札）。先に取る番はラウンドごとに交代します（奇数ラウンドはあなたが先）。</li>
         <li><b>置き方：</b>取った曲はすぐに1〜8曲目の空いている枠に置きます。<b>置いた曲は動かせません。</b>8曲目はアンコールです。CPU店長のセトリは表向きで見えています。</li>
         <li><b>CPU店長の強さ：</b>最初の1枚を取る前に「はじめて」「ふつう」から選べます。</li>
-        <li><b>モード：</b>最初の画面で「通常（1公演）」「ツアー（3公演）」を選べます。ツアーは公演を3回くり返し（公演ごとに新しいドラフトから）、<b>3公演の累計点</b>で勝敗を決めます。</li>
+        <li><b>モード：</b>最初の画面で「通常（1公演）」「ツアー（3公演）」を選べます。ツアーは公演を3回くり返し（公演ごとに新しいドラフトから）、<b>3公演の累計点</b>で勝敗を決めます。<b>前の公演であなたとCPU店長のセトリに入った曲は、次の公演ではお休み</b>で出てきません（その次の公演ではまた使えます）。強い曲を温存するか、今使うかが悩みどころです。</li>
         <li><b>対戦相手：</b>CPU店長と対戦します。場の3枚から1枚取って自分の枠に置き、CPU店長も同じように取っていきます（最後に残った1枚は捨て札）。</li>
         <li><b>公演カード：</b>最初の画面で「あり／なし」を選べます。「あり」のときは公演の開始時に1枚引き、その公演だけ得点条件が少し変わります（あなたとCPU店長に同じ条件。ツアーでは公演ごとに引き直し）。例：「アンコールの夜」アンコール+8点、「バラードの夜」聴かせどころがバラード+5点、「ノンストップ・ライブ」失速ペナルティなし、など全6種。</li>
         <li><b>リハーサル：</b>8曲そろったら、自分のセトリの2曲を<b>1回だけ</b>入れ替えられます（入れ替えずに開演してもOK）。</li>
@@ -223,6 +223,7 @@
       <div class="slots" id="p2-slots"></div>
     </div>
     <div class="showcard hidden" id="show-card-draft"></div>
+    <p class="muted hidden" id="resting-note" style="margin:8px 0 0"></p>
     <span class="turnbadge" id="turn-badge"></span>
     <div class="cards" id="draft-cards"></div>
     <p class="muted" style="margin:14px 0 6px"><span class="lbl-you-set">あなたのセトリ</span>（<span id="placed-count">0</span> / 8曲）</p>
@@ -257,6 +258,7 @@
     </table>
     <p class="muted" id="tour-mid-card" style="margin:10px 0 0"></p>
     <p class="muted" id="tour-mid-note" style="margin:10px 0 0"></p>
+    <p class="muted" id="tour-mid-resting" style="margin:10px 0 0"></p>
     <div class="btnrow">
       <button class="btn primary" id="btn-next-leg" type="button">次の公演へ</button>
     </div>
@@ -555,6 +557,8 @@ function newGame(){
   state = {
     leg: 1,          // ツアー：今が第何公演か（通常モードでは常に1）
     tourResults: [], // ツアー：公演ごとの結果（ひとり用 {player, cpu} ／ みんな用 {scores[]}）
+    prevUsed: [],    // ツアー：前の公演でセトリに入った曲名（次の公演ではお休み）
+    resting: [],     // ツアー：この公演でお休み中の曲名
     mpStarted: false // みんなで対戦：最初の配置が終わったか（設定行の表示判定）
   };
   startShow();
@@ -564,6 +568,11 @@ function startShow(){
   state.card = cardOn ? SHOW_CARDS[Math.floor(Math.random() * SHOW_CARDS.length)] : null;
   SHOW_MOD = state.card ? state.card.mod : null;
   state.deck = buildDeck();      // 48枚のうち、8ラウンド × 3枚 = 24枚を使う（公演ごとに作り直す）
+  // ツアー：前の公演でセトリに入った曲（両者分16曲）はこの公演ではお休み。残り32枚から24枚使う
+  state.resting = (mode === "tour" && state.prevUsed && state.prevUsed.length) ? state.prevUsed.slice() : [];
+  if (state.resting.length){
+    state.deck = state.deck.filter(function(c){ return state.resting.indexOf(c.title) === -1; });
+  }
   state.round = 1;
   state.slots = new Array(N).fill(null);
   state.cpuSlots = new Array(N).fill(null);
@@ -716,6 +725,14 @@ function renderDraft(){
   document.getElementById("cpu-board").classList.toggle("hidden", duo);
   document.getElementById("cpu-board-label").classList.toggle("hidden", duo);
   renderShowCard("show-card-draft");
+  var rn = document.getElementById("resting-note");
+  if (state.resting && state.resting.length){
+    rn.textContent = "💤 前の公演で使った曲はお休み（この公演では選べません）：" + state.resting.join("、");
+    rn.classList.remove("hidden");
+  } else {
+    rn.textContent = "";
+    rn.classList.add("hidden");
+  }
   document.getElementById("turn-badge").textContent = duo
     ? (state.pickPhase === "first"
         ? nameOf(state.picker) + "が先に取る番（残りから" + nameOf(state.picker === "you" ? "cpu" : "you") + "が取ります）"
@@ -1023,6 +1040,9 @@ function showTourMid(){
     t.player > t.cpu ? "現在、" + nameYou() + "が " + (t.player - t.cpu) + "点リード。残り" + left + "公演です。"
     : t.player < t.cpu ? "現在、" + nameCpu() + "が " + (t.cpu - t.player) + "点リード。残り" + left + "公演で巻き返そう。"
     : "現在、同点。残り" + left + "公演です。";
+  document.getElementById("tour-mid-resting").textContent = (state.prevUsed && state.prevUsed.length)
+    ? "💤 次の公演では、この公演で使った曲がお休みになります：" + state.prevUsed.join("、")
+    : "";
   document.getElementById("btn-next-leg").textContent = "第" + (state.leg + 1) + "公演へ";
   showPhase(4);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1061,6 +1081,8 @@ function showResult(){
   var ps = scoreSetlist(state.slots);
   var cs = scoreSetlist(state.cpuSlots);
   if (mode === "tour"){
+    // この公演でセトリに入った曲（両者分）は次の公演でお休み。その次の公演では戻る
+    state.prevUsed = state.slots.concat(state.cpuSlots).map(function(c){ return c.title; });
     state.tourResults.push({ player: ps.total, cpu: cs.total });
     if (state.leg < TOUR_LEGS){ showTourMid(); return; } // 最終公演以外は中間結果へ
   }

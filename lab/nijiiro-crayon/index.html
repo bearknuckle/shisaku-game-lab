@@ -106,7 +106,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ にじいろクレヨン あつめっこ v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ にじいろクレヨン あつめっこ v0.3</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -119,6 +119,7 @@
       <li>ひとり<b>8回</b>とったらおしまい。点は色ごとに数えるよ：1本で1点、2本で3点、3本で6点、4本で10点、5本いじょうで15点。</li>
       <li>6色<b>ぜんぶ</b>そろうと「にじボーナス」で<b>+8点</b>！</li>
       <li>いちばん点の多い人の勝ちだよ。クレヨンの下に「とると +○点」と出るので、くらべてみてね。</li>
+      <li>同点のときは、にじ（6色）を早く完成させた人の勝ちだよ。</li>
       <li>「あと○色でにじ」「にじボーナス+8込み」の内訳も出るよ。</li>
     </ol>
     <p class="small">コツ：おなじ色をたくさん集めるか、6色そろえてにじボーナスをねらうか。あいてがほしそうな色を先にとるのも作戦だよ。</p>
@@ -185,9 +186,9 @@ function newGame(){
   let deck=[];
   for(let c=0;c<6;c++)for(let k=0;k<7;k++)deck.push(c);
   shuffle(deck);
-  const players=[{ic:'🙂',name:'あなた',cpu:false,counts:[0,0,0,0,0,0],picks:0}];
-  for(let i=0;i<cpuN;i++)players.push({ic:CPU_NAMES[i].ic,name:CPU_NAMES[i].name,cpu:true,counts:[0,0,0,0,0,0],picks:0});
-  G={pl:players,deck:deck,market:[deck.pop(),deck.pop(),deck.pop()],turn:0,over:false,busy:false,log:[]};
+  const players=[{ic:'🙂',name:'あなた',cpu:false,counts:[0,0,0,0,0,0],picks:0,rainbowAt:null}];
+  for(let i=0;i<cpuN;i++)players.push({ic:CPU_NAMES[i].ic,name:CPU_NAMES[i].name,cpu:true,counts:[0,0,0,0,0,0],picks:0,rainbowAt:null});
+  G={pl:players,deck:deck,market:[deck.pop(),deck.pop(),deck.pop()],turn:0,over:false,busy:false,log:[],seq:0};
   $('setup').classList.add('hidden');
   $('game').classList.remove('hidden');
   $('pill').textContent='あそびちゅう';
@@ -203,7 +204,8 @@ function take(p,slot){
   p.counts[c]++;
   p.picks++;
   addLog(p.ic+p.name+' は '+COLORS[c].name+' をとった！（+'+gain+'点）');
-  if(p.counts.every(n=>n>0)&&p.counts[c]===1)addLog('🌈 '+p.ic+p.name+' は 6色そろって にじボーナス +8点！');
+  G.seq++;
+  if(p.counts.every(n=>n>0)&&p.counts[c]===1){p.rainbowAt=G.seq;addLog('🌈 '+p.ic+p.name+' は 6色そろって にじボーナス +8点！');}
   G.market[slot]=G.deck.length?G.deck.pop():null;
 }
 
@@ -245,12 +247,22 @@ function finish(){
   window.labShare&&labShare.finish();
   const scored=G.pl.map(p=>({p:p,score:scoreOf(p.counts)})).sort((a,b)=>b.score-a.score);
   const top=scored[0].score;
-  const winners=scored.filter(s=>s.score===top).map(s=>s.p);
+  let winners=scored.filter(s=>s.score===top).map(s=>s.p);
+  let tieNote='';
+  if(winners.length>1){
+    // 同点なら、にじを早く完成させた人の勝ち（未完成同士は引き分けのまま）
+    const done=winners.filter(p=>p.rainbowAt!=null);
+    if(done.length){
+      const earliest=Math.min.apply(null,done.map(p=>p.rainbowAt));
+      const fast=done.filter(p=>p.rainbowAt===earliest);
+      if(fast.length===1){winners=fast;tieNote='同点のため、にじを早く完成させた'+fast[0].ic+fast[0].name+'の勝ち';}
+    }
+  }
   const me=G.pl[0];
   const iWon=winners.indexOf(me)>=0;
   const names=winners.map(p=>p.ic+p.name).join(' と ');
   $('endTitle').textContent=iWon?(winners.length>1?'🤝 ひきわけ！':'🎉 あなたの かち！'):'🏁 '+names+' の かち！';
-  $('endText').textContent=scored.map(s=>s.p.ic+s.p.name+'：'+s.score+'点').join('　／　');
+  $('endText').innerHTML=scored.map(s=>s.p.ic+s.p.name+'：'+s.score+'点').join('　／　')+(tieNote?'<br><span class="small">'+tieNote+'</span>':'');
   if(window.labShare&&labShare.setResult)labShare.setResult('にじいろクレヨン あつめっこで '+(iWon?'かち！':'あそんだよ（'+scoreOf(me.counts)+'点）'));
   $('pill').textContent='おしまい';
   setTimeout(()=>$('endOv').classList.add('show'),500);

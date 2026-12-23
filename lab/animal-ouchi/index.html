@@ -44,6 +44,10 @@
   .cell .got{font-size:38px;line-height:1.5;display:block}
   .cell .rowlab{font-size:12px;color:var(--sub);font-weight:bold}
   .cell.filled{border-style:solid;cursor:default}
+  #house .cell.reach{border-color:#e8a200;background:#fff3c4;box-shadow:0 0 0 3px #ffd94d,0 0 14px #ffd94d;animation:reachPulse 1s ease-in-out infinite alternate}
+  @keyframes reachPulse{from{box-shadow:0 0 0 2px #ffd94d,0 0 6px #ffd94d}to{box-shadow:0 0 0 4px #ffd94d,0 0 18px #ffd94d}}
+  @media (prefers-reduced-motion:reduce){#house .cell.reach{animation:none}}
+  .reachmsg{margin:10px auto 0;max-width:330px;text-align:center;font-weight:bold;color:#8a5a00;background:#fff3c4;border:2px solid #e8a200;border-radius:999px;padding:6px 10px}
   .cell.match{background:#eef6df;border-color:var(--accent2)}
   .cell:disabled{color:var(--text)}
   .cpus{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -88,6 +92,7 @@
   <div class="panel">
     <h2>🐻 あなたのおうち（右上の小さい絵が設計図）</h2>
     <div class="house" id="house"></div>
+    <p class="reachmsg" id="reach" hidden></p>
     <div id="result"></div>
     <button class="btn" id="again" hidden>もういちどあそぶ</button>
   </div>
@@ -104,12 +109,13 @@
       <li>とったタイルは、自分の設計図（3×3）の空いているマスにおきます。右上の小さい絵が、そのマスにほしい材料です。</li>
       <li>設計図とおなじ材料なら<b>2点</b>、ちがう材料でもおうちはできるので<b>1点</b>。</li>
       <li>横1列（やね・かべ・ゆか）が、ぜんぶ設計図どおりにそろうと<b>+3点</b>。</li>
+      <li>横1列があと1まいで設計図どおりになると、その列が光って「列ボーナス+3 リーチ！」と出ます。</li>
       <li>ほしい材料をCPUにとられる前にとるか、自分の設計図を優先するか。9まいでおうちが完成したら、一番点の高い人の勝ちです。</li>
     </ul>
     <p class="sub">材料タイルと設計図のボードだけであそべる、6歳〜の目安です。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルおうちづくり v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマルおうちづくり v0.2</p>
 </div>
 
 <script>
@@ -121,6 +127,7 @@ const MATS=[
   {ic:"🌾",nm:"わら"}
 ];
 const ROWS=["やね","かべ","ゆか"];
+const ROW_BONUS=3;
 let players,deck,market,sel,turnIdx,busy,over;
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -158,6 +165,18 @@ function setMsg(m,s){
 
 function placed(p){return p.cells.filter(c=>c>=0).length;}
 
+// あと1まいで設計図どおりにそろう横1列（列ボーナスのリーチ）を返す
+function reachRows(p){
+  const rows=[];
+  for(let r=0;r<3;r++){
+    const rowCells=[r*3,r*3+1,r*3+2];
+    const matched=rowCells.filter(i=>p.cells[i]>=0&&p.cells[i]===p.plan[i]).length;
+    const empty=rowCells.filter(i=>p.cells[i]<0).length;
+    if(matched===2&&empty===1)rows.push(r);
+  }
+  return rows;
+}
+
 function render(){
   document.getElementById("deckn").textContent=deck.length;
   const left=9-placed(players[0]);
@@ -186,9 +205,13 @@ function render(){
   const hs=document.getElementById("house");
   hs.innerHTML="";
   const me=players[0];
+  const reaches=over?[]:reachRows(me);
+  const reachEl=document.getElementById("reach");
+  reachEl.hidden=reaches.length===0;
+  reachEl.textContent=reaches.map(r=>"✨ "+ROWS[r]+"の列ボーナス+"+ROW_BONUS+" リーチ！ あと1まい！").join(" ");
   me.cells.forEach((c,i)=>{
     const b=document.createElement("button");
-    b.className="cell"+(c>=0?" filled":"")+(c>=0&&c===me.plan[i]?" match":"");
+    b.className="cell"+(c>=0?" filled":"")+(c>=0&&c===me.plan[i]?" match":"")+(reaches.includes(Math.floor(i/3))?" reach":"");
     b.disabled=c>=0||busy||over;
     b.innerHTML='<span class="want">'+MATS[me.plan[i]].ic+'</span>'+
       (c>=0?'<span class="got">'+MATS[c].ic+'</span>':'<span class="got">&nbsp;</span>')+
@@ -216,7 +239,7 @@ function put(p,cell,mat){
   let gain=(mat===p.plan[cell])?2:1;
   const r=Math.floor(cell/3);
   const rowCells=[r*3,r*3+1,r*3+2];
-  if(rowCells.every(i=>p.cells[i]>=0&&p.cells[i]===p.plan[i]))gain+=3;
+  if(rowCells.every(i=>p.cells[i]>=0&&p.cells[i]===p.plan[i]))gain+=ROW_BONUS;
   p.score+=gain;
   return gain;
 }
@@ -249,7 +272,7 @@ function cpuChoose(p){
       let v=(mat===p.plan[cell])?2:1;
       const r=Math.floor(cell/3);
       const rowCells=[r*3,r*3+1,r*3+2];
-      if(mat===p.plan[cell]&&rowCells.every(i=>i===cell||(p.cells[i]>=0&&p.cells[i]===p.plan[i])))v+=3;
+      if(mat===p.plan[cell]&&rowCells.every(i=>i===cell||(p.cells[i]>=0&&p.cells[i]===p.plan[i])))v+=ROW_BONUS;
       v+=Math.random()*0.6;
       if(!best||v>best.v)best={v:v,mi:mi,cell:cell};
     });
