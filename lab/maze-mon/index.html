@@ -24,7 +24,12 @@
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
-  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px;position:relative;z-index:1}
+  body.xmas{--bg:#123524;--panel:#fff8ec;--line:#d9a441;--text:#33241a;--sub:#7a5c48;--accent:#c0392b}
+  body.xmas h1{color:#ffd97a}
+  .xmas-banner{background:#c0392b;color:#fff;font-weight:bold;text-align:center;border-radius:999px;padding:8px 12px;margin-bottom:12px;border:2px solid #ffd97a}
+  .snow{position:fixed;top:-10vh;color:#fff;pointer-events:none;z-index:0;animation:xmas-fall linear infinite;text-shadow:0 0 4px rgba(255,255,255,.8)}
+  @keyframes xmas-fall{to{transform:translateY(115vh) rotate(360deg)}}
   header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
   h1{font-size:21px;margin:0}
   .round{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
@@ -88,6 +93,8 @@
     <h1>🧬 まぜモン</h1>
     <span class="round" id="stageLabel">デッキ構築</span>
   </header>
+
+  <div id="xmasBanner" class="xmas-banner hidden">🎄 メリークリスマス！今日だけクリスマス仕様です 🎅</div>
 
   <!-- ルール -->
   <div class="panel" id="rulesPanel">
@@ -191,7 +198,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.9</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.9.1</p>
 </div>
 
 <script>
@@ -828,6 +835,27 @@ const restoredDeck=loadDeck();
 renderBuild();
 renderStats();
 renderContinue();
+
+// ===== クリスマス仕様（12月24日だけ自動で有効・翌日は通常に戻る） =====
+(function(){
+  const now=new Date();
+  if(now.getMonth()!==11 || now.getDate()!==24) return;
+  document.body.classList.add("xmas");
+  $("xmasBanner").classList.remove("hidden");
+  const h1=document.querySelector("h1");
+  if(h1) h1.textContent="🎄 まぜモン 🎄";
+  for(let i=0;i<40;i++){
+    const s=document.createElement("span");
+    s.className="snow";
+    s.textContent="❄";
+    s.style.left=(Math.random()*100)+"vw";
+    s.style.fontSize=(10+Math.random()*16)+"px";
+    s.style.opacity=String(0.5+Math.random()*0.5);
+    s.style.animationDuration=(6+Math.random()*8)+"s";
+    s.style.animationDelay=(-Math.random()*10)+"s";
+    document.body.appendChild(s);
+  }
+})();
 if(restoredDeck) flashDeckInfo("前回のデッキを復元しました");
 </script>
 </body>
