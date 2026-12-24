@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポートフォリオ・ドラフト</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="ポートフォリオ・ドラフト｜試作ゲームラボ">
+<meta property="og:description" content="手札から株カードを1枚とって、残りを隣へ回すドラフトゲーム。同じ会社を集めると集中ボーナス、いろいろな会社をそろえると分散ボーナス。8枚のポートフォリオでCPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/portfolio-draft/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#eef2f7;--panel:#fff;--line:#bccfe0;--text:#22354a;--sub:#5f7288;--accent:#2563a8;--accent2:#e0a02e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 8px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub)}
+  .center{text-align:center}
+  ul.rules{margin:6px 0;padding-left:1.3em;font-size:14px}
+  .hand{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{border:3px solid var(--line);border-radius:14px;background:#fff;padding:10px 8px;text-align:center;font:inherit;color:var(--text);cursor:pointer;position:relative}
+  .card:active{transform:scale(.98)}
+  .card .ic{font-size:34px;line-height:1.2;display:block}
+  .card .nm{font-weight:bold;font-size:15px;display:block}
+  .card .div{font-size:14px;color:var(--sub);display:block}
+  .card .gain{display:inline-block;background:var(--accent);color:#fff;font-size:13px;font-weight:bold;border-radius:999px;padding:1px 10px;margin-top:4px}
+  .card .have{display:block;font-size:12px;color:var(--accent);font-weight:bold;min-height:1.4em}
+  .bigbtn{display:block;width:100%;border:none;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:17px;font-weight:bold;padding:13px;cursor:pointer;margin-top:10px}
+  .bigbtn[hidden]{display:none}
+  .prow{border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:8px}
+  .prow.me{border-color:var(--accent);background:#f2f7fc}
+  .prow .head{display:flex;align-items:center;gap:8px}
+  .prow .nm{font-weight:bold;flex:1}
+  .prow .score{font-weight:bold;font-size:16px;white-space:nowrap}
+  .chips{font-size:13px;color:var(--sub);margin-top:2px;word-break:break-all}
+  .log{font-size:13px;color:var(--sub);text-align:center;min-height:1.5em;margin:8px 0 0}
+  .back{font-size:13px;color:var(--sub);text-align:center}
+  .back a{color:var(--accent)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "ポートフォリオ・ドラフト", "item": "https://kuma-music.onrender.com/lab/portfolio-draft/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📊 ポートフォリオ・ドラフト</h1>
+    <span class="turn" id="turnBadge">準備中</span>
+  </header>
+
+  <div class="panel" id="startPanel">
+    <h2>あそびかた</h2>
+    <ul class="rules">
+      <li>株カードは<b>24枚</b>（8社×3枚）。あなたとCPU2人に8枚ずつ配られます。</li>
+      <li>手札から<b>1枚とって</b>自分のポートフォリオに入れ、残りの手札は隣の人へ回します。これを<b>8回</b>くり返します。</li>
+      <li>点数は、カードの<b>配当（1〜3点）</b>の合計にボーナスを足したもの。</li>
+      <li><b>集中ボーナス</b>：同じ会社2枚で+3点、3枚で+8点。</li>
+      <li><b>分散ボーナス</b>：会社の種類が5種で+3点、6種で+5点、7種で+8点、8種で+12点。</li>
+      <li>集めるか、広げるか。回ってくる手札を読んで、8枚で一番点の高いポートフォリオを作りましょう。</li>
+    </ul>
+    <p class="sub">CPUの性格：あつめ屋は同じ会社を集めたがり、ひろげ屋はいろいろな会社をそろえたがります。ほしいカードを先にとられないように。</p>
+    <button class="bigbtn" id="startBtn">スタート</button>
+  </div>
+
+  <div class="panel" id="gamePanel" hidden>
+    <p class="msg" id="msg"></p>
+    <div class="hand" id="hand"></div>
+    <p class="log" id="log"></p>
+    <button class="bigbtn" id="againBtn" hidden>もう一度あそぶ</button>
+  </div>
+
+  <div class="panel" id="scorePanel" hidden>
+    <h2 id="scoreTitle">みんなのポートフォリオ</h2>
+    <div id="players"></div>
+    <p class="sub">点数の内訳は「配当＋集中＋分散」です。手札の「とると +○点」は、いまの点数からどれだけ増えるかの目安です。</p>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ポートフォリオ・ドラフト v0.1</p>
+</div>
+
+<script>
+"use strict";
+const COMPANIES=[
+  {name:"ももパン",icon:"🍞"},
+  {name:"シネマ座",icon:"🎬"},
+  {name:"くま鉄道",icon:"🚃"},
+  {name:"りんご通信",icon:"📱"},
+  {name:"ひまわり電力",icon:"☀️"},
+  {name:"ほし薬品",icon:"💊"},
+  {name:"かもめ航空",icon:"✈️"},
+  {name:"うみゲーム",icon:"🎮"}
+];
+const PICKS=8;
+let players=[],round=0,finished=false;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function breakdown(picks){
+  const counts={};let div=0;
+  picks.forEach(c=>{counts[c.co]=(counts[c.co]||0)+1;div+=c.div});
+  let focus=0;
+  Object.values(counts).forEach(n=>{if(n===2)focus+=3;else if(n>=3)focus+=8});
+  const kinds=Object.keys(counts).length;
+  const spread=kinds>=8?12:kinds===7?8:kinds===6?5:kinds===5?3:0;
+  return {div:div,focus:focus,spread:spread,kinds:kinds,total:div+focus+spread};
+}
+function gainOf(player,card){
+  return breakdown(player.picks.concat([card])).total-breakdown(player.picks).total;
+}
+function cpuChoose(player){
+  let best=0,bestVal=-Infinity;
+  player.hand.forEach((card,i)=>{
+    let v=gainOf(player,card)+Math.random()*0.8;
+    const have=player.picks.filter(c=>c.co===card.co).length;
+    if(player.style==="focus")v+=have*1.5;
+    if(player.style==="spread"&&have===0)v+=0.7;
+    if(v>bestVal){bestVal=v;best=i}
+  });
+  return best;
+}
+function start(){
+  const deck=[];
+  COMPANIES.forEach((c,co)=>{[1,2,3].forEach(div=>deck.push({co:co,div:div}))});
+  shuffle(deck);
+  players=[
+    {name:"あなた",icon:"🙂",me:true,style:"",hand:deck.slice(0,8),picks:[]},
+    {name:"CPU・あつめ屋",icon:"🧲",me:false,style:"focus",hand:deck.slice(8,16),picks:[]},
+    {name:"CPU・ひろげ屋",icon:"🌈",me:false,style:"spread",hand:deck.slice(16,24),picks:[]}
+  ];
+  round=1;finished=false;
+  document.getElementById("startPanel").hidden=true;
+  document.getElementById("gamePanel").hidden=false;
+  document.getElementById("scorePanel").hidden=false;
+  document.getElementById("againBtn").hidden=true;
+  document.getElementById("log").textContent="";
+  render();
+}
+function render(){
+  const me=players[0];
+  document.getElementById("turnBadge").textContent=finished?"結果":round+" / "+PICKS+" 枚目";
+  document.getElementById("msg").textContent=finished?"ポートフォリオ完成！":"手札から1枚とってください";
+  document.getElementById("scoreTitle").textContent=finished?"結果":"みんなのポートフォリオ";
+  const hand=document.getElementById("hand");
+  hand.innerHTML="";
+  if(!finished){
+    me.hand.forEach((card,i)=>{
+      const co=COMPANIES[card.co];
+      const have=me.picks.filter(c=>c.co===card.co).length;
+      const b=document.createElement("button");
+      b.className="card";b.type="button";
+      b.innerHTML='<span class="ic">'+co.icon+'</span><span class="nm">'+co.name+'</span>'+
+        '<span class="div">配当 '+card.div+'点</span>'+
+        '<span class="have">'+(have?"いま "+have+"枚持っています":"はじめての会社")+'</span>'+
+        '<span class="gain">とると +'+gainOf(me,card)+'点</span>';
+      b.addEventListener("click",()=>pick(i));
+      hand.appendChild(b);
+    });
+  }
+  const order=finished?players.slice().sort((a,b)=>breakdown(b.picks).total-breakdown(a.picks).total):players;
+  document.getElementById("players").innerHTML=order.map(p=>{
+    const s=breakdown(p.picks);
+    const chips=p.picks.length?p.picks.map(c=>COMPANIES[c.co].icon+COMPANIES[c.co].name+"("+c.div+")").join("　"):"まだありません";
+    return '<div class="prow'+(p.me?" me":"")+'"><div class="head"><span>'+p.icon+'</span><span class="nm">'+p.name+'</span>'+
+      '<span class="score">'+s.total+'点</span></div>'+
+      '<div class="chips">配当'+s.div+'＋集中'+s.focus+'＋分散'+s.spread+'（'+s.kinds+'種）</div>'+
+      '<div class="chips">'+chips+'</div></div>';
+  }).join("");
+}
+function pick(i){
+  if(finished)return;
+  const chosen=players.map((p,idx)=>{
+    const at=idx===0?i:cpuChoose(p);
+    return p.hand.splice(at,1)[0];
+  });
+  players.forEach((p,idx)=>p.picks.push(chosen[idx]));
+  document.getElementById("log").textContent=
+    "あつめ屋は "+COMPANIES[chosen[1].co].icon+COMPANIES[chosen[1].co].name+"、ひろげ屋は "+
+    COMPANIES[chosen[2].co].icon+COMPANIES[chosen[2].co].name+" をとりました。残りの手札を回します。";
+  if(round>=PICKS){finish();return}
+  // 残りの手札を隣へ回す（あなた→あつめ屋→ひろげ屋→あなた）
+  const hands=players.map(p=>p.hand);
+  players[0].hand=hands[2];players[1].hand=hands[0];players[2].hand=hands[1];
+  round++;
+  render();
+}
+function finish(){
+  finished=true;
+  render();
+  const scores=players.map(p=>breakdown(p.picks).total);
+  const my=scores[0],best=Math.max.apply(null,scores);
+  const win=my===best;
+  document.getElementById("msg").textContent=win?"🏆 あなたの勝ち！ "+my+"点":"結果は "+my+"点。もう一度挑戦しよう";
+  document.getElementById("againBtn").hidden=false;
+  if(window.labShare){
+    labShare.setResult("ポートフォリオ・ドラフトで"+my+"点"+(win?"、優勝！":""));
+    labShare.finish();
+  }
+}
+document.getElementById("startBtn").addEventListener("click",start);
+document.getElementById("againBtn").addEventListener("click",start);
+</script>
+</body>
+</html>
