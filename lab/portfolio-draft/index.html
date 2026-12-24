@@ -67,8 +67,8 @@
       <li>株カードは<b>24枚</b>（8社×3枚）。あなたとCPU2人に8枚ずつ配られます。</li>
       <li>手札から<b>1枚とって</b>自分のポートフォリオに入れ、残りの手札は隣の人へ回します。これを<b>8回</b>くり返します。</li>
       <li>点数は、カードの<b>配当（1〜3点）</b>の合計にボーナスを足したもの。</li>
-      <li><b>集中ボーナス</b>：同じ会社2枚で+3点、3枚で+8点。</li>
-      <li><b>分散ボーナス</b>：会社の種類が5種で+3点、6種で+5点、7種で+8点、8種で+12点。</li>
+      <li><b>集中ボーナス</b>：同じ会社2枚で+2点、3枚で+7点。</li>
+      <li><b>分散ボーナス</b>：会社の種類が4種で+2点、5種で+4点、6種で+6点、7種で+9点、8種で+13点。</li>
       <li>集めるか、広げるか。回ってくる手札を読んで、8枚で一番点の高いポートフォリオを作りましょう。</li>
     </ul>
     <p class="sub">CPUの性格：あつめ屋は同じ会社を集めたがり、ひろげ屋はいろいろな会社をそろえたがります。ほしいカードを先にとられないように。</p>
@@ -88,7 +88,7 @@
     <p class="sub">点数の内訳は「配当＋集中＋分散」です。手札の「とると +○点」は、いまの点数からどれだけ増えるかの目安です。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ポートフォリオ・ドラフト v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ポートフォリオ・ドラフト v0.2</p>
 </div>
 
 <script>
@@ -111,9 +111,9 @@ function breakdown(picks){
   const counts={};let div=0;
   picks.forEach(c=>{counts[c.co]=(counts[c.co]||0)+1;div+=c.div});
   let focus=0;
-  Object.values(counts).forEach(n=>{if(n===2)focus+=3;else if(n>=3)focus+=8});
+  Object.values(counts).forEach(n=>{if(n===2)focus+=2;else if(n>=3)focus+=7});
   const kinds=Object.keys(counts).length;
-  const spread=kinds>=8?12:kinds===7?8:kinds===6?5:kinds===5?3:0;
+  const spread=kinds>=8?13:kinds===7?9:kinds===6?6:kinds===5?4:kinds===4?2:0;
   return {div:div,focus:focus,spread:spread,kinds:kinds,total:div+focus+spread};
 }
 function gainOf(player,card){
@@ -122,10 +122,10 @@ function gainOf(player,card){
 function cpuChoose(player){
   let best=0,bestVal=-Infinity;
   player.hand.forEach((card,i)=>{
-    let v=gainOf(player,card)+Math.random()*0.8;
     const have=player.picks.filter(c=>c.co===card.co).length;
+    // 配当の高いカードを隣へ回さないよう配当も重く見て、新しい会社・2枚目には次の手の分も足す
+    let v=gainOf(player,card)+card.div*0.7+(have===0?0.5:have===1?0.3:0)+Math.random()*0.5;
     if(player.style==="focus")v+=have*1.5;
-    if(player.style==="spread"&&have===0)v+=0.7;
     if(v>bestVal){bestVal=v;best=i}
   });
   return best;
