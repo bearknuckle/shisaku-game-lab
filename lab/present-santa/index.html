@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プレゼント配達サンタ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="プレゼント配達サンタ｜試作ゲームラボ">
+<meta property="og:description" content="クリスマスイブの町（7×7）を、サイコロ2個の出目でソリ移動。光る家にプレゼントを配ると得点で、配るほど1回の点数が増えます。全10ターン、CPU2人と配達を競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/present-santa/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f2f7f0;--panel:#fff;--line:#cfe3c8;--text:#33402e;--sub:#7d8b76;--accent:#c0392b;--accent2:#1e7a46}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent2)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .scores{display:flex;gap:8px;flex-wrap:wrap}
+  .score{flex:1;min-width:100px;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-weight:bold}
+  .score.active{border-color:var(--accent);background:#fdecea}
+  .score .pt{font-size:20px}
+  .score .dl{font-size:12px;color:var(--sub)}
+  .board{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:0 auto}
+  .cell{aspect-ratio:1;border:2px solid var(--line);border-radius:12px;background:#fbfef9;font:inherit;cursor:default;position:relative;text-align:center;padding:2px}
+  .cell .house{font-size:20px;line-height:1.25;display:block;opacity:.28}
+  .cell.lit{border-color:#e8a200;background:#fff6d8;box-shadow:0 0 0 2px #ffd94d,0 0 12px #ffd94d}
+  .cell.lit .house{opacity:1}
+  .cell .who{position:absolute;left:0;right:0;bottom:0;font-size:14px;line-height:1.1}
+  .cell.reach{border-color:var(--accent2);background:#e7f6ec;cursor:pointer;box-shadow:inset 0 0 0 2px var(--accent2)}
+  .cell.reach.lit{background:#fff0b8}
+  .dice{display:flex;gap:12px;justify-content:center;align-items:center;margin:4px 0 10px}
+  .die{width:56px;height:56px;border:3px solid var(--accent2);border-radius:12px;background:#fff;font-size:34px;font-weight:bold;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+  .btn{display:block;margin:0 auto;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 28px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:default}
+  .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px}
+  .rules ul{margin:0;padding-left:1.2em}
+  .rules li{margin-bottom:4px}
+  .back{text-align:center;color:var(--sub);font-size:13px}
+  .back a{color:var(--accent2);font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "プレゼント配達サンタ", "item": "https://kuma-music.onrender.com/lab/present-santa/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎅 プレゼント配達サンタ</h1>
+    <span class="turn" id="turn">あと10ターン</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">サイコロを振って、光る家へ配達しよう</p>
+    <p class="sub" id="sub">出目の数だけまっすぐ進みます（2個ぶん、順番は自由）</p>
+  </div>
+
+  <div class="panel">
+    <div class="scores" id="scores"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🎄 クリスマスイブの町（光る家が配達先）</h2>
+    <div class="board" id="board"></div>
+    <div id="result"></div>
+    <button class="btn" id="again" hidden>もういちどあそぶ</button>
+  </div>
+
+  <div class="panel">
+    <div class="dice">
+      <div class="die" id="die1">🎲</div>
+      <div class="die" id="die2">🎲</div>
+    </div>
+    <button class="btn" id="roll">サイコロを振る</button>
+  </div>
+
+  <div class="panel rules">
+    <h2>あそびかた</h2>
+    <ul>
+      <li>あなた（🎅サンタ）とCPU2人（🦌トナカイ・⛄ゆきだるま）で、7×7の町をソリで回ります。</li>
+      <li>自分の番にサイコロ2個を振り、出目を1個ずつ使って、上下左右に出目の数だけまっすぐ進みます（順番は自由。進めない出目は使わなくてかまいません）。</li>
+      <li>光っている家（配達先）で止まるとプレゼント配達成功。1回目は<b>2点</b>、2回目は<b>3点</b>と、配るほど1回の点数が増えます。</li>
+      <li>配達先は常に3軒。配ると、別の家が新しく光ります。CPUに先を越されないよう、近い家をねらうか、次の家に備えるか。</li>
+      <li>全員10ターンずつ配ったら終了。一番点の高い人の勝ちです（同点は配達回数の多い人、それでも同じなら引き分け）。</li>
+    </ul>
+    <p class="sub">ボードとサイコロ2個、コマ3つ、家のタイルだけであそべます。</p>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ プレゼント配達サンタ v0.1</p>
+</div>
+
+<script>
+"use strict";
+/* ===== ゲームの核（DOMなし・シミュレーションでも使う） ===== */
+const SIZE=7, TURNS=10, LIT=3;
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+
+function key(x,y){return x+","+y;}
+function inBoard(x,y){return x>=0&&x<SIZE&&y>=0&&y<SIZE;}
+function manhattan(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
+
+// 出目d1・d2を1個ずつ「出目の数だけまっすぐ」使って届くマスの一覧（現在地を含む）。
+// 進めない出目は使わなくてよい（その場にとどまる扱い）
+function reachable(pos,d1,d2){
+  const exact=(p,d)=>{
+    const out=[p];
+    for(const [dx,dy] of DIRS){
+      const x=p.x+dx*d, y=p.y+dy*d;
+      if(inBoard(x,y))out.push({x,y});
+    }
+    return out;
+  };
+  const out=new Map();
+  for(const [a,b] of [[d1,d2],[d2,d1]]){
+    for(const m of exact(pos,a)){
+      for(const c of exact(m,b))out.set(key(c.x,c.y),c);
+    }
+  }
+  return [...out.values()];
+}
+
+// 誰もいなくて光ってもいないマスから、新しい配達先を1軒選ぶ
+function lightHouse(state){
+  const taken=new Set(state.players.map(p=>key(p.x,p.y)));
+  state.houses.forEach(h=>taken.add(key(h.x,h.y)));
+  const free=[];
+  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)
+    if(!taken.has(key(x,y)))free.push({x,y});
+  if(!free.length)return;
+  state.houses.push(free[Math.floor(Math.random()*free.length)]);
+}
+
+function newState(){
+  const state={
+    players:[
+      {name:"あなた",ic:"🎅",cpu:false,x:3,y:6,score:0,deliveries:0},
+      {name:"トナカイ",ic:"🦌",cpu:true,x:0,y:6,score:0,deliveries:0},
+      {name:"ゆきだるま",ic:"⛄",cpu:true,x:6,y:6,score:0,deliveries:0}
+    ],
+    houses:[], round:1
+  };
+  while(state.houses.length<LIT)lightHouse(state);
+  return state;
+}
+
+// pをdestへ動かす。配達できたら得点を返し、新しい家を光らせる
+function moveTo(state,p,dest){
+  p.x=dest.x; p.y=dest.y;
+  const hi=state.houses.findIndex(h=>h.x===dest.x&&h.y===dest.y);
+  if(hi<0)return 0;
+  state.houses.splice(hi,1);
+  p.deliveries++;
+  const gain=p.deliveries+1;
+  p.score+=gain;
+  lightHouse(state);
+  return gain;
+}
+
+// CPUの行き先：届く配達先があればそこへ。なければ一番近い配達先に近づく
+function cpuChoose(state,p,d1,d2){
+  const reach=reachable(p,d1,d2);
+  const lit=reach.filter(c=>state.houses.some(h=>h.x===c.x&&h.y===c.y));
+  if(lit.length)return lit[Math.floor(Math.random()*lit.length)];
+  let best=null,bestD=Infinity;
+  for(const c of reach){
+    const d=Math.min(...state.houses.map(h=>manhattan(c,h)));
+    if(d<bestD||(d===bestD&&Math.random()<0.5)){bestD=d;best=c;}
+  }
+  return best;
+}
+
+function winnersOf(state){
+  const sorted=[...state.players].sort((a,b)=>b.score-a.score||b.deliveries-a.deliveries);
+  const top=sorted[0];
+  return sorted.filter(p=>p.score===top.score&&p.deliveries===top.deliveries);
+}
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={SIZE,TURNS,LIT,reachable,newState,moveTo,cpuChoose,winnersOf};
+}
+
+/* ===== 画面 ===== */
+if(typeof document!=="undefined"){
+let state,turnIdx,busy,over,reachSet;
+
+function setMsg(m,s){
+  document.getElementById("msg").textContent=m;
+  if(s!==undefined)document.getElementById("sub").textContent=s;
+}
+
+function start(){
+  state=newState();
+  turnIdx=0;busy=false;over=false;reachSet=null;
+  document.getElementById("again").hidden=true;
+  document.getElementById("result").innerHTML="";
+  document.getElementById("die1").textContent="🎲";
+  document.getElementById("die2").textContent="🎲";
+  setMsg("サイコロを振って、光る家へ配達しよう","出目の数だけまっすぐ進みます（2個ぶん、順番は自由）");
+  render();
+}
+
+function render(){
+  document.getElementById("turn").textContent=over?"おわり":"あと"+(TURNS-state.round+1)+"ターン";
+  document.getElementById("scores").innerHTML=state.players.map((p,i)=>
+    '<div class="score'+(!over&&i===turnIdx?" active":"")+'">'+p.ic+" "+p.name+
+    '<div class="pt">'+p.score+"点</div>"+
+    '<div class="dl">🎁 配達 '+p.deliveries+"回（次は"+(p.deliveries+2)+"点）</div></div>"
+  ).join("");
+  const board=document.getElementById("board");
+  board.innerHTML="";
+  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
+    const cell=document.createElement("button");
+    const lit=state.houses.some(h=>h.x===x&&h.y===y);
+    const who=state.players.filter(p=>p.x===x&&p.y===y).map(p=>p.ic).join("");
+    const can=reachSet&&reachSet.has(key(x,y));
+    cell.className="cell"+(lit?" lit":"")+(can?" reach":"");
+    cell.innerHTML='<span class="house">🏠</span>'+(who?'<span class="who">'+who+"</span>":"");
+    cell.disabled=!can;
+    if(can)cell.onclick=()=>playerMove({x,y});
+    board.appendChild(cell);
+  }
+  document.getElementById("roll").disabled=busy||over||turnIdx!==0||!!reachSet;
+}
+
+function rollDice(){
+  return [1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+}
+function showDice(d){
+  document.getElementById("die1").textContent=d[0];
+  document.getElementById("die2").textContent=d[1];
+}
+
+document.getElementById("roll").onclick=()=>{
+  if(busy||over||turnIdx!==0||reachSet)return;
+  const d=rollDice();
+  showDice(d);
+  const p=state.players[0];
+  reachSet=new Set(reachable(p,d[0],d[1]).map(c=>key(c.x,c.y)));
+  const canDeliver=state.houses.some(h=>reachSet.has(key(h.x,h.y)));
+  setMsg("出目は "+d[0]+" と "+d[1],
+    canDeliver?"光る家に届きます！ 行き先をタップ":"行き先をタップ（緑のマスまで進めます）");
+  render();
+};
+
+function playerMove(dest){
+  const p=state.players[0];
+  reachSet=null;
+  const gain=moveTo(state,p,dest);
+  if(gain>0)setMsg("🎁 配達成功！ +"+gain+"点","つぎは トナカイ の番です…");
+  else setMsg("ソリを進めました","つぎは トナカイ の番です…");
+  busy=true;turnIdx=1;render();
+  setTimeout(cpuTurn,700);
+}
+
+function cpuTurn(){
+  const p=state.players[turnIdx];
+  const d=rollDice();
+  showDice(d);
+  const dest=cpuChoose(state,p,d[0],d[1]);
+  const gain=moveTo(state,p,dest);
+  const next=turnIdx===1?"つぎは ゆきだるま の番です…":null;
+  if(gain>0)setMsg(p.ic+" "+p.name+"が配達成功！ +"+gain+"点",next||"");
+  else setMsg(p.ic+" "+p.name+"は出目 "+d[0]+"・"+d[1]+" で進みました",next||"");
+  render();
+  if(turnIdx===1){turnIdx=2;render();setTimeout(cpuTurn,700);return;}
+  // 全員1ターン終了
+  if(state.round>=TURNS){finish();return;}
+  state.round++;
+  turnIdx=0;busy=false;
+  setMsg("あなたの番です","サイコロを振って、光る家へ配達しよう");
+  render();
+}
+
+function finish(){
+  over=true;busy=false;turnIdx=-1;
+  const winners=winnersOf(state);
+  const youWin=winners.includes(state.players[0]);
+  const line=winners.map(p=>p.ic+" "+p.name).join("と")+" の勝ち！（"+winners[0].score+"点）";
+  setMsg("クリスマスイブの配達、おつかれさま！",
+    state.players.map(p=>p.ic+p.name+" "+p.score+"点").join(" ／ "));
+  document.getElementById("result").innerHTML='<p class="result">🎄 '+line+"</p>";
+  document.getElementById("again").hidden=false;
+  render();
+  if(window.labShare){
+    labShare.setResult("プレゼント配達サンタで"+state.players[0].score+"点"+(youWin?"、優勝！":""));
+    labShare.finish();
+  }
+}
+
+document.getElementById("again").onclick=start;
+start();
+}
+</script>
+</body>
+</html>
