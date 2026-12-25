@@ -152,6 +152,16 @@ h2.cat{scroll-margin-top:70px}
 .cat-more:hover{border-color:#a06bff}
 .empty-note{color:var(--dim);text-align:center;padding:30px 0}
 :focus-visible{outline:3px solid #a06bff;outline-offset:2px}
+/* ===== 年末年始仕様（12/26〜1/3、日付判定で自動表示・自動終了） ===== */
+.ny-banner{margin-top:18px;border:2px solid #d9a521;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#173d2a,#0f2a1d 70%);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.ny-banner .ny-stripes{height:12px;background:repeating-linear-gradient(90deg,#c0392b 0 28px,#fdf6ec 28px 56px)}
+.ny-banner .ny-inner{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.ny-banner .ny-kadomatsu{flex:none;width:52px;height:auto}
+.ny-banner .ny-text{flex:1;text-align:center;min-width:0}
+.ny-banner .ny-title{font-family:var(--display);font-size:clamp(19px,5.4vw,28px);color:#f7e7bd;letter-spacing:.06em;line-height:1.3}
+.ny-banner .ny-sub{font-size:13px;color:#cfe3d2;margin-top:4px;line-height:1.6}
+.ny-banner .ny-sub a{color:#ffd94d;font-weight:800}
+body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,#fdf6ec 28px 56px)}
 </style>
 <script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
 </head>
@@ -160,6 +170,18 @@ h2.cat{scroll-margin-top:70px}
   <header>
     <h1><img src="icon.svg" alt="" class="logo"> 試作ゲームラボ</h1>
     <p class="lead">ブラウザですぐ遊べる試作ゲームの置き場です。スマホでもそのまま遊べます。</p>
+    <div class="ny-banner" id="ny-banner" hidden>
+      <div class="ny-stripes"></div>
+      <div class="ny-inner">
+        <svg class="ny-kadomatsu" viewBox="0 0 60 84" role="img" aria-label="門松"><g><path d="M14 78 L18 30 L26 34 L24 78 Z" fill="#2e7d46"/><path d="M26 78 L30 18 L38 22 L36 78 Z" fill="#37965a"/><path d="M38 78 L42 34 L50 38 L48 78 Z" fill="#2e7d46"/><ellipse cx="22" cy="32" rx="4" ry="2.4" fill="#cfe8c8" transform="rotate(24 22 32)"/><ellipse cx="34" cy="20" rx="4" ry="2.4" fill="#cfe8c8" transform="rotate(24 34 20)"/><ellipse cx="46" cy="36" rx="4" ry="2.4" fill="#cfe8c8" transform="rotate(24 46 36)"/><path d="M8 52 Q30 38 52 52 L50 60 Q30 48 10 60 Z" fill="#1e5c34"/><circle cx="18" cy="50" r="3.2" fill="#d64541"/><circle cx="30" cy="45" r="3.2" fill="#d64541"/><circle cx="42" cy="50" r="3.2" fill="#d64541"/><path d="M10 78 L50 78 L46 62 L14 62 Z" fill="#c9a45c"/><path d="M12 68 L48 68" stroke="#a9853f" stroke-width="2.4"/><path d="M24 62 L30 70 L36 62" fill="none" stroke="#c0392b" stroke-width="2.6"/></g></svg>
+        <div class="ny-text">
+          <div class="ny-title" id="ny-title">年末年始仕様</div>
+          <p class="ny-sub">12月26日〜1月3日は試作ゲームラボも年末年始仕様です。<br>新作<a href="hatsumode-omikuji/">「はつもうで おみくじ」</a>で初詣気分をどうぞ。</p>
+        </div>
+        <svg class="ny-kadomatsu" viewBox="0 0 60 84" role="img" aria-label="門松"><g><path d="M14 78 L18 30 L26 34 L24 78 Z" fill="#2e7d46"/><path d="M26 78 L30 18 L38 22 L36 78 Z" fill="#37965a"/><path d="M38 78 L42 34 L50 38 L48 78 Z" fill="#2e7d46"/><ellipse cx="22" cy="32" rx="4" ry="2.4" fill="#cfe8c8" transform="rotate(24 22 32)"/><ellipse cx="34" cy="20" rx="4" ry="2.4" fill="#cfe8c8" transform="rotate(24 34 20)"/><ellipse cx="46" cy="36" rx="4" ry="2.4" fill="#cfe8c8" transform="rotate(24 46 36)"/><path d="M8 52 Q30 38 52 52 L50 60 Q30 48 10 60 Z" fill="#1e5c34"/><circle cx="18" cy="50" r="3.2" fill="#d64541"/><circle cx="30" cy="45" r="3.2" fill="#d64541"/><circle cx="42" cy="50" r="3.2" fill="#d64541"/><path d="M10 78 L50 78 L46 62 L14 62 Z" fill="#c9a45c"/><path d="M12 68 L48 68" stroke="#a9853f" stroke-width="2.4"/><path d="M24 62 L30 70 L36 62" fill="none" stroke="#c0392b" stroke-width="2.6"/></g></svg>
+      </div>
+      <div class="ny-stripes"></div>
+    </div>
     </header>
   <div id="feature"></div>
   <div id="hero"></div>
@@ -187,6 +209,12 @@ h2.cat{scroll-margin-top:70px}
 <script>
 // ゲームを増やすときはここに1件追加する
 const GAMES=[
+  {
+    id:'hatsumode-omikuji', name:'はつもうで おみくじ', icon:'⛩️', color:'#c0392b',
+    desc:'初詣のおみくじを引いて点数をためる、引き際が大事なゲーム。大吉は5点、でも凶を引くとその回の点数は0に。山に残った凶の枚数を見て、もう1枚引くか木に結んで確定するか。全5回のお参りでCPU2人と競います。',
+    players:'1人（CPU 2人）', time:'5分', genre:'こども',
+    added:'2026-12-25', version:'0.1', updated:'2026-12-25', isNew:true
+  },
   {
     id:'portfolio-draft', name:'ポートフォリオ・ドラフト', icon:'📊', color:'#2563a8',
     desc:'手札から株カードを1枚とって、残りを隣へ回すドラフト。同じ会社を集めると集中ボーナス（2枚+2・3枚+7）、いろいろな会社をそろえると分散ボーナス（4種+2〜8種+13）。配当と合わせて、8枚のポートフォリオでCPU2人と競います。',
@@ -568,6 +596,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-25', id:'hatsumode-omikuji', version:'0.1', text:'新しく登場：おみくじを引いて点数をためる、はつもうで おみくじです。12月26日〜1月3日はトップも年末年始仕様（門松と紅白）になります'},
   {date:'2026-12-24', id:'portfolio-draft', version:'0.2', text:'集中・分散ボーナスの配分を見直し、CPUが配当の高いカードも意識して取るようになりました'},
   {date:'2026-12-24', id:'portfolio-draft', version:'0.1', text:'新しく登場：手札から1枚とって残りを回す、ポートフォリオ・ドラフトです'},
   {date:'2026-12-24', id:'maze-mon', version:'0.9.1', text:'12月24日だけクリスマス仕様になります（雪が降って、配色とバナーがクリスマス色に。翌日は自動で通常に戻ります）'},
@@ -1245,6 +1274,22 @@ loadGlobal();
   var prev=window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady=function(){if(prev)prev();frames.forEach(function(f){new YT.Player(f,{events:{onReady:off,onStateChange:off}});});};
   var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
+})();
+</script>
+<script>
+/* 年末年始仕様: 12/26〜1/3だけトップに門松・紅白のバナーを出す（期間外は自動で通常に戻る）。
+   確認用に ?ny=1 で強制表示、?ny=0 で強制非表示もできる */
+(function(){
+  var q=new URLSearchParams(location.search).get('ny');
+  var now=new Date(),m=now.getMonth()+1,d=now.getDate();
+  var inSeason=(m===12&&d>=26)||(m===1&&d<=3);
+  var show=q==='1'?true:q==='0'?false:inSeason;
+  if(!show)return;
+  document.body.classList.add('ny');
+  var b=document.getElementById('ny-banner');
+  if(b)b.hidden=false;
+  var t=document.getElementById('ny-title');
+  if(t)t.textContent=(m===1)?'あけましておめでとうございます':'よいお年をお迎えください';
 })();
 </script>
 </body>

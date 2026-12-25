@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はつもうで おみくじ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="はつもうで おみくじ｜試作ゲームラボ">
+<meta property="og:description" content="初詣のおみくじを引いて点数をためる、引き際が大事なゲーム。大吉は5点、でも凶を引くとその回の点数は0に。もう1枚引くか、木に結んで確定するか。全5回のお参りでCPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/hatsumode-omikuji/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#fdf6ec;--panel:#fff;--line:#ecd9bd;--text:#43352a;--sub:#9a8468;--accent:#c0392b;--accent2:#1e7a46;--gold:#d9a521}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .scores{display:flex;gap:8px;flex-wrap:wrap}
+  .score{flex:1;min-width:100px;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-weight:bold}
+  .score.active{border-color:var(--accent);background:#fdecea}
+  .score .pt{font-size:20px}
+  .score .dl{font-size:12px;color:var(--sub)}
+  .shrine{text-align:center;padding:6px 0 2px}
+  .torii{font-size:64px;line-height:1.1}
+  .drawn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:64px;margin:8px 0}
+  .card{width:56px;height:64px;border:2px solid var(--gold);border-radius:8px;background:#fffdf4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold}
+  .card .nm{font-size:17px}
+  .card .pt{font-size:12px;color:var(--sub)}
+  .card.kyo{border-color:#555;background:#eee;color:#555}
+  .card.daikichi{border-color:var(--accent);background:#fff3e0;color:var(--accent)}
+  .remain{font-size:13px;color:var(--sub);text-align:center;margin:4px 0 10px}
+  .remain b{color:var(--text)}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .btn.sub2{background:var(--accent2)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px}
+  .rules ul{margin:0;padding-left:1.2em}
+  .rules li{margin-bottom:4px}
+  .back{text-align:center;color:var(--sub);font-size:13px}
+  .back a{color:var(--accent);font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "はつもうで おみくじ", "item": "https://kuma-music.onrender.com/lab/hatsumode-omikuji/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⛩️ はつもうで おみくじ</h1>
+    <span class="turn" id="turn">お参り 1 / 5回目</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">おみくじを引いて、点数をためよう</p>
+    <p class="sub" id="sub">凶を引くと、その回の点数は0になります</p>
+  </div>
+
+  <div class="panel">
+    <div class="scores" id="scores"></div>
+  </div>
+
+  <div class="panel">
+    <div class="shrine"><div class="torii">⛩️</div></div>
+    <div class="drawn" id="drawn"></div>
+    <p class="remain" id="remain"></p>
+    <div class="btns">
+      <button class="btn" id="draw">おみくじを引く</button>
+      <button class="btn sub2" id="bank" hidden>木に結んで確定</button>
+    </div>
+    <div id="result"></div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn" id="again" hidden>もういちどあそぶ</button>
+    </div>
+  </div>
+
+  <div class="panel rules">
+    <h2>遊び方</h2>
+    <ul>
+      <li>お参りは全部で5回。1回ごとに、あなた→CPUの順番（回ごとに先頭が交代）でおみくじを引きます。</li>
+      <li>おみくじカードは32枚（大吉5点×3・中吉4点×5・小吉3点×6・吉2点×7・末吉1点×6・凶×5）。3人で同じ山から引きます。</li>
+      <li>引いた点数はその回の「ためた点数」に加算。もう1枚引くか、「木に結んで確定」して合計に足すかを選べます。</li>
+      <li>凶を引くと、その回の点数は0になって交代です。山に残った凶の枚数を見て、引き際を決めましょう。</li>
+      <li>5回のお参りの合計点数が一番高い人の勝ち。同点は大吉を多く引いた人の勝ちです。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ROUNDS=5;
+  var DECK_DEF=[
+    {name:'大吉',pt:5,n:3,cls:'daikichi'},
+    {name:'中吉',pt:4,n:5,cls:''},
+    {name:'小吉',pt:3,n:6,cls:''},
+    {name:'吉',pt:2,n:7,cls:''},
+    {name:'末吉',pt:1,n:6,cls:''},
+    {name:'凶',pt:0,n:5,cls:'kyo'}
+  ];
+  var players,deck,round,order,turnIdx,cur,drawnCards,finished,busy;
+
+  function $(id){return document.getElementById(id);}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function buildDeck(){
+    var d=[];
+    DECK_DEF.forEach(function(c){for(var i=0;i<c.n;i++)d.push({name:c.name,pt:c.pt,cls:c.cls});});
+    return shuffle(d);
+  }
+  function current(){return players[order[turnIdx]];}
+
+  function start(){
+    players=[
+      {name:'あなた',cpu:false,total:0,daikichi:0},
+      {name:'CPU さくら',cpu:true,total:0,daikichi:0,margin:0.6,cap:10},
+      {name:'CPU ごんた',cpu:true,total:0,daikichi:0,margin:-0.3,cap:13}
+    ];
+    round=1;finished=false;
+    $('result').innerHTML='';
+    $('again').hidden=true;
+    startRound();
+  }
+  function startRound(){
+    deck=buildDeck();
+    order=[0,1,2].map(function(_,i){return (i+round-1)%3;});
+    turnIdx=0;
+    startTurn();
+  }
+  function startTurn(){
+    cur=0;drawnCards=[];busy=false;
+    var p=current();
+    setMsg(p.cpu? p.name+'の番です' : 'あなたの番です',
+           p.cpu? 'おみくじを引いています…' : '「おみくじを引く」を押してね');
+    render();
+    if(p.cpu){busy=true;render();setTimeout(cpuStep,700);}
+  }
+  function setMsg(m,s){$('msg').textContent=m;$('sub').textContent=s||'';}
+
+  function render(){
+    $('turn').textContent='お参り '+round+' / '+ROUNDS+'回目';
+    $('scores').innerHTML=players.map(function(p,i){
+      var active=!finished&&order[turnIdx]===i;
+      return '<div class="score'+(active?' active':'')+'">'+p.name+
+        '<div class="pt">'+p.total+'点</div>'+
+        '<div class="dl">大吉 '+p.daikichi+'回'+(active&&cur>0?'／ため中 '+cur+'点':'')+'</div></div>';
+    }).join('');
+    $('drawn').innerHTML=drawnCards.map(function(c){
+      return '<div class="card '+c.cls+'"><span class="nm">'+c.name+'</span><span class="pt">'+(c.name==='凶'?'0点に…':c.pt+'点')+'</span></div>';
+    }).join('');
+    var counts={};
+    deck.forEach(function(c){counts[c.name]=(counts[c.name]||0)+1;});
+    $('remain').innerHTML='山に残り <b>'+deck.length+'枚</b>（'+
+      DECK_DEF.map(function(c){return c.name+' '+(counts[c.name]||0);}).join('・')+'）'+
+      (cur>0?'／ため中 <b>'+cur+'点</b>':'');
+    var p=current();
+    var myTurn=!finished&&!p.cpu&&!busy;
+    $('draw').hidden=finished;
+    $('draw').disabled=!myTurn;
+    $('draw').textContent=drawnCards.length===0?'おみくじを引く':'もう1枚引く';
+    $('bank').hidden=!(myTurn&&drawnCards.length>0);
+    $('bank').textContent='木に結んで確定（+'+cur+'点）';
+  }
+
+  function drawCard(){
+    var p=current();
+    var c=deck.pop();
+    drawnCards.push(c);
+    if(c.name==='凶'){
+      cur=0;busy=true;render();
+      setMsg(p.name+'は凶を引いた！','その回の点数は0になりました');
+      setTimeout(endTurn,1100);
+      return;
+    }
+    if(c.name==='大吉')p.daikichi++;
+    cur+=c.pt;
+    setMsg(p.name+'は'+c.name+'（+'+c.pt+'点）',
+           p.cpu?'ため中 '+cur+'点。どうする？':'ため中 '+cur+'点。もう1枚引く？結んで確定する？');
+    if(deck.length===0){
+      busy=true;render();
+      setMsg('山がなくなったので確定！',p.name+'は +'+cur+'点');
+      setTimeout(function(){bank();},1100);
+      return;
+    }
+    render();
+  }
+  function bank(){
+    var p=current();
+    p.total+=cur;
+    setMsg(p.name+'は木に結んで確定','+'+cur+'点（合計 '+p.total+'点）');
+    cur=0;busy=true;render();
+    setTimeout(endTurn,1000);
+  }
+  function endTurn(){
+    turnIdx++;
+    if(turnIdx>=3){
+      if(round>=ROUNDS){finish();return;}
+      round++;startRound();return;
+    }
+    startTurn();
+  }
+
+  function cpuWantsMore(p){
+    if(drawnCards.length===0)return true;
+    if(cur>=p.cap)return false;
+    var kyo=0,sum=0,non=0;
+    deck.forEach(function(c){if(c.name==='凶')kyo++;else{sum+=c.pt;non++;}});
+    if(deck.length===0)return false;
+    var pBust=kyo/deck.length;
+    var avg=non?sum/non:0;
+    var ev=(1-pBust)*(cur+avg);
+    var margin=p.margin;
+    if(round===ROUNDS){
+      var bestOther=Math.max.apply(null,players.filter(function(q){return q!==p;}).map(function(q){return q.total;}));
+      if(p.total+cur<=bestOther)margin-=1.2; /* 最終回、負けていたら攻める */
+    }
+    return ev>cur+margin;
+  }
+  function cpuStep(){
+    if(finished)return;
+    var p=current();
+    if(cpuWantsMore(p)){
+      drawCard();
+      if(!busy||drawnCards.length===0){/* drawCardが交代を予約済みなら何もしない */}
+      if(cur>0&&deck.length>0)setTimeout(cpuStep,800);
+    }else{
+      bank();
+    }
+  }
+
+  function finish(){
+    finished=true;busy=false;cur=0;drawnCards=[];
+    var ranked=players.slice().sort(function(a,b){
+      return b.total-a.total||b.daikichi-a.daikichi;
+    });
+    var top=ranked[0];
+    var tied=ranked.filter(function(p){return p.total===top.total&&p.daikichi===top.daikichi;});
+    var text;
+    if(tied.length>1)text='引き分け！ '+tied.map(function(p){return p.name;}).join('と')+'が '+top.total+'点で並びました';
+    else text=(top.cpu?top.name+'の勝ち！':'あなたの勝ち！')+' '+top.total+'点でした';
+    setMsg('お参りおわり',ranked.map(function(p){return p.name+' '+p.total+'点';}).join('／'));
+    $('result').innerHTML='<p class="result">'+text+'</p>';
+    $('again').hidden=false;
+    render();
+    if(window.labShare&&labShare.setResult)labShare.setResult('はつもうで おみくじで'+(top.cpu?top.total+'点':'優勝（'+top.total+'点）')+'！');
+    window.labShare&&labShare.finish();
+  }
+
+  $('draw').onclick=function(){if(!busy&&!current().cpu)drawCard();};
+  $('bank').onclick=function(){if(!busy&&!current().cpu&&drawnCards.length>0)bank();};
+  $('again').onclick=start;
+  start();
+})();
+</script>
+</body>
+</html>
