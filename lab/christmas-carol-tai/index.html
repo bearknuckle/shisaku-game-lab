@@ -109,13 +109,13 @@
       <li>手札は1人12枚（しっとり・にぎやか・たのしい各3枚、⭐星の歌1枚、💤休符2枚）。毎回1枚を「せーの」で同時に出します。⭐星の歌はどのリクエストにも合います。💤休符はひと休み（0点）です。</li>
       <li>家の聞き方で点数が変わります。<b>ひとりで聴きたい</b>家は、合わせたのが1人だけなら<b>4点</b>、2人以上かぶると声が重なって<b>0点</b>。<b>ふつうに聴きたい</b>家は合わせた人みんな<b>2点</b>。<b>みんなで歌いたい</b>家は、合わせた人数ぶん（1〜3点）が全員に入ります。</li>
       <li>だれも合わせられなかった家では、次の家で合わせた人に<b>アンコール+2点</b>がつきます。</li>
-      <li>12軒終わったら、3種類すべての歌を届けた人に<b>+3点</b>。一番点の高い人の勝ちです（同点は「ひとりで聴きたい」家で1人だけ合わせた回数の多い人、それでも同じなら引き分け）。</li>
+      <li>12軒終わったら、3種類すべての歌を<b>2回ずつ</b>届けた人に<b>+3点</b>（点が入った回だけ数えます）。一番点の高い人の勝ちです（同点は「ひとりで聴きたい」家で1人だけ合わせた回数の多い人、それでも同じなら引き分け）。</li>
       <li>歌カードは全部で10枚しか合わないので、どの家で歌って、どの家で休むかが大事です。</li>
     </ul>
     <p class="sub">家カード12枚と、1人12枚の歌カードだけであそべます。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ クリスマス・キャロル隊 v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ クリスマス・キャロル隊 v0.2</p>
 </div>
 
 <script>
@@ -205,7 +205,7 @@ function cpuChoose(state,idx,rng){
   // 最後の1枚は、みんなで歌いたい家のために取っておくこともある
   if(canType&&hand[house.type]===1&&modes.chorus>=1&&house.mode!=="chorus"&&state.round<9)p-=0.25;
   if(!canType&&canStar&&house.mode!=="chorus"&&state.round<9)p-=0.4; // 星の歌は温存
-  if(!player.matched[house.type]&&state.round>=8)p+=0.1;
+  if((player.matched[house.type]||0)<2&&state.round>=8)p+=0.1; // ボーナスの2回目も意識
   if(last)p=1;
   if(rng()<p)return canType?house.type:"star";
   return dumpCard(state,player);
@@ -223,7 +223,7 @@ function playRound(state,picks){
     for(const i of matchers){
       gains[i]=base+state.encore;
       state.players[i].score+=gains[i];
-      state.players[i].matched[house.type]=true;
+      if(gains[i]>0)state.players[i].matched[house.type]=(state.players[i].matched[house.type]||0)+1;
       if(house.mode==="solo"&&matchers.length===1)state.players[i].soloWins++;
     }
   }
@@ -236,7 +236,7 @@ function playRound(state,picks){
   return detail;
 }
 function finishGame(state){
-  const bonus=state.players.map(p=>TYPE_KEYS.every(k=>p.matched[k])?3:0);
+  const bonus=state.players.map(p=>TYPE_KEYS.every(k=>(p.matched[k]||0)>=2)?3:0);
   bonus.forEach((b,i)=>{state.players[i].score+=b;});
   let best=0;
   state.players.forEach((p,i)=>{
@@ -255,7 +255,7 @@ function render(){
   const house=state.houses[Math.min(state.round,HOUSES-1)];
   $("turn").textContent=state.round>=HOUSES?"12軒おわり":(state.round+1)+"軒目 / 12軒";
   $("scores").innerHTML=state.players.map((p,i)=>{
-    const got=TYPE_KEYS.map(k=>p.matched[k]?TYPES[k].icon:"・").join("");
+    const got=TYPE_KEYS.map(k=>{const n=Math.min(p.matched[k]||0,2);return n?TYPES[k].icon.repeat(n):"・";}).join("");
     const left=Object.values(p.hand).reduce((a,b)=>a+b,0);
     return '<div class="score'+(i===0?" me":"")+'">'+p.icon+" "+p.name+
       '<div class="pt">'+p.score+"点</div>"+
@@ -338,7 +338,7 @@ function showResult(){
   phase="done";
   const {bonus,winner}=finishGame(state);
   const lines=state.players.map((p,i)=>
-    p.icon+" "+p.name+" "+p.score+"点"+(bonus[i]>0?"（3種類そろって+"+bonus[i]+"点）":""));
+    p.icon+" "+p.name+" "+p.score+"点"+(bonus[i]>0?"（3種類を2回ずつ届けて+"+bonus[i]+"点）":""));
   const head=winner===-1?"引き分け！":winner===0?"🎉 あなたの優勝！":state.players[winner].icon+" "+state.players[winner].name+"の優勝";
   $("result").textContent=head+"\n"+lines.join("\n");
   $("msg").textContent="クリスマスの夜の歌はおしまい";
