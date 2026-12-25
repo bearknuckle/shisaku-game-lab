@@ -225,13 +225,13 @@ const GAMES=[
     id:'portfolio-draft', name:'ポートフォリオ・ドラフト', icon:'📊', color:'#2563a8',
     desc:'手札から株カードを1枚とって、残りを隣へ回すドラフト。同じ会社を集めると集中ボーナス（2枚+2・3枚+7）、いろいろな会社をそろえると分散ボーナス（4種+2〜8種+13）。配当と合わせて、8枚のポートフォリオでCPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'株',
-    added:'2026-12-24', version:'0.2', updated:'2026-12-24', isNew:true
+    added:'2026-12-24', version:'0.3', updated:'2026-12-25', isNew:true
   },
   {
     id:'present-santa', name:'プレゼント配達サンタ', icon:'🎅', color:'#c0392b',
     desc:'クリスマスイブの町（7×7）を、サイコロ2個の出目でソリ移動。出目の数だけまっすぐ進んで、光る家で止まるとプレゼント配達成功。配るほど1回の点数が増えます（2点→3点→4点…）。全10ターン、CPU2人と配達を競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'ボドゲ',
-    added:'2026-12-24', version:'0.1', updated:'2026-12-24', isNew:true
+    added:'2026-12-24', version:'0.2', updated:'2026-12-25', isNew:true
   },
   {
     id:'animal-ouchi', name:'アニマルおうちづくり', icon:'🏠', color:'#c47b2d',
@@ -526,7 +526,7 @@ const GAMES=[
   {
     id:'tana-puzzle', name:'ボドゲカフェの棚パズル', icon:'🗄️', color:'#8a5a34',
     desc:'ボドゲカフェの店長になって、大きさバラバラのゲームの箱を棚に詰めていく。お客さんの「ジャンル」と「人数」に合うゲームを貸し出して星を稼ぐが、奥にしまった箱ほど上の箱をどかす手間がかかる。目線の高さの「おすすめ棚」から貸すと星がもう1つ。床置きと積みゲーは減点。6日間でサクッと遊べる「5分モード」も選べる。',
-    players:'1人', time:'5分／10〜15分', genre:'ボドゲ', added:'2026-11-20', version:'0.3', updated:'2026-11-22', isNew:true
+    players:'1人', time:'5分／10〜15分', genre:'ボドゲ', added:'2026-11-20', version:'0.4', updated:'2026-12-25', isNew:true
   },
   {
     id:'okawari', name:'おかわり！給食じゃんけんバトル', icon:'🍛', color:'#e8743b',
@@ -602,6 +602,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-25', id:'portfolio-draft', version:'0.3', text:'「回した手札メモ」を表示'},
+ {date:'2026-12-25', id:'present-santa', version:'0.2', text:'光る家に「あと○マス」の距離を表示'},
+ {date:'2026-12-25', id:'tana-puzzle', version:'0.4', text:'途中自動保存＋「続きからあそぶ」を追加'},
   {date:'2026-12-25', id:'christmas-carol-tai', version:'0.1', text:'新しく登場：12軒の家を回ってリクエストの歌を届ける、クリスマス・キャロル隊です'},
   {date:'2026-12-25', id:'hatsumode-omikuji', version:'0.1', text:'新しく登場：おみくじを引いて点数をためる、はつもうで おみくじです。12月26日〜1月3日はトップも年末年始仕様（門松と紅白）になります'},
   {date:'2026-12-24', id:'portfolio-draft', version:'0.2', text:'集中・分散ボーナスの配分を見直し、CPUが配当の高いカードも意識して取るようになりました'},

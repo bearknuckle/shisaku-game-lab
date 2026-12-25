@@ -47,6 +47,10 @@
   .prow .score{font-weight:bold;font-size:16px;white-space:nowrap}
   .chips{font-size:13px;color:var(--sub);margin-top:2px;word-break:break-all}
   .log{font-size:13px;color:var(--sub);text-align:center;min-height:1.5em;margin:8px 0 0}
+  .memo{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px}
+  .memo .mrow{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted var(--line);padding:2px 0}
+  .memo .mnum{color:var(--sub);white-space:nowrap}
+  .memo .mnum b{color:var(--accent)}
   .back{font-size:13px;color:var(--sub);text-align:center}
   .back a{color:var(--accent)}
 </style>
@@ -69,6 +73,7 @@
       <li>点数は、カードの<b>配当（1〜3点）</b>の合計にボーナスを足したもの。</li>
       <li><b>集中ボーナス</b>：同じ会社2枚で+2点、3枚で+7点。</li>
       <li><b>分散ボーナス</b>：会社の種類が4種で+2点、5種で+4点、6種で+6点、7種で+9点、8種で+13点。</li>
+      <li>下の「回した手札メモ」で、会社ごとに隣へ回した枚数と、まだ見えていない枚数が分かります。</li>
       <li>集めるか、広げるか。回ってくる手札を読んで、8枚で一番点の高いポートフォリオを作りましょう。</li>
     </ul>
     <p class="sub">CPUの性格：あつめ屋は同じ会社を集めたがり、ひろげ屋はいろいろな会社をそろえたがります。ほしいカードを先にとられないように。</p>
@@ -82,13 +87,19 @@
     <button class="bigbtn" id="againBtn" hidden>もう一度あそぶ</button>
   </div>
 
+  <div class="panel" id="memoPanel" hidden>
+    <h2>📝 回した手札メモ</h2>
+    <div class="memo" id="memo"></div>
+    <p class="sub">会社ごとに、隣へ回した枚数／まだ見えていない枚数です（各社3枚）。</p>
+  </div>
+
   <div class="panel" id="scorePanel" hidden>
     <h2 id="scoreTitle">みんなのポートフォリオ</h2>
     <div id="players"></div>
     <p class="sub">点数の内訳は「配当＋集中＋分散」です。手札の「とると +○点」は、いまの点数からどれだけ増えるかの目安です。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ポートフォリオ・ドラフト v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ポートフォリオ・ドラフト v0.3</p>
 </div>
 
 <script>
@@ -105,6 +116,7 @@ const COMPANIES=[
 ];
 const PICKS=8;
 let players=[],round=0,finished=false;
+let passedCards=new Set(),seenCards=new Set(); // カードの識別は 会社番号-配当（各社1〜3点が1枚ずつ）
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function breakdown(picks){
@@ -139,13 +151,29 @@ function start(){
     {name:"CPU・あつめ屋",icon:"🧲",me:false,style:"focus",hand:deck.slice(8,16),picks:[]},
     {name:"CPU・ひろげ屋",icon:"🌈",me:false,style:"spread",hand:deck.slice(16,24),picks:[]}
   ];
-  round=1;finished=false;
+  round=1;finished=false;passedCards=new Set();seenCards=new Set();
   document.getElementById("startPanel").hidden=true;
   document.getElementById("gamePanel").hidden=false;
+  document.getElementById("memoPanel").hidden=false;
   document.getElementById("scorePanel").hidden=false;
   document.getElementById("againBtn").hidden=true;
   document.getElementById("log").textContent="";
   render();
+}
+function cardKey(c){return c.co+"-"+c.div}
+function renderMemo(){
+  const me=players[0];
+  me.hand.forEach(c=>seenCards.add(cardKey(c)));
+  players.forEach(p=>p.picks.forEach(c=>seenCards.add(cardKey(c))));
+  document.getElementById("memo").innerHTML=COMPANIES.map((co,i)=>{
+    let passed=0,seen=0;
+    [1,2,3].forEach(div=>{
+      if(passedCards.has(i+"-"+div))passed++;
+      if(seenCards.has(i+"-"+div))seen++;
+    });
+    return '<div class="mrow"><span>'+co.icon+co.name+'</span>'+
+      '<span class="mnum">回した <b>'+passed+'枚</b>／未見 <b>'+(3-seen)+'枚</b></span></div>';
+  }).join("");
 }
 function render(){
   const me=players[0];
@@ -177,6 +205,7 @@ function render(){
       '<div class="chips">配当'+s.div+'＋集中'+s.focus+'＋分散'+s.spread+'（'+s.kinds+'種）</div>'+
       '<div class="chips">'+chips+'</div></div>';
   }).join("");
+  renderMemo();
 }
 function pick(i){
   if(finished)return;
@@ -189,6 +218,7 @@ function pick(i){
     "あつめ屋は "+COMPANIES[chosen[1].co].icon+COMPANIES[chosen[1].co].name+"、ひろげ屋は "+
     COMPANIES[chosen[2].co].icon+COMPANIES[chosen[2].co].name+" をとりました。残りの手札を回します。";
   if(round>=PICKS){finish();return}
+  players[0].hand.forEach(c=>passedCards.add(cardKey(c)));
   // 残りの手札を隣へ回す（あなた→あつめ屋→ひろげ屋→あなた）
   const hands=players.map(p=>p.hand);
   players[0].hand=hands[2];players[1].hand=hands[0];players[2].hand=hands[1];

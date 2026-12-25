@@ -139,6 +139,7 @@ summary{cursor:pointer;font-weight:bold;color:var(--wood-d)}
       <summary>ルール</summary>
       <p><b>目的：</b>12日間で、お客さんにぴったりのゲームを貸し出して星とお金を稼ごう。</p>
       <p><b>5分モード：</b>6日間でサクッと遊べる短いモード。ランクの基準も日数に合わせて下がります。上のボタンで切り替えると、最初から始まります。</p>
+      <p><b>続きから：</b>途中で閉じても自動で保存されます。次に開いたとき「続きからあそぶ」で再開できます。「はじめから」を押すと保存は上書きされます。</p>
       <p><b>棚：</b>横5×縦6マス。箱は床（いちばん下の段）か、ほかの箱の上に乗せて置く。宙に浮かせて置くことはできない。向きは回転してよい。</p>
       <p><b>箱の大きさ：</b>小1×2（💰1）／中2×2（💰2）／大2×3（💰3）／特大3×3（💰4）。</p>
       <p><b>おすすめ棚：</b>下から3段目（黄色の段）は目線の高さ。箱の一部でもこの段にかかっているゲームを貸し出すと⭐がもう1つもらえる。</p>
@@ -162,6 +163,7 @@ summary{cursor:pointer;font-weight:bold;color:var(--wood-d)}
 </div>
 
 <div id="over"></div>
+<div id="resume"></div>
 
 <script>
 const W=5,H=6,OSU=2;
@@ -202,6 +204,39 @@ function newGame(){
 }
 function refill(){while(S.market.length<3&&S.deck.length)S.market.push(S.deck.shift());}
 function addLog(t){S.log.unshift(t);}
+const SAVE_KEY="tana-save";
+function saveGame(){
+  try{
+    if(S.phase==="end"){localStorage.removeItem(SAVE_KEY);return;}
+    const tiles={};
+    const reg=t=>{tiles[t.id]={cost:t.cost,used:t.used};};
+    S.deck.forEach(reg);S.market.forEach(reg);S.floor.forEach(reg);S.hand.forEach(reg);S.placed.forEach(p=>reg(p.t));
+    const data={v:1,days:DAYS,day:S.day,money:S.money,star:S.star,phase:S.phase,after:S.after,
+      rot:S.rot,ghost:S.ghost,mSel:S.mSel,log:S.log,cust:S.cust,tiles,
+      placed:S.placed.map(p=>({tid:p.t.id,x:p.x,y:p.y,w:p.w,h:p.h})),
+      floor:S.floor.map(t=>t.id),hand:S.hand.map(t=>t.id),
+      deck:S.deck.map(t=>t.id),market:S.market.map(t=>t.id),
+      sel:S.sel?(S.sel.floor?{floor:true,tid:S.sel.t.id}:{pidx:S.placed.indexOf(S.sel.p)}):null};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function loadSave(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
+    const d=JSON.parse(raw);if(!d||d.v!==1||d.phase==="end")return null;
+    const byId={};RAW.map(mkTile).forEach(t=>{byId[t.id]=t;});
+    Object.keys(d.tiles).forEach(id=>{const t=byId[id];if(t){t.cost=d.tiles[id].cost;t.used=d.tiles[id].used;}});
+    const pick=ids=>ids.map(id=>byId[id]).filter(Boolean);
+    DAYS=d.days===6?6:12;
+    S={day:d.day,money:d.money,star:d.star,phase:d.phase,after:d.after,rot:!!d.rot,
+       ghost:d.ghost||null,mSel:d.mSel==null?null:d.mSel,log:d.log||[],cust:d.cust,
+       placed:d.placed.map(p=>({t:byId[p.tid],x:p.x,y:p.y,w:p.w,h:p.h})),
+       floor:pick(d.floor),hand:pick(d.hand),deck:pick(d.deck),market:pick(d.market),sel:null};
+    if(d.sel){if(d.sel.floor&&byId[d.sel.tid])S.sel={floor:true,t:byId[d.sel.tid]};
+      else if(S.placed[d.sel.pidx])S.sel={p:S.placed[d.sel.pidx]};}
+    return d;
+  }catch(e){return null;}
+}
 
 function grid(){const g=[...Array(H)].map(()=>Array(W).fill(null));S.placed.forEach(p=>{for(let x=p.x;x<p.x+p.w;x++)for(let y=p.y;y<p.y+p.h;y++)g[y][x]=p;});return g;}
 function dims(t){return S.rot?{w:t.h,h:t.w}:{w:t.w,h:t.h};}
@@ -358,13 +393,23 @@ function render(){
     $("again").onclick=newGame;$("close").onclick=()=>{ov.innerHTML="";};
     btn("結果を見る",()=>render(),false);
   }
+  saveGame();
 }
 $("restart").onclick=()=>newGame();
 function setDays(d){DAYS=d;try{localStorage.setItem("tana-days",""+d);}catch(e){}newGame();}
 document.querySelectorAll("#modes button").forEach(b=>{b.onclick=()=>setDays(+b.dataset.days);});
 try{const sv=localStorage.getItem("tana-days");if(sv==="6")DAYS=6;}catch(e){}
 window.addEventListener("resize",()=>render());
-newGame();
+const savedData=loadSave();
+if(savedData){
+  render();
+  const rs=$("resume");
+  rs.innerHTML=`<div class="overlay"><div class="panel"><h2>前回の続きがあります</h2><p class="msg">${savedData.day}日目／${DAYS}日間　💰${savedData.money}　⭐${savedData.star}</p><div class="btns"><button id="resumeBtn">続きからあそぶ</button><button class="sec" id="freshBtn">はじめから</button></div></div></div>`;
+  $("resumeBtn").onclick=()=>{rs.innerHTML="";try{localStorage.setItem("tana-days",""+DAYS);}catch(e){}render();};
+  $("freshBtn").onclick=()=>{rs.innerHTML="";newGame();};
+}else{
+  newGame();
+}
 </script>
 </body>
 </html>
