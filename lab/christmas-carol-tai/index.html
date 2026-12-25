@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クリスマス・キャロル隊</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="クリスマス・キャロル隊｜試作ゲームラボ">
+<meta property="og:description" content="クリスマスの夜、12軒の家を回ってリクエストの歌を届けるキャロル隊のカードゲーム。家ごとに「ひとりで聴きたい」「みんなで歌いたい」が違い、CPU2人とせーので歌カードを出して読み合います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/christmas-carol-tai/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f2f7f0;--panel:#fff;--line:#cfe3c8;--text:#33402e;--sub:#7d8b76;--accent:#c0392b;--accent2:#1e7a46;--gold:#e8a200}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent2)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .scores{display:flex;gap:8px;flex-wrap:wrap}
+  .score{flex:1;min-width:100px;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-weight:bold}
+  .score.me{border-color:var(--accent);background:#fdecea}
+  .score .pt{font-size:20px}
+  .score .dl{font-size:12px;color:var(--sub);font-weight:normal}
+  .house{text-align:center;padding:6px 0 2px}
+  .house .icon{font-size:52px;line-height:1.2}
+  .house .req{font-size:18px;font-weight:bold;margin:2px 0}
+  .house .mode{display:inline-block;background:#fff6d8;border:2px solid var(--gold);border-radius:999px;padding:2px 14px;font-weight:bold;margin:4px 0}
+  .encore{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-weight:bold;margin:4px 0 0 6px}
+  .hand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .card{flex:1;min-width:96px;max-width:118px;border:3px solid var(--line);border-radius:14px;background:#fbfef9;font:inherit;cursor:pointer;padding:10px 4px;text-align:center}
+  .card .icon{font-size:30px;display:block;line-height:1.25}
+  .card .nm{font-weight:bold;font-size:14px;display:block}
+  .card .ct{font-size:12px;color:var(--sub)}
+  .card.match{border-color:var(--gold);background:#fff6d8;box-shadow:0 0 0 2px #ffd94d}
+  .card:disabled{opacity:.35;cursor:default}
+  .reveal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .played{flex:1;min-width:96px;max-width:140px;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:#fbfef9}
+  .played.hit{border-color:var(--gold);background:#fff6d8}
+  .played .who{font-size:13px;font-weight:bold}
+  .played .icon{font-size:30px;display:block;line-height:1.3}
+  .played .gain{font-weight:bold;color:var(--accent)}
+  .btn{display:block;margin:10px auto 0;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 28px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:default}
+  .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px;white-space:pre-line}
+  .log{font-size:13px;color:var(--sub);margin:0;padding-left:1.2em}
+  .log li{margin-bottom:2px}
+  .rules ul{margin:0;padding-left:1.2em}
+  .rules li{margin-bottom:4px}
+  .back{text-align:center;color:var(--sub);font-size:13px}
+  .back a{color:var(--accent2);font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "クリスマス・キャロル隊", "item": "https://kuma-music.onrender.com/lab/christmas-carol-tai/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎄 クリスマス・キャロル隊</h1>
+    <span class="turn" id="turn">1軒目 / 12軒</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">リクエストに合う歌カードを選ぼう</p>
+    <p class="sub" id="sub">CPU2人と「せーの」で同時に出します</p>
+  </div>
+
+  <div class="panel">
+    <div class="scores" id="scores"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🏠 つぎの家</h2>
+    <div class="house" id="house"></div>
+    <p class="sub" id="remain"></p>
+    <div class="reveal" id="reveal"></div>
+    <div class="result" id="result"></div>
+    <button class="btn" id="next" hidden>つぎの家へ</button>
+    <button class="btn" id="again" hidden>もういちどあそぶ</button>
+  </div>
+
+  <div class="panel">
+    <h2>🎤 あなたの歌カード（1枚選んで出す）</h2>
+    <div class="hand" id="hand"></div>
+  </div>
+
+  <div class="panel" id="logpanel" hidden>
+    <h2>🎶 これまでの歌</h2>
+    <ul class="log" id="log"></ul>
+  </div>
+
+  <div class="panel rules">
+    <h2>あそびかた</h2>
+    <ul>
+      <li>クリスマスの夜、あなた（🎤）とCPU2人（🦌トナカイ・⛄ゆきだるま）で12軒の家を回ります。</li>
+      <li>家ごとにリクエストの歌が決まっています。🕯️しっとり「きよしこの夜」／🔔にぎやか「ジングル・ベル」／🎁たのしい「あわてんぼうのサンタクロース」のどれかです。</li>
+      <li>手札は1人12枚（しっとり・にぎやか・たのしい各3枚、⭐星の歌1枚、💤休符2枚）。毎回1枚を「せーの」で同時に出します。⭐星の歌はどのリクエストにも合います。💤休符はひと休み（0点）です。</li>
+      <li>家の聞き方で点数が変わります。<b>ひとりで聴きたい</b>家は、合わせたのが1人だけなら<b>4点</b>、2人以上かぶると声が重なって<b>0点</b>。<b>ふつうに聴きたい</b>家は合わせた人みんな<b>2点</b>。<b>みんなで歌いたい</b>家は、合わせた人数ぶん（1〜3点）が全員に入ります。</li>
+      <li>だれも合わせられなかった家では、次の家で合わせた人に<b>アンコール+2点</b>がつきます。</li>
+      <li>12軒終わったら、3種類すべての歌を届けた人に<b>+3点</b>。一番点の高い人の勝ちです（同点は「ひとりで聴きたい」家で1人だけ合わせた回数の多い人、それでも同じなら引き分け）。</li>
+      <li>歌カードは全部で10枚しか合わないので、どの家で歌って、どの家で休むかが大事です。</li>
+    </ul>
+    <p class="sub">家カード12枚と、1人12枚の歌カードだけであそべます。</p>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ クリスマス・キャロル隊 v0.1</p>
+</div>
+
+<script>
+"use strict";
+/* ===== ゲームの核（DOMなし・シミュレーションでも使う） ===== */
+const TYPES={
+  calm:{icon:"🕯️",name:"しっとり",song:"きよしこの夜"},
+  jingle:{icon:"🔔",name:"にぎやか",song:"ジングル・ベル"},
+  fun:{icon:"🎁",name:"たのしい",song:"あわてんぼうのサンタクロース"}
+};
+const TYPE_KEYS=["calm","jingle","fun"];
+const CARDS={
+  calm:TYPES.calm, jingle:TYPES.jingle, fun:TYPES.fun,
+  star:{icon:"⭐",name:"星の歌",song:"どの家にも合う"},
+  rest:{icon:"💤",name:"休符",song:"ひと休み"}
+};
+const MODES={
+  solo:{name:"ひとりで聴きたい",hint:"1人だけ合わせたら4点／2人以上かぶると0点"},
+  normal:{name:"ふつうに聴きたい",hint:"合わせた人みんな2点"},
+  chorus:{name:"みんなで歌いたい",hint:"合わせた人数ぶんの点が全員に"}
+};
+const HOUSES=12;
+
+function shuffle(a,rng){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function newGame(rng){
+  rng=rng||Math.random;
+  const types=shuffle([].concat(...TYPE_KEYS.map(k=>[k,k,k,k])),rng);
+  const modes=shuffle(["solo","solo","solo","solo","normal","normal","normal","normal","chorus","chorus","chorus","chorus"],rng);
+  const houses=types.map((t,i)=>({type:t,mode:modes[i]}));
+  const players=[
+    {name:"あなた",icon:"🎤",cpu:false,temper:0},
+    {name:"トナカイ",icon:"🦌",cpu:true,temper:0.05},
+    {name:"ゆきだるま",icon:"⛄",cpu:true,temper:-0.05}
+  ].map(p=>Object.assign(p,{
+    hand:{calm:3,jingle:3,fun:3,star:1,rest:2},
+    score:0,matched:{},soloWins:0
+  }));
+  return {houses,players,round:0,encore:0,log:[]};
+}
+function isMatch(card,house){return card===house.type||card==="star";}
+function remainingTypes(state){
+  const c={calm:0,jingle:0,fun:0};
+  for(let i=state.round;i<state.houses.length;i++)c[state.houses[i].type]++;
+  return c;
+}
+// 合わせないときに捨てるカード（休符優先、次に余っている歌）
+function dumpCard(state,player){
+  const hand=player.hand;
+  if(hand.rest>0)return "rest";
+  const remain=remainingTypes(state);
+  let best=null,bestSurplus=-Infinity;
+  for(const k of TYPE_KEYS){
+    if(hand[k]<=0)continue;
+    const surplus=hand[k]-remain[k];
+    if(surplus>bestSurplus){bestSurplus=surplus;best=k;}
+  }
+  if(best)return best;
+  return "star";
+}
+function remainingModes(state){
+  const c={solo:0,normal:0,chorus:0};
+  for(let i=state.round;i<state.houses.length;i++)c[state.houses[i].mode]++;
+  return c;
+}
+function cpuChoose(state,idx,rng){
+  rng=rng||Math.random;
+  const player=state.players[idx];
+  const house=state.houses[state.round];
+  const hand=player.hand;
+  const canType=hand[house.type]>0, canStar=hand.star>0;
+  if(!canType&&!canStar)return dumpCard(state,player);
+  const last=state.round===state.houses.length-1;
+  const remain=remainingTypes(state);
+  const modes=remainingModes(state);
+  let p=house.mode==="chorus"?0.97:house.mode==="normal"?0.88:0.8;
+  p+=player.temper;
+  if(state.round>=9)p+=0.1;
+  if(state.encore>0)p+=0.2;
+  // この歌が余っているなら、合わせても将来の機会は減らない
+  if(canType&&hand[house.type]>=remain[house.type])p=1;
+  // 歌が足りないときは、ひとりで聴きたい家を休んで先に回す
+  if(canType&&hand[house.type]<remain[house.type]&&house.mode==="solo")p-=0.1;
+  // 最後の1枚は、みんなで歌いたい家のために取っておくこともある
+  if(canType&&hand[house.type]===1&&modes.chorus>=1&&house.mode!=="chorus"&&state.round<9)p-=0.25;
+  if(!canType&&canStar&&house.mode!=="chorus"&&state.round<9)p-=0.4; // 星の歌は温存
+  if(!player.matched[house.type]&&state.round>=8)p+=0.1;
+  if(last)p=1;
+  if(rng()<p)return canType?house.type:"star";
+  return dumpCard(state,player);
+}
+// picks: 3人分のカード。得点を入れて詳細を返す
+function playRound(state,picks){
+  const house=state.houses[state.round];
+  const matchers=picks.map((c,i)=>isMatch(c,house)?i:-1).filter(i=>i>=0);
+  const gains=[0,0,0];
+  if(matchers.length>0){
+    let base=0;
+    if(house.mode==="solo")base=matchers.length===1?4:0;
+    else if(house.mode==="normal")base=2;
+    else base=matchers.length;
+    for(const i of matchers){
+      gains[i]=base+state.encore;
+      state.players[i].score+=gains[i];
+      state.players[i].matched[house.type]=true;
+      if(house.mode==="solo"&&matchers.length===1)state.players[i].soloWins++;
+    }
+  }
+  const encoreUsed=matchers.length>0?state.encore:0;
+  state.encore=matchers.length===0?2:0;
+  picks.forEach((c,i)=>{state.players[i].hand[c]--;});
+  const detail={house,picks:picks.slice(),matchers,gains,encoreUsed};
+  state.log.push(detail);
+  state.round++;
+  return detail;
+}
+function finishGame(state){
+  const bonus=state.players.map(p=>TYPE_KEYS.every(k=>p.matched[k])?3:0);
+  bonus.forEach((b,i)=>{state.players[i].score+=b;});
+  let best=0;
+  state.players.forEach((p,i)=>{
+    const b=state.players[best];
+    if(p.score>b.score||(p.score===b.score&&p.soloWins>b.soloWins))best=i;
+  });
+  const tied=state.players.some((p,i)=>i!==best&&p.score===state.players[best].score&&p.soloWins===state.players[best].soloWins);
+  return {bonus,winner:tied?-1:best};
+}
+
+/* ===== 画面 ===== */
+let state=null,phase="choose",lastDetail=null,finished=false;
+const $=id=>document.getElementById(id);
+
+function render(){
+  const house=state.houses[Math.min(state.round,HOUSES-1)];
+  $("turn").textContent=state.round>=HOUSES?"12軒おわり":(state.round+1)+"軒目 / 12軒";
+  $("scores").innerHTML=state.players.map((p,i)=>{
+    const got=TYPE_KEYS.map(k=>p.matched[k]?TYPES[k].icon:"・").join("");
+    const left=Object.values(p.hand).reduce((a,b)=>a+b,0);
+    return '<div class="score'+(i===0?" me":"")+'">'+p.icon+" "+p.name+
+      '<div class="pt">'+p.score+"点</div>"+
+      '<div class="dl">届けた歌 '+got+"／手札あと"+left+"枚</div></div>";
+  }).join("");
+  if(state.round<HOUSES){
+    const t=TYPES[house.type],m=MODES[house.mode];
+    $("house").innerHTML='<div class="icon">'+t.icon+"</div>"+
+      '<p class="req">「'+t.song+"」が聴きたいな</p>"+
+      '<span class="mode">'+m.name+"</span>"+
+      (state.encore>0?'<span class="encore">アンコール +'+state.encore+"点</span>":"")+
+      '<p class="sub">'+m.hint+"</p>";
+    const remain=remainingTypes(state),modes=remainingModes(state);
+    $("remain").textContent="残りの家（今の家を含む）："+TYPE_KEYS.map(k=>TYPES[k].icon+TYPES[k].name+" "+remain[k]+"軒").join("／")+
+      "｜ひとり "+modes.solo+"・ふつう "+modes.normal+"・みんな "+modes.chorus;
+  }else{
+    $("house").innerHTML='<div class="icon">🎄</div><p class="req">12軒すべて回りました</p>';
+    $("remain").textContent="";
+  }
+  const me=state.players[0];
+  $("hand").innerHTML=Object.keys(CARDS).map(k=>{
+    const c=CARDS[k],n=me.hand[k];
+    const match=state.round<HOUSES&&isMatch(k,house);
+    return '<button class="card'+(match?" match":"")+'" data-card="'+k+'"'+
+      (phase!=="choose"||n<=0?" disabled":"")+">"+
+      '<span class="icon">'+c.icon+"</span>"+
+      '<span class="nm">'+c.name+"</span>"+
+      '<span class="ct">あと'+n+"枚</span></button>";
+  }).join("");
+  document.querySelectorAll("#hand .card").forEach(b=>{
+    b.addEventListener("click",()=>choose(b.dataset.card));
+  });
+  if(lastDetail){
+    const d=lastDetail;
+    $("reveal").innerHTML=d.picks.map((c,i)=>{
+      const hit=d.matchers.includes(i);
+      return '<div class="played'+(hit?" hit":"")+'"><div class="who">'+
+        state.players[i].icon+" "+state.players[i].name+"</div>"+
+        '<span class="icon">'+CARDS[c].icon+"</span>"+CARDS[c].name+
+        '<div class="gain">'+(d.gains[i]>0?"+"+d.gains[i]+"点":"0点")+"</div></div>";
+    }).join("");
+  }else{
+    $("reveal").innerHTML="";
+  }
+  if(state.log.length>0){
+    $("logpanel").hidden=false;
+    $("log").innerHTML=state.log.slice().reverse().map((d,i)=>{
+      const n=state.log.length-i,t=TYPES[d.house.type];
+      const who=d.matchers.length?d.matchers.map(j=>state.players[j].name).join("・")+"が成功":"だれも合わせられず";
+      return "<li>"+n+"軒目 "+t.icon+"「"+t.song+"」（"+MODES[d.house.mode].name+"）："+who+"</li>";
+    }).join("");
+  }else{
+    $("logpanel").hidden=true;
+  }
+}
+function choose(card){
+  if(phase!=="choose"||state.round>=HOUSES)return;
+  if(state.players[0].hand[card]<=0)return;
+  const picks=[card,cpuChoose(state,1),cpuChoose(state,2)];
+  lastDetail=playRound(state,picks);
+  phase="revealed";
+  const d=lastDetail;
+  if(d.matchers.length===0){
+    $("msg").textContent="だれも合わせられなかった…";
+    $("sub").textContent="次の家ではアンコール+2点がつきます";
+  }else if(d.gains[0]>0){
+    $("msg").textContent="歌が届いた！ +"+d.gains[0]+"点";
+    $("sub").textContent=d.house.mode==="solo"&&d.matchers.length===1?"ひとりでぴったり合わせました":"みんなの歌声が響きました";
+  }else{
+    $("msg").textContent="あなたの歌は届かなかった…";
+    $("sub").textContent="合わせたのは"+d.matchers.map(j=>state.players[j].name).join("・")+"でした";
+  }
+  $("next").hidden=state.round>=HOUSES;
+  if(state.round>=HOUSES)showResult();
+  render();
+}
+function showResult(){
+  if(finished)return;
+  finished=true;
+  phase="done";
+  const {bonus,winner}=finishGame(state);
+  const lines=state.players.map((p,i)=>
+    p.icon+" "+p.name+" "+p.score+"点"+(bonus[i]>0?"（3種類そろって+"+bonus[i]+"点）":""));
+  const head=winner===-1?"引き分け！":winner===0?"🎉 あなたの優勝！":state.players[winner].icon+" "+state.players[winner].name+"の優勝";
+  $("result").textContent=head+"\n"+lines.join("\n");
+  $("msg").textContent="クリスマスの夜の歌はおしまい";
+  $("sub").textContent="おつかれさまでした";
+  $("again").hidden=false;
+  if(window.labShare){
+    labShare.setResult("クリスマス・キャロル隊で"+state.players[0].score+"点"+(winner===0?"、優勝！":""));
+    labShare.finish();
+  }
+}
+function start(){
+  state=newGame();
+  phase="choose";
+  lastDetail=null;
+  finished=false;
+  $("result").textContent="";
+  $("next").hidden=true;
+  $("again").hidden=true;
+  $("msg").textContent="リクエストに合う歌カードを選ぼう";
+  $("sub").textContent="CPU2人と「せーの」で同時に出します。金色の枠が合うカードです";
+  render();
+}
+$("next").addEventListener("click",()=>{
+  if(phase!=="revealed")return;
+  phase="choose";
+  lastDetail=null;
+  $("next").hidden=true;
+  $("msg").textContent="リクエストに合う歌カードを選ぼう";
+  $("sub").textContent="CPU2人と「せーの」で同時に出します。金色の枠が合うカードです";
+  render();
+});
+$("again").addEventListener("click",start);
+start();
+</script>
+</body>
+</html>

@@ -210,6 +210,12 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
 // ゲームを増やすときはここに1件追加する
 const GAMES=[
   {
+    id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
+    desc:'クリスマスの夜、12軒の家を回ってリクエストの歌を届けるキャロル隊。家ごとに「ひとりで聴きたい」「みんなで歌いたい」が違い、歌カードをCPU2人とせーので出して読み合います。歌カードは10枚しか合わないので、どの家で歌って休むかが大事です。',
+    players:'1人（CPU 2人）', time:'5分', genre:'音楽',
+    added:'2026-12-25', version:'0.1', updated:'2026-12-25', isNew:true
+  },
+  {
     id:'hatsumode-omikuji', name:'はつもうで おみくじ', icon:'⛩️', color:'#c0392b',
     desc:'初詣のおみくじを引いて点数をためる、引き際が大事なゲーム。大吉は5点、でも凶を引くとその回の点数は0に。山に残った凶の枚数を見て、もう1枚引くか木に結んで確定するか。全5回のお参りでCPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'こども',
@@ -596,6 +602,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2026-12-25', id:'christmas-carol-tai', version:'0.1', text:'新しく登場：12軒の家を回ってリクエストの歌を届ける、クリスマス・キャロル隊です'},
   {date:'2026-12-25', id:'hatsumode-omikuji', version:'0.1', text:'新しく登場：おみくじを引いて点数をためる、はつもうで おみくじです。12月26日〜1月3日はトップも年末年始仕様（門松と紅白）になります'},
   {date:'2026-12-24', id:'portfolio-draft', version:'0.2', text:'集中・分散ボーナスの配分を見直し、CPUが配当の高いカードも意識して取るようになりました'},
   {date:'2026-12-24', id:'portfolio-draft', version:'0.1', text:'新しく登場：手札から1枚とって残りを回す、ポートフォリオ・ドラフトです'},
