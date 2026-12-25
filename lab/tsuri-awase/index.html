@@ -100,6 +100,7 @@
     <ul>
       <li>🪙 <b>金のルアー</b>：ルアーの山に1枚だけ入っている特別なカード。<b>1か2の好きな数字</b>として使えます。</li>
       <li>🌈 <b>ニジイロフィッシュ</b>：たまに現れる特別な魚（数字15）。釣ると<b>2匹分</b>になります。</li>
+      <li>魚の下に、手札で作れる<b>いちばん近い合計</b>と「魚まであと○／○オーバー」を表示します。交換する1枚を決める目安にしてください。</li>
     </ul>
     <p class="sub">実物版のイメージ：カードだけ（道具カード3種＋魚カード）で遊べます。</p>
     <div class="btns">
@@ -116,6 +117,7 @@
     <div class="panel">
       <p class="msg" id="msg"></p>
       <div class="fish" id="fishBox"></div>
+      <p class="sub" id="closest" style="text-align:center;font-weight:bold;color:var(--accent);margin:0 0 8px"></p>
       <div class="tackle" id="tackle"></div>
       <div class="btns" id="actBtns"></div>
       <p class="sub" id="hint" style="text-align:center"></p>
@@ -138,7 +140,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.5</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ つりあわせフィッシング v0.6</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -179,6 +181,28 @@ function findCombos(p,target){
     }else if(a+b+c===target)out.push([i,j,k]);
   }
   return out;
+}
+// 手札（ルアー1枚＋釣り竿1枚＋えさ1枚）で作れる合計のうち、魚の数字にいちばん近いもの
+// 金のルアーは1か2のどちらとしても数える。上下どちらも同じ近さなら両方返す
+function closestSums(p,target){
+  let best=null,sums=[];
+  for(let i=0;i<p.hand[0].length;i++)for(let j=0;j<p.hand[1].length;j++)for(let k=0;k<p.hand[2].length;k++){
+    const a=p.hand[0][i],b=p.hand[1][j],c=p.hand[2][k];
+    const vals=(a===WILD)?[b+c+1,b+c+2]:[a+b+c];
+    for(const v of vals){
+      const d=Math.abs(v-target);
+      if(best===null||d<best){best=d;sums=[v]}
+      else if(d===best&&!sums.includes(v))sums.push(v);
+    }
+  }
+  return sums.sort((x,y)=>x-y);
+}
+function closestText(p,target){
+  const sums=closestSums(p,target);
+  if(!sums.length)return '';
+  if(sums.includes(target))return `いちばん近い合計 ${target}：ぴったり！`;
+  if(sums.length>1)return `いちばん近い合計 ${sums[0]}と${sums[1]}：魚まであと${target-sums[0]}／${sums[1]-target}オーバー`;
+  return sums[0]<target?`いちばん近い合計 ${sums[0]}：魚まであと${target-sums[0]}`:`いちばん近い合計 ${sums[0]}：${sums[0]-target}オーバー`;
 }
 function applyCatch(p,combo){
   for(let t=0;t<3;t++){S.disc[t].push(p.hand[t][combo[t]]);p.hand[t].splice(combo[t],1)}
@@ -251,6 +275,7 @@ function render(){
   $('playersBox').innerHTML=S.players.map((p,i)=>`<div class="box${p.cpu?'':' me'}${i===S.turn?' turn':''}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${fishCount(p)}匹</span></div><div class="det">${p.fish.map(f=>f.em+f.num).join(' ')||'まだ釣れていない'}</div></div>`).join('');
   $('fishBox').innerHTML=S.fish?`<div class="em">${S.fish.em}</div><div class="fn">${S.fish.name}</div><div><span class="num">数字 ${S.fish.num}</span></div>${S.fish.special?'<div><span class="sp">🌈 特別な魚！ 釣ると2匹分</span></div>':''}`:'';
   const me=S.players[0];
+  $('closest').textContent=(S.fish&&!S.over)?closestText(me,S.fish.num):'';
   const myTurn=S.turn===0&&!S.over;
   $('tackle').innerHTML=TYPES.map((t,t2)=>`<div class="tgroup"><div class="tl">${t.ic} ${t.name}</div><div class="tcards">${me.hand[t2].map((v,i)=>(t2===0&&v===WILD)?`<div class="tcard gold${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">🪙</span>★<span class="wv">1か2すきな数字</span></div>`:`<div class="tcard${myTurn?' tap':''}" data-t="${t2}" data-i="${i}"><span class="ic">${t.ic}</span>${v}</div>`).join('')}</div></div>`).join('');
   if(myTurn){

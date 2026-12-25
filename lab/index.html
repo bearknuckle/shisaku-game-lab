@@ -213,13 +213,13 @@ const GAMES=[
     id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
     desc:'クリスマスの夜、12軒の家を回ってリクエストの歌を届けるキャロル隊。家ごとに「ひとりで聴きたい」「みんなで歌いたい」が違い、歌カードをCPU2人とせーので出して読み合います。歌カードは10枚しか合わないので、どの家で歌って休むかが大事です。',
     players:'1人（CPU 2人）', time:'5分', genre:'音楽',
-    added:'2026-12-25', version:'0.2', updated:'2026-12-25', isNew:true
+    added:'2026-12-25', version:'0.3', updated:'2026-12-26', isNew:true
   },
   {
     id:'hatsumode-omikuji', name:'はつもうで おみくじ', icon:'⛩️', color:'#c0392b',
     desc:'初詣のおみくじを引いて点数をためる、引き際が大事なゲーム。大吉は5点、でも凶を引くとその回の点数は0に。山に残った凶の枚数を見て、もう1枚引くか木に結んで確定するか。全5回のお参りでCPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'こども',
-    added:'2026-12-25', version:'0.1', updated:'2026-12-25', isNew:true
+    added:'2026-12-25', version:'0.2', updated:'2026-12-26', isNew:true
   },
   {
     id:'portfolio-draft', name:'ポートフォリオ・ドラフト', icon:'📊', color:'#2563a8',
@@ -395,7 +395,7 @@ const GAMES=[
     id:'tsuri-awase', name:'つりあわせフィッシング', icon:'🎣', color:'#1b86b8',
     desc:'ルアー・釣り竿・えさの3枚の合計を魚カードの数字にぴったり合わせる釣りゲーム。合わなければ1枚交換。魚を一番多く釣った人の勝ち。',
     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'スポーツ',
-    added:'2026-11-30', version:'0.5', updated:'2026-12-06', isNew:true
+    added:'2026-11-30', version:'0.6', updated:'2026-12-26', isNew:true
   },
   {
     id:'kikizake-challenge', name:'利き酒チャレンジ', icon:'🍶', color:'#7c5a2e',
@@ -602,6 +602,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-26', id:'hatsumode-omikuji', version:'0.2', text:'「凶の確率 ○%」を表示'},
+ {date:'2026-12-26', id:'christmas-carol-tai', version:'0.3', text:'CPUの残り歌カードを種類別に表示'},
+ {date:'2026-12-26', id:'tsuri-awase', version:'0.6', text:'「魚まであと○」の最接近合計を表示'},
  {date:'2026-12-25', id:'christmas-carol-tai', version:'0.2', text:'3種類ボーナスを「2回ずつ届けたら+3点」に変更（全員もらえてしまっていたため）'},
  {date:'2026-12-25', id:'portfolio-draft', version:'0.3', text:'「回した手札メモ」を表示'},
  {date:'2026-12-25', id:'present-santa', version:'0.2', text:'光る家に「あと○マス」の距離を表示'},

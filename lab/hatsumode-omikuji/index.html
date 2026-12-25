@@ -94,6 +94,7 @@
       <li>おみくじカードは32枚（大吉5点×3・中吉4点×5・小吉3点×6・吉2点×7・末吉1点×6・凶×5）。3人で同じ山から引きます。</li>
       <li>引いた点数はその回の「ためた点数」に加算。もう1枚引くか、「木に結んで確定」して合計に足すかを選べます。</li>
       <li>凶を引くと、その回の点数は0になって交代です。山に残った凶の枚数を見て、引き際を決めましょう。</li>
+      <li>山の残りの横に「凶の確率」も表示されます。確率が高くなったら、結んで確定するのも手です。</li>
       <li>5回のお参りの合計点数が一番高い人の勝ち。同点は大吉を多く引いた人の勝ちです。</li>
     </ul>
   </div>
@@ -164,8 +165,10 @@
     }).join('');
     var counts={};
     deck.forEach(function(c){counts[c.name]=(counts[c.name]||0)+1;});
+    var kyoPct=deck.length?Math.round((counts['凶']||0)/deck.length*100):0;
     $('remain').innerHTML='山に残り <b>'+deck.length+'枚</b>（'+
       DECK_DEF.map(function(c){return c.name+' '+(counts[c.name]||0);}).join('・')+'）'+
+      '／凶の確率 <b>'+kyoPct+'%</b>'+
       (cur>0?'／ため中 <b>'+cur+'点</b>':'');
     var p=current();
     var myTurn=!finished&&!p.cpu&&!busy;
