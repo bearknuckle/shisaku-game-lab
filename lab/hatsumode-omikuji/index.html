@@ -43,6 +43,8 @@
   .card.daikichi{border-color:var(--accent);background:#fff3e0;color:var(--accent)}
   .remain{font-size:13px;color:var(--sub);text-align:center;margin:4px 0 10px}
   .remain b{color:var(--text)}
+  .forecast{font-size:14px;font-weight:bold;text-align:center;margin:0 0 10px;min-height:1.5em}
+  .forecast b{color:var(--accent)}
   .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
   .btn.sub2{background:var(--accent2)}
@@ -77,6 +79,7 @@
     <div class="shrine"><div class="torii">⛩️</div></div>
     <div class="drawn" id="drawn"></div>
     <p class="remain" id="remain"></p>
+    <p class="forecast" id="forecast"></p>
     <div class="btns">
       <button class="btn" id="draw">おみくじを引く</button>
       <button class="btn sub2" id="bank" hidden>木に結んで確定</button>
@@ -95,6 +98,7 @@
       <li>引いた点数はその回の「ためた点数」に加算。もう1枚引くか、「木に結んで確定」して合計に足すかを選べます。</li>
       <li>凶を引くと、その回の点数は0になって交代です。山に残った凶の枚数を見て、引き際を決めましょう。</li>
       <li>山の残りの横に「凶の確率」も表示されます。確率が高くなったら、結んで確定するのも手です。</li>
+      <li>ボタンの上には「今確定したら合計○点／首位まであと○点」も表示されます。首位との差を見て、攻めるか結ぶか決めましょう。</li>
       <li>5回のお参りの合計点数が一番高い人の勝ち。同点は大吉を多く引いた人の勝ちです。最終回に負けているCPUは、相手を超えるまで攻めてきます。</li>
     </ul>
   </div>
@@ -171,6 +175,15 @@
       '／凶の確率 <b>'+kyoPct+'%</b>'+
       (cur>0?'／ため中 <b>'+cur+'点</b>':'');
     var p=current();
+    if(!finished&&!p.cpu){
+      var projected=players[0].total+cur;
+      var bestOther=Math.max(players[1].total,players[2].total);
+      var gap=bestOther-projected;
+      var head=drawnCards.length===0?'今の合計 <b>'+projected+'点</b>':'今確定したら合計 <b>'+projected+'点</b>';
+      $('forecast').innerHTML=head+'／'+(gap>0?'首位まであと <b>'+gap+'点</b>':gap===0?'首位と同点です':'首位です（2位に <b>'+(-gap)+'点</b>差）');
+    }else{
+      $('forecast').innerHTML='';
+    }
     var myTurn=!finished&&!p.cpu&&!busy;
     $('draw').hidden=finished;
     $('draw').disabled=!myTurn;

@@ -34,6 +34,8 @@
   .score .pt{font-size:20px}
   .score .dl{font-size:12px;color:var(--sub);font-weight:normal}
   .score .cpuhand{font-size:13px;font-weight:bold;margin-top:2px;white-space:nowrap}
+  .score .restok{font-size:13px;font-weight:bold;margin-top:2px;white-space:nowrap}
+  .score .restok.zero{color:var(--accent)}
   .house{text-align:center;padding:6px 0 2px}
   .house .icon{font-size:52px;line-height:1.2}
   .house .req{font-size:18px;font-weight:bold;margin:2px 0}
@@ -113,11 +115,12 @@
       <li>12軒終わったら、3種類すべての歌を<b>2回ずつ</b>届けた人に<b>+3点</b>（点が入った回だけ数えます）。一番点の高い人の勝ちです（同点は「ひとりで聴きたい」家で1人だけ合わせた回数の多い人、それでも同じなら引き分け）。</li>
       <li>歌カードは全部で10枚しか合わないので、どの家で歌って、どの家で休むかが大事です。</li>
       <li>CPU2人の残りの歌カードは、点数の下に種類ごとに表示されます。「ひとりで聴きたい」家でかぶりそうか、読み合いの参考にどうぞ。</li>
+      <li>あなたの点数の下には「💤 休める回数」が表示されます。残りの家数から、残りの歌カード（10枚）を引いた数です。0回になったら、もう休めません。</li>
     </ul>
     <p class="sub">家カード12枚と、1人12枚の歌カードだけであそべます。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ クリスマス・キャロル隊 v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ クリスマス・キャロル隊 v0.4</p>
 </div>
 
 <script>
@@ -263,9 +266,16 @@ function render(){
       ? '<div class="cpuhand" data-cpu-hand="'+i+'">残り '+
         Object.keys(CARDS).map(k=>CARDS[k].icon+p.hand[k]).join(" ")+"</div>"
       : "";
+    let restOk="";
+    if(i===0&&state.round<HOUSES){
+      const songs=TYPE_KEYS.reduce((a,k)=>a+p.hand[k],0)+p.hand.star;
+      const n=Math.max(0,(HOUSES-state.round)-songs);
+      restOk='<div class="restok'+(n===0?" zero":"")+'" data-rest-ok="'+n+'">'+
+        (n>0?"💤 休める回数 あと"+n+"回":"💤 もう休めません")+"</div>";
+    }
     return '<div class="score'+(i===0?" me":"")+'">'+p.icon+" "+p.name+
       '<div class="pt">'+p.score+"点</div>"+
-      '<div class="dl">届けた歌 '+got+"／手札あと"+left+"枚</div>"+cpuHand+"</div>";
+      '<div class="dl">届けた歌 '+got+"／手札あと"+left+"枚</div>"+cpuHand+restOk+"</div>";
   }).join("");
   if(state.round<HOUSES){
     const t=TYPES[house.type],m=MODES[house.mode];

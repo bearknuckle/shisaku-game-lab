@@ -137,6 +137,7 @@
         <li><b>曲の点</b>：素材の★ ＋ 相性マークがジャンルと合う素材1枚につき＋2 ＋ 種類のちがう2枚が両方合えば「ハマり」＋1 ＋ 流行（＋2 / −1）。</li>
         <li><b>飽和</b>：同じジャンルを出した人が2人なら全員−1、3人なら−2、4人なら−3。</li>
         <li><b>チャート</b>：1位 5ファン、2位 3ファン、3位 1ファン（同点は同じ順位）。</li>
+        <li>月末のチャートでは、全員の曲に「流行+○／かぶり−○」など点の内訳と、ファンの内訳が出ます。</li>
         <li><b>ロングテール</b>：出した曲は次の月から3か月、毎月1ファン入ります。</li>
         <li><b>初ジャンル</b>：そのゲームで初めて出すジャンルの曲なら＋1ファン（取り下げになった曲はなし）。</li>
         <li>曲を出さずに休むと＋1クレジット。毎月はじめにも＋1クレジット。</li>
@@ -510,8 +511,13 @@ function breakdown(r, sat){
   var parts = ["★" + r.star];
   if (r.match) parts.push("相性+" + r.match);
   if (r.hamari) parts.push("ハマり+1");
-  if (r.trend) parts.push("流行" + (r.trend > 0 ? "+" : "") + r.trend);
-  if (sat) parts.push("飽和" + sat);
+  if (sat === undefined){
+    if (r.trend) parts.push("流行" + (r.trend > 0 ? "+" : "") + r.trend);
+  } else {
+    // 月末チャートでは流行とかぶり（飽和）を0のときも出して、なぜその点か分かるようにする
+    parts.push("流行" + (r.trend > 0 ? "+" : "") + r.trend);
+    parts.push("かぶり" + sat);
+  }
   return '<span class="why">' + parts.join("・") + '</span>';
 }
 function tapHand(c){
@@ -582,7 +588,7 @@ function reveal(){
     else r.rank = k + 1;
   });
   var AW = {1:5, 2:3, 3:1};
-  ranked.forEach(function(r){ r.fans = AW[r.rank] || 0; if (r.rank === 1 && ev.id === "fes"){ r.fans += 3; r.fes = true; } });
+  ranked.forEach(function(r){ r.award = AW[r.rank] || 0; r.fans = r.award; if (r.rank === 1 && ev.id === "fes"){ r.fans += 3; r.fes = true; } });
   // ロングテール（先月までの曲）
   var tail = {};
   S.players.forEach(function(p, i){
@@ -621,8 +627,11 @@ function chartRow(r){
   var p = S.players[r.pi], s = r.song;
   var mini = '<span class="mini"><span class="g" style="background:' + gcolor(s.genre.g) + '">' + s.genre.name + '</span><span>' + s.a.name + '★' + s.a.star + '</span><span>' + s.b.name + '★' + s.b.star + '</span></span>';
   var rk = r.out ? '✕' : (r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank);
+  var fanParts = ["チャート+" + (r.award || 0)];
+  if (r.fes) fanParts.push("フェス出演+3");
+  if (r.first) fanParts.push("初ジャンル+1");
   var extra = r.out ? '<div class="out">類似チェックで取り下げ</div>' :
-    (r.fans ? '<div class="why">＋' + r.fans + 'ファン' + (r.fes ? '・フェス出演+3' : '') + (r.first ? '・初ジャンル+1' : '') + (r.buzz ? '・バズ！' : '') + '</div>' : '');
+    '<div class="why">＋' + (r.fans || 0) + 'ファン（' + fanParts.join("・") + '）' + (r.buzz ? '・バズ！' : '') + '</div>';
   return '<tr class="' + (r.pi === 0 ? 'me' : '') + '"><td class="rk">' + rk + '</td><td><b>' + p.name + '</b><br>' + mini + '<br>' + breakdown(r.base, r.sat) + extra + '</td><td class="pt">' + r.score + '点</td></tr>';
 }
 $("nextBtn").onclick = function(){

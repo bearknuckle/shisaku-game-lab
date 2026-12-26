@@ -219,13 +219,13 @@ const GAMES=[
     id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
     desc:'クリスマスの夜、12軒の家を回ってリクエストの歌を届けるキャロル隊。家ごとに「ひとりで聴きたい」「みんなで歌いたい」が違い、歌カードをCPU2人とせーので出して読み合います。歌カードは10枚しか合わないので、どの家で歌って休むかが大事です。',
     players:'1人（CPU 2人）', time:'5分', genre:'音楽',
-    added:'2026-12-25', version:'0.3', updated:'2026-12-26', isNew:true
+    added:'2026-12-25', version:'0.4', updated:'2026-12-26', isNew:true
   },
   {
     id:'hatsumode-omikuji', name:'はつもうで おみくじ', icon:'⛩️', color:'#c0392b',
     desc:'初詣のおみくじを引いて点数をためる、引き際が大事なゲーム。大吉は5点、でも凶を引くとその回の点数は0に。山に残った凶の枚数を見て、もう1枚引くか木に結んで確定するか。全5回のお参りでCPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'こども',
-    added:'2026-12-25', version:'0.3', updated:'2026-12-26', isNew:true
+    added:'2026-12-25', version:'0.4', updated:'2026-12-26', isNew:true
   },
   {
     id:'portfolio-draft', name:'ポートフォリオ・ドラフト', icon:'📊', color:'#2563a8',
@@ -527,7 +527,7 @@ const GAMES=[
   {
     id:'hit-chart', name:'ヒットチャート・ジェネレーター', icon:'🎧', color:'#6a3fd8',
     desc:'素材カード（ジャンル・ムード・楽器・ボーカル）を組み合わせてAIで曲を作り、毎月のチャートでファンを集める。流行のジャンルは点が伸びるけれど、同じジャンルがかぶると飽和して共倒れ。来月の流行を読みながら、乗るか裏をかくか。取ったジャンルカードは表向きなので、誰が何を狙っているかも読みどころ。初めて出すジャンルならファン＋1。出した曲はロングテールでしばらくファンを運んでくる。全6か月勝負。最初の1か月だけ遊べる「おためしモード」も選べる。',
-    players:'1人（CPU 3人）', time:'10分', genre:'音楽', added:'2026-11-20', version:'0.6', updated:'2026-11-29', isNew:true
+    players:'1人（CPU 3人）', time:'10分', genre:'音楽', added:'2026-11-20', version:'0.7', updated:'2026-12-26', isNew:true
   },
   {
     id:'tana-puzzle', name:'ボドゲカフェの棚パズル', icon:'🗄️', color:'#8a5a34',
@@ -608,6 +608,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-26', id:'hatsumode-omikuji', version:'0.4', text:'「今確定したら○点／首位まであと○点」を表示'},
+ {date:'2026-12-26', id:'christmas-carol-tai', version:'0.4', text:'「休める回数あと○回」を表示'},
+ {date:'2026-12-26', id:'hit-chart', version:'0.7', text:'月末結果に「流行+○／かぶり−○」の内訳表示'},
  {date:'2026-12-26', id:'kurabito-trick', version:'0.1', text:'新しく登場：米・水・麹のカードで仕込みを競う、蔵人トリックです'},
  {date:'2026-12-26', id:'hatsumode-omikuji', version:'0.3', text:'最終回に負けているCPUが相手を超えるまで攻めるように（さくらも少し強く）'},
  {date:'2026-12-26', id:'hatsumode-omikuji', version:'0.2', text:'「凶の確率 ○%」を表示'},
