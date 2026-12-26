@@ -121,6 +121,11 @@ a.hero:hover{border-color:var(--accent)}
 .hero.feature{border:2px solid #d9a521}
 .hero.feature::before{background:#d9a521}
 .hero.feature .hero-label,.hero.feature .hero-play{background:#c98f0f}
+/* 今日の1本：日付で決まる1本をトップに出す */
+.hero.today{border:2px solid #4f8cff}
+.hero.today::before{background:linear-gradient(180deg,#4f8cff,#a06bff)}
+.hero.today .hero-label,.hero.today .hero-play{background:linear-gradient(90deg,#4f8cff,#a06bff)}
+.today-stamped{color:#7fb2ff;font-size:12px;font-weight:700}
 .filters{position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -16px 14px;padding:10px 16px;
   background:rgba(20,18,28,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
 .filters::-webkit-scrollbar{display:none}
@@ -183,6 +188,7 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
       <div class="ny-stripes"></div>
     </div>
     </header>
+  <div id="today"></div>
   <div id="feature"></div>
   <div id="hero"></div>
   <div id="updates"></div>
@@ -1145,6 +1151,25 @@ function renderHero(){
     <div class="hero-foot"><span class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span></span><span class="hero-play">遊ぶ</span></div>`;
   box.appendChild(a);
 }
+// 今日の1本（日本時間の日付で決まる。同じ日は誰が見ても同じ1本で、翌日は次の1本になる）
+function renderToday(){
+  const box=document.getElementById('today');if(!box||!GAMES.length)return;
+  const d=todayJST().split('-').map(Number);
+  const dayNo=Math.floor(Date.UTC(d[0],d[1]-1,d[2])/86400000);
+  const g=GAMES[((dayNo%GAMES.length)+GAMES.length)%GAMES.length];
+  const c=CATS.find(x=>x.id===g.genre);
+  let stamped=false;
+  try{stamped=!!(JSON.parse(localStorage.getItem('labStamps')||'{}')||{})[g.id];}catch(e){}
+  box.innerHTML='';
+  const a=document.createElement('a');a.className='hero today';a.href=g.url||(g.id+'/');
+  a.addEventListener('click',()=>recordPlay(g.id));
+  a.innerHTML=`<span class="hero-label">🎲 今日の1本<small>${d[1]}月${d[2]}日のおすすめ</small></span>
+    <div class="hero-main"><div class="icon" style="background:${g.color}">${g.icon}</div>
+    <div><p class="hero-name">${g.name}</p><span class="hero-cat">${c?c.icon+' '+c.label:''}</span></div></div>
+    <p class="desc">${g.desc}</p>
+    <div class="hero-foot"><span class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span>${stamped?'<span class="today-stamped">🏅 遊んだことがあるよ</span>':''}</span><span class="hero-play">あそぶ</span></div>`;
+  box.appendChild(a);
+}
 // イチオシ（目玉コンテンツ）
 function renderFeature(){
   const box=document.getElementById('feature');if(!box)return;
@@ -1214,6 +1239,7 @@ function render(){
 document.getElementById('reset').onclick=()=>{savePlays({});PLAYS={};render();};
 window.addEventListener('pageshow',()=>{PLAYS=loadPlays();render();});
 render();
+renderToday();
 renderFeature();
 renderHero();
 renderUpdates();
