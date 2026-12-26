@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蔵人トリック</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="蔵人トリック｜試作ゲームラボ">
+<meta property="og:description" content="米・水・麹のカードで仕込みを競うトリックテイキング。仕込みごとに切り札が変わり、切り札の8が入った回を取ると蔵開きボーナス。CPU2人と3仕込み競う。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/kurabito-trick/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#f7f1e6;--panel:#fff;--line:#e3d3b4;--text:#3a2c1c;--sub:#8a7558;--accent:#7a4a21;--accent2:#2e6b8a;--gold:#e9b33b;--danger:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#f0e4cf;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  .small{font-size:12px;color:var(--sub)}
+  .note{background:#fdf3e3;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:10px}
+  .hidden{display:none}
+  .players{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+  .pl.me{border-color:var(--accent2)}
+  .pl.turn{box-shadow:0 0 0 3px rgba(233,179,59,.6)}
+  .pl .score{font-size:20px;font-weight:bold}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .trump{text-align:center;font-size:16px;font-weight:bold;background:#fdf3e3;border:2px dashed var(--gold);border-radius:12px;padding:8px;margin-bottom:10px}
+  .trick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .slot .who{font-size:12px;color:var(--sub);margin-bottom:4px}
+  .card{border:2px solid #b98d5e;background:#fff8ec;border-radius:10px;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}
+  .card .kind{font-size:22px;font-weight:bold;line-height:1.1}
+  .card .num{font-size:20px;font-weight:bold;line-height:1.1}
+  .card .icon{font-size:15px;line-height:1.1}
+  .card.kome{border-color:#c9a227;background:#fdf6d8}
+  .card.mizu{border-color:#2e6b8a;background:#e3f0f7}
+  .card.koji{border-color:#7a9a4e;background:#eef5e0}
+  .card.trumpCard{box-shadow:0 0 0 3px rgba(233,179,59,.75)}
+  .card.empty{border-style:dashed;background:transparent;color:var(--sub);font-size:13px}
+  .hand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .hand button.card{width:100%}
+  .hand button.card:not(:disabled):hover{transform:translateY(-3px)}
+  .hand button.card:disabled{opacity:.38}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 4px;font-weight:bold}
+  .log{margin:0;padding-left:18px;font-size:13px;color:var(--sub);max-height:150px;overflow:auto}
+  .back{font-size:13px;color:var(--sub)}
+  .back a{color:var(--accent2)}
+  .overlay{position:fixed;inset:0;background:rgba(58,44,28,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .overlay.open{display:flex}
+  .modal{background:#fff;border-radius:16px;padding:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+  .modal h2{margin:0 0 10px;font-size:17px}
+  .modal ol{padding-left:20px;margin:0}
+  .modal li{margin-bottom:7px;font-size:14px}
+  .result{font-size:17px;font-weight:bold;text-align:center}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "蔵人トリック", "item": "https://kuma-music.onrender.com/lab/kurabito-trick/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🌾 蔵人トリック</h1>
+    <span class="pill" id="pill">はじめる前</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>米・水・麹で、仕込みを競おう</h2>
+    <p class="small" style="margin:0">「米」「水」「麹」のカード（各1〜8）を8枚ずつ配ります。先手が出した種類のカードがあれば、必ずその種類を出します。一番強いカードを出した人がその回を取って1点。仕込みごとに切り札が米→水→麹と変わり、切り札は他の種類に勝ちます。切り札の8が入った回を取ると「蔵開き」で+2点。3仕込みで一番点の高い人の勝ちです。</p>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート（CPU2人と対戦）</button>
+      <button id="rulesBtn">あそびかた</button>
+    </div>
+    <p class="note">お酒を飲まなくても遊べます。飲むときは20歳以上で、飲みすぎに注意してください。</p>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <h2>みんなの点数</h2>
+      <div class="players" id="players"></div>
+    </div>
+    <div class="panel">
+      <div class="trump" id="trumpBox"></div>
+      <p class="msg" id="msg"></p>
+      <div class="trick" id="trick"></div>
+    </div>
+    <div class="panel" id="handPanel">
+      <h2>あなたの手札（出せるカードをタップ）</h2>
+      <div class="hand" id="hand"></div>
+      <div class="btns">
+        <button id="rulesBtn2">あそびかた</button>
+        <button id="quitBtn">最初の画面へ</button>
+      </div>
+    </div>
+    <div class="panel" id="resultPanel" style="display:none"></div>
+    <div class="panel">
+      <h2>できごと</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 蔵人トリック v0.1</p>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="modal">
+    <h2>あそびかた</h2>
+    <ol>
+      <li>カードは「米」「水」「麹」の3種類、各1〜8の24枚だけです。3人で8枚ずつ配り、3仕込み（ラウンド）遊びます。</li>
+      <li>先手がカードを1枚出します。次の人は、<b>先手と同じ種類のカードがあれば必ずその種類</b>を出します。なければ、どの種類でも出せます。</li>
+      <li>その回で一番強いカードを出した人が勝ち、<b>1点</b>もらって次の回の先手になります。強さは数字が大きいほど強く、<b>切り札の種類は他の種類すべてに勝ちます</b>。</li>
+      <li>切り札は仕込みごとに変わります。第1仕込みは「米」、第2仕込みは「水」、第3仕込みは「麹」です。金色の枠が切り札のカードです。</li>
+      <li><b>蔵開きボーナス</b>：切り札の8が入った回を取った人は、さらに+2点もらえます。切り札の8は一番強いカードなので、出すタイミングが大事です。</li>
+      <li>3仕込み終わって、一番点の高い人の勝ちです。同点なら引き分けです。</li>
+    </ol>
+    <p class="small">使うものは、米・水・麹のカード24枚だけです。お酒を飲まなくても遊べます。飲むときは20歳以上で、飲みすぎに注意してください。</p>
+    <div class="btns"><button class="main" id="rulesClose">とじる</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const KINDS=[
+  {id:"kome",name:"米",icon:"🌾"},
+  {id:"mizu",name:"水",icon:"💧"},
+  {id:"koji",name:"麹",icon:"🫧"}
+];
+const $=id=>document.getElementById(id);
+let players=[],round=0,trickNo=1,leader=0,turn=0,trick=[],busy=false,finished=false,started=false;
+
+function kindOf(id){return KINDS.find(k=>k.id===id);}
+function trump(){return KINDS[round];}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function sortHand(h){const order={kome:0,mizu:1,koji:2};h.sort((a,b)=>order[a.kind]-order[b.kind]||a.num-b.num);}
+function log(text){const li=document.createElement("li");li.textContent=text;$("log").prepend(li);}
+function cardLabel(c){return kindOf(c.kind).name+c.num;}
+
+function legalIndexes(p){
+  const hand=players[p].hand;
+  if(trick.length===0)return hand.map((_,i)=>i);
+  const leadKind=trick[0].card.kind;
+  const follow=hand.map((c,i)=>c.kind===leadKind?i:-1).filter(i=>i>=0);
+  return follow.length?follow:hand.map((_,i)=>i);
+}
+// その回の現在の勝者（trick の中での位置）を返す
+function currentWinnerPos(list){
+  const leadKind=list[0].card.kind;
+  let best=0;
+  for(let i=1;i<list.length;i++){
+    const c=list[i].card,b=list[best].card;
+    const cTrump=c.kind===trump().id,bTrump=b.kind===trump().id;
+    if(cTrump&&!bTrump)best=i;
+    else if(cTrump&&bTrump&&c.num>b.num)best=i;
+    else if(!cTrump&&!bTrump&&c.kind===leadKind&&b.kind===leadKind&&c.num>b.num)best=i;
+  }
+  return best;
+}
+
+function render(){
+  $("pill").textContent=finished?"おわり":("第"+(round+1)+"仕込み・"+trickNo+"回目");
+  $("players").innerHTML=players.map((p,i)=>
+    '<div class="pl'+(i===0?" me":"")+(!finished&&turn===i?" turn":"")+'">'+
+    "<div>"+p.name+"</div>"+
+    '<div class="score">'+p.score+"点</div>"+
+    '<div class="sub">この仕込み '+p.tricks+"回・手札 "+p.hand.length+"枚</div></div>"
+  ).join("");
+  const t=trump();
+  $("trumpBox").textContent="第"+(round+1)+"仕込みの切り札は「"+t.icon+" "+t.name+"」";
+  $("trick").innerHTML=players.map((p,i)=>{
+    const played=trick.find(x=>x.p===i);
+    if(!played)return '<div class="slot"><div class="who">'+p.name+'</div><div class="card empty">まだ</div></div>';
+    const c=played.card,k=kindOf(c.kind);
+    return '<div class="slot"><div class="who">'+p.name+'</div>'+
+      '<div class="card '+c.kind+(c.kind===t.id?" trumpCard":"")+'">'+
+      '<span class="icon">'+k.icon+'</span><span class="kind">'+k.name+'</span><span class="num">'+c.num+"</span></div></div>";
+  }).join("");
+  const legal=(!finished&&turn===0&&!busy)?legalIndexes(0):[];
+  $("hand").innerHTML=players[0].hand.map((c,i)=>{
+    const k=kindOf(c.kind);
+    const ok=legal.includes(i);
+    return '<button class="card '+c.kind+(c.kind===t.id?" trumpCard":"")+'" data-i="'+i+'"'+(ok?"":" disabled")+'>'+
+      '<span class="icon">'+k.icon+'</span><span class="kind">'+k.name+'</span><span class="num">'+c.num+"</span></button>";
+  }).join("")||'<p class="small">手札はありません</p>';
+  document.querySelectorAll("#hand button").forEach(btn=>{
+    btn.addEventListener("click",()=>{if(turn===0&&!busy)playCard(0,Number(btn.dataset.i));});
+  });
+}
+
+function setMsg(text){$("msg").textContent=text;}
+
+function startGame(){
+  players=[
+    {name:"あなた",cpu:false,score:0,tricks:0,hand:[]},
+    {name:"CPU 蔵人A",cpu:true,score:0,tricks:0,hand:[]},
+    {name:"CPU 蔵人B",cpu:true,score:0,tricks:0,hand:[]}
+  ];
+  round=0;finished=false;started=true;
+  leader=Math.floor(Math.random()*3);
+  $("setup").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("resultPanel").style.display="none";
+  $("log").innerHTML="";
+  startRound();
+}
+
+function startRound(){
+  const deck=[];
+  KINDS.forEach(k=>{for(let n=1;n<=8;n++)deck.push({kind:k.id,num:n});});
+  shuffle(deck);
+  players.forEach((p,i)=>{p.hand=deck.slice(i*8,i*8+8);p.tricks=0;sortHand(p.hand);});
+  trick=[];trickNo=1;turn=leader;busy=false;
+  log("第"+(round+1)+"仕込みスタート。切り札は「"+trump().name+"」、先手は"+players[leader].name+"です。");
+  setMsg("切り札は「"+trump().name+"」。"+(turn===0?"あなたが先手です。カードを選んでください。":players[turn].name+"が先手です。"));
+  render();
+  maybeCpu();
+}
+
+function playCard(p,handIndex){
+  const card=players[p].hand.splice(handIndex,1)[0];
+  trick.push({p:p,card:card});
+  log(players[p].name+"が "+cardLabel(card)+" を出しました。");
+  if(trick.length<3){
+    turn=(p+1)%3;
+    setMsg(turn===0?"あなたの番です。"+(legalIndexes(0).length<players[0].hand.length?"先手と同じ種類を出してください。":"どのカードでも出せます。"):players[turn].name+"の番です。");
+    render();
+    maybeCpu();
+  }else{
+    busy=true;
+    render();
+    setTimeout(resolveTrick,950);
+  }
+}
+
+function resolveTrick(){
+  if(!started)return;
+  const winPos=currentWinnerPos(trick);
+  const winner=trick[winPos].p;
+  const hasTrump8=trick.some(x=>x.card.kind===trump().id&&x.card.num===8);
+  const pts=1+(hasTrump8?2:0);
+  players[winner].score+=pts;
+  players[winner].tricks++;
+  log(players[winner].name+"が "+cardLabel(trick[winPos].card)+" でこの回を取り、"+pts+"点"+(hasTrump8?"（蔵開きボーナス+2）":"")+"。");
+  setMsg(players[winner].name+"が取りました（+"+pts+"点）"+(hasTrump8?"。蔵開きボーナス！":"。"));
+  leader=winner;
+  render();
+  setTimeout(()=>{
+    if(!started)return;
+    trick=[];busy=false;
+    if(trickNo>=8){
+      if(round<2){
+        round++;
+        log("仕込みが終わりました。点数："+players.map(p=>p.name+" "+p.score+"点").join("／"));
+        startRound();
+      }else{
+        finishGame();
+      }
+    }else{
+      trickNo++;turn=leader;
+      setMsg(turn===0?"あなたが先手です。カードを選んでください。":players[turn].name+"が先手です。");
+      render();
+      maybeCpu();
+    }
+  },850);
+}
+
+function cpuChoose(p){
+  const hand=players[p].hand;
+  const legal=legalIndexes(p);
+  const cards=legal.map(i=>({i:i,card:hand[i]}));
+  const t=trump().id;
+  if(trick.length===0){
+    const trump8=cards.find(x=>x.card.kind===t&&x.card.num===8);
+    if(trump8)return trump8.i;
+    const nonTrump=cards.filter(x=>x.card.kind!==t);
+    if(nonTrump.length){
+      const high=nonTrump.filter(x=>x.card.num>=6).sort((a,b)=>b.card.num-a.card.num);
+      if(high.length&&Math.random()<0.7)return high[0].i;
+      return nonTrump.sort((a,b)=>a.card.num-b.card.num)[0].i;
+    }
+    return cards.sort((a,b)=>a.card.num-b.card.num)[0].i;
+  }
+  const bonusAtStake=trick.some(x=>x.card.kind===t&&x.card.num===8);
+  const myTrump8=cards.find(x=>x.card.kind===t&&x.card.num===8);
+  if(myTrump8&&(bonusAtStake||trick.length===2))return myTrump8.i;
+  const winning=cards.filter(x=>{
+    const trial=trick.concat([{p:p,card:x.card}]);
+    return currentWinnerPos(trial)===trial.length-1;
+  }).sort((a,b)=>{
+    const aT=a.card.kind===t?1:0,bT=b.card.kind===t?1:0;
+    return aT-bT||a.card.num-b.card.num;
+  });
+  if(winning.length){
+    const w=winning[0];
+    const cheap=w.card.kind!==t&&w.card.num<=6;
+    if(trick.length===2||bonusAtStake||cheap||Math.random()<0.35)return w.i;
+  }
+  const discard=cards.slice().sort((a,b)=>{
+    const aT=a.card.kind===t?1:0,bT=b.card.kind===t?1:0;
+    return aT-bT||a.card.num-b.card.num;
+  });
+  return discard[0].i;
+}
+
+function maybeCpu(){
+  if(finished||busy)return;
+  if(players[turn].cpu){
+    busy=true;
+    render();
+    setTimeout(()=>{
+      busy=false;
+      if(!finished&&players[turn].cpu)playCard(turn,cpuChoose(turn));
+    },750);
+  }
+}
+
+function finishGame(){
+  finished=true;busy=false;
+  const best=Math.max.apply(null,players.map(p=>p.score));
+  const winners=players.filter(p=>p.score===best);
+  const iWon=winners.includes(players[0]);
+  const text=winners.length===1?(iWon?"🎉 あなたの勝ち！":winners[0].name+"の勝ち"):"引き分け（"+winners.map(p=>p.name).join("・")+"）";
+  setMsg("3仕込みおわり。"+text);
+  log("最終結果："+players.map(p=>p.name+" "+p.score+"点").join("／"));
+  const rp=$("resultPanel");
+  rp.style.display="block";
+  rp.innerHTML='<p class="result">'+text+"</p>"+
+    '<p class="small" style="text-align:center">'+players.map(p=>p.name+" "+p.score+"点").join("　／　")+"</p>"+
+    '<div class="btns"><button class="main" id="againBtn">もう一度あそぶ</button></div>';
+  $("againBtn").addEventListener("click",startGame);
+  render();
+  if(window.labShare&&labShare.setResult)labShare.setResult("蔵人トリックで"+(iWon&&winners.length===1?"優勝！":players[0].score+"点でした！"));
+  window.labShare&&labShare.finish();
+}
+
+$("startBtn").addEventListener("click",startGame);
+$("quitBtn").addEventListener("click",()=>{
+  finished=true;busy=false;started=false;
+  $("game").classList.add("hidden");
+  $("setup").classList.remove("hidden");
+  $("pill").textContent="はじめる前";
+});
+$("rulesBtn").addEventListener("click",()=>$("rulesOv").classList.add("open"));
+$("rulesBtn2").addEventListener("click",()=>$("rulesOv").classList.add("open"));
+$("rulesClose").addEventListener("click",()=>$("rulesOv").classList.remove("open"));
+$("rulesOv").addEventListener("click",e=>{if(e.target===$("rulesOv"))$("rulesOv").classList.remove("open");});
+</script>
+</body>
+</html>
