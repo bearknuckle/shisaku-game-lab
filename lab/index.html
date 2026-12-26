@@ -210,12 +210,6 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
 // ゲームを増やすときはここに1件追加する
 const GAMES=[
   {
-    id:'kurabito-trick', name:'蔵人トリック', icon:'🌾', color:'#7a4a21',
-    desc:'米・水・麹のカード（各1〜8）で仕込みを競うトリックテイキング。先手と同じ種類があれば必ず出し、一番強いカードがその回を取ります。切り札は仕込みごとに米→水→麹と変わり、切り札の8が入った回を取ると「蔵開き」で+2点。3仕込み、CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'お酒',
-    added:'2026-12-26', version:'0.1', updated:'2026-12-26', isNew:true
-  },
-  {
     id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
     desc:'クリスマスの夜、12軒の家を回ってリクエストの歌を届けるキャロル隊。家ごとに「ひとりで聴きたい」「みんなで歌いたい」が違い、歌カードをCPU2人とせーので出して読み合います。歌カードは10枚しか合わないので、どの家で歌って休むかが大事です。',
     players:'1人（CPU 2人）', time:'5分', genre:'音楽',
@@ -225,7 +219,7 @@ const GAMES=[
     id:'hatsumode-omikuji', name:'はつもうで おみくじ', icon:'⛩️', color:'#c0392b',
     desc:'初詣のおみくじを引いて点数をためる、引き際が大事なゲーム。大吉は5点、でも凶を引くとその回の点数は0に。山に残った凶の枚数を見て、もう1枚引くか木に結んで確定するか。全5回のお参りでCPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'こども',
-    added:'2026-12-25', version:'0.2', updated:'2026-12-26', isNew:true
+    added:'2026-12-25', version:'0.3', updated:'2026-12-26', isNew:true
   },
   {
     id:'portfolio-draft', name:'ポートフォリオ・ドラフト', icon:'📊', color:'#2563a8',
@@ -608,7 +602,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
- {date:'2026-12-26', id:'kurabito-trick', version:'0.1', text:'新しく登場：米・水・麹のカードで仕込みを競う、蔵人トリックです'},
+ {date:'2026-12-26', id:'hatsumode-omikuji', version:'0.3', text:'最終回に負けているCPUが相手を超えるまで攻めるように（さくらも少し強く）'},
  {date:'2026-12-26', id:'hatsumode-omikuji', version:'0.2', text:'「凶の確率 ○%」を表示'},
  {date:'2026-12-26', id:'christmas-carol-tai', version:'0.3', text:'CPUの残り歌カードを種類別に表示'},
  {date:'2026-12-26', id:'tsuri-awase', version:'0.6', text:'「魚まであと○」の最接近合計を表示'},

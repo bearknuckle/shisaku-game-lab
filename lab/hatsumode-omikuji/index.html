@@ -95,7 +95,7 @@
       <li>引いた点数はその回の「ためた点数」に加算。もう1枚引くか、「木に結んで確定」して合計に足すかを選べます。</li>
       <li>凶を引くと、その回の点数は0になって交代です。山に残った凶の枚数を見て、引き際を決めましょう。</li>
       <li>山の残りの横に「凶の確率」も表示されます。確率が高くなったら、結んで確定するのも手です。</li>
-      <li>5回のお参りの合計点数が一番高い人の勝ち。同点は大吉を多く引いた人の勝ちです。</li>
+      <li>5回のお参りの合計点数が一番高い人の勝ち。同点は大吉を多く引いた人の勝ちです。最終回に負けているCPUは、相手を超えるまで攻めてきます。</li>
     </ul>
   </div>
 
@@ -128,7 +128,7 @@
   function start(){
     players=[
       {name:'あなた',cpu:false,total:0,daikichi:0},
-      {name:'CPU さくら',cpu:true,total:0,daikichi:0,margin:0.6,cap:10},
+      {name:'CPU さくら',cpu:true,total:0,daikichi:0,margin:0.2,cap:11},
       {name:'CPU ごんた',cpu:true,total:0,daikichi:0,margin:-0.3,cap:13}
     ];
     round=1;finished=false;
@@ -219,19 +219,18 @@
 
   function cpuWantsMore(p){
     if(drawnCards.length===0)return true;
+    if(deck.length===0)return false;
+    if(round===ROUNDS){
+      var bestOther=Math.max.apply(null,players.filter(function(q){return q!==p;}).map(function(q){return q.total;}));
+      if(p.total+cur<=bestOther)return true; /* 最終回、負けていたら超えるまで引く */
+    }
     if(cur>=p.cap)return false;
     var kyo=0,sum=0,non=0;
     deck.forEach(function(c){if(c.name==='凶')kyo++;else{sum+=c.pt;non++;}});
-    if(deck.length===0)return false;
     var pBust=kyo/deck.length;
     var avg=non?sum/non:0;
     var ev=(1-pBust)*(cur+avg);
-    var margin=p.margin;
-    if(round===ROUNDS){
-      var bestOther=Math.max.apply(null,players.filter(function(q){return q!==p;}).map(function(q){return q.total;}));
-      if(p.total+cur<=bestOther)margin-=1.2; /* 最終回、負けていたら攻める */
-    }
-    return ev>cur+margin;
+    return ev>cur+p.margin;
   }
   function cpuStep(){
     if(finished)return;
