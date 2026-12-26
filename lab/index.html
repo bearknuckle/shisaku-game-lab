@@ -126,6 +126,13 @@ a.hero:hover{border-color:var(--accent)}
 .hero.today::before{background:linear-gradient(180deg,#4f8cff,#a06bff)}
 .hero.today .hero-label,.hero.today .hero-play{background:linear-gradient(90deg,#4f8cff,#a06bff)}
 .today-stamped{color:#7fb2ff;font-size:12px;font-weight:700}
+/* アナログ化の問いかけ */
+.ask{margin:0 0 22px;padding:20px;border-radius:22px;position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),var(--panel);border:2px solid #ff8a3d}
+.ask::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#ff8a3d,#d9a521)}
+.ask h2{font-family:var(--display);font-weight:400;font-size:clamp(19px,5.4vw,24px);line-height:1.35;margin:0 0 8px}
+.ask p{font-size:14px;color:#d9d4e6;line-height:1.7;margin:0 0 14px}
+.ask-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:12px;background:linear-gradient(90deg,#ff8a3d,#d9a521);color:#fff;font-weight:800;font-size:15px;text-decoration:none}
+.ask-btn:hover{opacity:.9}
 .filters{position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -16px 14px;padding:10px 16px;
   background:rgba(20,18,28,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
 .filters::-webkit-scrollbar{display:none}
@@ -189,6 +196,11 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
     </div>
     </header>
   <div id="today"></div>
+  <section class="ask" id="ask">
+    <h2>📦 アナログ化するなら、どれを育ててほしい？</h2>
+    <p>ここのゲームは、実際に手で遊べるアナログゲームにするための試作です。順位を決めたいわけではなく、「これを育ててほしい」という期待を聞かせてください。育ててほしい1本と、その理由を教えてもらえるとうれしいです。</p>
+    <a class="ask-btn" href="https://x.com/intent/post?text=%E8%A9%A6%E4%BD%9C%E3%82%B2%E3%83%BC%E3%83%A0%E3%83%A9%E3%83%9C%E3%81%A7%E3%82%A2%E3%83%8A%E3%83%AD%E3%82%B0%E5%8C%96%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%81%AE%E3%81%AF%E3%80%8E%EF%BC%88%E3%82%B2%E3%83%BC%E3%83%A0%E5%90%8D%EF%BC%89%E3%80%8F%E3%80%82%E7%90%86%E7%94%B1%E3%81%AF%E2%80%A6%20%23%E8%A9%A6%E4%BD%9C%E3%82%B2%E3%83%BC%E3%83%A0%E3%83%A9%E3%83%9C%20https%3A%2F%2Fkuma-music.onrender.com%2Flab%2F" target="_blank" rel="noopener">Xで答える</a>
+  </section>
   <div id="feature"></div>
   <div id="hero"></div>
   <div id="updates"></div>
