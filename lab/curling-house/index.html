@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カーリング・ハウス</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="カーリング・ハウス｜試作ゲームラボ">
+<meta property="og:description" content="氷の状態を見て力カード1〜8を選び、ストーンをハウスの中心（6）に一番近づけるカーリング。投げたあとストーンが少し流れることも。使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。CPU2人と6エンド競う。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/curling-house/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#eef5f9;--panel:#fff;--line:#c4dcea;--text:#1d3444;--sub:#5f7c8d;--accent:#1f6f9f;--accent2:#c0392b;--gold:#e9b33b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#dceef7;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button:disabled{opacity:.35;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  .small{font-size:12px;color:var(--sub)}
+  .hidden{display:none}
+  .players{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+  .pl.me{border-color:var(--accent)}
+  .pl .score{font-size:20px;font-weight:bold}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:2px solid #fff;box-shadow:0 0 0 1px #9db8c6}
+  .ice{text-align:center;font-size:16px;font-weight:bold;background:#f2f9fd;border:2px dashed var(--accent);border-radius:12px;padding:8px;margin-bottom:10px}
+  .lane{position:relative;height:150px;background:linear-gradient(#fdfefe,#e8f3f9);border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:6px}
+  .house{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+  .h1{width:132px;height:132px;background:#bcdcf0}
+  .h2{width:92px;height:92px;background:#fff}
+  .h3{width:52px;height:52px;background:#e8a49c}
+  .h4{width:20px;height:20px;background:#fff;border:2px solid var(--accent2)}
+  .stone{position:absolute;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:bold;transition:left .6s ease}
+  .scale{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);padding:0 2px}
+  .hand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .hand button{font-size:20px;padding:14px 4px;background:#fff8ec;border:2px solid #d9b96a}
+  .hand button:not(:disabled):hover{transform:translateY(-3px)}
+  .hand button small{display:block;font-size:11px;color:var(--sub);font-weight:normal}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 4px;font-weight:bold}
+  .log{margin:0;padding-left:18px;font-size:13px;color:var(--sub);max-height:150px;overflow:auto}
+  .back{font-size:13px;color:var(--sub)}
+  .back a{color:var(--accent)}
+  .result{font-size:17px;font-weight:bold;text-align:center}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "カーリング・ハウス", "item": "https://kuma-music.onrender.com/lab/curling-house/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🥌 カーリング・ハウス</h1>
+    <span class="pill" id="pill">はじめる前</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>氷を読んで、中心にぴったり止めよう</h2>
+    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、全6エンド。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPU2人と競います。</p>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート（CPU2人と対戦）</button>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="game">
+    <div class="players" id="players"></div>
+    <div style="height:10px"></div>
+    <div class="ice" id="ice"></div>
+    <div class="lane" id="lane">
+      <div class="house h1"></div><div class="house h2"></div><div class="house h3"></div><div class="house h4"></div>
+    </div>
+    <div class="scale"><span>← 弱い（手前）</span><span>中心 6</span><span>強い（奥）→</span></div>
+    <p class="msg" id="msg"></p>
+    <div class="hand" id="hand"></div>
+    <div class="btns"><button class="main hidden" id="nextBtn">次のエンドへ</button></div>
+  </div>
+
+  <div class="panel hidden" id="resultPanel">
+    <p class="result" id="result"></p>
+    <div class="btns"><button class="main" id="againBtn">もう一度あそぶ</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>記録</h2>
+    <ul class="log" id="log"></ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+
+<script>
+"use strict";
+var CENTER = 6, ENDS = 6;
+var PLAYERS = [
+  {name:"あなた", color:"#1f6f9f", cpu:false},
+  {name:"CPUあか", color:"#c0392b", cpu:true, bold:4},
+  {name:"CPUきいろ", color:"#d9a400", cpu:true, bold:12}
+];
+var state = null;
+
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function pointsFor(dist){ return dist===0?3 : dist===1?2 : dist===2?1 : 0; }
+function log(text){ var li=document.createElement("li"); li.textContent=text; var ul=$("log"); ul.insertBefore(li, ul.firstChild); }
+
+function start(){
+  state = {
+    end: 0,
+    iceDeck: shuffle([-2,-1,-1,0,0,0,1,1,2]).slice(0, ENDS),
+    hands: PLAYERS.map(function(){ return [1,2,3,4,5,6,7,8]; }),
+    scores: [0,0,0],
+    phase: "choose"
+  };
+  $("setup").classList.add("hidden");
+  $("resultPanel").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("log").innerHTML = "";
+  log("試合開始。全6エンド、中心は6です。");
+  nextEnd();
+}
+
+function renderPlayers(){
+  $("players").innerHTML = PLAYERS.map(function(p,i){
+    return '<div class="pl'+(i===0?' me':'')+'"><span class="dot" style="background:'+p.color+'"></span>'+p.name+
+      '<div class="score">'+state.scores[i]+'点</div>'+
+      '<div class="sub">残りカード '+state.hands[i].length+'枚</div></div>';
+  }).join("");
+}
+
+function nextEnd(){
+  state.end++;
+  state.ice = state.iceDeck[state.end-1];
+  state.phase = "choose";
+  $("pill").textContent = "第"+state.end+"エンド / 全"+ENDS+"エンド";
+  var iceText = state.ice===0 ? "ふつうの氷（±0）" :
+    state.ice>0 ? "つるつるの氷（＋"+state.ice+" よく滑る）" : "ざらざらの氷（"+state.ice+" 滑りにくい）";
+  $("ice").textContent = "🧊 氷の状態：" + iceText;
+  $("msg").textContent = "力カードを1枚選んでください（力＋氷＝6が中心ぴったり）";
+  $("nextBtn").classList.add("hidden");
+  renderPlayers();
+  renderStones([]);
+  renderHand();
+}
+
+function renderHand(){
+  var hand = $("hand");
+  hand.innerHTML = "";
+  [1,2,3,4,5,6,7,8].forEach(function(card){
+    var b = document.createElement("button");
+    var total = card + state.ice;
+    var dist = Math.abs(total - CENTER);
+    b.innerHTML = card + "<small>→ " + total + "（" + (dist===0?"ぴったり":dist+"ずれ") + "）</small>";
+    b.disabled = state.hands[0].indexOf(card) < 0 || state.phase !== "choose";
+    b.onclick = function(){ throwStone(card); };
+    hand.appendChild(b);
+  });
+}
+
+function renderStones(throws){
+  var lane = $("lane");
+  lane.querySelectorAll(".stone").forEach(function(el){ el.remove(); });
+  throws.forEach(function(t, i){
+    var el = document.createElement("div");
+    el.className = "stone";
+    el.style.background = PLAYERS[i].color;
+    el.style.left = (50 + (t.total - CENTER) * 11) + "%";
+    el.style.top = (28 + i * 22) + "%";
+    el.textContent = t.card;
+    lane.appendChild(el);
+  });
+}
+
+function cpuChoose(i){
+  var hand = state.hands[i];
+  var last = state.end === ENDS;
+  var best = hand[0], bestScore = -1e9;
+  hand.forEach(function(card){
+    var dist = Math.abs(card + state.ice - CENTER);
+    var score = pointsFor(dist) * 10;
+    // 真ん中あたりのカードは後のエンドでも使いやすいので、少し温存する
+    if(!last && card >= 4 && card <= 6) score -= 1.5;
+    score += Math.random() * PLAYERS[i].bold;
+    if(score > bestScore){ bestScore = score; best = card; }
+  });
+  return best;
+}
+
+function throwStone(myCard){
+  if(state.phase !== "choose") return;
+  state.phase = "thrown";
+  var cards = [myCard, cpuChoose(1), cpuChoose(2)];
+  var throws = cards.map(function(card, i){
+    state.hands[i].splice(state.hands[i].indexOf(card), 1);
+    var flowDie = 1 + Math.floor(Math.random()*6);
+    var flow = flowDie===1 ? -1 : flowDie===6 ? 1 : 0;
+    var total = card + state.ice + flow;
+    return {card:card, flow:flow, total:total, dist:Math.abs(total-CENTER)};
+  });
+  var minDist = Math.min.apply(null, throws.map(function(t){ return t.dist; }));
+  var closest = throws.filter(function(t){ return t.dist === minDist; }).length;
+  var gained = throws.map(function(t){
+    var pts = pointsFor(t.dist);
+    if(t.dist === minDist && closest === 1 && pts > 0) pts += 1; // ハウス賞
+    return pts;
+  });
+  gained.forEach(function(pts, i){ state.scores[i] += pts; });
+
+  renderPlayers();
+  renderStones(throws);
+  renderHand();
+  var parts = throws.map(function(t, i){
+    return PLAYERS[i].name + " 力" + t.card + (t.flow?(" 流れ"+(t.flow>0?"＋1":"−1")):"") + "→" + t.total + "（" + (t.dist===0?"ぴったり":t.dist+"ずれ") + "）+" + gained[i] + "点";
+  });
+  $("msg").textContent = parts.join("　");
+  log("第"+state.end+"エンド（氷"+(state.ice>0?"＋":"")+state.ice+"）：" + parts.join("／"));
+
+  if(state.end >= ENDS){
+    $("nextBtn").textContent = "結果を見る";
+  } else {
+    $("nextBtn").textContent = "次のエンドへ";
+  }
+  $("nextBtn").classList.remove("hidden");
+}
+
+function finish(){
+  $("game").classList.add("hidden");
+  $("resultPanel").classList.remove("hidden");
+  $("pill").textContent = "試合終了";
+  var max = Math.max.apply(null, state.scores);
+  var winners = PLAYERS.filter(function(p,i){ return state.scores[i] === max; }).map(function(p){ return p.name; });
+  var text = winners.length === 1
+    ? (winners[0] === "あなた" ? "🏆 あなたの優勝！" : winners[0] + "の優勝")
+    : "引き分け（" + winners.join("・") + "）";
+  text += "　" + PLAYERS.map(function(p,i){ return p.name+" "+state.scores[i]+"点"; }).join("／");
+  $("result").textContent = text;
+  log("結果：" + text);
+  if(window.labShare && window.labShare.setResult) window.labShare.setResult("カーリング・ハウスで" + state.scores[0] + "点でした！");
+  window.labShare && window.labShare.finish();
+}
+
+$("startBtn").onclick = start;
+$("againBtn").onclick = start;
+$("nextBtn").onclick = function(){ if(state.end >= ENDS) finish(); else nextEnd(); };
+</script>
+</body>
+</html>

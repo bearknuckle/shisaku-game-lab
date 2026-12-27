@@ -228,6 +228,12 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
 // ゲームを増やすときはここに1件追加する
 const GAMES=[
   {
+    id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
+    desc:'氷の状態（−2〜＋2）を見て、力カード1〜8から1枚を選んでストーンを投げるカーリング。「力＋氷」が中心の6に近いほど高得点で、一番近いのが1人だけならハウス賞+1点。投げたあとストーンが少し流れることもあり、使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。全6エンド、CPU2人と競います。',
+    players:'1人（CPU 2人）', time:'5分', genre:'スポーツ',
+    added:'2026-12-27', version:'0.1', updated:'2026-12-27', isNew:true
+  },
+  {
     id:'kurabito-trick', name:'蔵人トリック', icon:'🌾', color:'#7a4a21',
     desc:'米・水・麹のカード（各1〜8）で仕込みを競うトリックテイキング。先手と同じ種類があれば必ず出し、一番強いカードがその回を取ります。切り札は仕込みごとに米→水→麹と変わり、切り札の8が入った回を取ると「蔵開き」で+2点。3仕込み、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'お酒',
@@ -626,6 +632,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-27', id:'curling-house', version:'0.1', text:'新しく登場：氷の状態を読んで力カードを選び、中心にぴったり止めるカーリング・ハウスです'},
  {date:'2026-12-26', id:'hatsumode-omikuji', version:'0.4', text:'「今確定したら○点／首位まであと○点」を表示'},
  {date:'2026-12-26', id:'christmas-carol-tai', version:'0.4', text:'「休める回数あと○回」を表示'},
  {date:'2026-12-26', id:'hit-chart', version:'0.7', text:'月末結果に「流行+○／かぶり−○」の内訳表示'},
