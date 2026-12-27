@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="試作ゲームラボ">
 <meta property="og:title" content="カーリング・ハウス｜試作ゲームラボ">
-<meta property="og:description" content="氷の状態を見て力カード1〜8を選び、ストーンをハウスの中心（6）に一番近づけるカーリング。投げたあとストーンが少し流れることも。使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。CPU2人と6エンド競う。">
+<meta property="og:description" content="氷の状態を見て力カード1〜8を選び、ストーンをハウスの中心（6）に一番近づけるカーリング。投げたあとストーンが少し流れることも。使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。CPU2人と3エンド／6エンドで競う。">
 <meta property="og:url" content="https://kuma-music.onrender.com/lab/curling-house/">
 <meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -57,6 +57,9 @@
   .back{font-size:13px;color:var(--sub)}
   .back a{color:var(--accent)}
   .result{font-size:17px;font-weight:bold;text-align:center}
+  .ends{display:flex;gap:8px;margin-top:10px}
+  .ends>button{flex:1;border:2px solid var(--line);background:#fff}
+  .ends>button.sel{border-color:var(--accent);background:#dceef7}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "カーリング・ハウス", "item": "https://kuma-music.onrender.com/lab/curling-house/"}]}</script>
 <script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
@@ -71,7 +74,11 @@
 
   <div class="panel" id="setup">
     <h2>氷を読んで、中心にぴったり止めよう</h2>
-    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、全6エンド。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPU2人と競います。</p>
+    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、選んだエンド数（3エンド／6エンド）で競います。短い3エンドでも、じっくり6エンドでも遊べます。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPU2人と競います。</p>
+    <div class="ends">
+      <button id="ends3Btn">3エンド（短縮）</button>
+      <button id="ends6Btn">6エンド（通常）</button>
+    </div>
     <div class="btns">
       <button class="main" id="startBtn">スタート（CPU2人と対戦）</button>
     </div>
@@ -105,7 +112,19 @@
 
 <script>
 "use strict";
-var CENTER = 6, ENDS = 6;
+var CENTER = 6;
+var ENDS_KEY = "curling-house-ends";
+var ENDS = 6;
+try{ var savedEnds = parseInt(localStorage.getItem(ENDS_KEY), 10); if(savedEnds === 3 || savedEnds === 6) ENDS = savedEnds; }catch(e){}
+function renderEnds(){
+  $("ends3Btn").classList.toggle("sel", ENDS === 3);
+  $("ends6Btn").classList.toggle("sel", ENDS === 6);
+}
+function setEnds(n){
+  ENDS = n;
+  try{ localStorage.setItem(ENDS_KEY, String(n)); }catch(e){}
+  renderEnds();
+}
 var PLAYERS = [
   {name:"あなた", color:"#1f6f9f", cpu:false},
   {name:"CPUあか", color:"#c0392b", cpu:true, bold:4},
@@ -130,7 +149,7 @@ function start(){
   $("resultPanel").classList.add("hidden");
   $("game").classList.remove("hidden");
   $("log").innerHTML = "";
-  log("試合開始。全6エンド、中心は6です。");
+  log("試合開始。全"+ENDS+"エンド、中心は6です。");
   nextEnd();
 }
 
@@ -253,6 +272,9 @@ function finish(){
   window.labShare && window.labShare.finish();
 }
 
+$("ends3Btn").onclick = function(){ setEnds(3); };
+$("ends6Btn").onclick = function(){ setEnds(6); };
+renderEnds();
 $("startBtn").onclick = start;
 $("againBtn").onclick = start;
 $("nextBtn").onclick = function(){ if(state.end >= ENDS) finish(); else nextEnd(); };

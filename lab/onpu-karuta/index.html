@@ -70,6 +70,9 @@ h1 span{color:var(--frame)}
 .big:active{transform:translateY(3px);box-shadow:0 1px 0 #8a231d}
 .ghost{display:block;width:100%;font:inherit;font-weight:700;font-size:15px;padding:12px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;margin-top:10px}
 .bestline{text-align:center;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 0}
+.recommend{margin:0 0 14px}
+.recommend .big{margin-top:0}
+.recommend .lvnote{text-align:center}
 .chart{background:var(--card);border:1px solid var(--paper2);border-radius:10px;padding:8px 6px 4px;margin-bottom:8px}
 .chart:last-child{margin-bottom:0}
 .chartLabel{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 2px 4px}
@@ -167,6 +170,11 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
   <div class="sub">読み手が言った音の札を、すばやく取ろう</div>
   <div class="preview" id="preview"></div>
 
+  <div class="recommend">
+    <button class="big" id="recommendBtn">おすすめ設定ではじめる</button>
+    <div class="lvnote">れんしゅう・8枚・音名＋音で、すぐに始められます。設定は下で変えられます。</div>
+  </div>
+
   <div class="group"><h2>読み札</h2>
     <div class="seg" data-key="mode">
       <button data-v="name">音名を読む</button>
@@ -227,6 +235,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
     ・同じ音名の札が2枚あるときは、どちらを取ってもOK（「音だけ聴く」は高さまでぴったりの札だけ）。<br>
     ・ちがう札をタップすると<b>お手つき</b>。取り札を1枚返し（持っていなければなし）、その回は休みです。<br>
     ・<b>れんしゅうモード</b>では、札に音名が表示され、まちがえてもお手つきになりません。楽譜がまだ読めなくても始められます。<br>
+    ・迷ったら「おすすめ設定ではじめる」を押すと、れんしゅう・8枚・音名＋音の設定ですぐに始められます。<br>
     ・「ひとりで」は全部の札を取るまで続けて、お手つきの数を数えます。<br>
     ・<b>メロディ取り</b>：番号つきの<b>メロディ読み札</b>（3音は24枚、4音は20枚）を山から1枚めくって読みます。場の札で作れないメロディ札はとばし、作れる札がなくなったら1枚ずつ読みに切りかえます。読み手が3〜4音を続けて出します。その順番どおりに札を取ると、取った札が並んで小さな楽譜になります。全部そろえた人が、その札を全部もらえます（紙で遊ぶときは、取った札を左から順に並べて全員で答え合わせ）。<br>
     ・まちがえた札と取られた札は<b>復習の山</b>によけておき、次のゲームで必ず場に入れます。<br>
@@ -851,6 +860,7 @@ function duoFinish(){window.labShare&&labShare.finish();
   show('result');
 }
 
+$('recommendBtn').onclick=()=>{ Object.assign(S,{practice:'on',size:'8',mode:'both'}); saveS(); syncSeg(); startGame(); };
 $('startBtn').onclick=startGame;
 $('againBtn').onclick=startGame;
 $('backBtn').onclick=()=>show('setup');

@@ -98,6 +98,7 @@
       <div class="trump" id="trumpBox"></div>
       <p class="msg" id="msg"></p>
       <div class="trick" id="trick"></div>
+      <p class="msg" id="leadInfo" style="text-align:center;margin-top:8px"></p>
     </div>
     <div class="panel" id="handPanel">
       <h2>あなたの手札（出せるカードをタップ）</h2>
@@ -114,7 +115,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 蔵人トリック v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 蔵人トリック v0.2</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -126,6 +127,7 @@
       <li>その回で一番強いカードを出した人が勝ち、<b>1点</b>もらって次の回の先手になります。強さは数字が大きいほど強く、<b>切り札の種類は他の種類すべてに勝ちます</b>。</li>
       <li>切り札は仕込みごとに変わります。第1仕込みは「米」、第2仕込みは「水」、第3仕込みは「麹」です。金色の枠が切り札のカードです。</li>
       <li><b>蔵開きボーナス</b>：切り札の8が入った回を取った人は、さらに+2点もらえます。切り札の8は一番強いカードなので、出すタイミングが大事です。</li>
+      <li>カードの下には「👑 今勝っているのは○○」と表示されます。切り札の8が出ているときは「蔵開き＋2がかかっています」も出るので、狙いどころの目安にしてください。</li>
       <li>3仕込み終わって、一番点の高い人の勝ちです。同点なら引き分けです。</li>
     </ol>
     <p class="small">使うものは、米・水・麹のカード24枚だけです。お酒を飲まなくても遊べます。飲むときは20歳以上で、飲みすぎに注意してください。</p>
@@ -189,6 +191,15 @@ function render(){
       '<div class="card '+c.kind+(c.kind===t.id?" trumpCard":"")+'">'+
       '<span class="icon">'+k.icon+'</span><span class="kind">'+k.name+'</span><span class="num">'+c.num+"</span></div></div>";
   }).join("");
+  if(trick.length>0){
+    const winPos=currentWinnerPos(trick);
+    const winPlayer=players[trick[winPos].p];
+    const hasTrump8=trick.some(x=>x.card.kind===t.id&&x.card.num===8);
+    $("leadInfo").textContent="👑 今勝っているのは "+winPlayer.name+"（"+cardLabel(trick[winPos].card)+"）"+
+      (hasTrump8?"・蔵開き＋2がかかっています":"");
+  }else{
+    $("leadInfo").textContent="";
+  }
   const legal=(!finished&&turn===0&&!busy)?legalIndexes(0):[];
   $("hand").innerHTML=players[0].hand.map((c,i)=>{
     const k=kindOf(c.kind);

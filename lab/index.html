@@ -231,13 +231,13 @@ const GAMES=[
     id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
     desc:'氷の状態（−2〜＋2）を見て、力カード1〜8から1枚を選んでストーンを投げるカーリング。「力＋氷」が中心の6に近いほど高得点で、一番近いのが1人だけならハウス賞+1点。投げたあとストーンが少し流れることもあり、使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。全6エンド、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'スポーツ',
-    added:'2026-12-27', version:'0.1', updated:'2026-12-27', isNew:true
+    added:'2026-12-27', version:'0.2', updated:'2026-12-27', isNew:true
   },
   {
     id:'kurabito-trick', name:'蔵人トリック', icon:'🌾', color:'#7a4a21',
     desc:'米・水・麹のカード（各1〜8）で仕込みを競うトリックテイキング。先手と同じ種類があれば必ず出し、一番強いカードがその回を取ります。切り札は仕込みごとに米→水→麹と変わり、切り札の8が入った回を取ると「蔵開き」で+2点。3仕込み、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'お酒',
-    added:'2026-12-26', version:'0.1', updated:'2026-12-26', isNew:true
+    added:'2026-12-26', version:'0.2', updated:'2026-12-27', isNew:true
   },
   {
     id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
@@ -592,7 +592,7 @@ const GAMES=[
   {
     id:'onpu-karuta', name:'音符カルタ', icon:'🎼', color:'#b8322a',
     desc:'楽譜が読めなくてもOK。れんしゅうモードあり。流れてくる音を聞いて、同じ音の札を取るカルタ。音符の読み方早見表つき。',
-    players:'1人（CPU 1〜3人）', time:'2〜3分', genre:'音楽', added:'2026-11-18', version:'1.1', updated:'2026-12-03', isNew:true
+    players:'1人（CPU 1〜3人）', time:'2〜3分', genre:'音楽', added:'2026-11-18', version:'1.2', updated:'2026-12-27', isNew:true
   },
   {
     id:'shinko-shiritori', name:'コード進行しりとり', icon:'🎹', color:'#2f8f5f',
@@ -632,6 +632,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-27', id:'kurabito-trick', version:'0.2', text:'「今勝っているのは○○」表示'},
+ {date:'2026-12-27', id:'curling-house', version:'0.2', text:'3エンド短縮／6エンド通常の選択'},
+ {date:'2026-12-27', id:'onpu-karuta', version:'1.2', text:'「おすすめ設定ではじめる」ボタン'},
  {date:'2026-12-27', id:'curling-house', version:'0.1', text:'新しく登場：氷の状態を読んで力カードを選び、中心にぴったり止めるカーリング・ハウスです'},
  {date:'2026-12-26', id:'hatsumode-omikuji', version:'0.4', text:'「今確定したら○点／首位まであと○点」を表示'},
  {date:'2026-12-26', id:'christmas-carol-tai', version:'0.4', text:'「休める回数あと○回」を表示'},
