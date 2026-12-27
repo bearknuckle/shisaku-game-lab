@@ -74,7 +74,7 @@
 
   <div class="panel" id="setup">
     <h2>氷を読んで、中心にぴったり止めよう</h2>
-    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、選んだエンド数（3エンド／6エンド）で競います。短い3エンドでも、じっくり6エンドでも遊べます。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPU2人と競います。</p>
+    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、選んだエンド数（3エンド／6エンド）で競います。短い3エンドでも、じっくり6エンドでも遊べます。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPUも残りの氷と手札を見て、後のエンドまで考えて選びます。</p>
     <div class="ends">
       <button id="ends3Btn">3エンド（短縮）</button>
       <button id="ends6Btn">6エンド（通常）</button>
@@ -113,6 +113,7 @@
 <script>
 "use strict";
 var CENTER = 6;
+var ICE_DECK = [-2,-1,-1,0,0,0,1,1,2];
 var ENDS_KEY = "curling-house-ends";
 var ENDS = 6;
 try{ var savedEnds = parseInt(localStorage.getItem(ENDS_KEY), 10); if(savedEnds === 3 || savedEnds === 6) ENDS = savedEnds; }catch(e){}
@@ -127,8 +128,8 @@ function setEnds(n){
 }
 var PLAYERS = [
   {name:"あなた", color:"#1f6f9f", cpu:false},
-  {name:"CPUあか", color:"#c0392b", cpu:true, bold:4},
-  {name:"CPUきいろ", color:"#d9a400", cpu:true, bold:12}
+  {name:"CPUあか", color:"#c0392b", cpu:true, bold:6},
+  {name:"CPUきいろ", color:"#d9a400", cpu:true, bold:9}
 ];
 var state = null;
 
@@ -140,7 +141,7 @@ function log(text){ var li=document.createElement("li"); li.textContent=text; va
 function start(){
   state = {
     end: 0,
-    iceDeck: shuffle([-2,-1,-1,0,0,0,1,1,2]).slice(0, ENDS),
+    iceDeck: shuffle(ICE_DECK.slice()).slice(0, ENDS),
     hands: PLAYERS.map(function(){ return [1,2,3,4,5,6,7,8]; }),
     scores: [0,0,0],
     phase: "choose"
@@ -204,16 +205,48 @@ function renderStones(throws){
   });
 }
 
+// 流れ（サイコロ）まで含めた、そのエンドの得点の期待値
+function evBase(dist){
+  if(dist === 0) return (4 * pointsFor(0) + 2 * pointsFor(1)) / 6;
+  return (pointsFor(dist - 1) + 4 * pointsFor(dist) + pointsFor(dist + 1)) / 6;
+}
+// 残りのエンドで取れる得点の期待値（残りの氷の構成だけを使い、順番は見ない）
+var futureMemo = {};
+function futureValue(mask, counts, k){
+  if(k === 0 || mask === 0) return 0;
+  var key = mask + "|" + counts.join(",") + "|" + k;
+  if(futureMemo[key] !== undefined) return futureMemo[key];
+  var total = counts.reduce(function(a, b){ return a + b; }, 0);
+  var val = 0;
+  [-2,-1,0,1,2].forEach(function(ice, idx){
+    if(counts[idx] === 0) return;
+    var nc = counts.slice(); nc[idx]--;
+    var best = -1e9;
+    for(var card = 1; card <= 8; card++){
+      if(!(mask & (1 << (card - 1)))) continue;
+      var v = evBase(Math.abs(card + ice - CENTER)) + futureValue(mask & ~(1 << (card - 1)), nc, k - 1);
+      if(v > best) best = v;
+    }
+    val += counts[idx] / total * best;
+  });
+  futureMemo[key] = val;
+  return val;
+}
 function cpuChoose(i){
   var hand = state.hands[i];
-  var last = state.end === ENDS;
+  // 氷デッキ全体から、すでに出た氷（今のエンドを含む）を引いた残りの構成
+  var counts = [0,0,0,0,0];
+  ICE_DECK.forEach(function(ice){ counts[ice + 2]++; });
+  state.iceDeck.slice(0, state.end).forEach(function(ice){ counts[ice + 2]--; });
+  var mask = 0;
+  hand.forEach(function(card){ mask |= 1 << (card - 1); });
   var best = hand[0], bestScore = -1e9;
   hand.forEach(function(card){
     var dist = Math.abs(card + state.ice - CENTER);
-    var score = pointsFor(dist) * 10;
-    // 真ん中あたりのカードは後のエンドでも使いやすいので、少し温存する
-    if(!last && card >= 4 && card <= 6) score -= 1.5;
-    score += Math.random() * PLAYERS[i].bold;
+    // 今のエンドだけでなく、残りのエンドで取れる分まで足して選ぶ
+    // （ぴったりのカードを温存したり、弱いカードを捨てたりする判断ができる）
+    var score = (evBase(dist) + futureValue(mask & ~(1 << (card - 1)), counts, ENDS - state.end)) * 10;
+    score += Math.random() * PLAYERS[i].bold; // あかは堅実、きいろは少し気まぐれ
     if(score > bestScore){ bestScore = score; best = card; }
   });
   return best;

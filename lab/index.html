@@ -231,7 +231,7 @@ const GAMES=[
     id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
     desc:'氷の状態（−2〜＋2）を見て、力カード1〜8から1枚を選んでストーンを投げるカーリング。「力＋氷」が中心の6に近いほど高得点で、一番近いのが1人だけならハウス賞+1点。投げたあとストーンが少し流れることもあり、使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。全6エンド、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'スポーツ',
-    added:'2026-12-27', version:'0.2', updated:'2026-12-27', isNew:true
+    added:'2026-12-27', version:'0.3', updated:'2026-12-27', isNew:true
   },
   {
     id:'kurabito-trick', name:'蔵人トリック', icon:'🌾', color:'#7a4a21',
@@ -632,6 +632,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-27', id:'curling-house', version:'0.3', text:'CPUが残りの氷と手札を見て、後のエンドまで考えてカードを選ぶようになりました'},
  {date:'2026-12-27', id:'kurabito-trick', version:'0.2', text:'「今勝っているのは○○」表示'},
  {date:'2026-12-27', id:'curling-house', version:'0.2', text:'3エンド短縮／6エンド通常の選択'},
  {date:'2026-12-27', id:'onpu-karuta', version:'1.2', text:'「おすすめ設定ではじめる」ボタン'},
