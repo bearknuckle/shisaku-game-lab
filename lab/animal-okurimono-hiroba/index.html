@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アニマル おくりものひろば</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="アニマル おくりものひろば｜試作ゲームラボ">
+<meta property="og:description" content="はる・なつ・あき・ふゆの4つのひろばに、大きさ1〜3のどうぶつカードをいっせいにおいていくゲーム。ひろばごとに、合計が一番大きい人がおくりものをもらえます。CPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/animal-okurimono-hiroba/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#fdf6e9;--panel:#fff;--line:#ecd9b0;--text:#4a3a20;--sub:#8a7a5c;--accent:#c25e7a;--accent2:#6b8e3d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .plazas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .plaza{border:3px solid var(--line);border-radius:14px;background:#fffdf6;font:inherit;color:var(--text);cursor:pointer;text-align:left;padding:10px;width:100%}
+  .plaza:disabled{cursor:default;opacity:1}
+  .plaza.ready{border-color:var(--accent);box-shadow:0 0 0 2px #f3c3d2}
+  .plaza .ttl{font-weight:bold;font-size:16px;display:flex;justify-content:space-between;gap:6px}
+  .plaza .gift{color:var(--accent);white-space:nowrap}
+  .prow{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:6px}
+  .prow .who{width:86px;font-weight:bold;white-space:nowrap}
+  .prow .chips{flex:1;color:var(--sub);font-size:13px}
+  .prow .tot{font-weight:bold;font-size:17px;min-width:52px;text-align:right}
+  .hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .card{width:76px;height:96px;border:3px solid var(--line);border-radius:14px;background:#fffdf6;font:inherit;cursor:pointer;text-align:center;padding:8px 2px;color:var(--text)}
+  .card .num{font-size:34px;font-weight:bold;line-height:1.1;display:block;color:var(--accent)}
+  .card .paws{font-size:15px;display:block}
+  .card .sz{font-size:12px;color:var(--sub);font-weight:bold}
+  .card.sel{border-color:var(--accent);background:#fdeef2;transform:translateY(-4px)}
+  .card:disabled{opacity:.55;cursor:default}
+  .cpus{display:flex;gap:8px;flex-wrap:wrap}
+  .cpu{flex:1;min-width:120px;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-weight:bold}
+  .cpu.active{border-color:var(--accent);background:#fdeef2}
+  .log{font-size:14px;margin:0;padding-left:20px}
+  .log li{margin-bottom:2px}
+  .btn{display:block;margin:12px auto 0;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 28px;font:inherit;font-weight:bold;font-size:16px;cursor:pointer}
+  .rules{font-size:14px}
+  .rules li{margin-bottom:4px}
+  .back{font-size:14px}
+  .back a{color:var(--accent);font-weight:bold}
+  .result{font-size:18px;font-weight:bold;text-align:center}
+  .breakdown{font-size:14px;text-align:left;max-width:420px;margin:8px auto 0}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "アニマル おくりものひろば", "item": "https://kuma-music.onrender.com/lab/animal-okurimono-hiroba/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎁 アニマル おくりものひろば</h1>
+    <span class="turn" id="turn">あと18まい</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">どうぶつカードを1まいえらんでね</p>
+    <p class="sub" id="sub">えらんだら、おきたいひろばをタップ</p>
+  </div>
+
+  <div class="panel">
+    <h2>4つのひろば（👑がいま一番大きい人）</h2>
+    <div class="plazas" id="plazas"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🐻 あなたのどうぶつカード</h2>
+    <div class="hand" id="hand"></div>
+    <div id="result"></div>
+    <button class="btn" id="again" hidden>もういちどあそぶ</button>
+  </div>
+
+  <div class="panel">
+    <div class="cpus" id="cpus"></div>
+    <ul class="log" id="log"></ul>
+  </div>
+
+  <div class="panel rules">
+    <h2>あそびかた</h2>
+    <ul>
+      <li>あなたとCPU2人（🐰うさぎ・🦊きつね）で、毎回いっせいにどうぶつカードを1まい、はる・なつ・あき・ふゆのひろばにおきます。あなたがおくと、CPUのカードもいっしょに公開されます。</li>
+      <li>カードの大きさは1・1・2・2・3・3の6まい。全部おいたら終わりです。</li>
+      <li>ひろばごとに、カードの合計が一番大きい人が🎁おくりもの（3〜6点）をもらえます。同点のときは分け合います（あまりは切り捨て）。</li>
+      <li>一番大きい人が1人だけのときは、2番目に大きい人も+1点もらえます。</li>
+      <li>4つのひろば全部にカードをおくと「おくりものめぐり」で+2点。</li>
+      <li>大きなカードを早く使うか、最後までとっておくか。点の高いひろばをねらうか、空いているひろばをとるか考えてみよう。</li>
+    </ul>
+    <p class="sub">ひろばのボードと大きさカードだけであそべる、7歳〜の目安です。</p>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル おくりものひろば v0.1</p>
+</div>
+
+<script>
+"use strict";
+const SEASONS=[
+  {ic:"🌸",nm:"はるのひろば"},
+  {ic:"🌻",nm:"なつのひろば"},
+  {ic:"🍁",nm:"あきのひろば"},
+  {ic:"⛄",nm:"ふゆのひろば"}
+];
+const SIZES={1:"ちいさい",2:"ふつう",3:"おおきい"};
+let players,plazas,sel,turnIdx,busy,over,logs;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function start(){
+  players=[
+    {name:"あなた",icon:"🐻",hand:[1,1,2,2,3,3]},
+    {name:"うさぎ",icon:"🐰",hand:[1,1,2,2,3,3]},
+    {name:"きつね",icon:"🦊",hand:[1,1,2,2,3,3]}
+  ];
+  const pts=shuffle([6,5,4,3]);
+  plazas=SEASONS.map(function(s,i){return {ic:s.ic,nm:s.nm,points:pts[i],placed:[[],[],[]]};});
+  sel=-1;turnIdx=0;busy=false;over=false;logs=[];
+  document.getElementById("again").hidden=true;
+  document.getElementById("result").innerHTML="";
+  setMsg("どうぶつカードを1まいえらんでね","えらんだら、おきたいひろばをタップ");
+  render();
+}
+
+function setMsg(m,s){
+  document.getElementById("msg").textContent=m;
+  document.getElementById("sub").textContent=s||"";
+}
+
+function totals(plaza){
+  return plaza.placed.map(function(list){return list.reduce(function(a,b){return a+b;},0);});
+}
+
+function remaining(){
+  return players.reduce(function(a,p){return a+p.hand.length;},0);
+}
+
+function render(){
+  document.getElementById("turn").textContent=over?"おわり":"あと"+players[0].hand.length+"回";
+  // ひろば
+  const pz=document.getElementById("plazas");
+  pz.innerHTML="";
+  plazas.forEach(function(plaza,pi){
+    const tot=totals(plaza);
+    const max=Math.max.apply(null,tot);
+    const btn=document.createElement("button");
+    btn.className="plaza"+((!over&&!busy&&sel>=0)?" ready":"");
+    btn.disabled=over||busy;
+    let html='<span class="ttl"><span>'+plaza.ic+" "+plaza.nm+'</span><span class="gift">🎁'+plaza.points+'点</span></span>';
+    players.forEach(function(p,idx){
+      const crown=(max>0&&tot[idx]===max)?"👑":"";
+      const chips=plaza.placed[idx].length?plaza.placed[idx].map(function(v){return "🐾"+v;}).join(" "):"まだなし";
+      html+='<span class="prow"><span class="who">'+p.icon+" "+p.name+'</span><span class="chips">'+chips+'</span><span class="tot">'+crown+tot[idx]+'</span></span>';
+    });
+    btn.innerHTML=html;
+    btn.onclick=function(){placeByPlayer(pi);};
+    pz.appendChild(btn);
+  });
+  // てふだ
+  const hand=document.getElementById("hand");
+  hand.innerHTML="";
+  if(players[0].hand.length===0){
+    hand.innerHTML='<p class="sub">カードは全部おきました</p>';
+  }
+  players[0].hand.forEach(function(v,i){
+    const b=document.createElement("button");
+    b.className="card"+(i===sel?" sel":"");
+    b.disabled=over||busy;
+    b.innerHTML='<span class="num">'+v+'</span><span class="paws">'+"🐾".repeat(v)+'</span><span class="sz">'+SIZES[v]+'</span>';
+    b.onclick=function(){
+      sel=(sel===i?-1:i);
+      if(sel>=0)setMsg("大きさ"+v+"のカードを、どのひろばにおく？","おきたいひろばをタップ");
+      else setMsg("どうぶつカードを1まいえらんでね","えらんだら、おきたいひろばをタップ");
+      render();
+    };
+    hand.appendChild(b);
+  });
+  // CPU
+  const cpus=document.getElementById("cpus");
+  cpus.innerHTML="";
+  players.forEach(function(p,idx){
+    const d=document.createElement("div");
+    d.className="cpu";
+    d.textContent=p.icon+" "+p.name+"：のこり"+p.hand.length+"まい";
+    cpus.appendChild(d);
+  });
+  const log=document.getElementById("log");
+  log.innerHTML=logs.slice(-4).map(function(t){return "<li>"+t+"</li>";}).join("");
+}
+
+function place(pIdx,cardIdx,plazaIdx){
+  const v=players[pIdx].hand.splice(cardIdx,1)[0];
+  plazas[plazaIdx].placed[pIdx].push(v);
+  logs.push(players[pIdx].icon+" "+players[pIdx].name+"が "+plazas[plazaIdx].ic+plazas[plazaIdx].nm+"に 大きさ"+v+"をおいた");
+  return v;
+}
+
+function placeByPlayer(plazaIdx){
+  if(over||busy)return;
+  if(sel<0){
+    setMsg("さきにどうぶつカードをえらんでね","下のカードをタップしてから、ひろばをタップ");
+    return;
+  }
+  busy=true;
+  // CPUはあなたの選択を見ずに、いまのひろばの様子で決める（いっせい公開）
+  const cpuMoves=[1,2].map(function(pIdx){
+    let best=null;
+    players[pIdx].hand.forEach(function(v,ci){
+      plazas.forEach(function(_,pi){
+        const s=cpuScore(pIdx,v,pi);
+        if(!best||s>best.s)best={s:s,ci:ci,pi:pi};
+      });
+    });
+    return {pIdx:pIdx,ci:best.ci,pi:best.pi};
+  });
+  place(0,sel,plazaIdx);
+  sel=-1;
+  cpuMoves.forEach(function(mv){place(mv.pIdx,mv.ci,mv.pi);});
+  busy=false;
+  if(remaining()===0){finish();return;}
+  setMsg("いっせいに公開しました！","次のカードをえらんでね（あと"+players[0].hand.length+"回）");
+  render();
+}
+
+function cpuScore(pIdx,v,plazaIdx){
+  const plaza=plazas[plazaIdx];
+  const tot=totals(plaza);
+  const own=tot[pIdx];
+  const opp=tot.filter(function(_,i){return i!==pIdx;});
+  const oppMax=Math.max.apply(null,opp);
+  const after=own+v;
+  let s=Math.random()*1.2;
+  if(own>0&&own>oppMax){
+    // すでに一番大きいひろばに重ねるのはもったいない（最後の守りだけ別）
+    s-=2+v;
+    if(players[pIdx].hand.length===1&&own-oppMax<=2)s+=plaza.points*0.9;
+  }else if(after>oppMax){
+    s+=plaza.points*1.2-v*0.4;
+    if(after-oppMax>2)s-=(after-oppMax-2);
+    if(oppMax===0)s+=1; // 空いているひろばは取りやすい
+  }else if(after===oppMax&&oppMax>0){
+    s+=plaza.points*0.5-v*0.3; // 同点で分け合える
+  }else{
+    s+=0.6-v*0.25; // 2番目の+1点は小さいカードで十分
+  }
+  const crowded=opp.filter(function(x){return x>0;}).length;
+  s-=crowded*0.7; // みんな集まるひろばは取り合いになる
+  if(own===0){
+    s+=1.6; // 新しいひろばに入る
+    const visited=plazas.filter(function(pl){return pl.placed[pIdx].length>0;}).length;
+    if(visited===3)s+=3; // 4つ全部で+2点が確定する
+  }
+  if(players[pIdx].hand.length>2&&v===3&&after<=oppMax)s-=1; // 大きなカードは温存
+  return s;
+}
+
+function finish(){
+  over=true;busy=false;sel=-1;
+  const scores=[0,0,0];
+  const lines=[];
+  plazas.forEach(function(plaza){
+    const tot=totals(plaza);
+    const max=Math.max.apply(null,tot);
+    const leaders=tot.map(function(t,i){return t===max?i:-1;}).filter(function(i){return i>=0;});
+    const parts=[];
+    if(leaders.length===1){
+      scores[leaders[0]]+=plaza.points;
+      parts.push(players[leaders[0]].icon+players[leaders[0]].name+" +"+plaza.points+"点");
+      const second=Math.max.apply(null,tot.filter(function(_,i){return i!==leaders[0];}));
+      if(second>0){
+        tot.forEach(function(t,i){
+          if(i!==leaders[0]&&t===second){scores[i]+=1;parts.push(players[i].icon+players[i].name+" +1点（2番目）");}
+        });
+      }
+    }else{
+      const each=Math.max(1,Math.floor(plaza.points/leaders.length));
+      leaders.forEach(function(i){scores[i]+=each;parts.push(players[i].icon+players[i].name+" +"+each+"点（同点）");});
+    }
+    lines.push(plaza.ic+" "+plaza.nm+"（🎁"+plaza.points+"点）："+parts.join("、"));
+  });
+  players.forEach(function(p,i){
+    const visited=plazas.filter(function(pl){return pl.placed[i].length>0;}).length;
+    if(visited===4){scores[i]+=2;lines.push("🎁 "+p.icon+p.name+" おくりものめぐり +2点");}
+  });
+  const maxScore=Math.max.apply(null,scores);
+  const winners=players.filter(function(_,i){return scores[i]===maxScore;});
+  const youWin=scores[0]===maxScore;
+  const line=winners.map(function(p){return p.icon+" "+p.name;}).join("と")+"の勝ち！（"+scores.map(function(s,i){return players[i].name+" "+s+"点";}).join(" / ")+"）";
+  setMsg("ぜんぶおき終わりました","おくりものを分け合います");
+  document.getElementById("result").innerHTML='<p class="result">🎁 '+line+'</p><div class="breakdown">'+lines.map(function(t){return "<div>"+t+"</div>";}).join("")+"</div>";
+  document.getElementById("again").hidden=false;
+  render();
+  if(window.labShare){
+    labShare.setResult("アニマル おくりものひろばで"+scores[0]+"点"+(youWin?"、優勝！":""));
+    labShare.finish();
+  }
+}
+
+document.getElementById("again").onclick=start;
+start();
+</script>
+</body>
+</html>
