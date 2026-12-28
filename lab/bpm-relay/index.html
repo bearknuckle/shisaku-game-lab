@@ -110,12 +110,15 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
     <h2>曲をつないで、先に手札を出し切ったDJの勝ち</h2>
     <p>場の曲とBPMが近い曲なら出せます。<b>同じジャンルなら±20</b>、<b>ちがうジャンルなら±10</b>まで。ちがうジャンルにつなぐと「ジャンル越え」でチップがもらえます（2枚で−1点）。<b>キーまで合えば</b>「ハーモニックミックス」でもう1枚。</p>
     <p>場の<b>お題カード</b>（ビルドアップ・ジャンルツアーなど）を最初に達成した人は、そのカードを取って−2点（1ラウンド3枚まで）。</p>
-    <p>3ラウンドの合計点（手札の減点−チップ÷2−お題）が一番少ない人の優勝です。</p>
+    <p>選んだラウンド数（1ラウンド／3ラウンド）の合計点（手札の減点−チップ÷2−お題）が一番少ない人の優勝です。まず軽く試したいときは、1ラウンド（短縮）がおすすめです。</p>
     <div class="row">対戦形式
       <select id="mode"><option value="solo">ひとりで（CPU対戦）</option></select>
     </div>
     <div class="row" id="ncpuRow">対戦相手
       <select id="ncpu"><option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option></select>
+    </div>
+    <div class="row">ラウンド数
+      <select id="rounds"><option value="1">1ラウンド（短縮）</option><option value="3" selected>3ラウンド（通常）</option></select>
     </div>
     <div class="row">BPMのつなぎ幅
       <select id="width"><option value="10" selected>同じジャンル±20／ちがうジャンル±10（ふつう）</option><option value="5">同じジャンル±10／ちがうジャンル±5（むずかしい）</option></select>
@@ -157,7 +160,7 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
     <p>4. 出せるカードがないときや、出したくないときは山札から1枚引きます。引いたカードがつながるなら、そのまま出してかまいません。山札がなくなったら、捨て札を切って山札にします。</p>
     <p>5. 残り1枚になったら「<b>ラストチューン！</b>」と言います。言わずに番を終えて、ほかの人に指摘されたら2枚引きます。</p>
     <p>6. <b>フロアのお題：</b>ラウンドのはじめにお題カードを3枚表にして並べます。曲を出してお題を最初に達成した人は、そのカードを取ります（1枚＝−2点）。補充はしないので、1ラウンドに取れるのは3枚までです。お題はカードに書かれたBPMで判定します（ピッチフェーダーで変えたBPMは数えません）。</p>
-    <p>7. 誰かが手札を出し切ったらラウンド終了。「残った手札の減点（曲1枚＝1点、特殊カード1枚＝3点）−チップ÷2（切り捨て）−お題×2」がそのラウンドの点数です。3ラウンドの合計が一番少ない人の優勝です。</p>
+    <p>7. 誰かが手札を出し切ったらラウンド終了。「残った手札の減点（曲1枚＝1点、特殊カード1枚＝3点）−チップ÷2（切り捨て）−お題×2」がそのラウンドの点数です。選んだラウンド数（1ラウンド／3ラウンド）の合計が一番少ない人の優勝です。</p>
     <h3 style="font-size:14px">お題カード（8枚）</h3>
     <table id="floorTable"></table>
     <h3 style="font-size:14px">特殊カード（どの曲の上にも出せる）</h3>
@@ -186,7 +189,7 @@ const SP={
   brk:{n:'ブレイク',i:'⏸️'},
   req:{n:'リクエスト',i:'📨'}
 };
-const ROUNDS=3,HAND=7,CALL_BPM=140,FLOOR_PTS=2,FLOOR_OPEN=3;
+let ROUNDS=3;const HAND=7,CALL_BPM=140,FLOOR_PTS=2,FLOOR_OPEN=3;
 // フロアのお題カード（曲カードに書かれたBPMで判定。h=このラウンドにかかった曲の並び、新しい曲が最後）
 const FLOORS=[
   {id:'up',i:'📈',n:'ビルドアップ',d:'直近3曲のBPMが低い順に上がっている',ok:(h)=>h.length>=3&&h.at(-3).bpm<h.at(-2).bpm&&h.at(-2).bpm<h.at(-1).bpm},
@@ -318,6 +321,7 @@ function cdesc(c){return c.t==='sp'?`${SP[c.s].i}${SP[c.s].n}`:`${GEN[c.g].n} ${
 function startGame(){
   initAudio();
   S.mode=document.getElementById('mode').value;try{localStorage.setItem('bpm-relay-mode',S.mode)}catch(e){}
+  ROUNDS=+document.getElementById('rounds').value===1?1:3;try{localStorage.setItem('bpm-relay-rounds',String(ROUNDS))}catch(e){}
   const n=+document.getElementById('ncpu').value;
   S.W=+document.getElementById('width').value;S.floor=document.getElementById('floor').checked;
   const mk=(name,human)=>({name,hand:[],human,scores:[],declared:false,chips:0,floors:[]});
@@ -549,7 +553,7 @@ function roundEnd(wi){
     if(DK.on)DK.stopAt=DK.next+barSec()*4;
     const rank=[...S.players].sort((a,b)=>total(a)-total(b));
     const tie=rank[1]&&total(rank[1])===total(rank[0]);
-    log(`<b>🏁 最終結果</b><br>${rank.map((p,i)=>`${i+1}位 ${p.name}（合計${sgn(total(p))}点＝ラウンド別 ${p.scores.map(sgn).join('＋')}）`).join('<br>')}<br><span style="font-size:12px;color:var(--muted)">各ラウンドの点数＝残った手札の減点（曲カード1枚＝1点、特殊カード1枚＝3点）−チップ2枚ごとに1点（切り捨て）−お題カード1枚＝2点。3ラウンドの合計が少ないほど上位です。</span>`);
+    log(`<b>🏁 最終結果</b><br>${rank.map((p,i)=>`${i+1}位 ${p.name}（合計${sgn(total(p))}点＝ラウンド別 ${p.scores.map(sgn).join('＋')}）`).join('<br>')}<br><span style="font-size:12px;color:var(--muted)">各ラウンドの点数＝残った手札の減点（曲カード1枚＝1点、特殊カード1枚＝3点）−チップ2枚ごとに1点（切り捨て）−お題カード1枚＝2点。${ROUNDS}ラウンドの合計が少ないほど上位です。</span>`);
     render(tie?'同点で優勝が並びました！':(S.mode==='duo'?`🏆 ${rank[0].name}の優勝！ フロアは大盛り上がり`:(rank[0].human?'🏆 あなたが優勝！ フロアは大盛り上がり':`${rank[0].name}の優勝です`)));
     return;
   }
@@ -655,6 +659,7 @@ const modeSel=document.getElementById('mode');
 modeSel.value='solo'; try{localStorage.setItem('bpm-relay-mode','solo')}catch(e){}
 function syncModeUI(){const duo=modeSel.value==='duo';document.getElementById('ncpuRow').style.opacity=duo?.4:1;document.getElementById('ncpu').disabled=duo}
 modeSel.onchange=syncModeUI;syncModeUI();
+try{const rv=localStorage.getItem('bpm-relay-rounds');if(rv==='1'||rv==='3')document.getElementById('rounds').value=rv}catch(e){}
 document.getElementById('passBtn').onclick=()=>{if(passResolve){const r=passResolve;passResolve=null;r()}};
 document.getElementById('startBtn').onclick=startGame;
 function syncStartBtn(){const m=soundMode();document.getElementById('startBtn').textContent=m==='off'?'スタート（音なし）':(m==='short'?'スタート（出したときだけ音が出ます）':'スタート（音が出ます）')}

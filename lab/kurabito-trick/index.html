@@ -99,6 +99,7 @@
       <p class="msg" id="msg"></p>
       <div class="trick" id="trick"></div>
       <p class="msg" id="leadInfo" style="text-align:center;margin-top:8px"></p>
+      <p class="small" id="seenMemo" style="text-align:center;margin:4px 0 0"></p>
     </div>
     <div class="panel" id="handPanel">
       <h2>あなたの手札（出せるカードをタップ）</h2>
@@ -115,7 +116,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 蔵人トリック v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 蔵人トリック v0.3</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -128,6 +129,7 @@
       <li>切り札は仕込みごとに変わります。第1仕込みは「米」、第2仕込みは「水」、第3仕込みは「麹」です。金色の枠が切り札のカードです。</li>
       <li><b>蔵開きボーナス</b>：切り札の8が入った回を取った人は、さらに+2点もらえます。切り札の8は一番強いカードなので、出すタイミングが大事です。</li>
       <li>カードの下には「👑 今勝っているのは○○」と表示されます。切り札の8が出ているときは「蔵開き＋2がかかっています」も出るので、狙いどころの目安にしてください。</li>
+      <li>場の下には「📝 7・8の既出メモ」が表示されます。米・水・麹ごとに7と8が出たかどうかが分かるので、切り札の8（蔵開き+2）のタイミングを読む目安にしてください。仕込みが変わるとメモはリセットされます。</li>
       <li>3仕込み終わって、一番点の高い人の勝ちです。同点なら引き分けです。</li>
     </ol>
     <p class="small">使うものは、米・水・麹のカード24枚だけです。お酒を飲まなくても遊べます。飲むときは20歳以上で、飲みすぎに注意してください。</p>
@@ -143,7 +145,7 @@ const KINDS=[
   {id:"koji",name:"麹",icon:"🫧"}
 ];
 const $=id=>document.getElementById(id);
-let players=[],round=0,trickNo=1,leader=0,turn=0,trick=[],busy=false,finished=false,started=false;
+let players=[],round=0,trickNo=1,leader=0,turn=0,trick=[],busy=false,finished=false,started=false,seenCards=[];
 
 function kindOf(id){return KINDS.find(k=>k.id===id);}
 function trump(){return KINDS[round];}
@@ -200,6 +202,10 @@ function render(){
   }else{
     $("leadInfo").textContent="";
   }
+  $("seenMemo").textContent="📝 7・8の既出メモ　"+KINDS.map(k=>{
+    const mark=n=>seenCards.some(c=>c.kind===k.id&&c.num===n)?"✓":"—";
+    return k.icon+k.name+(k.id===t.id?"（切り札）":"")+" 7"+mark(7)+" 8"+mark(8);
+  }).join("　");
   const legal=(!finished&&turn===0&&!busy)?legalIndexes(0):[];
   $("hand").innerHTML=players[0].hand.map((c,i)=>{
     const k=kindOf(c.kind);
@@ -234,7 +240,7 @@ function startRound(){
   KINDS.forEach(k=>{for(let n=1;n<=8;n++)deck.push({kind:k.id,num:n});});
   shuffle(deck);
   players.forEach((p,i)=>{p.hand=deck.slice(i*8,i*8+8);p.tricks=0;sortHand(p.hand);});
-  trick=[];trickNo=1;turn=leader;busy=false;
+  trick=[];trickNo=1;turn=leader;busy=false;seenCards=[];
   log("第"+(round+1)+"仕込みスタート。切り札は「"+trump().name+"」、先手は"+players[leader].name+"です。");
   setMsg("切り札は「"+trump().name+"」。"+(turn===0?"あなたが先手です。カードを選んでください。":players[turn].name+"が先手です。"));
   render();
@@ -244,6 +250,7 @@ function startRound(){
 function playCard(p,handIndex){
   const card=players[p].hand.splice(handIndex,1)[0];
   trick.push({p:p,card:card});
+  seenCards.push(card);
   log(players[p].name+"が "+cardLabel(card)+" を出しました。");
   if(trick.length<3){
     turn=(p+1)%3;

@@ -237,13 +237,13 @@ const GAMES=[
     id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
     desc:'氷の状態（−2〜＋2）を見て、力カード1〜8から1枚を選んでストーンを投げるカーリング。「力＋氷」が中心の6に近いほど高得点で、一番近いのが1人だけならハウス賞+1点。投げたあとストーンが少し流れることもあり、使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。全6エンド、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'スポーツ',
-    added:'2026-12-27', version:'0.3', updated:'2026-12-27', isNew:true
+    added:'2026-12-27', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
     id:'kurabito-trick', name:'蔵人トリック', icon:'🌾', color:'#7a4a21',
     desc:'米・水・麹のカード（各1〜8）で仕込みを競うトリックテイキング。先手と同じ種類があれば必ず出し、一番強いカードがその回を取ります。切り札は仕込みごとに米→水→麹と変わり、切り札の8が入った回を取ると「蔵開き」で+2点。3仕込み、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'お酒',
-    added:'2026-12-26', version:'0.2', updated:'2026-12-27', isNew:true
+    added:'2026-12-26', version:'0.3', updated:'2026-12-28', isNew:true
   },
   {
     id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
@@ -552,7 +552,7 @@ const GAMES=[
   {
     id:'bpm-relay', name:'BPMリレー', icon:'🎧', color:'#7a2cff',
     desc:'DJになって曲をつなぐカードゲーム。BPMが近い曲なら出せる（同じジャンルなら±20、ちがうジャンルなら±10）。ちがうジャンルにつなぐとチップ、キーまで合えば「ハーモニックミックス」でもう1枚。ビルドアップ・ジャンルツアーなどフロアのお題を取り合いながら、手札を先に出し切ったら勝ち。',
-    players:'1人（CPU 2人）', time:'10分', genre:'音楽', added:'2026-11-20', version:'0.6', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 2人）', time:'10分', genre:'音楽', added:'2026-11-20', version:'0.7', updated:'2026-12-28', isNew:true
   },
   {
     id:'hit-chart', name:'ヒットチャート・ジェネレーター', icon:'🎧', color:'#6a3fd8',
@@ -638,6 +638,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-28', id:'curling-house', version:'0.4', text:'「残りの氷の内訳」表示'},
+ {date:'2026-12-28', id:'kurabito-trick', version:'0.3', text:'「7・8の既出メモ」表示'},
+ {date:'2026-12-28', id:'bpm-relay', version:'0.7', text:'1ラウンド短縮モード'},
  {date:'2026-12-28', id:'animal-okurimono-hiroba', version:'0.1', text:'新しく登場：季節の4つのひろばにどうぶつカードをいっせいにおいて、おくりものを分け合う、アニマル おくりものひろばです'},
  {date:'2026-12-28', id:'christmas-carol-tai', version:'0.4', text:'バグチェックで見つかった表示の不具合を17本まとめて修正（ボタンの常時表示、案内文の個数、記号の表示、折り返しなど）'},
  {date:'2026-12-27', id:'curling-house', version:'0.3', text:'CPUが残りの氷と手札を見て、後のエンドまで考えてカードを選ぶようになりました'},

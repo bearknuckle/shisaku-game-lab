@@ -40,6 +40,8 @@
   .pl .sub{font-size:12px;color:var(--sub)}
   .dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:2px solid #fff;box-shadow:0 0 0 1px #9db8c6}
   .ice{text-align:center;font-size:16px;font-weight:bold;background:#f2f9fd;border:2px dashed var(--accent);border-radius:12px;padding:8px;margin-bottom:10px}
+  .iceleft{text-align:center;font-size:13px;color:var(--sub);margin:-4px 0 10px}
+  .iceleft b{color:var(--text)}
   .lane{position:relative;height:150px;background:linear-gradient(#fdfefe,#e8f3f9);border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:6px}
   .house{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
   .h1{width:132px;height:132px;background:#bcdcf0}
@@ -74,7 +76,7 @@
 
   <div class="panel" id="setup">
     <h2>氷を読んで、中心にぴったり止めよう</h2>
-    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、選んだエンド数（3エンド／6エンド）で競います。短い3エンドでも、じっくり6エンドでも遊べます。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPUも残りの氷と手札を見て、後のエンドまで考えて選びます。</p>
+    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、選んだエンド数（3エンド／6エンド）で競います。短い3エンドでも、じっくり6エンドでも遊べます。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPUも残りの氷と手札を見て、後のエンドまで考えて選びます。今の氷の下には「残りの氷」の内訳（−2〜＋2があと何枚ずつか）も出るので、ぴったりのカードを温存するか今使うかの目安にしてください。</p>
     <div class="ends">
       <button id="ends3Btn">3エンド（短縮）</button>
       <button id="ends6Btn">6エンド（通常）</button>
@@ -88,6 +90,7 @@
     <div class="players" id="players"></div>
     <div style="height:10px"></div>
     <div class="ice" id="ice"></div>
+    <p class="iceleft" id="iceLeft"></p>
     <div class="lane" id="lane">
       <div class="house h1"></div><div class="house h2"></div><div class="house h3"></div><div class="house h4"></div>
     </div>
@@ -162,6 +165,19 @@ function renderPlayers(){
   }).join("");
 }
 
+function renderIceLeft(){
+  var counts = [0,0,0,0,0];
+  state.iceDeck.slice(state.end).forEach(function(ice){ counts[ice + 2]++; });
+  var left = counts.reduce(function(a, b){ return a + b; }, 0);
+  if(left === 0){
+    $("iceLeft").textContent = "残りの氷：なし（最後のエンドです）";
+    return;
+  }
+  var labels = ["−2","−1","±0","＋1","＋2"];
+  $("iceLeft").innerHTML = "残りの氷（あと" + left + "エンド）：" +
+    labels.map(function(label, i){ return label + " <b>×" + counts[i] + "</b>"; }).join("　");
+}
+
 function nextEnd(){
   state.end++;
   state.ice = state.iceDeck[state.end-1];
@@ -170,6 +186,7 @@ function nextEnd(){
   var iceText = state.ice===0 ? "ふつうの氷（±0）" :
     state.ice>0 ? "つるつるの氷（＋"+state.ice+" よく滑る）" : "ざらざらの氷（"+state.ice+" 滑りにくい）";
   $("ice").textContent = "🧊 氷の状態：" + iceText;
+  renderIceLeft();
   $("msg").textContent = "力カードを1枚選んでください（力＋氷＝6が中心ぴったり）";
   $("nextBtn").classList.add("hidden");
   renderPlayers();
