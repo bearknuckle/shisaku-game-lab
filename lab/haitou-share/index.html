@@ -48,7 +48,7 @@
   .alloc .n{font-size:22px;font-weight:bold;min-width:2.2em}
   .chips{font-size:15px;letter-spacing:2px;min-height:1.4em}
   .result{font-size:14px;margin-top:6px;min-height:3.2em}
-  .result .die{font-size:22px}
+  .result .die{font-size:22px;font-weight:bold}
   .bigbtn{display:block;width:100%;border:none;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:17px;font-weight:bold;padding:13px;cursor:pointer;margin-top:10px}
   .bigbtn:disabled{background:#9db8a9;cursor:default}
   .bigbtn[hidden]{display:none}
@@ -125,7 +125,6 @@ const CPU_DEFS=[
   {name:"CPUゆめみ",pref:[0.9,1.0,1.08,1.2]},
 ];
 const ROUNDS=6, CHIPS=6, FOCUS_BONUS=6;
-const DICE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
 
 let cpuCount=3;
 let players=[], round=0, focus=0, myAlloc=[0,0,0,0], prevTotals=null, phase="start", lastGains=null, lastAllocs=null;
@@ -181,7 +180,7 @@ function renderCompanies(results){
     html+='<span class="kind">'+c.kind+'</span><div class="pool">'+c.desc+'</div>';
     if(results){
       const r=results[i];
-      html+='<div class="result"><span class="die">'+DICE[r.die]+'</span> 目'+r.die+'<br>山 <b>'+r.pool+'</b>コイン／チップ合計 '+r.total+'枚<br>あなたの取り分 <span class="gain">+'+r.myGain+'</span></div>';
+      html+='<div class="result">サイコロ <span class="die">'+r.die+'</span><br>山 <b>'+r.pool+'</b>コイン／チップ合計 '+r.total+'枚<br>あなたの取り分 <span class="gain">+'+r.myGain+'</span></div>';
     }else{
       html+='<div class="prev">前回合計 '+(prevTotals?'<b>'+prevTotals[i]+'枚</b>':'—')+'</div>';
       html+='<div class="alloc"><button data-i="'+i+'" data-d="-1" aria-label="減らす">−</button>'

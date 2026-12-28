@@ -42,9 +42,9 @@
   .pl .sub{font-size:12px;color:var(--sub)}
   .towerBox{text-align:center;padding:6px 0 2px}
   .tower{display:flex;flex-direction:column-reverse;align-items:center;min-height:118px;justify-content:flex-start}
-  .piece{border:2px solid #b98d5e;background:#fff8ec;border-radius:6px 6px 14px 14px;margin-top:-2px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#7a5a34;transition:transform .25s}
+  .piece{white-space:nowrap;border:2px solid #b98d5e;background:#fff8ec;border-radius:6px 6px 14px 14px;margin-top:-2px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#7a5a34;transition:transform .25s}
   .piece.smallCup{width:92px;height:24px}
-  .piece.bigCup{width:64px;height:40px;border-radius:16px 16px 12px 12px;background:#f6e3da;border-color:#b06a52;color:#8a4630}
+  .piece.bigCup{width:88px;height:40px;border-radius:16px 16px 12px 12px;background:#f6e3da;border-color:#b06a52;color:#8a4630}
   .piece:nth-child(odd){transform:rotate(-1.6deg)}
   .piece:nth-child(even){transform:rotate(1.6deg)}
   .tower.shaky .piece:nth-child(odd){transform:rotate(-3.4deg) translateX(-2px)}
@@ -165,7 +165,6 @@ var CPU_DEFS=[
   {name:"CPU ごんた",icon:"🦊",style:"強気",bias:0.55},
   {name:"CPU ゆき",icon:"❄️",style:"バランス",bias:0}
 ];
-var DICE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
 var players=[],pieces=[],wobble=0,turnIdx=0,turnCount=0,totalTurns=0,finished=false,gameToken=0,busy=false;
 function curPlayer(){return players[turnIdx];}
 function toppleChance(w){return Math.max(0,Math.min(6,w-1))/6;}
@@ -273,10 +272,10 @@ function doAction(act){
     if(roll<wobble){
       var lost=Math.min(4,p.score);
       p.score-=lost;p.penalty+=lost;p.topples++;
-      log("サイコロは "+DICE[roll]+" "+roll+"。タワーが倒れた！ "+p.name+" は −"+lost+"点。");
+      log("サイコロは "+roll+"。タワーが倒れた！ "+p.name+" は −"+lost+"点。");
       pieces=[];wobble=0;
     }else{
-      log("サイコロは "+DICE[roll]+" "+roll+"。タワーは立ったまま。");
+      log("サイコロは "+roll+"。タワーは立ったまま。");
     }
     render();
     setTimeout(nextTurn,550);

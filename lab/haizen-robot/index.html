@@ -89,7 +89,7 @@
     <h2>あそびかた</h2>
     <ol>
       <li>あなたは配膳ロボットの誘導係。料理をのせたロボットを、キッチンから<b>光っているテーブル</b>まで届けます。</li>
-      <li>手札のコマンドカード（⬆すすむ／⏫2マスすすむ／↩左をむく／↪右をむく）から、<b>最大6枚</b>のプログラムを組みます。全員が組み終わったら、ロボットが同時に走ります。</li>
+      <li>手札のコマンドカード（⬆️すすむ／⏫2マスすすむ／↩️左をむく／↪️右をむく）から、<b>最大6枚</b>のプログラムを組みます。全員が組み終わったら、ロボットが同時に走ります。</li>
       <li>目的のテーブルに<b>ぶつかれば配膳成功</b>。壁や他のテーブルにぶつかると、その場で停止します。</li>
       <li>お客さん🧑に当たると<b>料理を落として0点</b>。お客さんは料理ごとに場所が変わります。</li>
       <li>一番早く届けた人が、料理の点数（2〜4点）を獲得。同じ速さなら全員に点数が入ります。</li>
@@ -170,9 +170,9 @@ const W=6,H=6,TOTAL=8,MAXP=6;
 const TABLES=[[2,0],[4,1],[1,2],[3,3],[5,4],[2,4]];
 const KITCHEN=[0,5];
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-const ARROW=['▲','▶','▼','◀'];
+const ARROW=['上','右','下','左']; // 向き表示は記号の豆腐を避けて漢字
 const DISHES=[['ラーメン','🍜'],['カレー','🍛'],['パスタ','🍝'],['すし','🍣'],['ハンバーグ','🍔'],['サラダ','🥗'],['ピザ','🍕'],['ケーキ','🍰']];
-const CMD={F:{e:'⬆',lb:'すすむ'},F2:{e:'⏫',lb:'2マスすすむ'},L:{e:'↩',lb:'左をむく'},R:{e:'↪',lb:'右をむく'}};
+const CMD={F:{e:'⬆️',lb:'すすむ'},F2:{e:'⏫',lb:'2マスすすむ'},L:{e:'↩️',lb:'左をむく'},R:{e:'↪️',lb:'右をむく'}}; // 絵文字表示を強制して豆腐回避
 const key=(x,y)=>x+','+y;
 const isTable=(x,y)=>TABLES.some(t=>t[0]===x&&t[1]===y);
 let S=null;
@@ -375,15 +375,17 @@ function render(){
   const me=S.players[S.mode==='duo'?S.turn:0];
   if(S.phase==='plan'){
     $('msg').textContent=(S.mode==='duo'?me.name+'の番：':'')+`${S.dish.e}${S.dish.name}（${S.dish.pts}点）を光っているテーブルへ！`;
-    $('hint').textContent='手札から最大6枚、順番にタップしてプログラムを組んでください（組み直しはプログラム側をタップ）';
+    $('hint').textContent='手札から最大6枚、順番にタップしてプログラムを組んでください（組み直しはプログラム側をタップ）'+(me.prog.length===0?'。1枚以上選ぶとスタートできます':'');
     $('prog').innerHTML=(me.prog.map((hi,i)=>{const c=me.hand[hi];return `<div class="pcard" data-prog="${i}">${CMD[c].e}<span class="lb">${CMD[c].lb}</span></div>`}).join(''))+(me.prog.length<MAXP?`<div class="pcard empty">あと${MAXP-me.prog.length}枚</div>`:'');
     $('hand').innerHTML=me.hand.map((c,i)=>`<div class="pcard${me.prog.includes(i)?' used':''}" data-hand="${i}">${CMD[c].e}<span class="lb">${CMD[c].lb}</span></div>`).join('');
     if(S.mode==='duo'){
       $('actBtns').innerHTML=`<button id="decideBtn">プログラムを決定する</button><button class="sec" id="clearBtn">組み直す</button>`;
       $('decideBtn').onclick=decideProgram;
+      $('decideBtn').disabled=me.prog.length===0; // 0枚では動けず無意味なため決定不可
     }else{
       $('actBtns').innerHTML=`<button id="runBtn">配膳スタート！</button><button class="sec" id="clearBtn">組み直す</button>`;
       $('runBtn').onclick=runAll;
+      $('runBtn').disabled=me.prog.length===0; // 0枚では動けず無意味なため開始不可
     }
     $('clearBtn').onclick=()=>{me.prog=[];render()};
     document.querySelectorAll('[data-hand]').forEach(el=>el.onclick=()=>{const i=+el.dataset.hand;

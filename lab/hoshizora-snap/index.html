@@ -108,9 +108,9 @@ function showBoard(view){
  const board=$('board');board.innerHTML='';
  for(let i=0;i<16;i++){
   const b=document.createElement('button');b.className='cell';b.type='button';b.setAttribute('aria-label',(Math.floor(i/4)+1)+'行'+(i%4+1)+'列');
-  if(view==='show'&&target.includes(i)){b.classList.add('star');b.textContent='✦';}
-  if(view==='pick'){if(chosen.includes(i)){b.classList.add('selected');b.textContent='✦';}b.addEventListener('click',()=>toggle(i));}
-  if(view==='answer'){if(target.includes(i)){b.classList.add('correct');b.textContent='✦';}if(chosen.includes(i)&&!target.includes(i)){b.classList.add('wrong');b.textContent='×';}}
+  if(view==='show'&&target.includes(i)){b.classList.add('star');b.textContent='⭐';}
+  if(view==='pick'){if(chosen.includes(i)){b.classList.add('selected');b.textContent='⭐';}b.addEventListener('click',()=>toggle(i));}
+  if(view==='answer'){if(target.includes(i)){b.classList.add('correct');b.textContent='⭐';}if(chosen.includes(i)&&!target.includes(i)){b.classList.add('wrong');b.textContent='×';}}
   board.appendChild(b);
  }
 }
@@ -133,9 +133,9 @@ function startRound(){
  const p=player(),pr=personalRound();round=pr;chosen=[];target=roundTargets[p][pr-1];phase='show';lastPlayer=p;
  $('turnLabel').textContent=(mode==='duo'?'P'+(p+1)+' ':'')+'ROUND '+pr+' / '+TOTAL;
  $('scoreLabel').textContent=(mode==='duo'?'P1 '+scores[0]+'点 ／ P2 '+scores[1]+'点':'合計 '+scores[0]+'点');
- const duration=DURATIONS[difficulty];$('message').textContent='⭐ 星を覚えて！ '+duration;$('hint').textContent=mode==='duo'?'2人対戦では、それぞれ別の星空に挑戦します（星の数は同じです）。':'光っている星の場所を覚えてください。';$('check').disabled=true;
+ const duration=DURATIONS[difficulty];$('message').textContent='⭐ 星'+target.length+'個を覚えて！ '+duration;$('hint').textContent=mode==='duo'?'2人対戦では、それぞれ別の星空に挑戦します（星の数は同じです）。':'光っている星の場所を覚えてください。';$('check').disabled=true;
  showBoard('show');let left=duration;
- const tick=()=>{left--;if(left>0){$('message').textContent='⭐ 星を覚えて！ '+left;timer=setTimeout(tick,1000);}else{phase='pick';$('message').textContent='星が消えた！同じ場所をタップ';$('hint').textContent='覚えた場所を選んでください。選び直しもできます。';showBoard('pick');$('check').disabled=false;}};
+ const tick=()=>{left--;if(left>0){$('message').textContent='⭐ 星'+target.length+'個を覚えて！ '+left;timer=setTimeout(tick,1000);}else{phase='pick';$('message').textContent='星が消えた！同じ場所を'+target.length+'か所タップ';$('hint').textContent='星は全部で'+target.length+'個。覚えた場所を選んでください。選び直しもできます。';showBoard('pick');$('check').disabled=false;}};
  timer=setTimeout(tick,1000);
 }
 function toggle(i){if(phase!=='pick')return;chosen=chosen.includes(i)?chosen.filter(x=>x!==i):[...chosen,i];showBoard('pick');$('check').disabled=chosen.length===0;}

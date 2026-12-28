@@ -221,6 +221,7 @@ function finish(){window.labShare&&labShare.finish();
   render();
 }
 function start(){
+  window.scrollTo(0,0);
   gen++;clearTimeout(timer);
   round=1;baskets={player:[0,0,0,0],cpu:[0,0,0,0]};
   $("result").classList.add("hidden");

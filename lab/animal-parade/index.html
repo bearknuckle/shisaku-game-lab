@@ -150,7 +150,7 @@ function scoreOf(row){
 }
 function detailText(row){
   const s=scoreOf(row);
-  if(row.length===0) return "まだ並んでいません";
+  if(row.length===0) return "";
   const parts=[];
   if(s.pair) parts.push("おとなり同士 +"+s.pair);
   if(s.stair) parts.push("大きさの階段 +"+s.stair);

@@ -85,7 +85,7 @@
     <div class="panel">
       <div class="lane">
         <div class="pins" id="pins"></div>
-        <div class="die" id="die">🎳</div>
+        <div class="die" id="die">🎲</div>
         <p class="msg" id="msg"></p>
       </div>
       <div id="act"></div>
@@ -154,7 +154,7 @@ function startGame(){
   for(var i=0;i<n;i++)players.push({icon:CPU_NAMES[i][0],name:CPU_NAMES[i][1],cpu:true,rolls:[]});
   frame=0;turn=0;standing=10;frameBalls=[];busy=false;
   $("setup").classList.add("hidden");$("game").classList.remove("hidden");
-  $("log").innerHTML="";$("die").textContent="🎳";
+  $("log").innerHTML="";$("die").textContent="🎲";
   log("ゲーム開始！ 6フレームで勝負です。");
   nextTurn();
 }

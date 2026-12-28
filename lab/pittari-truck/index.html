@@ -47,7 +47,7 @@
   .lug{width:92px;border-radius:12px;background:#fff8ec;border:3px solid var(--line);padding:8px 4px;text-align:center;user-select:none}
   .lug .em{font-size:30px}
   .lug .num{font-size:22px;font-weight:bold}
-  .lug .pt{font-size:11px;color:var(--sub)}
+  .lug .pt{font-size:11px;color:var(--sub);line-height:1.35;text-wrap:balance}
   .lug.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,138,31,.3)}
   .lug.tap{cursor:pointer}
   .hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
@@ -209,7 +209,7 @@ function render(){
   $('roundTag').textContent=`ラウンド ${S.round}（荷物あと ${S.lugDeck.length+S.field.length}枚）`;
   $('playersBox').innerHTML=S.players.map(p=>`<div class="box${p.cpu?'':' me'}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}</span><span class="sc">${p.score}点</span></div><div class="det">ゲットした荷物：${p.taken.join('・')||'なし'}</div></div>`).join('');
   $('field').innerHTML=S.field.map((n,i)=>n==='copy'
-    ?`<div class="lug${phase==='pick'?' tap':''}${i===selLug?' sel':''}" data-li="${i}"><div class="em">🪞</div><div class="num">コピー</div><div class="pt">自分の荷物と同じ数字</div></div>`
+    ?`<div class="lug${phase==='pick'?' tap':''}${i===selLug?' sel':''}" data-li="${i}"><div class="em">🪞</div><div class="num">コピー</div><div class="pt">自分の荷物と<br>同じ数字</div></div>`
     :`<div class="lug${phase==='pick'?' tap':''}${i===selLug?' sel':''}" data-li="${i}"><div class="em">📦</div><div class="num">${n}</div><div class="pt">${n}点の荷物</div></div>`).join('');
   const me=S.players[0];
   $('hand').innerHTML=me.hand.map((v,i)=>`<div class="tcard${phase==='pick'?' tap':''}${i===selCard?' sel':''}" data-ci="${i}"><span class="ic">🚚</span>${v}</div>`).join('');

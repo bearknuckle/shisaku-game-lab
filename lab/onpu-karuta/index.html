@@ -53,11 +53,12 @@ h1 span{color:var(--frame)}
 .group h2 span{font-weight:500;margin-left:6px;font-size:12px}
 .lvs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lvs button{
-  display:flex;align-items:center;gap:8px;text-align:left;font:inherit;padding:8px 9px;border-radius:10px;
+  display:flex;align-items:center;gap:8px;text-align:left;font:inherit;padding:8px 9px;border-radius:10px;min-width:0;
   border:1.5px solid var(--paper2);background:var(--card);color:var(--ink);cursor:pointer
 }
+.lvs button>span:last-child{min-width:0}
 .lvs .sw{flex:none;width:26px;height:34px;border-radius:5px;border:2.5px solid var(--c);display:flex;align-items:center;justify-content:center;color:var(--c);font-size:13px;background:#fffaf0}
-.lvs b{display:block;font-size:13px;white-space:nowrap}
+.lvs b{display:block;font-size:13px}
 .lvs small{display:block;font-size:11px;color:var(--muted);line-height:1.35}
 .lvs button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fffaf0);box-shadow:inset 0 0 0 1px var(--c)}
 .lvs button.on .sw{background:var(--c);color:#fff}

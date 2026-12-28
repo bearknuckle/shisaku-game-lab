@@ -46,8 +46,10 @@
   .card .rank{font-size:15px;font-weight:bold;color:var(--accent2);white-space:nowrap}
   .card.empty{border-style:dashed;color:var(--sub);display:flex;align-items:center;justify-content:center;font-size:13px}
   .card.win{box-shadow:0 0 0 3px #ffd54d}
-  .hand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-  .hand .card{width:70px;min-height:96px;padding:4px 1px}
+  .hand{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;justify-content:center}
+  .hand .card{width:100%;max-width:70px;min-height:96px;padding:4px 1px;justify-self:center}
+  @media(max-width:640px){.hand .card .suit{font-size:10px}.hand .card .nm{font-size:11px}.hand .card .ic{font-size:28px}}
+  @media(max-width:560px){.hand{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hand .card{max-width:76px}}
   .hand .card .ic{font-size:32px}
   button.card{font:inherit;color:inherit;cursor:pointer}
   button.card:disabled{opacity:.38;cursor:default}
