@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チャート山づくり</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="チャート山づくり｜試作ゲームラボ">
+<meta property="og:description" content="場の5枚から株価タイル（−3〜＋3）を1枚選んで、自分の株価チャートをのばしていくゲーム。上がったあとに下がると「山の頂上」、下がったあとに上がると「谷底」でボーナス。自己最高を更新しても+1点。全9ラウンド、CPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/chart-yama/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#eef6f3;--panel:#fff;--line:#bcd9cf;--text:#17352c;--sub:#5c7a70;--accent:#0f766e;--up:#c0392b;--down:#2563a8;--gold:#e9b33b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .pill{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 12px;font-weight:bold;background:#d9efe8;color:var(--text)}
+  button.main{background:var(--accent);color:#fff}
+  button:disabled{opacity:.35;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btns>button{flex:1}
+  .small{font-size:13px;color:var(--sub)}
+  .hidden{display:none}
+  .players{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+  .pl.me{border-color:var(--accent)}
+  .pl .score{font-size:20px;font-weight:bold}
+  .pl .sub{font-size:12px;color:var(--sub)}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:2px solid #fff;box-shadow:0 0 0 1px #9db8ae}
+  .chart{background:#f7fcfa;border:2px solid var(--line);border-radius:12px;padding:6px 4px 2px;margin-bottom:8px}
+  .chart svg{width:100%;height:auto;display:block}
+  .msg{font-size:15px;min-height:1.5em;margin:0 0 8px;font-weight:bold}
+  .market{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .market button{font-size:20px;padding:10px 2px;background:#fff;border:2px solid var(--line)}
+  .market button.up{color:var(--up)}
+  .market button.down{color:var(--down)}
+  .market button small{display:block;font-size:11px;color:var(--sub);font-weight:normal;margin-top:2px}
+  .market button:not(:disabled):hover{transform:translateY(-3px);border-color:var(--accent)}
+  .log{margin:0;padding-left:18px;font-size:13px;color:var(--sub);max-height:150px;overflow:auto}
+  .back{font-size:13px;color:var(--sub)}
+  .back a{color:var(--accent)}
+  .result{font-size:17px;font-weight:bold;text-align:center}
+  ul.rules{margin:0;padding-left:20px;font-size:13px;color:var(--sub)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "チャート山づくり", "item": "https://kuma-music.onrender.com/lab/chart-yama/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⛰️ チャート山づくり</h1>
+    <span class="pill" id="pill">はじめる前</span>
+  </header>
+
+  <div class="panel" id="setup">
+    <h2>株価チャートに、山と谷を作ろう</h2>
+    <ul class="rules">
+      <li>場の5枚から株価タイル（−3〜＋3）を1枚選んで、自分のチャートをのばします。全9ラウンド、順番はラウンドごとにずれます。</li>
+      <li>株価は5からスタート。1〜12のあいだを動きます。</li>
+      <li>上がったあとに下がると「山の頂上」ボーナス（頂上が8以上なら+3点、それ以外は+2点）。下がったあとに上がると「谷底」で+2点。</li>
+      <li>自己最高の株価を更新すると+1点。</li>
+      <li>最後は「株価＋ボーナスの合計」が一番高い人の勝ち。登り続けるか、山と谷をくり返すか。</li>
+    </ul>
+    <div class="btns">
+      <button class="main" id="startBtn">スタート（CPU2人と対戦）</button>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="game">
+    <div class="players" id="players"></div>
+    <div class="chart" id="chart"></div>
+    <p class="msg" id="msg"></p>
+    <div class="market" id="market"></div>
+    <p class="small" id="deckInfo" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="panel hidden" id="resultPanel">
+    <p class="result" id="result"></p>
+    <div class="btns"><button class="main" id="againBtn">もう一度あそぶ</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>記録</h2>
+    <ul class="log" id="log"></ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+
+<script>
+"use strict";
+var ROUNDS = 9;
+var DECK = [3,3,3,3, 2,2,2,2,2,2,2,2, 1,1,1,1,1,1,1,1, 0,0,0,0, -1,-1,-1,-1,-1,-1,-1,-1, -2,-2,-2,-2,-2,-2, -3,-3];
+var PLAYERS = [
+  {name:"あなた", color:"#0f766e", cpu:false},
+  {name:"CPUあか", color:"#c0392b", cpu:true},
+  {name:"CPUきいろ", color:"#d9a400", cpu:true}
+];
+var state = null;
+
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function log(text){ var li=document.createElement("li"); li.textContent=text; var ul=$("log"); ul.insertBefore(li, ul.firstChild); }
+function fmt(t){ return t>0 ? "＋"+t : t<0 ? "−"+Math.abs(t) : "±0"; }
+function scoreOf(p){ return p.price + p.bonus; }
+
+// タイルtを置いたときの結果（株価・ボーナス・向き）を計算する
+function preview(p, t){
+  var np = Math.max(1, Math.min(12, p.price + t));
+  var dir = t>0 ? 1 : t<0 ? -1 : 0;
+  var bonus = 0, events = [];
+  if(p.lastDir===1 && dir===-1){ var peak = p.price>=8 ? 3 : 2; bonus += peak; events.push("山の頂上 +"+peak+"点"); }
+  if(p.lastDir===-1 && dir===1){ bonus += 2; events.push("谷底 +2点"); }
+  if(np > p.max){ bonus += 1; events.push("自己最高 +1点"); }
+  return {price:np, dir:dir, bonus:bonus, events:events};
+}
+
+function start(){
+  var deck = shuffle(DECK.slice());
+  state = {
+    round: 0,
+    deck: deck,
+    market: [],
+    players: PLAYERS.map(function(){ return {price:5, history:[5], lastDir:0, max:5, bonus:0}; }),
+    order: [], turn: 0, busy: false
+  };
+  for(var i=0;i<5;i++) state.market.push(state.deck.pop());
+  $("setup").classList.add("hidden");
+  $("resultPanel").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("log").innerHTML = "";
+  log("試合開始。全"+ROUNDS+"ラウンド、株価はみんな5からスタートです。");
+  nextRound();
+}
+
+function nextRound(){
+  state.round++;
+  var first = (state.round - 1) % 3;
+  state.order = [first, (first+1)%3, (first+2)%3];
+  state.turn = 0;
+  $("pill").textContent = "第"+state.round+"ラウンド / 全"+ROUNDS+"ラウンド";
+  render();
+  advance();
+}
+
+// 次の手番へ。CPUなら自動で選び、あなたなら入力待ちにする
+function advance(){
+  if(state.turn >= 3){
+    if(state.round >= ROUNDS){ finish(); return; }
+    nextRound();
+    return;
+  }
+  var idx = state.order[state.turn];
+  if(PLAYERS[idx].cpu){
+    state.busy = true;
+    $("msg").textContent = PLAYERS[idx].name+"が選んでいます…";
+    renderMarket();
+    setTimeout(function(){
+      takeTile(idx, cpuChoose(idx));
+      state.busy = false;
+      state.turn++;
+      render();
+      advance();
+    }, 650);
+  } else {
+    $("msg").textContent = "場のタイルを1枚選んでください";
+    renderMarket();
+  }
+}
+
+function takeTile(idx, marketIndex){
+  var t = state.market.splice(marketIndex, 1)[0];
+  if(state.deck.length) state.market.push(state.deck.pop());
+  var p = state.players[idx];
+  var r = preview(p, t);
+  p.price = r.price;
+  p.history.push(r.price);
+  if(r.dir) p.lastDir = r.dir;
+  if(r.price > p.max) p.max = r.price;
+  p.bonus += r.bonus;
+  log(PLAYERS[idx].name+"："+fmt(t)+" → 株価"+r.price+(r.events.length ? "（"+r.events.join("・")+"）" : ""));
+}
+
+function cpuChoose(idx){
+  var p = state.players[idx];
+  var best = 0, bestVal = -1e9;
+  state.market.forEach(function(t, i){
+    var r = preview(p, t);
+    var val = (r.price - p.price) + r.bonus;
+    // 次に反転して山・谷を作るための仕込みも少し評価する
+    if(r.dir===1) val += r.price>=8 ? 0.6 : 0.3;
+    if(r.dir===-1) val += 0.4;
+    val += Math.random() * 1.8;
+    if(val > bestVal){ bestVal = val; best = i; }
+  });
+  return best;
+}
+
+function render(){
+  renderPlayers();
+  renderChart();
+  renderMarket();
+  $("deckInfo").textContent = "山札あと"+state.deck.length+"枚";
+}
+
+function renderPlayers(){
+  $("players").innerHTML = PLAYERS.map(function(pl,i){
+    var p = state.players[i];
+    return '<div class="pl'+(i===0?' me':'')+'"><span class="dot" style="background:'+pl.color+'"></span>'+pl.name+
+      '<div class="score">'+scoreOf(p)+'点</div>'+
+      '<div class="sub">株価 '+p.price+' ／ ボーナス '+p.bonus+'</div></div>';
+  }).join("");
+}
+
+function renderChart(){
+  var W=600, H=190, padL=28, padR=14, padT=12, padB=20;
+  var x = function(i){ return padL + i*(W-padL-padR)/ROUNDS; };
+  var y = function(v){ return padT + (12-v)*(H-padT-padB)/11; };
+  var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="株価チャート">';
+  [1,5,8,12].forEach(function(v){
+    s += '<line x1="'+padL+'" y1="'+y(v)+'" x2="'+(W-padR)+'" y2="'+y(v)+'" stroke="#d7e8e1" stroke-width="1"/>';
+    s += '<text x="'+(padL-4)+'" y="'+(y(v)+4)+'" font-size="11" fill="#5c7a70" text-anchor="end">'+v+'</text>';
+  });
+  s += '<text x="'+(W-padR)+'" y="'+(y(8)-4)+'" font-size="11" fill="#5c7a70" text-anchor="end">頂上8以上で+3点</text>';
+  state.players.forEach(function(p,i){
+    var pts = p.history.map(function(v,j){ return x(j)+","+y(v); }).join(" ");
+    s += '<polyline points="'+pts+'" fill="none" stroke="'+PLAYERS[i].color+'" stroke-width="'+(i===0?4:3)+'" stroke-linejoin="round" stroke-linecap="round" opacity="'+(i===0?1:0.75)+'"/>';
+    var last = p.history.length-1;
+    s += '<circle cx="'+x(last)+'" cy="'+y(p.price)+'" r="6" fill="'+PLAYERS[i].color+'" stroke="#fff" stroke-width="2"/>';
+    s += '<text x="'+x(last)+'" y="'+(y(p.price)-10)+'" font-size="13" font-weight="bold" fill="'+PLAYERS[i].color+'" text-anchor="middle">'+p.price+'</text>';
+  });
+  s += "</svg>";
+  $("chart").innerHTML = s;
+}
+
+function renderMarket(){
+  var market = $("market");
+  market.innerHTML = "";
+  var myTurn = state && !state.busy && state.turn<3 && state.order[state.turn]===0;
+  state.market.forEach(function(t,i){
+    var b = document.createElement("button");
+    b.className = t>0 ? "up" : t<0 ? "down" : "";
+    var r = preview(state.players[0], t);
+    b.innerHTML = fmt(t) + "<small>→ 株価"+r.price+(r.bonus ? "・+"+r.bonus+"点" : "")+"</small>";
+    b.disabled = !myTurn;
+    b.onclick = function(){
+      takeTile(0, i);
+      state.turn++;
+      render();
+      advance();
+    };
+    market.appendChild(b);
+  });
+}
+
+function finish(){
+  $("pill").textContent = "試合終了";
+  $("msg").textContent = "全"+ROUNDS+"ラウンド終了！";
+  render();
+  var scores = state.players.map(scoreOf);
+  var max = Math.max.apply(null, scores);
+  var winners = PLAYERS.filter(function(p,i){ return scores[i]===max; }).map(function(p){ return p.name; });
+  var text = winners.length===1
+    ? (winners[0]==="あなた" ? "🏆 あなたの優勝！" : winners[0]+"の優勝")
+    : "引き分け（"+winners.join("・")+"）";
+  text += "　" + PLAYERS.map(function(p,i){ return p.name+" "+scores[i]+"点"; }).join("／");
+  $("result").textContent = text;
+  $("resultPanel").classList.remove("hidden");
+  log("結果："+text);
+  if(window.labShare && window.labShare.setResult) window.labShare.setResult("チャート山づくりで"+scores[0]+"点でした！");
+  window.labShare && window.labShare.finish();
+}
+
+$("startBtn").onclick = start;
+$("againBtn").onclick = start;
+</script>
+</body>
+</html>
