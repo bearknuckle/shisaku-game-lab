@@ -95,7 +95,7 @@
   <div class="panel rules">
     <h2>あそびかた</h2>
     <ul>
-      <li>あなたとCPU2人（🐰うさぎ・🦊きつね）で、毎回いっせいにどうぶつカードを1まい、はる・なつ・あき・ふゆのひろばにおきます。あなたがおくと、CPUのカードもいっしょに公開されます。</li>
+      <li>あなたとCPU2人（🐰ウサギ・🦊キツネ）で、毎回いっせいにどうぶつカードを1まい、はる・なつ・あき・ふゆのひろばにおきます。あなたがおくと、CPUのカードもいっしょに公開されます。</li>
       <li>カードの大きさは1・1・2・2・3・3の6まい。全部おいたら終わりです。</li>
       <li>ひろばごとに、カードの合計が一番大きい人が🎁おくりもの（3〜6点）をもらえます。同点のときは分け合います（あまりは切り捨て）。</li>
       <li>一番大きい人が1人だけのときは、2番目に大きい人も+1点もらえます。</li>
@@ -125,8 +125,8 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function start(){
   players=[
     {name:"あなた",icon:"🐻",hand:[1,1,2,2,3,3]},
-    {name:"うさぎ",icon:"🐰",hand:[1,1,2,2,3,3]},
-    {name:"きつね",icon:"🦊",hand:[1,1,2,2,3,3]}
+    {name:"ウサギ",icon:"🐰",hand:[1,1,2,2,3,3]},
+    {name:"キツネ",icon:"🦊",hand:[1,1,2,2,3,3]}
   ];
   const pts=shuffle([6,5,4,3]);
   plazas=SEASONS.map(function(s,i){return {ic:s.ic,nm:s.nm,points:pts[i],placed:[[],[],[]]};});

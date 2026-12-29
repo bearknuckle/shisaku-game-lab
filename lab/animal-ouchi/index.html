@@ -105,7 +105,7 @@
   <div class="panel rules">
     <h2>あそびかた</h2>
     <ul>
-      <li>あなたとCPU2人（🐰うさぎ・🦊きつね）で、順番にまんなかの4まいから材料タイルを1まいとります。</li>
+      <li>あなたとCPU2人（🐰ウサギ・🦊キツネ）で、順番にまんなかの4まいから材料タイルを1まいとります。</li>
       <li>とったタイルは、自分の設計図（3×3）の空いているマスにおきます。右上の小さい絵が、そのマスにほしい材料です。</li>
       <li>設計図とおなじ材料なら<b>2点</b>、ちがう材料でもおうちはできるので<b>1点</b>。</li>
       <li>横1列（やね・かべ・ゆか）が、ぜんぶ設計図どおりにそろうと<b>+3点</b>。</li>
@@ -142,8 +142,8 @@ function makeBlueprint(){
 function start(){
   players=[
     {name:"あなた",ic:"🐻",cpu:false,plan:makeBlueprint(),cells:Array(9).fill(-1),score:0},
-    {name:"うさぎ",ic:"🐰",cpu:true,plan:makeBlueprint(),cells:Array(9).fill(-1),score:0},
-    {name:"きつね",ic:"🦊",cpu:true,plan:makeBlueprint(),cells:Array(9).fill(-1),score:0}
+    {name:"ウサギ",ic:"🐰",cpu:true,plan:makeBlueprint(),cells:Array(9).fill(-1),score:0},
+    {name:"キツネ",ic:"🦊",cpu:true,plan:makeBlueprint(),cells:Array(9).fill(-1),score:0}
   ];
   // 山札：みんなの設計図ぶん＋予備12まい。ほしい材料は山のどこかにある
   deck=[];
@@ -297,7 +297,7 @@ function cpuTurn(){
   const mat=takeFromMarket(ch.mi);
   const gain=put(p,ch.cell,mat);
   setMsg(p.ic+" "+p.name+"は "+MATS[mat].ic+" "+MATS[mat].nm+" をおいて +"+gain+"点",
-         turnIdx===1?"つぎは きつね の番です…":"あなたの番です");
+         turnIdx===1?"つぎは キツネ の番です…":"あなたの番です");
   render();
   if(checkEnd())return;
   if(turnIdx===1){turnIdx=2;render();setTimeout(cpuTurn,650);}

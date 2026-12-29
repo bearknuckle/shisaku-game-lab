@@ -190,7 +190,7 @@ function mkTeams(){
 }
 function inCount(k){return S.teams[k].filter(a=>a.zone==='in').length}
 // 表示名：ひとりモードは あなた/CPU、ふたり対戦は プレイヤー1/プレイヤー2
-function nameOf(k){return S.mode==='duo'?(k==='you'?'プレイヤー1':'プレイヤー2'):(k==='you'?'あなた':'CPU')}
+function nameOf(k){return S.mode==='duo'?(k==='you'?'プレイヤー1':'プレイヤー2'):(k==='you'?'あなた':'トラ')}
 // そのチームを人間が操作するか（ふたり対戦では両チームとも人間）
 function isHuman(k){return S.mode==='duo'||k==='you'}
 // 向きの制御：ふたり対戦ではプレイヤー2側コートを常に180度回転し、
@@ -294,7 +294,7 @@ function courtHtml(k,label){
 function render(){
   if(!S)return;
   $('roundTag').textContent=S.phase==='jump'?'ジャンプボール':`${S.throws+1}投目 / ${MAXTHROW}`;
-  $('cpuCourt').innerHTML=courtHtml('cpu',S.mode==='duo'?'🔴 プレイヤー2チーム':'🤖 CPUチーム');
+  $('cpuCourt').innerHTML=courtHtml('cpu',S.mode==='duo'?'🔴 プレイヤー2チーム':'🐯 トラチーム');
   $('youCourt').innerHTML=courtHtml('you',S.mode==='duo'?'🔵 プレイヤー1チーム':'🧑 あなたのチーム');
   if(S.phase==='jump'){
     $('msg').textContent='ジャンプボール！ サイコロで先攻を決めます';
@@ -387,10 +387,10 @@ function finish(w){window.labShare&&labShare.finish();
   renderRecord();
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='試合終了';
-  $('winner').textContent=w==='draw'?'引き分け！':(S.mode==='duo'?`🏆 ${nameOf(w)}チームの勝ち！`:(w==='you'?'🏆 あなたのチームの勝ち！':'CPUチームの勝ち'));
-  const rows=['you','cpu'].map(k=>`<tr><td>${S.mode==='duo'?(k==='you'?'🔵 プレイヤー1':'🔴 プレイヤー2'):(k==='you'?'🧑 あなた':'🤖 CPU')}</td><td>内野 ${inCount(k)}匹</td></tr>`).join('');
+  $('winner').textContent=w==='draw'?'引き分け！':(S.mode==='duo'?`🏆 ${nameOf(w)}チームの勝ち！`:(w==='you'?'🏆 あなたのチームの勝ち！':'トラチームの勝ち'));
+  const rows=['you','cpu'].map(k=>`<tr><td>${S.mode==='duo'?(k==='you'?'🔵 プレイヤー1':'🔴 プレイヤー2'):(k==='you'?'🧑 あなた':'🐯 トラ')}</td><td>内野 ${inCount(k)}匹</td></tr>`).join('');
   $('resTable').innerHTML='<tr><th>チーム</th><th>結果</th></tr>'+rows;
-  log(w==='draw'?'引き分けで試合終了':(S.mode==='duo'?`${nameOf(w)}チームの勝ち！`:(w==='you'?'あなたのチームの勝ち！':'CPUチームの勝ち')));
+  log(w==='draw'?'引き分けで試合終了':(S.mode==='duo'?`${nameOf(w)}チームの勝ち！`:(w==='you'?'あなたのチームの勝ち！':'トラチームの勝ち')));
 }
 $('startBtn').onclick=()=>startGame('solo');
 $('start2Btn').onclick=()=>startGame('duo');

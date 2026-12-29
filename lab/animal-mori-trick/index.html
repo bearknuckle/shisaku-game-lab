@@ -78,7 +78,7 @@
   <div class="panel">
     <div class="scores">
       <div class="scorebox"><div class="who">あなた</div><div class="pts" id="myPts">0点</div><div class="detail" id="myDetail"></div><div class="status" id="myStatus"></div></div>
-      <div class="scorebox"><div class="who">CPU</div><div class="pts" id="cpuPts">0点</div><div class="detail" id="cpuDetail"></div><div class="status" id="cpuStatus"></div></div>
+      <div class="scorebox"><div class="who">🐯 トラ</div><div class="pts" id="cpuPts">0点</div><div class="detail" id="cpuDetail"></div><div class="status" id="cpuStatus"></div></div>
     </div>
     <p class="sub" id="seasonInfo" style="margin-top:8px"></p>
   </div>
@@ -87,7 +87,7 @@
     <p class="msg" id="msg"></p>
     <div class="table">
       <div class="slot"><div class="who">あなた</div><div id="myCard"></div></div>
-      <div class="slot"><div class="who">CPU</div><div id="cpuCard"></div></div>
+      <div class="slot"><div class="who">🐯 トラ</div><div id="cpuCard"></div></div>
     </div>
     <div id="predictBox" class="hidden">
       <p class="sub">このラウンド、何回取れそう？（8回中）<br>ぴったり当てると +3点</p>
@@ -109,7 +109,7 @@
   <div class="panel">
     <h2>遊び方</h2>
     <ul class="rules">
-      <li>カードは32枚。すみか4種（🌿そうげん・💧みずべ・🌲もり・❄️ゆきやま）× 大きさ1〜8のどうぶつです。</li>
+      <li>相手は 🐯トラ。カードは32枚。すみか4種（🌿そうげん・💧みずべ・🌲もり・❄️ゆきやま）× 大きさ1〜8のどうぶつです。</li>
       <li>毎ラウンド8枚ずつ配ります。まず「何回取れるか」を予想してください。ぴったり当てると <b>+3点</b>。</li>
       <li>先に出した人のすみかと同じカードがあれば、必ずそれを出します。なければ、どのカードでも出せます。</li>
       <li>同じすみかなら大きいどうぶつの勝ち。ただし季節のすみかは切り札で、ほかのすみかに勝ちます（春＝そうげん、夏＝みずべ、秋＝もり、冬＝ゆきやま）。</li>
@@ -293,10 +293,10 @@ function startRound(){
     preds[0]=+b.dataset.n;
     $("predictBox").classList.add("hidden");
     phase="play";
-    render("あなたは "+preds[0]+"回、CPUは "+preds[1]+"回の予想。"+(leader===0?"あなたの先手です。":"CPUの先手です。"));
+    render("あなたは "+preds[0]+"回、トラは "+preds[1]+"回の予想。"+(leader===0?"あなたの先手です。":"トラの先手です。"));
     if(leader===1)later(cpuLeadTurn,800);
   }));
-  render("手札を見て、取る回数を予想してね。CPUの予想は "+preds[1]+"回。");
+  render("手札を見て、取る回数を予想してね。トラの予想は "+preds[1]+"回。");
 }
 function removeCard(player,card){
   const i=hands[player].indexOf(card);
@@ -309,7 +309,7 @@ function playMine(i){
   if(!legalCards(hands[0],leadCard).includes(c))return;
   removeCard(0,c);table[0]=c;
   if(leader===0){
-    render("CPUの番です。");
+    render("トラの番です。");
     later(cpuFollowTurn,750);
   }else{
     render();
@@ -320,7 +320,7 @@ function cpuLeadTurn(){
   if(phase!=="play")return;
   const c=cpuLead(hands[1],trump,wons[1],preds[1]);
   removeCard(1,c);table[1]=c;
-  render("CPUが出しました。同じすみかがあれば出してね。");
+  render("トラが出しました。同じすみかがあれば出してね。");
 }
 function cpuFollowTurn(){
   if(phase!=="play")return;
@@ -335,30 +335,30 @@ function resolveTrick(){
   wons[winner]++;
   const bonus=cardValue(table[0])+cardValue(table[1]);
   scores[winner]+=1+bonus;
-  const msg=(winner===0?"あなたの勝ち！":"CPUの勝ち。")+" +"+(1+bonus)+"点"+(bonus?"（大きいどうぶつ ボーナス+"+bonus+"）":"");
+  const msg=(winner===0?"あなたの勝ち！":"トラの勝ち。")+" +"+(1+bonus)+"点"+(bonus?"（大きいどうぶつ ボーナス+"+bonus+"）":"");
   leader=winner;
   render(msg);
   later(()=>{
     table=[null,null];
     if(hands[0].length===0){endRound();return;}
-    render(winner===0?"あなたの先手です。":"CPUの先手です。");
+    render(winner===0?"あなたの先手です。":"トラの先手です。");
     if(leader===1)later(cpuLeadTurn,750);
   },1100);
 }
 function endRound(){
   let notes=[];
   for(let p=0;p<2;p++){
-    if(wons[p]===preds[p]){scores[p]+=3;notes.push((p===0?"あなた":"CPU")+"予想ぴったり +3点");}
+    if(wons[p]===preds[p]){scores[p]+=3;notes.push((p===0?"あなた":"トラ")+"予想ぴったり +3点");}
   }
-  render("ラウンド終了。あなた "+wons[0]+"回（予想"+preds[0]+"）、CPU "+wons[1]+"回（予想"+preds[1]+"）。"+(notes.length?notes.join("、")+"。":"予想はどちらも外れ。"));
+  render("ラウンド終了。あなた "+wons[0]+"回（予想"+preds[0]+"）、トラ "+wons[1]+"回（予想"+preds[1]+"）。"+(notes.length?notes.join("、")+"。":"予想はどちらも外れ。"));
   if(round>=ROUNDS){later(showResult,1400);return;}
   later(startRound,2200);
 }
 function showResult(){window.labShare&&labShare.finish();
   phase="end";
-  const t=scores[0]>scores[1]?"🎉 あなたの勝ち！":scores[0]<scores[1]?"CPUの勝ち":"引き分け";
+  const t=scores[0]>scores[1]?"🎉 あなたの勝ち！":scores[0]<scores[1]?"トラの勝ち":"引き分け";
   $("resultText").textContent=t;
-  $("resultDetail").textContent="あなた "+scores[0]+"点 ／ CPU "+scores[1]+"点";
+  $("resultDetail").textContent="あなた "+scores[0]+"点 ／ トラ "+scores[1]+"点";
   $("result").classList.remove("hidden");
   render("おつかれさま！");
 }

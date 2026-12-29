@@ -68,7 +68,7 @@
 
   <div class="panel">
     <p class="msg" id="msg">場の3枚から1枚選んでね</p>
-    <div class="level" aria-label="CPUのつよさ"><span>CPUのつよさ</span><button type="button" id="levelEasy" aria-pressed="false">やさしい</button><button type="button" id="levelNormal" aria-pressed="true">ふつう</button></div>
+    <div class="level" aria-label="サルのつよさ"><span>サルのつよさ</span><button type="button" id="levelEasy" aria-pressed="false">やさしい</button><button type="button" id="levelNormal" aria-pressed="true">ふつう</button></div>
     <div class="pool" id="pool"></div>
     <p class="sub" style="text-align:center">選んだどうぶつは、自分の行列の右はしに並びます。先に取る人は回ごとに交代し、最後の1枚はお休みです。</p>
   </div>
@@ -80,7 +80,7 @@
   </div>
 
   <div class="panel">
-    <h2>CPUの行列 <span class="score" id="cpuScore">0点</span></h2>
+    <h2>🐵 サルの行列 <span class="score" id="cpuScore">0点</span></h2>
     <div class="parade" id="cpuParade"></div>
     <p class="sub" id="cpuDetail"></p>
   </div>
@@ -94,7 +94,7 @@
   <div class="panel">
     <h2>遊び方</h2>
     <ul class="rules">
-      <li>全8回。毎回、場に3枚出ます。先に取る人は交代で、2・4・6回目はCPUが先、最後の8回目はあなたが先に1枚取って、自分の行列の右はしに並べます。</li>
+      <li>全8回。毎回、場に3枚出ます。先に取る人は交代で、2・4・6回目はサルが先、最後の8回目はあなたが先に1枚取って、自分の行列の右はしに並べます。</li>
       <li>あとの人は残った2枚から1枚取り、最後の1枚はその回お休み（捨て札）です。</li>
       <li>同じどうぶつが隣り合うと、その組ごとに <b>+3点</b>。</li>
       <li>大きさがちょうど1つ大きくなる並び（例：2→3）ごとに <b>+2点</b>。</li>
@@ -223,9 +223,9 @@ function nextRound(cpuCard){
     round++;
     pool=deck.splice(0,3);
     if(round%2===0&&round<ROUNDS){
-      // 2・4・6回目はCPUが先に取る（最後の回はあなたが先）
+      // 2・4・6回目はサルが先に取る（最後の回はあなたが先）
       busy=true;
-      document.getElementById("msg").textContent="この回はCPUが先に取るよ…";
+      document.getElementById("msg").textContent="この回はサルが先に取るよ…";
       render();
       setTimeout(()=>{
         const ci=cpuChoose(pool,true);
@@ -233,12 +233,12 @@ function nextRound(cpuCard){
         cpu.push(c);
         pool=pool.filter((_,j)=>j!==ci);
         busy=false;
-        document.getElementById("msg").textContent="CPUは"+c.icon+" "+c.name+"を取った。残り2枚から選んでね";
+        document.getElementById("msg").textContent="サルは"+c.icon+" "+c.name+"を取った。残り2枚から選んでね";
         render();
       },750);
     }else{
       busy=false;
-      document.getElementById("msg").textContent=(cpuCard?"CPUは"+cpuCard.icon+" "+cpuCard.name+"を取った。":"")+"次はどれにする？";
+      document.getElementById("msg").textContent=(cpuCard?"サルは"+cpuCard.icon+" "+cpuCard.name+"を取った。":"")+"次はどれにする？";
       render();
     }
   }
@@ -256,7 +256,7 @@ function pick(i){
     render();
     setTimeout(()=>nextRound(null),450);
   }else{
-    document.getElementById("msg").textContent="あなたは"+chosen.icon+" "+chosen.name+"を選んだ！ CPUが考え中…";
+    document.getElementById("msg").textContent="あなたは"+chosen.icon+" "+chosen.name+"を選んだ！ サルが考え中…";
     render();
     setTimeout(()=>{
       const ci=cpuChoose(rest);
@@ -272,8 +272,8 @@ function showResult(){window.labShare&&labShare.finish();
   const el=document.getElementById("result");
   el.classList.remove("hidden");
   document.getElementById("resultText").textContent=
-    m>c?"🎉 あなたの勝ち！":(m<c?"CPUの勝ち":"引き分け！");
-  document.getElementById("resultDetail").textContent="あなた "+m+"点 ・ CPU "+c+"点";
+    m>c?"🎉 あなたの勝ち！":(m<c?"サルの勝ち":"引き分け！");
+  document.getElementById("resultDetail").textContent="あなた "+m+"点 ・ サル "+c+"点";
   el.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function start(){

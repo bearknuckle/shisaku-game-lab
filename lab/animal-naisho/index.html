@@ -166,7 +166,7 @@ function newGame(){
   const pl=[];
   if(mode==='solo'){
     pl.push({name:'あなた',ic:'😊',cpu:false});
-    const cp=[{name:'キツネ',ic:'🦊'},{name:'タヌキ',ic:'🦝'},{name:'フクロウ',ic:'🦉'}];
+    const cp=[{name:'キツネ',ic:'🦊'},{name:'サル',ic:'🐵'},{name:'トラ',ic:'🐯'}];
     for(let i=0;i<+$('cpuN').value;i++)pl.push({...cp[i],cpu:true});
   }else{
     const ic=['🔴','🔵','🟢','🟡'];
