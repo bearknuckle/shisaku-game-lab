@@ -72,6 +72,7 @@
       <li>株価は5からスタート。1〜12のあいだを動きます。</li>
       <li>上がったあとに下がると「山の頂上」ボーナス（頂上が8以上なら+3点、それ以外は+2点）。下がったあとに上がると「谷底」で+2点。</li>
       <li>自己最高の株価を更新すると+1点。</li>
+      <li>場のタイルの下には、選んだときの株価とボーナスの理由（「山の頂上+3」「谷底+2」「自己最高+1」など）が出ます。天井12・床1で動きが目減りするタイルには、その旨も出ます。</li>
       <li>最後は「株価＋ボーナスの合計」が一番高い人の勝ち。登り続けるか、山と谷をくり返すか。</li>
     </ul>
     <div class="btns">
@@ -254,7 +255,11 @@ function renderMarket(){
     var b = document.createElement("button");
     b.className = t>0 ? "up" : t<0 ? "down" : "";
     var r = preview(state.players[0], t);
-    b.innerHTML = fmt(t) + "<small>→ 株価"+r.price+(r.bonus ? "・+"+r.bonus+"点" : "")+"</small>";
+    var reasons = r.events.map(function(e){ return e.replace(" +", "+").replace("点", ""); }).join("・");
+    var raw = state.players[0].price + t;
+    var clipped = raw > 12 ? "天井12で"+(raw-12)+"目減り" : raw < 1 ? "床1で"+(1-raw)+"目減り" : "";
+    b.innerHTML = fmt(t) + "<small>→ 株価"+r.price+(r.bonus ? "・+"+r.bonus+"点" : "")+
+      (reasons ? "<br>"+reasons : "")+(clipped ? "<br>"+clipped : "")+"</small>";
     b.disabled = !myTurn;
     b.onclick = function(){
       takeTile(0, i);

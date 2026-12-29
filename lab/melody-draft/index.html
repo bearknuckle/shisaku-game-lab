@@ -44,7 +44,8 @@
   .card{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
   .card .nm{font-size:22px;font-weight:bold;line-height:1.2}
   .card .bar{height:6px;border-radius:3px;background:var(--accent);margin:6px auto}
-  .card .pt{font-size:12px;color:var(--sub)}
+  .card .pt{font-size:12px;color:var(--sub);line-height:1.4}
+  .card .gain{font-size:13px;font-weight:bold;color:var(--accent)}
   .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
   .log{font-size:13px;color:var(--sub);max-height:140px;overflow:auto;margin:0;padding-left:18px}
   .hidden{display:none!important}
@@ -110,7 +111,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ メロディ・ドラフト v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ メロディ・ドラフト v0.3</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -124,6 +125,7 @@
       <li><b>もりあがり</b>：9〜11音目に、メロディで一番高い音（ラ以上）があると+4点。</li>
       <li><b>おわり</b>：最後の音がドか高いドなら+6点、ソなら+3点、ミなら+1点。</li>
       <li>同じ音が3つ続くと−3点。合計点が一番高い人の勝ち（同点は引き分け）。</li>
+      <li>場のカードの下には、その音をとると増える点が「とると○点（内訳）」で出ます。つながり・モチーフ・いろいろ・3連続（最後の音ではもりあがり・おわりも）を含めた合計なので、選ぶ前に損得が見られます。</li>
       <li>結果画面で、みんなの得点の内訳（つながり・モチーフ・いろいろ・もりあがり・おわり）が見られます。</li>
     </ol>
     <div class="btns"><button class="main" id="rulesClose">とじる</button></div>
@@ -175,6 +177,18 @@ function score(mel,final){
   }
   return {link:link,motif:motif,variety:variety,triple:triple,climax:climax,ending:ending,
           total:link+motif+variety+triple+climax+ending};
+}
+// その音をとったときに増える点（既存の score の差分。最後の音ではもりあがり・おわりも含む）
+function fmtPt(n){return n>0?"+"+n:(n<0?"−"+(-n):"0");}
+function pickGain(mel,v){
+  var before=score(mel,false);
+  var after=score(mel.concat([v]),mel.length+1===ROUNDS);
+  var parts=[];
+  [["つながり","link"],["モチーフ","motif"],["いろいろ","variety"],["3連続","triple"],["もりあがり","climax"],["おわり","ending"]].forEach(function(k){
+    var d=after[k[1]]-before[k[1]];
+    if(d)parts.push(k[0]+fmtPt(d));
+  });
+  return {total:after.total-before.total,parts:parts};
 }
 // CPUの評価：いまの得点＋終盤・最後の音への備え
 function cpuValue(mel){
@@ -267,13 +281,13 @@ function cpuPick(p){
 function showPool(){
   var me=players[0];
   $("actTitle").textContent=round+"音目：カードを1枚選ぼう";
-  $("msg").textContent=me.mel.length?"前の音は「"+noteOf(me.mel[me.mel.length-1]).name+"」。つながりの点がカードの下に出ています。":"最初の音を選ぼう。";
+  $("msg").textContent=me.mel.length?"前の音は「"+noteOf(me.mel[me.mel.length-1]).name+"」。とると何点入るかがカードの下に出ています。":"最初の音を選ぼう。とると何点入るかがカードの下に出ています。";
   var html='<div class="pool">';
   pool.forEach(function(v,i){
-    var pt=me.mel.length?("つながり +"+linkPt(me.mel[me.mel.length-1],v)):"";
-    if(round===ROUNDS&&(v===1||v===8))pt+="／おわり +6";
-    if(round>=9&&round<=11&&v>=6)pt+=(pt?"／":"")+"高い音！";
-    html+='<button class="card" data-i="'+i+'"><div class="nm">'+noteOf(v).name+'</div><div class="bar" style="width:'+(12+v*9)+'%"></div><div class="pt">'+(pt||"　")+"</div></button>";
+    var g=pickGain(me.mel,v);
+    var pt='<span class="gain">とると '+fmtPt(g.total)+'点</span><br>'+(g.parts.length?g.parts.join("／"):"点の増減なし");
+    if(round>=9&&round<=11&&v>=6)pt+="／高い音！";
+    html+='<button class="card" data-i="'+i+'"><div class="nm">'+noteOf(v).name+'</div><div class="bar" style="width:'+(12+v*9)+'%"></div><div class="pt">'+pt+"</div></button>";
   });
   html+="</div>";
   $("act").innerHTML=html;

@@ -231,13 +231,13 @@ const GAMES=[
     id:'chart-yama', name:'チャート山づくり', icon:'⛰️', color:'#0f766e',
     desc:'場の5枚から株価タイル（−3〜＋3）を1枚選んで、自分の株価チャートをのばしていくゲーム。上がったあとに下がると「山の頂上」（頂上が8以上なら+3点）、下がったあとに上がると「谷底」で+2点、自己最高を更新しても+1点。登り続けるか、山と谷をくり返すか。全9ラウンド、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'株',
-    added:'2026-12-29', version:'0.1', updated:'2026-12-29', isNew:true
+    added:'2026-12-29', version:'0.2', updated:'2026-12-29', isNew:true
   },
   {
     id:'animal-okurimono-hiroba', name:'アニマル おくりものひろば', icon:'🎁', color:'#c25e7a',
     desc:'はる・なつ・あき・ふゆの4つのひろばに、大きさ1〜3のどうぶつカードをいっせいにおいていくゲーム。ひろばごとに合計が一番大きい人がおくりもの（3〜6点）をもらい、2番目も+1点。4つのひろば全部におくと「おくりものめぐり」+2点。大きなカードをいつ使うか、空いているひろばをとるか。CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'アニマル', age:'7歳〜',
-    added:'2026-12-28', version:'0.2', updated:'2026-12-29', isNew:true
+    added:'2026-12-28', version:'0.3', updated:'2026-12-29', isNew:true
   },
   {
     id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
@@ -345,7 +345,7 @@ const GAMES=[
     id:'melody-draft', name:'メロディ・ドラフト', icon:'🎼', color:'#7a4fd0',
     desc:'場の音符カードから1枚ずつ選んで、12音のメロディを作るドラフト。なめらかなつながり、くりかえしのモチーフ、終盤のもりあがり、最後のドで得点。完成したメロディは音でも聴ける。',
     players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽',
-    added:'2026-12-13', version:'0.2', updated:'2026-12-14', isNew:true
+    added:'2026-12-13', version:'0.3', updated:'2026-12-29', isNew:true
   },
   {
     id:'animal-naisho', name:'アニマル ないしょ便', icon:'📦', color:'#3f8f5a',
@@ -644,6 +644,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-29', id:'chart-yama', version:'0.2', text:'「ボーナスの理由」表示'},
+ {date:'2026-12-29', id:'animal-okurimono-hiroba', version:'0.3', text:'「おくと何番目？」表示'},
+ {date:'2026-12-29', id:'melody-draft', version:'0.3', text:'「とると合計○点」表示'},
  {date:'2026-12-29', id:'chart-yama', version:'0.1', text:'新しく登場：株価タイルを選んでチャートに山と谷を作る、チャート山づくりです'},
  {date:'2026-12-29', id:'nijiiro-crayon', version:'0.4', text:'にじボーナスを+8点から+6点に（集める作戦とそろえる作戦のバランス調整）'},
  {date:'2026-12-29', id:'animal-okurimono-hiroba', version:'0.2', text:'CPUがもっと気まぐれに動くようになりました（同点の分け合いが減って、ひろばの取り合いが増えます）'},

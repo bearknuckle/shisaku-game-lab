@@ -38,6 +38,7 @@
   .prow .who{width:86px;font-weight:bold;white-space:nowrap}
   .prow .chips{flex:1;color:var(--sub);font-size:13px}
   .prow .tot{font-weight:bold;font-size:17px;min-width:52px;text-align:right}
+  .plaza .preview{display:block;margin-top:8px;padding:6px 8px;border-radius:999px;background:#fdeef2;color:var(--accent);font-weight:bold;font-size:14px;text-align:center}
   .hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .card{width:76px;height:96px;border:3px solid var(--line);border-radius:14px;background:#fffdf6;font:inherit;cursor:pointer;text-align:center;padding:8px 2px;color:var(--text)}
   .card .num{font-size:34px;font-weight:bold;line-height:1.1;display:block;color:var(--accent)}
@@ -99,12 +100,13 @@
       <li>ひろばごとに、カードの合計が一番大きい人が🎁おくりもの（3〜6点）をもらえます。同点のときは分け合います（あまりは切り捨て）。</li>
       <li>一番大きい人が1人だけのときは、2番目に大きい人も+1点もらえます。</li>
       <li>4つのひろば全部にカードをおくと「おくりものめぐり」で+2点。</li>
+      <li>カードをえらぶと、各ひろばに「おくと合計○（いま1番／同点／2番目）」が出ます。CPUもいっせいにおくので、順番は変わることがあります。</li>
       <li>大きなカードを早く使うか、最後までとっておくか。点の高いひろばをねらうか、空いているひろばをとるか考えてみよう。</li>
     </ul>
     <p class="sub">ひろばのボードと大きさカードだけであそべる、7歳〜の目安です。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル おくりものひろば v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル おくりものひろば v0.3</p>
 </div>
 
 <script>
@@ -144,6 +146,24 @@ function totals(plaza){
   return plaza.placed.map(function(list){return list.reduce(function(a,b){return a+b;},0);});
 }
 
+function previewLabel(plaza){
+  // 選んだカードをおいた場合の、あなたの合計といまの順番（CPUの同時公開前）
+  const v=players[0].hand[sel];
+  const tot=totals(plaza);
+  const after=tot[0]+v;
+  const opp=tot.slice(1);
+  const oppMax=Math.max.apply(null,opp);
+  let rank;
+  if(after>oppMax)rank="いま1番";
+  else if(after===oppMax)rank="同点";
+  else{
+    const greater=opp.filter(function(x){return x>after;}).length;
+    if(greater===1)rank=(opp.indexOf(after)>=0&&after>0)?"2番目と同点":"2番目";
+    else rank="3番目";
+  }
+  return "おくと合計"+after+"（"+rank+"）";
+}
+
 function remaining(){
   return players.reduce(function(a,p){return a+p.hand.length;},0);
 }
@@ -165,6 +185,7 @@ function render(){
       const chips=plaza.placed[idx].length?plaza.placed[idx].map(function(v){return "🐾"+v;}).join(" "):"まだなし";
       html+='<span class="prow"><span class="who">'+p.icon+" "+p.name+'</span><span class="chips">'+chips+'</span><span class="tot">'+crown+tot[idx]+'</span></span>';
     });
+    if(!over&&!busy&&sel>=0)html+='<span class="preview">'+previewLabel(plaza)+'</span>';
     btn.innerHTML=html;
     btn.onclick=function(){placeByPlayer(pi);};
     pz.appendChild(btn);
