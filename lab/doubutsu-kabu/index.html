@@ -239,6 +239,7 @@
     <div class="panel">
       <div class="win" id="winTxt"></div>
       <table id="finalPlayers"></table>
+      <div class="lesson" id="furikaeri"></div>
       <div class="lesson" id="lesson"></div>
     </div>
     <p class="hint hidden" id="continueNote" style="text-align:center">続けると、持ち株とお金をそのまま次の期に持ち越して遊べます。</p>
@@ -257,7 +258,7 @@ const ICO={A:'🦦',B:'🐻',C:'🐰'};
 const FRUIT={A:'🐟',B:'🍯',C:'🥬'}; // 配当の実（カブ農園はカブ）
 const FRUITN={A:'さかな',B:'ハチミツ',C:'カブ'};
 const L=n=>LBL[n];
-const PICO=['🐿️','🐆','🐢','🐑'];
+const PICO=['🐻','🐆','🐢','🐑'];
 let PICO_CUR=PICO; // ふたり対戦ではプレイヤー2のアイコンを差し替える
 const COLORS={A:'var(--A)',B:'var(--B)',C:'var(--C)'};
 const ROUNDS=6, START_CASH=30, START_PRICE=5;
@@ -276,14 +277,21 @@ function newGame(periods){
   const players=(duo?[{name:'プレイヤー1',cpu:false},{name:'プレイヤー2',cpu:false}]:[{name:'あなた',cpu:false},...CPU_NAMES.map(n=>({name:n,cpu:true}))])
     .map(p=>({...p,cash:START_CASH,sh:{A:0,B:0,C:0},knows:null,div:0}));
   S={periods,initPeriods:periods,longRules:periods>1,maxP:periods>1?20:10,hist:{A:[START_PRICE],B:[START_PRICE],C:[START_PRICE]},marks:[],period:0,round:1,price:{A:START_PRICE,B:START_PRICE,C:START_PRICE},prev:{A:0,B:0,C:0},
-     players,pick:null,act:null,log:[],pastEarn:[],duo,turn:0,orders:[null,null],phase:'input'};
-  PICO_CUR=duo?['🐿️','🦊']:PICO;
+     players,pick:null,act:null,log:[],pastEarn:[],duo,turn:0,orders:[null,null],phase:'input',rec:null,myTrade:null};
+  ensureRec();
+  PICO_CUR=duo?['🐻','🦊']:PICO;
   startPeriod();
 }
 function ensureHist(){ // 古い保存データ用
   if(!S.hist)S.hist={A:[S.price.A],B:[S.price.B],C:[S.price.C]};
   if(!S.marks)S.marks=[];
 }
+// ふりかえり用の記録（表示だけ。数字・ルールには影響しない）
+function ensureRec(){
+  if(!S.rec){S.rec={};NAMES.forEach(n=>S.rec[n]={start:S.price[n],hi:S.price[n],lo:S.price[n],ev:0,net:0,earn:0,buy:0,sell:0});}
+  if(!S.myTrade){S.myTrade={};NAMES.forEach(n=>S.myTrade[n]={buyCost:0,buyN:0,sellGain:0,sellN:0});}
+}
+function recTouch(n){const r=S.rec[n];r.hi=Math.max(r.hi,S.price[n]);r.lo=Math.min(r.lo,S.price[n]);}
 function startPeriod(){
   S.period++; S.round=1; S.prev={A:0,B:0,C:0}; S.turn=0; S.orders=[null,null]; S.phase='input';
   ensureHist();
@@ -326,7 +334,7 @@ function drawEvent(){
   // 見た目だけ：カブ農園に出た たいよう・かみなり は呼び名を変える（効果はそのまま）
   if(t==='C'&&ev.id==='fad')S.event={...S.event,icon:'🌞',name:'たいよう（カブ鍋が大人気）'};
   if(t==='C'&&ev.id==='scandal')S.event={...S.event,icon:'⚡',name:'かみなり（カブの大豊作で値くずれ）'};
-  NAMES.forEach(n=>S.prev[n]=S.price[n]-before[n]);
+  ensureRec(); NAMES.forEach(n=>{S.prev[n]=S.price[n]-before[n];S.rec[n].ev+=S.price[n]-before[n];recTouch(n);});
   const evMoved=NAMES.some(n=>S.price[n]!==before[n]);
   if(evMoved)NAMES.forEach(n=>S.hist[n].push(S.price[n]));
   const evWhy={boom:'はれで みんな元気だから上がったよ',slump:'あめで みんなしょんぼりだから下がったよ',fad:'たいようみたいに大人気だから上がったよ',scandal:'かみなりで みんなびっくりして下がったよ'}[ev.id]||'';
@@ -498,11 +506,12 @@ function resolveOrders(orders){
   orders.forEach(o=>{if(o.act==='buy')net[o.stock]++;if(o.act==='sell')net[o.stock]--});
   const before={...S.price};
   NAMES.forEach(n=>S.price[n]=clamp(S.price[n]+net[n],1,maxP()));
-  NAMES.forEach(n=>{S.prev[n]=S.price[n]-before[n]; if(S.hist)S.hist[n].push(S.price[n])});
+  ensureRec(); NAMES.forEach(n=>{S.prev[n]=S.price[n]-before[n];S.rec[n].net+=S.price[n]-before[n];recTouch(n); if(S.hist)S.hist[n].push(S.price[n])});
+  orders.forEach(o=>{if(o.act==='buy')S.rec[o.stock].buy++;if(o.act==='sell')S.rec[o.stock].sell++;});
   const fills=orders.map((o,i)=>{
     const p=S.players[i];
-    if(o.act==='buy'){const c=S.price[o.stock]; if(p.cash>=c){p.cash-=c;p.sh[o.stock]++;return `${c}で購入`} return '資金不足で不成立'}
-    if(o.act==='sell'){const c=S.price[o.stock]; p.sh[o.stock]--;p.cash+=c;return `${c}で売却`}
+    if(o.act==='buy'){const c=S.price[o.stock]; if(p.cash>=c){p.cash-=c;p.sh[o.stock]++;if(i===0&&!S.duo){S.myTrade[o.stock].buyCost+=c;S.myTrade[o.stock].buyN++;}return `${c}で購入`} return '資金不足で不成立'}
+    if(o.act==='sell'){const c=S.price[o.stock]; p.sh[o.stock]--;p.cash+=c;if(i===0&&!S.duo){S.myTrade[o.stock].sellGain+=c;S.myTrade[o.stock].sellN++;}return `${c}で売却`}
     if(o.act==='peek'){p.cash-=PEEK_COST;(p.extra=p.extra||[]).push(o.stock);return S.duo?'調べました':(i===0?`げんきは <b>${sgn(S.earn[o.stock])}</b>`:'')}
     return '';
   });
@@ -555,9 +564,39 @@ function next(){
   render();window.scrollTo({top:0,behavior:'smooth'});
 }
 
+// ふりかえり：記録した実際の動きから理由を作る（推測しない）
+function furikaeriLines(final){
+  ensureRec();
+  const lines=[];
+  const reason=(n,up)=>{
+    const r=S.rec[n];
+    const parts=[
+      {v:r.ev,txt:'お天気で '+(r.ev>0?'+':'')+r.ev},
+      {v:r.net,txt:(up?'買いたい人が多かった':'売りたい人が多かった')+'（買う'+r.buy+'回・売る'+r.sell+'回）'},
+      {v:r.earn,txt:'げんきが合計 '+(r.earn>0?'+':'')+r.earn},
+    ].filter(x=>up?x.v>0:x.v<0).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,2);
+    return parts.length?parts.map(x=>x.txt).join('と、')+'が効いたよ':'';
+  };
+  const diff=n=>S.price[n]-S.rec[n].start;
+  const upN=NAMES.reduce((a,n)=>diff(n)>diff(a)?n:a,'A');
+  const dnN=NAMES.reduce((a,n)=>diff(n)<diff(a)?n:a,'A');
+  if(diff(upN)>0){const r=S.rec[upN];lines.push('📈 <b>'+L(upN)+'</b>は '+r.start+'→'+S.price[upN]+(r.hi>S.price[upN]?'（いちばん高い時 '+r.hi+'）':'')+'。'+reason(upN,true));}
+  if(diff(dnN)<0&&dnN!==upN){const r=S.rec[dnN];lines.push('📉 <b>'+L(dnN)+'</b>は '+r.start+'→'+S.price[dnN]+(r.lo<S.price[dnN]?'（いちばん低い時 '+r.lo+'）':'')+'。'+reason(dnN,false));}
+  if(!S.duo){
+    const me=S.players[0];
+    const profits=NAMES.filter(n=>S.myTrade[n].buyN>0).map(n=>({n,v:S.myTrade[n].sellGain+me.sh[n]*S.price[n]-S.myTrade[n].buyCost}));
+    if(profits.length){
+      const best=profits.reduce((a,x)=>x.v>a.v?x:a), worst=profits.reduce((a,x)=>x.v<a.v?x:a);
+      if(best.v>0)lines.push('🐻 あなたの持ち株では <b>'+L(best.n)+'</b> が一番もうかったよ（売り買いと持ち株で +'+best.v+'コイン）');
+      else if(worst.v<0)lines.push('🐻 あなたの持ち株では <b>'+L(worst.n)+'</b> が一番損したよ（売り買いと持ち株で '+worst.v+'コイン）');
+    }
+  }
+  if(!lines.length)lines.push('ねだんは大きく動かなかったよ。お天気と、みんなの かう・うる で少しずつ動くのが株のねだんです。');
+  return lines.slice(0,3);
+}
 function finish(){
   const mkt={...S.price}, multi=S.longRules, final=isFinal(), many=S.periods>1||S.period>1;if(final)window.labShare&&labShare.finish();
-  NAMES.forEach(n=>S.price[n]=Math.max(0,mkt[n]+S.earn[n]));
+  ensureRec(); NAMES.forEach(n=>{S.price[n]=Math.max(0,mkt[n]+S.earn[n]);S.rec[n].earn+=S.price[n]-mkt[n];recTouch(n);});
   // 配当（じっくりモード）
   const divLines=[];
   if(multi) S.players.forEach(p=>{
@@ -608,7 +647,8 @@ function finish(){
   if(peekers.length)tips.push(`${peekers.join('・')}が情報を買いました。会社を調べるにもお金と時間がかかります。プロの投資家も、情報にお金を払って判断の精度を上げています。`);
   if(broke.length)tips.push('会社が倒産（とうさん）すると切り株の価値はなくなります。1社に集中せず分けて持つ「分散投資」は、このリスクを減らすための考え方です。');
   if(!tips.length||!final&&tips.length<2)tips.push('みんなが同じ株を買うと、自分も値上がり後の高い値段で買うことになります。これが「みんなの かう・うる で ねだん（株価）が動く」ということです。');
-  $('lesson').innerHTML='<b>ふりかえり</b><br>'+tips.join('<br>');
+  $('furikaeri').innerHTML='<b>ふりかえり</b><br>'+furikaeriLines(final).join('<br>');
+  $('lesson').innerHTML='<b>おぼえておきたいこと</b><br>'+tips.join('<br>');
   $('nextPeriodBtn').textContent=final?`続けて第${S.period+1}期へ`:`第${S.period+1}期へ`;
   $('againBtn').classList.toggle('hidden',!final);
   $('continueNote').classList.toggle('hidden',!final);
@@ -618,7 +658,7 @@ function finish(){
 function nextPeriod(){
   if(isFinal())S.periods++; // 続ける：持ち株・お金をそのまま次の期へ
   S.replant=NAMES.filter(n=>S.price[n]===0);
-  NAMES.forEach(n=>{if(S.price[n]===0)S.price[n]=START_PRICE; S.price[n]=clamp(S.price[n],1,maxP())});
+  ensureRec(); NAMES.forEach(n=>{const b=S.price[n];if(S.price[n]===0)S.price[n]=START_PRICE; S.price[n]=clamp(S.price[n],1,maxP());S.rec[n].earn+=S.price[n]-b;recTouch(n);});
   startPeriod();
 }
 
@@ -678,7 +718,7 @@ function showResume(){
 }
 function resume(){
   const d=loadSave(); if(!d)return showResume();
-  S=d.S; ensureHist(); PICO_CUR=S.duo?['🐿️','🦊']:PICO;
+  S=d.S; ensureHist(); PICO_CUR=S.duo?['🐻','🦊']:PICO;
   $('title').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');
   if(d.phase==='settle')return nextPeriod();
   if(S.round>ROUNDS)return finish();
