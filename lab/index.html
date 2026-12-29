@@ -231,7 +231,7 @@ const GAMES=[
     id:'chart-yama', name:'チャート山づくり', icon:'⛰️', color:'#0f766e',
     desc:'場の5枚から株価タイル（−3〜＋3）を1枚選んで、自分の株価チャートをのばしていくゲーム。上がったあとに下がると「山の頂上」（頂上が8以上なら+3点）、下がったあとに上がると「谷底」で+2点、自己最高を更新しても+1点。登り続けるか、山と谷をくり返すか。全9ラウンド、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'株',
-    added:'2026-12-29', version:'0.2', updated:'2026-12-29', isNew:true
+    added:'2026-12-29', version:'0.3', updated:'2026-12-29', isNew:true
   },
   {
     id:'animal-okurimono-hiroba', name:'アニマル おくりものひろば', icon:'🎁', color:'#c25e7a',
@@ -644,6 +644,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-29', id:'chart-yama', version:'0.3', text:'最初の順番をランダムにし、CPUの選び方を少し上手にしました（席の有利不利をなくすバランス調整）'},
  {date:'2026-12-29', id:'chart-yama', version:'0.2', text:'「ボーナスの理由」表示'},
  {date:'2026-12-29', id:'animal-okurimono-hiroba', version:'0.3', text:'「おくと何番目？」表示'},
  {date:'2026-12-29', id:'melody-draft', version:'0.3', text:'「とると合計○点」表示'},
