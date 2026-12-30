@@ -275,12 +275,12 @@
       busy=false;
       var idxs=offer.map(function(c,i){return c?i:-1;}).filter(function(i){return i>=0;});
       var pickIdx;
-      if(Math.random()<0.25){
+      if(Math.random()<0.08){
         pickIdx=idxs[Math.floor(Math.random()*idxs.length)];
       }else{
         var best=-1;
         idxs.forEach(function(i){
-          var v=score(p.hand.concat([offer[i]]))+Math.random()*0.5;
+          var v=score(p.hand.concat([offer[i]]))+kinds(p.hand.concat([offer[i]]))*0.5+Math.random()*0.5;
           if(v>best){best=v;pickIdx=i;}
         });
       }
