@@ -63,6 +63,14 @@
   .back{font-size:14px;text-align:center;margin-top:8px}
   .back a{color:var(--accent)}
   .rules ol,.rules ul{margin:6px 0;padding-left:22px}
+  details summary{cursor:pointer;font-weight:bold;color:var(--accent)}
+  .rulesFold summary{font-size:16px;margin-bottom:8px}
+  .area details{margin-top:6px;font-size:12px;color:var(--sub)}
+  .area details summary{font-size:12px}
+  .titles{text-align:center;font-size:14px;margin:8px 0;line-height:1.8}
+  .graphBox{margin:10px 0}
+  .graphBox svg{width:100%;height:auto;display:block}
+  .legend{font-size:12px;color:var(--sub);text-align:center}
   .rules li{margin-bottom:4px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "エリア株バトル", "item": "https://kuma-music.onrender.com/lab/area-kabu/"}]}</script>
@@ -78,7 +86,6 @@
 
   <!-- ルール -->
   <div id="rulesView" class="panel rules">
-    <h2>あそびかた</h2>
     <div id="resumeBox" class="hidden" style="border:2px solid var(--accent);border-radius:12px;padding:10px;margin-bottom:12px;text-align:center;background:#eef3fa">
       <p class="msg" style="margin-bottom:4px">保存データがあります</p>
       <p class="sub" id="resumeInfo"></p>
@@ -87,6 +94,7 @@
         <button class="sec" id="clearSaveBtn">保存データを消す</button>
       </div>
     </div>
+    <details class="rulesFold"><summary>？ あそびかた</summary>
     <ol>
       <li>4つの地区（商店街・駅前・住宅街・港町）の株を売買します。全員、現金<b>1000円</b>からスタート。</li>
       <li>各ラウンドのはじめに、全員へ<b>収入50円</b>が入ります。</li>
@@ -95,7 +103,7 @@
       <li>自分の番には1つだけ行動できます：<b>株を買う／株を売る／増資する</b>（100円払うと、その地区の店価値+100＝株価+10。住宅街だけは店価値+200＝株価+20。増資すると、その地区の株を<b>2株もらえます</b>。増資はラウンドの終わりにまとめて反映されます）。</li>
       <li>ラウンドのはじめに<b>にぎわい予告</b>で候補2地区が表示されます。全員が行動すると、そのどちらか1地区が<b>にぎわい</b>、その地区の株主に<b>1株につき 店価値÷100 円</b>の配当が出ます（商店街は+1円、駅前は他の地区よりにぎわいやすい）。</li>
       <li>コツは「<b>株を買ってから増資</b>」。自分の増資で自分の株が値上がりします。ただし、同じ地区の株を持つライバルも一緒に得をします。</li>
-      <li>地区ごとに一番多く株を持つ人が<b>大株主👑</b>です。最終結果で1地区につき<b>+100円</b>（同数なら誰ももらえません）。資産の表示には、今の大株主ボーナスも含まれています。</li>
+      <li>地区ごとに一番多く株を持つ人が<b>大株主👑</b>です。最終結果で1地区につき<b>+100円</b>（同数なら誰ももらえません）。店価値が800／1100／1400を超えると地区に<b>★</b>が付き、大株主ボーナスが★1つにつき<b>+50円</b>増えます（最大250円）。資産の表示には、今の大株主ボーナスも含まれています。</li>
       <li>CPUには<b>堅実・積極・港町好き</b>の性格があります。堅実は早めに利益確定し、積極は増資と大株主争いを好み、港町好きは港町を買い集めます。</li>
       <li>ラウンドごとに先手が1人ずつずれます。<b>10ラウンド</b>終わったら、現金＋株（最終株価）の合計が高い人の勝ち。</li>
       <li>10ラウンド終わっても、結果画面の「<b>このまま続ける</b>」を押せば、所持金・保有株・株価をそのまま引き継いで、<b>+5ラウンド</b>ずつ何度でも延長して遊べます。</li>
@@ -103,6 +111,7 @@
       <li>遊んでいる途中は<b>自動で保存</b>されます。ページを閉じても、次に開いたとき「<b>続きからあそぶ</b>」で再開できます。</li>
     </ol>
     <p class="sub">実物版のイメージ：地区ボード4枚、株券、店価値マーカー、大株主マーカー4枚、お金チップだけで遊べます。</p>
+    </details>
     <div class="btns">
       <button data-cpu="2">CPU 2人とあそぶ（3人）</button>
       <button data-cpu="3">CPU 3人とあそぶ（4人）</button>
@@ -133,6 +142,8 @@
     <h2>結果</h2>
     <div class="big" id="winner"></div>
     <table class="res" id="resTable"></table>
+    <div class="titles" id="titles"></div>
+    <div class="graphBox" id="assetGraph"></div>
     <p class="sub" id="recordLineRes" style="text-align:center;margin-top:8px"></p>
     <p class="sub" id="resultSaveNote" style="text-align:center"></p>
     <div class="btns">
@@ -142,7 +153,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ エリア株バトル v0.9</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ エリア株バトル v1.0</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -203,7 +214,8 @@ function resumeGame(){
   if(typeof S.sel!=='number'||S.sel<0||S.sel>3)S.sel=0;
   if(typeof S.turnPos!=='number')S.turnPos=0;
   if(typeof S.startSeat!=='number')S.startSeat=0;
-  S.players.forEach((p,i)=>{if(p.cpu&&!STYLES.some(x=>x.id===p.style))p.style=STYLES[(i-1+STYLES.length)%STYLES.length].id});
+  S.players.forEach((p,i)=>{if(p.cpu&&!STYLES.some(x=>x.id===p.style))p.style=STYLES[(i-1+STYLES.length)%STYLES.length].id;if(typeof p.divTotal!=='number')p.divTotal=0;if(typeof p.investCount!=='number')p.investCount=0});
+  if(!Array.isArray(S.assetHist)||!S.assetHist.length)S.assetHist=[S.players.map(p=>assets(p))];
   $('log').innerHTML=data.logHtml||'';
   if(phase==='game'&&!(Array.isArray(S.forecast)&&S.forecast.length===2&&typeof S.lively==='number'))setForecast();
   $('rulesView').classList.add('hidden');
@@ -219,20 +231,24 @@ const histText=d=>{const h=S.history[d];return (h.length>8?'…':'')+h.slice(-8)
 const divPer=d=>Math.floor(S.areas[d].value/100)+(S.areas[d].divBonus||0);
 function curIdx(){return (S.startSeat+S.turnPos)%S.players.length}
 function majority(d){let top=-1,who=-1,tie=false;S.players.forEach((p,i)=>{if(p.stocks[d]>top){top=p.stocks[d];who=i;tie=false}else if(p.stocks[d]===top)tie=true});return top>0&&!tie?who:-1}
-function bonusOf(p){const i=S.players.indexOf(p);let n=0;for(let d=0;d<4;d++)if(majority(d)===i)n++;return n*BONUS}
+const stars=d=>S.areas[d].value>=1400?3:S.areas[d].value>=1100?2:S.areas[d].value>=800?1:0;
+const bonusFor=d=>BONUS+50*stars(d);
+function bonusOf(p){const i=S.players.indexOf(p);let n=0;for(let d=0;d<4;d++)if(majority(d)===i)n+=bonusFor(d);return n}
+function majCount(p){const i=S.players.indexOf(p);let n=0;for(let d=0;d<4;d++)if(majority(d)===i)n++;return n}
 function stockValue(p){return p.stocks.reduce((s,n,d)=>s+n*price(d),0)}
 function assets(p){return p.cash+stockValue(p)+bonusOf(p)}
 function startGame(cpuCount){
   phase='game';
   S={recorded:false,recWin:false,round:1,roundLimit:ROUNDS,startSeat:0,turnPos:0,sel:0,pending:[0,0,0,0],areas:AREAS.map(a=>({...a,value:500})),history:AREAS.map(()=>[50]),
-     players:[{name:'あなた',cpu:false,cash:1000,stocks:[0,0,0,0]}]};
-  for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,style:STYLES[i%STYLES.length].id,cash:1000,stocks:[0,0,0,0]});
+     assetHist:[],players:[{name:'あなた',cpu:false,cash:1000,stocks:[0,0,0,0],divTotal:0,investCount:0}]};
+  for(let i=0;i<cpuCount;i++)S.players.push({name:'CPU'+(i+1),cpu:true,style:STYLES[i%STYLES.length].id,cash:1000,stocks:[0,0,0,0],divTotal:0,investCount:0});
   $('rulesView').classList.add('hidden');$('resultView').classList.add('hidden');$('gameView').classList.remove('hidden');
   $('saveNote').textContent='';$('resultSaveNote').textContent='';$('resumeBox').classList.add('hidden');
   $('log').innerHTML='';
   log('開幕！ 全員1000円からスタート');
   payIncome();
   setForecast();
+  S.assetHist=[S.players.map(p=>assets(p))];
   render();
 }
 function payIncome(){
@@ -251,18 +267,22 @@ function doAction(p,a){
   const wt=a.why?`【${a.why}】`:'';
   if(a.type==='buy'){const c=price(a.d)*a.n;if(p.cash>=c&&a.n>0){p.cash-=c;p.stocks[a.d]+=a.n;log(`${p.name}：${S.areas[a.d].name}を${a.n}株 買った（${c}円）${wt}`)}}
   else if(a.type==='sell'){const n=Math.min(a.n,p.stocks[a.d]);if(n>0){const c=price(a.d)*n;p.cash+=c;p.stocks[a.d]-=n;log(`${p.name}：${S.areas[a.d].name}を${n}株 売った（${c}円）${wt}`)}}
-  else if(a.type==='invest'){if(p.cash>=INVEST&&S.areas[a.d].value+S.pending[a.d]*S.areas[a.d].gain<MAXV){p.cash-=INVEST;S.pending[a.d]++;p.stocks[a.d]+=2;log(`${p.name}：${S.areas[a.d].name}に増資（株+2・ラウンド終わりに反映）${wt}`)}}
+  else if(a.type==='invest'){if(p.cash>=INVEST&&S.areas[a.d].value+S.pending[a.d]*S.areas[a.d].gain<MAXV){p.cash-=INVEST;S.pending[a.d]++;p.stocks[a.d]+=2;p.investCount=(p.investCount||0)+1;log(`${p.name}：${S.areas[a.d].name}に増資（株+2・ラウンド終わりに反映）${wt}`)}}
   else log(`${p.name}：パス${wt}`);
 }
 function runEvent(){
+  const starsBefore=S.areas.map((a,d)=>stars(d));
   for(let d=0;d<4;d++){if(S.pending[d]>0){S.areas[d].value=Math.min(MAXV,S.areas[d].value+S.pending[d]*S.areas[d].gain);log(`🏗️ ${S.areas[d].name}の増資が反映（株価 ${price(d)}円）`);S.pending[d]=0}}
   for(let d=0;d<4;d++){const v=S.areas[d].volatile;if(v){const up=Math.random()<0.5;const nv=Math.max(100,Math.min(MAXV,S.areas[d].value+(up?v:-v)));if(nv!==S.areas[d].value){S.areas[d].value=nv;log(`🌊 ${S.areas[d].name}の株価が${up?'上がった':'下がった'}（株価 ${price(d)}円）`)}}}
   let d=(typeof S.lively==='number')?S.lively:0;
   if(typeof S.lively!=='number'){const tw=S.areas.reduce((s,a)=>s+a.weight,0);let roll=Math.random()*tw;while(roll>=S.areas[d].weight){roll-=S.areas[d].weight;d++}}
   const per=divPer(d);let paid=0;
-  for(const p of S.players){const amt=per*p.stocks[d];if(amt>0){p.cash+=amt;paid+=amt}}
+  for(const p of S.players){const amt=per*p.stocks[d];if(amt>0){p.cash+=amt;p.divTotal=(p.divTotal||0)+amt;paid+=amt}}
   log(`🎉 ${S.areas[d].name}がにぎわった！ 配当1株${per}円（合計${paid}円）`);
+  for(let d2=0;d2<4;d2++){if(stars(d2)>starsBefore[d2])log(`⭐ ${S.areas[d2].name}がランクアップ！ ${'★'.repeat(stars(d2))}（大株主ボーナス ${bonusFor(d2)}円）`)}
   for(let d2=0;d2<4;d2++)S.history[d2].push(price(d2));
+  if(!Array.isArray(S.assetHist))S.assetHist=[];
+  S.assetHist.push(S.players.map(p=>assets(p)));
   return d;
 }
 function cpuDecide(p){
@@ -280,7 +300,7 @@ function cpuDecide(p){
     if(need<1||need>10)continue;
     const n=need<=5?5:10;
     if(p.cash<price(d)*n)continue;
-    const score=(inForecast(d)?2:0)+(d===bestD?1:0)-need/10;
+    const score=(inForecast(d)?2:0)+(d===bestD?1:0)+stars(d)*0.5-need/10;
     if(score>chaseScore){chaseScore=score;chase=d;chaseN=n}
   }
   const late=S.round>=S.roundLimit-2;
@@ -315,8 +335,9 @@ function render(){
   $('forecast').textContent=Array.isArray(S.forecast)?`🔮 にぎわい予告：${S.forecast.map(d=>S.areas[d].name).join(' か ')} のどちらか`:'';
   const cur=S.players[curIdx()];
   const allAssets=S.players.map(p=>assets(p)),topAssets=Math.max(...allAssets);
-  $('playersBox').innerHTML=S.players.map((p,i)=>{const rank=1+allAssets.filter(a=>a>allAssets[i]).length,diff=topAssets-allAssets[i],bonus=bonusOf(p);return `<div class="box${p.cpu?'':' me'}${i===curIdx()?' turn':''}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}${p.cpu?styleLabel(p):''}</span><span class="sc">${allAssets[i]}円</span></div><div class="det">現在${rank}位${diff?`・トップと${diff}円差`:'・トップ！'}${bonus?`・👑大株主 ${bonus/BONUS}地区`:''}</div><div class="det">現金 ${p.cash}円／株 ${p.stocks.map((n,d)=>n?AREAS[d].name.replace('街','')+n:'').filter(Boolean).join('・')||'なし'}</div></div>`}).join('');
-  $('areas').innerHTML=S.areas.map((a,d)=>{const maj=majority(d),myN=S.players[0].stocks[d],topN=Math.max(...S.players.map(p=>p.stocks[d]));const majNote=maj===0?'（👑大株主 +100円見込み）':topN>0?`（あと${topN-myN+1}株で大株主）`:'';return `<div class="area${S.sel===d?' sel':''}" data-area="${d}"><div class="an">${a.e} ${a.name}${Array.isArray(S.forecast)&&S.forecast.includes(d)?' 🔮候補':''}</div><div class="pr">${price(d)}円</div><div class="det">店価値 ${a.value}／配当 1株${divPer(d)}円${S.pending[d]?`／増資予約 ${S.pending[d]}件`:''}／${a.trait}</div><div class="det hist">株価の推移：${histText(d)}</div><div class="own">あなたの保有：${myN}株${myN?`（にぎわえば配当 +${divPer(d)*myN}円）`:''}${majNote}<br>株主：${S.players.map((p,i)=>p.stocks[d]?`${i===maj?'👑':''}${p.name} ${p.stocks[d]}株`:'').filter(Boolean).join('・')||'なし'}</div></div>`}).join('');
+  $('playersBox').innerHTML=S.players.map((p,i)=>{const rank=1+allAssets.filter(a=>a>allAssets[i]).length,diff=topAssets-allAssets[i],bonus=majCount(p);return `<div class="box${p.cpu?'':' me'}${i===curIdx()?' turn':''}"><div class="nm"><span>${p.cpu?'🤖':'🧑'} ${p.name}${p.cpu?styleLabel(p):''}</span><span class="sc">${allAssets[i]}円</span></div><div class="det">現在${rank}位${diff?`・トップと${diff}円差`:'・トップ！'}${bonus?`・👑大株主 ${bonus}地区`:''}</div><div class="det">現金 ${p.cash}円／株 ${p.stocks.map((n,d)=>n?AREAS[d].name.replace('街','')+n:'').filter(Boolean).join('・')||'なし'}</div></div>`}).join('');
+  $('areas').innerHTML=S.areas.map((a,d)=>{const maj=majority(d),myN=S.players[0].stocks[d],topN=Math.max(...S.players.map(p=>p.stocks[d]));const majNote=maj===0?`（👑大株主 +${bonusFor(d)}円見込み）`:topN>0?`（あと${topN-myN+1}株で大株主）`:'';return `<div class="area${S.sel===d?' sel':''}" data-area="${d}"><div class="an">${a.e} ${a.name}${stars(d)?' '+'★'.repeat(stars(d)):''}${Array.isArray(S.forecast)&&S.forecast.includes(d)?' 🔮候補':''}</div><div class="pr">${price(d)}円</div><div class="det">配当 1株${divPer(d)}円${S.pending[d]?`／増資予約 ${S.pending[d]}件`:''}</div><div class="own">あなたの保有：${myN}株${myN?`（にぎわえば配当 +${divPer(d)*myN}円）`:''}${majNote}</div><details><summary>くわしく</summary><div class="det">店価値 ${a.value}／${a.trait}</div><div class="det hist">株価の推移：${histText(d)}</div><div class="det">株主：${S.players.map((p,i)=>p.stocks[d]?`${i===maj?'👑':''}${p.name} ${p.stocks[d]}株`:'').filter(Boolean).join('・')||'なし'}</div></details></div>`}).join('');
+  document.querySelectorAll('.area details').forEach(el=>el.onclick=e=>e.stopPropagation());
   document.querySelectorAll('[data-area]').forEach(el=>el.onclick=()=>{if(curIdx()===0){S.sel=+el.dataset.area;render()}});
   const me=S.players[0];
   if(curIdx()===0){
@@ -358,6 +379,29 @@ function advance(){
   const cp=S.players[curIdx()];
   if(cp.cpu)setTimeout(()=>{doAction(cp,cpuDecide(cp));advance()},700);
 }
+function renderTitles(){
+  const defs=[['👑大株主王',p=>majCount(p),'地区'],['💰配当王',p=>p.divTotal||0,'円'],['🏗️増資王',p=>p.investCount||0,'回']];
+  $('titles').innerHTML=defs.map(([label,get,unit])=>{
+    const vals=S.players.map(get),top=Math.max(...vals);
+    if(top<=0)return '';
+    const names=S.players.filter((p,i)=>vals[i]===top).map(p=>p.name).join('・');
+    return `<div>${label}：${names}（${top}${unit}）</div>`;
+  }).join('');
+}
+function renderGraph(){
+  const hist=Array.isArray(S.assetHist)?S.assetHist:[];
+  if(hist.length<2){$('assetGraph').innerHTML='';return}
+  const colors=['#2f6fb2','#d9534f','#3aa569','#e08a00','#7b4bc9'];
+  const W=320,H=140,pad=8;
+  const all=hist.flat(),min=Math.min(...all),max=Math.max(...all),span=Math.max(1,max-min);
+  const x=i=>pad+(W-pad*2)*i/(hist.length-1), y=v=>H-pad-(H-pad*2)*(v-min)/span;
+  const lines=S.players.map((p,pi)=>{
+    const pts=hist.map((row,i)=>`${x(i).toFixed(1)},${y(row[pi]).toFixed(1)}`).join(' ');
+    return `<polyline points="${pts}" fill="none" stroke="${colors[pi%colors.length]}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }).join('');
+  const legend=S.players.map((p,pi)=>`<span style="color:${colors[pi%colors.length]}">■</span>${p.name}`).join('　');
+  $('assetGraph').innerHTML=`<div class="sub" style="text-align:center;font-weight:bold">資産の推移</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="資産の推移グラフ">${lines}</svg><div class="legend">${legend}</div>`;
+}
 function finish(restored){phase='result';if(!restored)window.labShare&&labShare.finish();
   $('gameView').classList.add('hidden');$('resultView').classList.remove('hidden');
   $('roundTag').textContent='結果発表';
@@ -366,6 +410,7 @@ function finish(restored){phase='result';if(!restored)window.labShare&&labShare.
   $('winner').textContent=tied.length>1?`同点！ ${tied.map(p=>p.name).join('・')}の勝ち`:`${top.name}の勝ち！`;
   $('resTable').innerHTML='<tr><th>名前</th><th>現金</th><th>株の価値</th><th>大株主</th><th>総資産</th></tr>'+
     ps.map(p=>`<tr><td>${p.cpu?'🤖':'🧑'} ${p.name}${p.cpu?styleLabel(p):''}</td><td>${p.cash}円</td><td>${stockValue(p)}円</td><td>${bonusOf(p)?'👑+'+bonusOf(p)+'円':'—'}</td><td>${assets(p)}円</td></tr>`).join('');
+  renderTitles();renderGraph();
   if(!restored)log(`${S.roundLimit}ラウンド終了。結果発表！`);
   const me=S.players[0],myAssets=assets(me),won=assets(top)===myAssets;
   const rec=loadRecord();
