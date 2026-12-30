@@ -50,6 +50,8 @@
   .card .pt{font-size:11px;color:var(--sub);font-weight:normal}
   .card.fit{border-color:var(--gold);box-shadow:0 0 0 2px rgba(233,179,59,.5)}
   .card:disabled{opacity:.45}
+  .card.nofit{opacity:.32;filter:grayscale(.75)}
+  .card.themeok{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(122,79,208,.35)}
   .msg{font-size:15px;min-height:1.5em;margin:0 0 8px}
   .log{font-size:13px;color:var(--sub);max-height:150px;overflow:auto;margin:0;padding-left:18px}
   .hidden{display:none!important}
@@ -115,7 +117,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 小節ぴったり v0.2</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 小節ぴったり v0.3</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -126,6 +128,7 @@
       <li>自分の番に、手札から1枚を自分の小節に入れます。小節の合計が<b>ちょうど4拍</b>になったら完成で<b>10点</b>。4拍を超えるカードは入れられません。</li>
       <li>小節には毎回<b>お題</b>が付きます（例：「1拍を2枚以上」+3点、「2枚で完成」+3点）。完成したときに満たしていればボーナス点が付きます。</li>
       <li>小節を完成させる手札カードには「完成！10点」と表示されます。お題ボーナスが付くときは「（お題達成 +○点）」も併記されます。</li>
+      <li>今の小節に入らない手札は薄く表示されます。入れたあともお題を達成できる見込みのあるカードには「🎯 お題の見込みあり」と表示されます。</li>
       <li>入れたいカードがないときは、手札を1枚<b>すてて引き直す</b>こともできます。</li>
       <li>カードを使ったら、場の表向きカードか山札から1枚引いて手札を4枚に戻します（最後のターンだけ引きません）。</li>
       <li>全12ターンが終わったら、作りかけの小節の拍数もそのまま点になります。合計点が一番高い人の勝ち（同点は引き分け）。</li>
@@ -214,6 +217,16 @@ function completeText(p,c){
   var b=p.theme.test(p.cur.concat([c]))?p.theme.pts:0;
   return "完成！10点"+(b?"（お題達成 +"+b+"点）":"");
 }
+function themePossible(p,c){
+  var nc=p.cur.concat([c]),remAfter=4-sum(nc);
+  if(remAfter<0)return false;
+  function can(rem,cards){
+    if(rem===0)return p.theme.test(cards);
+    for(var v=1;v<=Math.min(4,rem);v++){if(can(rem-v,cards.concat([v])))return true;}
+    return false;
+  }
+  return can(remAfter,nc);
+}
 function renderAct(){
   var act=$("act"),msg=$("msg"),title=$("actTitle");
   if(finished){title.textContent="結果";msg.textContent="おつかれさまでした！";act.innerHTML="";return;}
@@ -247,9 +260,13 @@ function renderAct(){
     '<button id="modeDiscard" class="'+(mode==="discard"?"on":"")+'">すてて引き直す</button></div>'+
     '<div class="cards">';
   me.hand.forEach(function(c,i){
-    var ok=mode==="discard"||c<=rem;
+    var fits=c<=rem;
+    var ok=mode==="discard"||fits;
     var completes=mode==="play"&&c===rem;
-    html+=cardHtml(c,'data-hand="'+i+'"'+(ok?"":" disabled"),completes?"fit":"",completes?completeText(me,c):null);
+    var themeOk=mode==="play"&&fits&&!completes&&themePossible(me,c);
+    var cls=(completes?"fit":"")+(fits?"":" nofit")+(themeOk?" themeok":"");
+    var pt=completes?completeText(me,c):(!fits?"今の小節には入らない":(themeOk?"🎯 お題の見込みあり":null));
+    html+=cardHtml(c,'data-hand="'+i+'"'+(ok?"":" disabled"),cls,pt);
   });
   html+='</div><p class="small">場のカード：'+market.map(function(c){return c?c+"拍":"―";}).join("・")+'（引くときに選べます）</p>';
   act.innerHTML=html;

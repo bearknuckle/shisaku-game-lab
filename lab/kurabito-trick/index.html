@@ -40,7 +40,10 @@
   .pl.turn{box-shadow:0 0 0 3px rgba(233,179,59,.6)}
   .pl .score{font-size:20px;font-weight:bold}
   .pl .sub{font-size:12px;color:var(--sub)}
-  .trump{text-align:center;font-size:16px;font-weight:bold;background:#fdf3e3;border:2px dashed var(--gold);border-radius:12px;padding:8px;margin-bottom:10px}
+  .trump{text-align:center;font-size:15px;font-weight:bold;background:#fdf3e3;border:2px dashed var(--gold);border-radius:12px;padding:8px;margin-bottom:10px}
+  .trumpBig{display:block;font-size:32px;line-height:1.25;color:var(--accent)}
+  .trumpSeq{display:block;font-size:13px;color:var(--sub);font-weight:normal}
+  .trumpSeq b{color:var(--danger);font-size:16px;text-decoration:underline}
   .trick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
   .slot .who{font-size:12px;color:var(--sub);margin-bottom:4px}
   .card{border:2px solid #b98d5e;background:#fff8ec;border-radius:10px;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}
@@ -51,6 +54,8 @@
   .card.mizu{border-color:#2e6b8a;background:#e3f0f7}
   .card.koji{border-color:#7a9a4e;background:#eef5e0}
   .card.trumpCard{box-shadow:0 0 0 3px rgba(233,179,59,.75)}
+  .card.winning{border:3px solid var(--danger);background:#fff0c9;box-shadow:0 0 0 4px rgba(192,57,43,.45),0 0 18px rgba(233,179,59,.95);transform:translateY(-4px) scale(1.04)}
+  .card .winBadge{font-size:12px;font-weight:bold;color:#fff;background:var(--danger);border-radius:999px;padding:1px 8px;line-height:1.4}
   .card.empty{border-style:dashed;background:transparent;color:var(--sub);font-size:13px}
   .hand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .hand button.card{width:100%}
@@ -116,7 +121,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 蔵人トリック v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 蔵人トリック v0.4</p>
 </div>
 
 <div class="overlay" id="rulesOv">
@@ -129,6 +134,7 @@
       <li>切り札は仕込みごとに変わります。第1仕込みは「米」、第2仕込みは「水」、第3仕込みは「麹」です。金色の枠が切り札のカードです。</li>
       <li><b>蔵開きボーナス</b>：切り札の8が入った回を取った人は、さらに+2点もらえます。切り札の8は一番強いカードなので、出すタイミングが大事です。</li>
       <li>カードの下には「👑 今勝っているのは○○」と表示されます。切り札の8が出ているときは「蔵開き＋2がかかっています」も出るので、狙いどころの目安にしてください。</li>
+      <li>場でいま勝っているカードは赤い枠で光って「👑 いま勝ち」と出ます。場の上の大きな表示が、今の仕込みの切り札です（米→水→麹の順に変わります）。</li>
       <li>場の下には「📝 7・8の既出メモ」が表示されます。米・水・麹ごとに7と8が出たかどうかが分かるので、切り札の8（蔵開き+2）のタイミングを読む目安にしてください。仕込みが変わるとメモはリセットされます。</li>
       <li>3仕込み終わって、一番点の高い人の勝ちです。同点なら引き分けです。</li>
     </ol>
@@ -184,13 +190,18 @@ function render(){
     '<div class="sub">この仕込み '+p.tricks+"回・手札 "+p.hand.length+"枚</div></div>"
   ).join("");
   const t=trump();
-  $("trumpBox").textContent="第"+(round+1)+"仕込みの切り札は「"+t.icon+" "+t.name+"」";
+  $("trumpBox").innerHTML="第"+(round+1)+"仕込みの切り札"+
+    '<span class="trumpBig">'+t.icon+" "+t.name+"</span>"+
+    '<span class="trumpSeq">'+KINDS.map(k=>k.id===t.id?"<b>"+k.name+"</b>":k.name).join("→")+"</span>";
+  const winPlayerIdx=trick.length>0?trick[currentWinnerPos(trick)].p:-1;
   $("trick").innerHTML=players.map((p,i)=>{
     const played=trick.find(x=>x.p===i);
     if(!played)return '<div class="slot"><div class="who">'+p.name+'</div><div class="card empty">まだ</div></div>';
     const c=played.card,k=kindOf(c.kind);
+    const isWin=i===winPlayerIdx;
     return '<div class="slot"><div class="who">'+p.name+'</div>'+
-      '<div class="card '+c.kind+(c.kind===t.id?" trumpCard":"")+'">'+
+      '<div class="card '+c.kind+(c.kind===t.id?" trumpCard":"")+(isWin?" winning":"")+'">'+
+      (isWin?'<span class="winBadge">👑 いま勝ち</span>':"")+
       '<span class="icon">'+k.icon+'</span><span class="kind">'+k.name+'</span><span class="num">'+c.num+"</span></div></div>";
   }).join("");
   if(trick.length>0){
