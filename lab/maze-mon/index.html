@@ -98,13 +98,15 @@
 
   <!-- ルール -->
   <div class="panel" id="rulesPanel">
-    <h2>あそびかた</h2>
-    <ul class="rules">
+    <h2><button class="sec" id="rulesToggle" style="font-size:14px">？ あそびかた</button></h2>
+    <p class="sub">8体・合計コスト17以下でデッキを組み、トレーナー3連戦。勝つと相手を吸収して合成できます。</p>
+    <ul class="rules hidden" id="rulesList">
       <li>モンスター28種から<b>8体</b>選び、<b>合計コスト17以下</b>で自分のデッキを組む。</li>
       <li>組んだデッキは自動で保存され、次回開いたときや「もう一度あそぶ」のときに復元されます（変えれば保存も更新されます）。対戦の途中も自動で保存され、開き直したら「続きからあそぶ」で再開できます。</li>
       <li>属性相性：ほのお→くさ→でんき→みず→ほのお の順に有利で、有利な相手へのダメージ+2。</li>
       <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の控えモンスターも見えるので、次に出す1体を考えて選べる。バトル中は<b>交代</b>もできるが、交代したターンは相手の攻撃を受ける。相手の8体を全部倒せば勝ち。</li>
       <li>バトルに勝つと、<b>倒した相手の中から1体を吸収して合成（まぜる）</b>ができる：育て方は<b>攻撃特化（攻撃+4・HP+2）</b>か<b>HP特化（攻撃+1・HP+10）</b>を選べる。ベースと相手の特殊能力が違うと、能力同士が<b>合体</b>して1つの合体能力になる（組み合わせは6通り）。味方は減らない。2回目の合成からは<b>名前も混ざって</b>新種らしくなる。</li>
+      <li>デッキは<b>おすすめ編成</b>（バランス型／攻撃型／育成型）からワンタップでも組める。<b>難易度</b>（やさしい／ふつう／つよい）で相手デッキのコスト上限が前後する。</li>
       <li>トレーナー3人に全勝すればクリア。その後も<b>連勝チャレンジ</b>で、相手が少しずつ強くなりながら戦い続けられる（吸収・合成も続けられる）。弱いモンスターでも、合成で育てれば一線級になれる。</li>
       <li>合成で生まれた<b>合体能力は図鑑に記録</b>されます。発見した合体能力から、名前と効果が見えるようになります（全6種）。</li>
       <li>※アナログ版では、吸収は「倒した相手のカードを自分のモンスターの下に重ねて置く」ことで表します。合体能力は、重ねた2枚の能力を見る組み合わせ表（1枚）で確認します。</li>
@@ -119,6 +121,18 @@
     <div class="btns" id="continueRow" style="display:none">
       <button id="continueBtn">▶ 続きからあそぶ</button>
       <button class="sec" id="continueDelBtn">保存を消す</button>
+    </div>
+    <div class="btns" style="margin:8px 0 0">
+      <span class="sub">おすすめ編成：</span>
+      <button class="sec" id="presetBalance">バランス型</button>
+      <button class="sec" id="presetAttack">攻撃型</button>
+      <button class="sec" id="presetGrow">育成型</button>
+    </div>
+    <div class="btns" style="margin:8px 0 0">
+      <span class="sub">難易度：</span>
+      <button class="sec" id="diffEasy">やさしい</button>
+      <button class="sec" id="diffNormal">ふつう</button>
+      <button class="sec" id="diffHard">つよい</button>
     </div>
     <div class="grid" id="cardGrid"></div>
     <div class="btns">
@@ -198,7 +212,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.9.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.10</p>
 </div>
 
 <script>
@@ -281,6 +295,10 @@ let myTeam=[];                // バトル用インスタンス
 let foeTeam=[];
 let myActive=null, foeActive=null;
 let trainerIdx=0;
+const DIFF_KEY='maze-mon-difficulty';
+const DIFFS={easy:{label:"やさしい",off:-2},normal:{label:"ふつう",off:0},hard:{label:"つよい",off:2}};
+let difficulty="normal";
+try{ const d=localStorage.getItem(DIFF_KEY); if(DIFFS[d]) difficulty=d; }catch(e){}
 let busy=false;               // 連打防止
 let fuseBase=null, fuseMate=null, fuseMode=null;
 let wins=0;                   // 今回の連勝数
@@ -370,7 +388,7 @@ function restoreTeam(arr){
 function saveRun(phase){
   try{
     localStorage.setItem(RUN_KEY, JSON.stringify({
-      phase, trainerIdx, wins, clearedThisRun,
+      phase, trainerIdx, wins, clearedThisRun, difficulty,
       myTeam:serializeTeam(myTeam), foeTeam:serializeTeam(foeTeam)
     }));
   }catch(e){}
@@ -397,7 +415,7 @@ $("continueBtn").onclick=()=>{
   if(!s) return;
   myTeam=restoreTeam(s.myTeam);
   foeTeam=restoreTeam(s.foeTeam)||[];
-  trainerIdx=s.trainerIdx|0; wins=s.wins|0; clearedThisRun=!!s.clearedThisRun;
+  trainerIdx=s.trainerIdx|0; wins=s.wins|0; clearedThisRun=!!s.clearedThisRun; if(DIFFS[s.difficulty]) difficulty=s.difficulty;
   $("buildPanel").classList.add("hidden");
   $("rulesPanel").classList.add("hidden");
   if(s.phase==="fuse"){
@@ -529,6 +547,30 @@ $("zukanCloseBtn").onclick=()=>{
 };
 
 $("randomBtn").onclick=()=>{ selected=new Set(randomDeckIndices(COST_CAP)); saveDeck(); renderBuild(); };
+$("rulesToggle").onclick=()=>{ $("rulesList").classList.toggle("hidden"); };
+// おすすめ編成（実物版では「おすすめデッキ表」1枚で再現できる）
+const PRESETS={
+  balance:["ひのこドラゴン","こがらスズメ","みずたまカメ","あわあわカニ","はっぱモグラ","どんぐりタヌキ","ぴかりハムスター","でんきコウモリ"],
+  attack:["ひのこドラゴン","つるへび","ぴかりハムスター","ほのおリス","しずくペンギン","あわあわカニ","わかばウサギ","でんきコウモリ"],
+  grow:["ばくえんライオン","ひだねマウス","あわあわカニ","わかばウサギ","でんきコウモリ","ほのおリス","ぽちゃんクラゲ","はっぱモグラ"]
+};
+function applyPreset(names){
+  const idx=names.map(n=>POOL.findIndex(c=>c.name===n)).filter(i=>i>=0);
+  if(idx.length!==DECK_SIZE) return;
+  selected=new Set(idx); saveDeck(); renderBuild();
+}
+$("presetBalance").onclick=()=>applyPreset(PRESETS.balance);
+$("presetAttack").onclick=()=>applyPreset(PRESETS.attack);
+$("presetGrow").onclick=()=>applyPreset(PRESETS.grow);
+function renderDifficulty(){
+  [["diffEasy","easy"],["diffNormal","normal"],["diffHard","hard"]].forEach(([id,key])=>{
+    $(id).textContent=(difficulty===key?"● ":"")+DIFFS[key].label;
+  });
+}
+[["diffEasy","easy"],["diffNormal","normal"],["diffHard","hard"]].forEach(([id,key])=>{
+  $(id).onclick=()=>{ difficulty=key; try{ localStorage.setItem(DIFF_KEY,key); }catch(e){} renderDifficulty(); };
+});
+renderDifficulty();
 $("clearBtn").onclick=()=>{ selected.clear(); saveDeck(); renderBuild(); };
 $("startBtn").onclick=()=>{
   saveDeck();
@@ -549,9 +591,10 @@ function log(t){
 function aliveCount(team){ return team.filter(m=>m.hp>0).length; }
 
 function currentTrainer(){
-  if(trainerIdx<TRAINERS.length) return TRAINERS[trainerIdx];
+  const off=DIFFS[difficulty].off;
+  if(trainerIdx<TRAINERS.length){ const tr=TRAINERS[trainerIdx]; return {name:tr.name, cap:tr.cap+off}; }
   const n=trainerIdx-TRAINERS.length+1; // 連勝チャレンジ何人目か
-  return {name:`連勝チャレンジ ${n}人目`, cap:Math.min(21+2*n,29)};
+  return {name:`連勝チャレンジ ${n}人目`, cap:Math.min(21+2*n,29)+off};
 }
 function startBattle(restored){
   const tr=currentTrainer();
@@ -564,7 +607,7 @@ function startBattle(restored){
   $("battlePanel").classList.remove("hidden");
   $("stageLabel").textContent= trainerIdx<TRAINERS.length ? `第${trainerIdx+1}戦 ／ ${tr.name}` : `${wins}連勝中 ／ ${tr.name}`;
   $("logBox").textContent="";
-  log(`―― ${tr.name}（デッキの合計コスト上限 ${tr.cap}）――`);
+  log(`―― ${tr.name}（難易度：${DIFFS[difficulty].label}／デッキの合計コスト上限 ${tr.cap}）――`);
   foeActive=foeTeam.find(m=>m.hp>0)||foeTeam[0];
   log(`相手は ${foeActive.name} をくり出した！`);
   $("battleMsg").textContent="最初に出すモンスターを選んでください";
