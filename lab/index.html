@@ -229,15 +229,15 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
 const GAMES=[
   {
     id:'chart-yama', name:'チャート山づくり', icon:'⛰️', color:'#0f766e',
-    desc:'場の5枚から株価タイル（−3〜＋3）を1枚選んで、自分の株価チャートをのばしていくゲーム。上がったあとに下がると「山の頂上」（頂上が8以上なら+3点）、下がったあとに上がると「谷底」で+2点、自己最高を更新しても+1点。登り続けるか、山と谷をくり返すか。全9ラウンド、CPU2人と競います。',
+    desc:'場の5枚から株価タイル（−3〜＋3）を1枚選んで、自分の株価チャートをのばしていくゲーム。上がったあとに下がると「山の頂上」（頂上が8以上なら+3点）、−3で下り切ると追加+1点、下がったあとに上がると「谷底」で+2点、自己最高を更新しても+1点。登り続けるか、山と谷をくり返すか。全9ラウンド、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'株',
-    added:'2026-12-29', version:'0.3', updated:'2026-12-29', isNew:true
+    added:'2026-12-29', version:'0.4', updated:'2026-12-30', isNew:true
   },
   {
     id:'animal-okurimono-hiroba', name:'アニマル おくりものひろば', icon:'🎁', color:'#c25e7a',
     desc:'はる・なつ・あき・ふゆの4つのひろばに、大きさ1〜3のどうぶつカードをいっせいにおいていくゲーム。ひろばごとに合計が一番大きい人がおくりもの（3〜6点）をもらい、2番目も+1点。4つのひろば全部におくと「おくりものめぐり」+2点。大きなカードをいつ使うか、空いているひろばをとるか。CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'アニマル', age:'7歳〜',
-    added:'2026-12-28', version:'0.3', updated:'2026-12-30', isNew:true
+    added:'2026-12-28', version:'0.4', updated:'2026-12-30', isNew:true
   },
   {
     id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
@@ -261,7 +261,7 @@ const GAMES=[
     id:'hatsumode-omikuji', name:'はつもうで おみくじ', icon:'⛩️', color:'#c0392b',
     desc:'初詣のおみくじを引いて点数をためる、引き際が大事なゲーム。大吉は5点、でも凶を引くとその回の点数は0に。山に残った凶の枚数を見て、もう1枚引くか木に結んで確定するか。全5回のお参りでCPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'こども',
-    added:'2026-12-25', version:'0.4', updated:'2026-12-26', isNew:true
+    added:'2026-12-25', version:'0.5', updated:'2026-12-30', isNew:true
   },
   {
     id:'portfolio-draft', name:'ポートフォリオ・ドラフト', icon:'📊', color:'#2563a8',
@@ -644,6 +644,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-30', id:'chart-yama', version:'0.4', text:'−3タイルで山を下り切ると「下り切り」+1点が付くようになりました（−3が選ばれにくかったバランス調整）'},
+ {date:'2026-12-30', id:'animal-okurimono-hiroba', version:'0.4', text:'CPUが点の高いひろばを守るようになりました（小さいカードからめぐる作戦の強さをおさえるバランス調整）'},
+ {date:'2026-12-30', id:'hatsumode-omikuji', version:'0.5', text:'先頭をランダムにして最終回の席の有利をなくし、さくらを少し強く'},
  {date:'2026-12-30', id:'animal-okurimono-hiroba', version:'0.3', text:'「もういちどあそぶ」ボタンが最初から表示されてしまう不具合を3本まとめて修正しました'},
  {date:'2026-12-30', id:'doubutsu-kabu', version:'1.0', text:'結果画面に「ふりかえり」を追加。一番動いた会社と理由、持ち株のもうけが分かります'},
  {date:'2026-12-30', id:'seeno-doubutsu', version:'0.5', text:'アニマルシリーズの相手を共通キャスト（クマ・ネコ・トラ・サルなど）に統一しました'},

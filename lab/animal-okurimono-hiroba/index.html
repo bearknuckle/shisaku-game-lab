@@ -107,7 +107,7 @@
     <p class="sub">ひろばのボードと大きさカードだけであそべる、7歳〜の目安です。</p>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル おくりものひろば v0.3</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ アニマル おくりものひろば v0.4</p>
 </div>
 
 <script>
@@ -266,11 +266,13 @@ function cpuScore(pIdx,v,plazaIdx){
   const after=own+v;
   let s=Math.random()*2.5; // 気まぐれを強めに（全員同じ動きで同点が増えすぎないように）
   if(own>0&&own>oppMax){
-    // すでに一番大きいひろばに重ねるのはもったいない（最後の守りだけ別）
+    // すでに一番大きいひろばに重ねるのはもったいないが、点の高いひろばは守る
+    // （小さいカードから順にめぐる作戦だけが強くなりすぎないように）
     s-=2+v;
+    s+=plaza.points*0.6;
     if(players[pIdx].hand.length===1&&own-oppMax<=2)s+=plaza.points*0.9;
   }else if(after>oppMax){
-    s+=plaza.points*1.2-v*0.4;
+    s+=plaza.points*1.2-v*0.7; // 一番を取るときは、大きなカードほど控えて温存する
     if(after-oppMax>2)s-=(after-oppMax-2);
     if(oppMax===0)s+=1; // 空いているひろばは取りやすい
   }else if(after===oppMax&&oppMax>0){

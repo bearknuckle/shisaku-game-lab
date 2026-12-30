@@ -93,7 +93,7 @@
   <div class="panel rules">
     <h2>遊び方</h2>
     <ul>
-      <li>お参りは全部で5回。1回ごとに、あなた→CPUの順番（回ごとに先頭が交代）でおみくじを引きます。</li>
+      <li>お参りは全部で5回。最初の回の先頭はランダムで、回ごとに先頭が交代しておみくじを引きます。</li>
       <li>おみくじカードは32枚（大吉5点×3・中吉4点×5・小吉3点×6・吉2点×7・末吉1点×6・凶×5）。3人で同じ山から引きます。</li>
       <li>引いた点数はその回の「ためた点数」に加算。もう1枚引くか、「木に結んで確定」して合計に足すかを選べます。</li>
       <li>凶を引くと、その回の点数は0になって交代です。山に残った凶の枚数を見て、引き際を決めましょう。</li>
@@ -118,7 +118,7 @@
     {name:'末吉',pt:1,n:6,cls:''},
     {name:'凶',pt:0,n:5,cls:'kyo'}
   ];
-  var players,deck,round,order,turnIdx,cur,drawnCards,finished,busy;
+  var players,deck,round,order,turnIdx,cur,drawnCards,finished,busy,startOffset;
 
   function $(id){return document.getElementById(id);}
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -132,17 +132,18 @@
   function start(){
     players=[
       {name:'あなた',cpu:false,total:0,daikichi:0},
-      {name:'CPU さくら',cpu:true,total:0,daikichi:0,margin:0.2,cap:11},
+      {name:'CPU さくら',cpu:true,total:0,daikichi:0,margin:0,cap:12},
       {name:'CPU ごんた',cpu:true,total:0,daikichi:0,margin:-0.3,cap:13}
     ];
     round=1;finished=false;
+    startOffset=Math.floor(Math.random()*3); /* 先頭をランダムにして、最終回の最後の席が固定にならないように */
     $('result').innerHTML='';
     $('again').hidden=true;
     startRound();
   }
   function startRound(){
     deck=buildDeck();
-    order=[0,1,2].map(function(_,i){return (i+round-1)%3;});
+    order=[0,1,2].map(function(_,i){return (i+round-1+startOffset)%3;});
     turnIdx=0;
     startTurn();
   }
