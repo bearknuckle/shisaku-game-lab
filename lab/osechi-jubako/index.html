@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おせち じゅうばこつめっこ</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="おせち じゅうばこつめっこ｜試作ゲームラボ">
+<meta property="og:description" content="お正月のおせちを重箱に詰めるゲーム。場の3枚から1枚選んで、自分の3×3の重箱を9枚でいっぱいにします。同じおかずをそろえても、いろんな種類を集めてもボーナス。全9回、CPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/osechi-jubako/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#fdf3e3;--panel:#fff;--line:#ecd3ac;--text:#4a3421;--sub:#9a7c5c;--accent:#c0392b;--accent2:#1e7a46;--gold:#d9a521}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .order{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:bold;margin-bottom:10px}
+  .order .chip{border:2px solid var(--line);border-radius:999px;padding:2px 10px;background:#fffdf4}
+  .order .chip.now{border-color:var(--accent);background:#fdecea;color:var(--accent)}
+  .order .chip.done{opacity:.45}
+  .offer{display:flex;gap:10px;justify-content:center}
+  .ocard{flex:1;max-width:150px;border:3px solid var(--gold);border-radius:14px;background:#fffdf4;padding:12px 6px 10px;text-align:center;font:inherit;cursor:pointer;color:var(--text)}
+  .ocard .em{font-size:40px;line-height:1.15;display:block}
+  .ocard .nm{font-weight:bold;font-size:16px;display:block}
+  .ocard .pt{font-weight:bold;color:var(--accent);font-size:18px;display:block}
+  .ocard .wish{font-size:12px;color:var(--sub);display:block}
+  .ocard .gain{font-size:12px;font-weight:bold;color:var(--accent2);display:block;min-height:1.4em}
+  .ocard:disabled{cursor:default;opacity:.75}
+  .ocard:not(:disabled):hover{border-color:var(--accent);background:#fff6e0}
+  .boxes{display:flex;gap:10px;flex-wrap:wrap}
+  .box{flex:1;min-width:150px;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+  .box.active{border-color:var(--accent);background:#fdf6ec}
+  .box .who{font-weight:bold;font-size:14px}
+  .box .score{font-size:20px;font-weight:bold;color:var(--accent)}
+  .box .kinds{font-size:12px;color:var(--sub)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px}
+  .cell{aspect-ratio:1;border:2px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffdf4;font-size:20px;line-height:1.1}
+  .cell .cpt{font-size:11px;font-weight:bold;color:var(--accent)}
+  .cell.empty{color:#d8c6a4;font-size:14px}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px}
+  .rules ul{margin:0;padding-left:1.2em}
+  .rules li{margin-bottom:4px}
+  .back{text-align:center;color:var(--sub);font-size:13px}
+  .back a{color:var(--accent);font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "おせち じゅうばこつめっこ", "item": "https://kuma-music.onrender.com/lab/osechi-jubako/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍱 おせち じゅうばこつめっこ</h1>
+    <span class="turn" id="turn">つめる 1 / 9回目</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">場の3枚から1枚選んで、重箱に詰めよう</p>
+    <p class="sub" id="sub">同じおかずをそろえても、いろんな種類を集めてもボーナス！</p>
+  </div>
+
+  <div class="panel">
+    <div class="order" id="order"></div>
+    <div class="offer" id="offer"></div>
+    <div id="result"></div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn" id="again" hidden>もういちどあそぶ</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="boxes" id="boxes"></div>
+  </div>
+
+  <div class="panel rules">
+    <h2>遊び方</h2>
+    <ul>
+      <li>お正月のおせちカードは36枚（えび・くりきんとん・くろまめ・だてまき・たい・にんじんの6種類、各4点・3点・2点・1点・1点・1点）。</li>
+      <li>毎回、場に3枚出ます。順番に1枚ずつ選んで、自分の重箱（3×3）に詰めていきます。全9回で重箱がいっぱいになります。</li>
+      <li>選ぶ順番は回ごとに先頭が交代し、2回に1回は逆回りになります。最初の回の先頭はランダムです。</li>
+      <li>得点はカードの点数の合計＋ボーナス。同じおかずが2枚で+2点、3枚で+4点、4枚で+7点、5枚で+10点、6枚で+13点。</li>
+      <li>種類の数でもボーナス：4種類で+3点、5種類で+7点、6種類全部そろうと+12点。</li>
+      <li>あなたの番では、カードの下に「詰めると合計○点」と出ます。高い点のカードを取るか、そろえるか、種類を増やすか考えましょう。</li>
+      <li>9回終わったときの合計点が一番高い人の勝ち。同点のときは引き分けです。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ROUNDS=9;
+  var TYPES=[
+    {name:'えび',emoji:'🦐',wish:'長生き'},
+    {name:'くりきんとん',emoji:'🌰',wish:'お金もち'},
+    {name:'くろまめ',emoji:'🫘',wish:'まめに元気'},
+    {name:'だてまき',emoji:'🥚',wish:'勉強が上達'},
+    {name:'たい',emoji:'🐟',wish:'おめでたい'},
+    {name:'にんじん',emoji:'🥕',wish:'お祝いの赤'}
+  ];
+  var POINTS=[4,3,2,1,1,1];
+  var SAME_BONUS={2:2,3:4,4:7,5:10,6:13};
+  var KIND_BONUS={4:3,5:7,6:12};
+
+  var players,deck,round,order,turnIdx,offer,finished,busy,startOffset;
+
+  function $(id){return document.getElementById(id);}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  function score(hand){
+    var s=0,counts={};
+    hand.forEach(function(c){s+=c.pt;counts[c.type]=(counts[c.type]||0)+1;});
+    Object.keys(counts).forEach(function(k){s+=SAME_BONUS[counts[k]]||0;});
+    s+=KIND_BONUS[Object.keys(counts).length]||0;
+    return s;
+  }
+  function kinds(hand){
+    var set={};
+    hand.forEach(function(c){set[c.type]=true;});
+    return Object.keys(set).length;
+  }
+
+  function start(){
+    players=[
+      {name:'あなた',cpu:false,hand:[]},
+      {name:'CPU さくら',cpu:true,hand:[]},
+      {name:'CPU ごんた',cpu:true,hand:[]}
+    ];
+    deck=[];
+    TYPES.forEach(function(t,ti){
+      POINTS.forEach(function(p){deck.push({type:ti,pt:p});});
+    });
+    shuffle(deck);
+    round=1;finished=false;busy=false;
+    startOffset=Math.floor(Math.random()*3);
+    $('result').innerHTML='';
+    $('again').hidden=true;
+    startRound();
+  }
+
+  function startRound(){
+    offer=[deck.pop(),deck.pop(),deck.pop()];
+    var base=[0,1,2].map(function(_,i){return (startOffset+round-1+i)%3;});
+    order=(round%2===1)?base:base.slice().reverse();
+    turnIdx=0;
+    announce();
+    render();
+    maybeCpu();
+  }
+
+  function current(){return players[order[turnIdx]];}
+
+  function announce(){
+    if(finished)return;
+    var p=current();
+    setMsg(p.cpu? p.name+'が選んでいます…' : 'あなたの番です',
+           p.cpu? 'どのおかずを詰めるかな？' : '場の3枚から1枚選んでね');
+  }
+  function setMsg(m,s){$('msg').textContent=m;$('sub').textContent=s||'';}
+
+  function render(){
+    $('turn').textContent=finished? 'おしまい' : 'つめる '+round+' / '+ROUNDS+'回目';
+    $('order').innerHTML=finished? '' :
+      '<span>選ぶ順番：</span>'+order.map(function(pi,i){
+        var cls=i<turnIdx?'chip done':(i===turnIdx?'chip now':'chip');
+        return '<span class="'+cls+'">'+players[pi].name+'</span>'+(i<2?'<span>→</span>':'');
+      }).join('');
+    var myTurn=!finished&&!busy&&!current().cpu;
+    $('offer').innerHTML=offer.map(function(c,i){
+      if(!c)return '<div class="ocard" style="visibility:hidden"></div>';
+      var t=TYPES[c.type];
+      var gain=myTurn? '詰めると合計 '+score(players[0].hand.concat([c]))+'点' : '';
+      return '<button class="ocard" data-i="'+i+'"'+(myTurn?'':' disabled')+'>'+
+        '<span class="em">'+t.emoji+'</span>'+
+        '<span class="nm">'+t.name+'</span>'+
+        '<span class="pt">'+c.pt+'点</span>'+
+        '<span class="wish">'+t.wish+'</span>'+
+        '<span class="gain">'+gain+'</span></button>';
+    }).join('');
+    Array.prototype.forEach.call($('offer').querySelectorAll('.ocard[data-i]'),function(btn){
+      btn.addEventListener('click',function(){pick(parseInt(btn.getAttribute('data-i'),10));});
+    });
+    $('boxes').innerHTML=players.map(function(p,pi){
+      var cells='';
+      for(var i=0;i<9;i++){
+        var c=p.hand[i];
+        if(c){
+          cells+='<div class="cell">'+TYPES[c.type].emoji+'<span class="cpt">'+c.pt+'点</span></div>';
+        }else{
+          cells+='<div class="cell empty">・</div>';
+        }
+      }
+      var active=!finished&&order[turnIdx]===pi;
+      return '<div class="box'+(active?' active':'')+'">'+
+        '<div class="who">'+p.name+'</div>'+
+        '<div class="score">'+score(p.hand)+'点</div>'+
+        '<div class="kinds">'+kinds(p.hand)+'種類／'+p.hand.length+'枚</div>'+
+        '<div class="grid">'+cells+'</div></div>';
+    }).join('');
+  }
+
+  function pick(i){
+    if(finished||busy)return;
+    var c=offer[i];
+    if(!c)return;
+    offer[i]=null;
+    var p=current();
+    p.hand.push(c);
+    setMsg(p.name+'は'+TYPES[c.type].emoji+' '+TYPES[c.type].name+'（'+c.pt+'点）を詰めた',
+           '合計 '+score(p.hand)+'点になりました');
+    busy=true;
+    render();
+    setTimeout(next,750);
+  }
+
+  function next(){
+    busy=false;
+    turnIdx++;
+    if(turnIdx>=3){
+      if(round>=ROUNDS){finish();return;}
+      round++;
+      startRound();
+      return;
+    }
+    announce();
+    render();
+    maybeCpu();
+  }
+
+  function maybeCpu(){
+    if(finished)return;
+    var p=current();
+    if(!p.cpu)return;
+    busy=true;
+    render();
+    setTimeout(function(){
+      busy=false;
+      var idxs=offer.map(function(c,i){return c?i:-1;}).filter(function(i){return i>=0;});
+      var pickIdx;
+      if(Math.random()<0.25){
+        pickIdx=idxs[Math.floor(Math.random()*idxs.length)];
+      }else{
+        var best=-1;
+        idxs.forEach(function(i){
+          var v=score(p.hand.concat([offer[i]]))+Math.random()*0.5;
+          if(v>best){best=v;pickIdx=i;}
+        });
+      }
+      pick(pickIdx);
+    },800);
+  }
+
+  function finish(){
+    finished=true;
+    render();
+    var scores=players.map(function(p){return score(p.hand);});
+    var max=Math.max.apply(null,scores);
+    var winners=players.filter(function(p,i){return scores[i]===max;});
+    var text;
+    if(winners.length>1){
+      text='🎍 引き分け！ '+winners.map(function(p){return p.name;}).join('と')+'が '+max+'点でした';
+    }else if(!winners[0].cpu){
+      text='🎍 あなたの勝ち！ '+max+'点で重箱が完成しました';
+    }else{
+      text='🎍 '+winners[0].name+'の勝ち（'+max+'点）。もう一度挑戦しよう';
+    }
+    setMsg('重箱が完成しました！','お正月の願いをこめて、いただきます');
+    $('result').innerHTML='<p class="result">'+text+'</p>';
+    $('again').hidden=false;
+    if(window.labShare&&labShare.setResult)labShare.setResult('おせち じゅうばこつめっこで'+scores[0]+'点でした！');
+    window.labShare&&labShare.finish();
+  }
+
+  $('again').addEventListener('click',start);
+  start();
+})();
+</script>
+</body>
+</html>
