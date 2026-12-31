@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>除夜の鐘 108つき</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="除夜の鐘 108つき｜試作ゲームラボ">
+<meta property="og:description" content="大みそかの夜、鐘つきカードを選んで自分の鐘を108回ぴったりに近づけるゲーム。場の5枚から順番に1枚ずつ取り、全12回。低い鐘・中の鐘・高い鐘をそろえると和音ボーナス。CPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/joya-no-kane/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#1d2440;--panel:#fffaf0;--line:#d8c9a3;--text:#3a2f1d;--sub:#8a7a5c;--accent:#b8860b;--accent2:#2e5e8c;--gold:#d9a521}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0;color:#fdf3d8}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .order{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:bold;margin-bottom:10px}
+  .order .chip{border:2px solid var(--line);border-radius:999px;padding:2px 10px;background:#fffdf4}
+  .order .chip.now{border-color:var(--accent);background:#fdf0d0;color:var(--accent)}
+  .order .chip.done{opacity:.45}
+  .offer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .ocard{flex:1;min-width:96px;max-width:118px;border:3px solid var(--gold);border-radius:14px;background:#fffdf4;padding:10px 4px 8px;text-align:center;font:inherit;cursor:pointer;color:var(--text)}
+  .ocard .em{font-size:32px;line-height:1.15;display:block}
+  .ocard .nm{font-weight:bold;font-size:13px;display:block}
+  .ocard .pt{font-weight:bold;color:var(--accent);font-size:20px;display:block}
+  .ocard .gain{font-size:11px;font-weight:bold;color:var(--accent2);display:block;min-height:2.6em}
+  .ocard:disabled{cursor:default;opacity:.75}
+  .ocard:not(:disabled):hover{border-color:var(--accent);background:#fff6e0}
+  .boxes{display:flex;gap:10px;flex-wrap:wrap}
+  .box{flex:1;min-width:150px;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+  .box.active{border-color:var(--accent);background:#fdf6ec}
+  .box .who{font-weight:bold;font-size:14px}
+  .box .score{font-size:20px;font-weight:bold;color:var(--accent)}
+  .box .kinds{font-size:12px;color:var(--sub)}
+  .cards{font-size:12px;margin-top:6px;line-height:1.9}
+  .cards .c{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin:1px;background:#fffdf4;font-weight:bold}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px}
+  .rules ul{margin:0;padding-left:1.2em}
+  .rules li{margin-bottom:4px}
+  .back{text-align:center;color:#cfd6f2;font-size:13px}
+  .back a{color:#f2d98c;font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "除夜の鐘 108つき", "item": "https://kuma-music.onrender.com/lab/joya-no-kane/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔔 除夜の鐘 108つき</h1>
+    <span class="turn" id="turn">鐘つき 1 / 12回目</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">場の5枚から1枚選んで、鐘をつこう</p>
+    <p class="sub" id="sub">合計108回ぴったりを目指そう。低い鐘・中の鐘・高い鐘をそろえると和音ボーナス！</p>
+  </div>
+
+  <div class="panel">
+    <div class="order" id="order"></div>
+    <div class="offer" id="offer"></div>
+    <div id="result"></div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn" id="again" hidden>もういちどあそぶ</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="boxes" id="boxes"></div>
+  </div>
+
+  <div class="panel rules">
+    <h2>遊び方</h2>
+    <ul>
+      <li>大みそかの夜、あなたとCPU2人（ひびき・かなで）が、それぞれ自分の鐘を108回ぴったりにつくことを目指します。</li>
+      <li>鐘つきカードは78枚（3回〜15回が各6枚。低い鐘・中の鐘・高い鐘が2枚ずつ）。毎回、場に5枚出ます。</li>
+      <li>順番に1枚ずつ選んで自分の鐘をつきます。全12回で、残った2枚はその回の終わりに捨てます。選ぶ順番は回ごとに先頭が交代し、2回に1回は逆回りになります。最初の回の先頭はランダムです。</li>
+      <li>得点は、合計が108回以下ならその回数そのまま。108回を超えた分は1回につき2点ずつ減ります。108回ぴったりなら+5点。</li>
+      <li>低い鐘・中の鐘・高い鐘が1枚ずつそろうごとに「和音ボーナス」+2点です（そろった組の数だけ）。</li>
+      <li>あなたの番では、カードの下に「とると合計○回（あと○回）」と出ます。大きな回数を取るか、音のバランスを整えるか、最後にぴったり合わせるか考えましょう。</li>
+      <li>12回終わったときの合計点が一番高い人の勝ち。同点のときは108回に近い方、それも同じなら和音の組が多い方の勝ちです。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ROUNDS=12, TARGET=108;
+  var PITCHES=[
+    {name:'低い鐘',emoji:'🔔',color:'#2e5e8c'},
+    {name:'中の鐘',emoji:'🔔',color:'#b8860b'},
+    {name:'高い鐘',emoji:'🔔',color:'#c0392b'}
+  ];
+
+  var players,deck,round,order,turnIdx,offer,finished,busy,startOffset;
+
+  function $(id){return document.getElementById(id);}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  function total(hand){var s=0;hand.forEach(function(c){s+=c.pt;});return s;}
+  function pitchCounts(hand){
+    var counts=[0,0,0];
+    hand.forEach(function(c){counts[c.pitch]++;});
+    return counts;
+  }
+  function harmonySets(hand){return Math.min.apply(null,pitchCounts(hand));}
+  function score(hand){
+    var t=total(hand);
+    var s=(t<=TARGET)? t : TARGET-(t-TARGET)*2;
+    if(t===TARGET)s+=5;
+    s+=harmonySets(hand)*2;
+    return s;
+  }
+  // CPUの見立て：残りは平均9回のカードで、足りない音から補うと仮定する
+  function projected(hand,roundsLeft){
+    var est=hand.slice();
+    for(var i=0;i<roundsLeft;i++){
+      var counts=pitchCounts(est);
+      var weakest=counts.indexOf(Math.min.apply(null,counts));
+      est.push({pt:9,pitch:weakest});
+    }
+    return score(est);
+  }
+
+  function start(){
+    players=[
+      {name:'あなた',cpu:false,hand:[]},
+      {name:'CPU ひびき',cpu:true,hand:[]},
+      {name:'CPU かなで',cpu:true,hand:[]}
+    ];
+    deck=[];
+    for(var v=3;v<=15;v++){
+      for(var p=0;p<3;p++){
+        deck.push({pt:v,pitch:p});
+        deck.push({pt:v,pitch:p});
+      }
+    }
+    shuffle(deck);
+    round=1;finished=false;busy=false;
+    startOffset=Math.floor(Math.random()*3);
+    $('result').innerHTML='';
+    $('again').hidden=true;
+    startRound();
+  }
+
+  function startRound(){
+    offer=[];
+    for(var i=0;i<5;i++)offer.push(deck.pop());
+    var base=(startOffset+round-1)%3;
+    if(round%2===1){
+      order=[base,(base+1)%3,(base+2)%3];
+    }else{
+      order=[base,(base+2)%3,(base+1)%3];
+    }
+    turnIdx=0;
+    announce();
+    render();
+    maybeCpu();
+  }
+
+  function current(){return players[order[turnIdx]];}
+
+  function announce(){
+    if(finished)return;
+    var p=current();
+    setMsg(p.cpu? p.name+'が選んでいます…' : 'あなたの番です',
+           p.cpu? 'どの鐘をつくかな？' : '場の5枚から1枚選んでね');
+  }
+  function setMsg(m,s){$('msg').textContent=m;$('sub').textContent=s||'';}
+
+  function render(){
+    $('turn').textContent=finished? 'おしまい' : '鐘つき '+round+' / '+ROUNDS+'回目';
+    $('order').innerHTML=finished? '' :
+      '<span>選ぶ順番：</span>'+order.map(function(pi,i){
+        var cls=i<turnIdx?'chip done':(i===turnIdx?'chip now':'chip');
+        return '<span class="'+cls+'">'+players[pi].name+'</span>'+(i<2?'<span>→</span>':'');
+      }).join('');
+    var myTurn=!finished&&!busy&&!current().cpu;
+    $('offer').innerHTML=offer.map(function(c,i){
+      if(!c)return '<div class="ocard" style="visibility:hidden"></div>';
+      var t=PITCHES[c.pitch];
+      var gain='';
+      if(myTurn){
+        var nt=total(players[0].hand)+c.pt;
+        gain=(nt<=TARGET)? 'とると合計 '+nt+'回（あと '+(TARGET-nt)+'回）'
+                         : 'とると合計 '+nt+'回（'+(nt-TARGET)+'回オーバー）';
+      }
+      return '<button class="ocard" data-i="'+i+'"'+(myTurn?'':' disabled')+' style="border-color:'+t.color+'">'+
+        '<span class="em">'+t.emoji+'</span>'+
+        '<span class="nm" style="color:'+t.color+'">'+t.name+'</span>'+
+        '<span class="pt">'+c.pt+'回</span>'+
+        '<span class="gain">'+gain+'</span></button>';
+    }).join('');
+    Array.prototype.forEach.call($('offer').querySelectorAll('.ocard[data-i]'),function(btn){
+      btn.addEventListener('click',function(){pick(parseInt(btn.getAttribute('data-i'),10));});
+    });
+    $('boxes').innerHTML=players.map(function(p,pi){
+      var counts=pitchCounts(p.hand);
+      var cards=p.hand.map(function(c){
+        return '<span class="c" style="color:'+PITCHES[c.pitch].color+'">'+c.pt+'</span>';
+      }).join('');
+      var active=!finished&&order[turnIdx]===pi;
+      return '<div class="box'+(active?' active':'')+'">'+
+        '<div class="who">'+p.name+'</div>'+
+        '<div class="score">'+total(p.hand)+'回</div>'+
+        '<div class="kinds">低い鐘 '+counts[0]+'／中の鐘 '+counts[1]+'／高い鐘 '+counts[2]+
+          '（和音 '+harmonySets(p.hand)+'組）</div>'+
+        '<div class="cards">'+(cards||'まだ鐘をついていません')+'</div></div>';
+    }).join('');
+  }
+
+  function pick(i){
+    if(finished||busy)return;
+    var c=offer[i];
+    if(!c)return;
+    offer[i]=null;
+    var p=current();
+    p.hand.push(c);
+    setMsg(p.name+'は'+PITCHES[c.pitch].name+'を'+c.pt+'回ついた',
+           '合計 '+total(p.hand)+'回になりました（108回まであと '+Math.max(0,TARGET-total(p.hand))+'回）');
+    busy=true;
+    render();
+    setTimeout(next,750);
+  }
+
+  function next(){
+    busy=false;
+    turnIdx++;
+    if(turnIdx>=3){
+      if(round>=ROUNDS){finish();return;}
+      round++;
+      startRound();
+      return;
+    }
+    announce();
+    render();
+    maybeCpu();
+  }
+
+  function maybeCpu(){
+    if(finished)return;
+    var p=current();
+    if(!p.cpu)return;
+    busy=true;
+    render();
+    setTimeout(function(){
+      busy=false;
+      var idxs=offer.map(function(c,i){return c?i:-1;}).filter(function(i){return i>=0;});
+      var pickIdx;
+      if(Math.random()<0.15){
+        pickIdx=idxs[Math.floor(Math.random()*idxs.length)];
+      }else{
+        var best=-Infinity;
+        idxs.forEach(function(i){
+          var v=projected(p.hand.concat([offer[i]]),ROUNDS-round)+(Math.random()*4-2);
+          if(v>best){best=v;pickIdx=i;}
+        });
+      }
+      pick(pickIdx);
+    },800);
+  }
+
+  function finish(){
+    finished=true;
+    render();
+    var scores=players.map(function(p){return score(p.hand);});
+    var ranked=players.map(function(p,i){return i;}).sort(function(a,b){
+      if(scores[b]!==scores[a])return scores[b]-scores[a];
+      var da=Math.abs(TARGET-total(players[a].hand));
+      var db=Math.abs(TARGET-total(players[b].hand));
+      if(da!==db)return da-db;
+      return harmonySets(players[b].hand)-harmonySets(players[a].hand);
+    });
+    var top=ranked[0];
+    var tied=ranked.filter(function(i){
+      return scores[i]===scores[top]&&
+        Math.abs(TARGET-total(players[i].hand))===Math.abs(TARGET-total(players[top].hand))&&
+        harmonySets(players[i].hand)===harmonySets(players[top].hand);
+    });
+    var text;
+    if(tied.length>1){
+      text='🎍 引き分け！ '+tied.map(function(i){return players[i].name;}).join('と')+'が '+scores[top]+'点でした';
+    }else if(top===0){
+      text='🎍 あなたの勝ち！ '+scores[0]+'点（'+total(players[0].hand)+'回）で年越しです';
+    }else{
+      text='🎍 '+players[top].name+'の勝ち（'+scores[top]+'点・'+total(players[top].hand)+'回）。もう一度挑戦しよう';
+    }
+    setMsg('鐘つきが終わりました！','よいお年を。来年もいい音が響きますように');
+    $('result').innerHTML='<p class="result">'+text+'</p>'+
+      '<p class="sub">'+players.map(function(p,i){
+        return p.name+' '+total(p.hand)+'回・'+scores[i]+'点';
+      }).join('／')+'</p>';
+    $('again').hidden=false;
+    if(window.labShare&&labShare.setResult)labShare.setResult('除夜の鐘 108つきで'+scores[0]+'点でした！');
+    window.labShare&&labShare.finish();
+  }
+
+  $('again').addEventListener('click',start);
+  start();
+})();
+</script>
+</body>
+</html>

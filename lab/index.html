@@ -228,6 +228,12 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
 // ゲームを増やすときはここに1件追加する
 const GAMES=[
   {
+    id:'joya-no-kane', name:'除夜の鐘 108つき', icon:'🔔', color:'#b8860b',
+    desc:'大みそかの夜、鐘つきカードを選んで自分の鐘を108回ぴったりに近づけるゲーム。場の5枚から順番に1枚ずつ取り、全12回。低い鐘・中の鐘・高い鐘をそろえると和音ボーナス、108回を超えると減点です。CPU2人と競います。',
+    players:'1人（CPU 2人）', time:'5分', genre:'音楽',
+    added:'2026-12-31', version:'0.1', updated:'2026-12-31', isNew:true
+  },
+  {
     id:'osechi-jubako', name:'おせち じゅうばこつめっこ', icon:'🍱', color:'#c0392b',
     desc:'お正月のおせちを重箱に詰めるゲーム。場の3枚から1枚選んで、自分の3×3の重箱を9枚でいっぱいにします。同じおかずをそろえても、いろんな種類を集めてもボーナス。全9回、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'こども',
@@ -650,6 +656,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2026-12-31', id:'joya-no-kane', version:'0.1', text:'新しく登場：大みそかの夜に鐘つきカードを選んで108回ぴったりを目指す、除夜の鐘 108つきです'},
  {date:'2026-12-30', id:'osechi-jubako', version:'0.3', text:'CPUが少し上手になりました（バランス調整）'},
  {date:'2026-12-30', id:'osechi-jubako', version:'0.2', text:'「ボーナスの内訳」表示'},
  {date:'2026-12-30', id:'kurabito-trick', version:'0.4', text:'勝っているカードを光らせる'},
