@@ -275,7 +275,7 @@ const GAMES=[
   {
     id:'animal-okurimono-hiroba', name:'アニマル おくりものひろば', icon:'🎁', color:'#c25e7a',
     desc:'はる・なつ・あき・ふゆの4つのひろばに、大きさ1〜3のどうぶつカードをいっせいにおいていくゲーム。ひろばごとに合計が一番大きい人がおくりもの（3〜6点）をもらい、2番目も+1点。4つのひろば全部におくと「おくりものめぐり」+2点。大きなカードをいつ使うか、空いているひろばをとるか。CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', also:['こども'], mechanics:['同時出し','エリアマジョリティ','手札管理'], age:'7歳〜',
+    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', also:['こども'], mechanics:['バッティング','エリアマジョリティ','手札管理'], age:'7歳〜',
     added:'2026-12-28', version:'0.4', updated:'2026-12-30', isNew:true
   },
   {
@@ -293,7 +293,7 @@ const GAMES=[
   {
     id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
     desc:'クリスマスの夜、12軒の家を回ってリクエストの歌を届けるキャロル隊。家ごとに「ひとりで聴きたい」「みんなで歌いたい」が違い、歌カードをCPU2人とせーので出して読み合います。歌カードは10枚しか合わないので、どの家で歌って休むかが大事です。',
-    players:'1人（CPU 2人）', time:'5分', genre:'音楽', also:['季節'], mechanics:['同時出し','手札管理'],
+    players:'1人（CPU 2人）', time:'5分', genre:'音楽', also:['季節'], mechanics:['バッティング','手札管理'],
     added:'2026-12-25', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
@@ -419,7 +419,7 @@ const GAMES=[
   {
     id:'pace-marathon', name:'ペース配分マラソン', icon:'🏃', color:'#d35400',
     desc:'5区間／8区間のコースを、4枚のペースカード（ゆっくり・ふつう・はやい・スパート）を内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。上り・下りも見ながら、8区間後に一番前にいる人の勝ち。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ', mechanics:['同時出し','手札管理','レース'],
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ', mechanics:['バッティング','手札管理','レース'],
     added:'2026-12-08', version:'0.3', updated:'2026-12-21', isNew:true
   },
   {
@@ -437,7 +437,7 @@ const GAMES=[
   {
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
     desc:'毎ラウンド出るお酒に合うおつまみを出して、味の相性で得点を競うペアリングゲーム。誰かと同じおつまみを出すと品切れで0点。ベストペアなら+3点。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', mechanics:['同時出し','読み合い'],
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', mechanics:['バッティング','読み合い'],
     added:'2026-12-04', version:'0.4', updated:'2026-12-28', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
@@ -457,7 +457,7 @@ const GAMES=[
   {
     id:'pittari-truck', name:'ピッタリトラック', icon:'🚚', color:'#d98a1f',
     desc:'荷物カード3枚に全員がトラックカードを同時に出す運送ゲーム。数字が一番近い人が荷物をゲット。ぴったり一致でボーナス+2点。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども', mechanics:['同時出し','数字','読み合い'],
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども', mechanics:['バッティング','数字','読み合い'],
     added:'2026-12-02', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
@@ -523,7 +523,7 @@ const GAMES=[
   {
     id:'rikaku-chicken', name:'利確チキンレース', icon:'🐔', color:'#d9822b',
     desc:'株価カードを1枚ずつめくり、めくるたびに全員で「せーの」で持つか売るかを決める。粘るほど値上がりするけれど、同じ悪材料（決算ミス・不祥事・増資）が2枚出たら暴落して0円。同時に売る人が多いほど値下がりするので、一歩早く売るか粘るかの読み合い。5社で一番お金を持っている人の勝ち。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['チキンレース','同時出し'], added:'2026-11-27', version:'0.6', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['チキンレース','バッティング'], added:'2026-11-27', version:'0.6', updated:'2026-12-22', isNew:true
   },
 {
     id:'kabuka-bingo', name:'株価ビンゴ', icon:'📊', color:'#7b1fa2',
@@ -533,7 +533,7 @@ const GAMES=[
   {
     id:'animal-baseball', name:'アニマルベースボール', icon:'🐻', color:'#1b4a30',
     desc:'動物チームのカード野球。選手カードを裏向きで出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まる。強打・好投・盗塁の作戦カードでCPUと1試合。',
-    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', also:['スポーツ'], mechanics:['同時出し','ダイス','対戦'], age:'8歳〜', added:'2026-11-25', version:'1.3', updated:'2026-12-28', isNew:true
+    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', also:['スポーツ'], mechanics:['バッティング','ダイス','対戦'], age:'8歳〜', added:'2026-11-25', version:'1.3', updated:'2026-12-28', isNew:true
   },
   {
     id:'michi-tsunagi', name:'みちつなぎ', icon:'🛤️', color:'#2e7d6b',
@@ -559,7 +559,7 @@ const GAMES=[
   {
     id:'pk-shootout', name:'PKシュート対決', icon:'⚽', color:'#1a6b2e',
     desc:'5本ずつ蹴り合うPK戦。蹴るコースとGKの飛ぶコースを同時に選ぶ読み合い。コース重視は枠を外さない代わりに読まれると止められ、パワーシュートは枠を外す危険と引き換えにGKの手を弾く。CPUキッカーの「クセ」を読んで守ろう。同点ならサドンデス。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['同時出し','読み合い','対戦'], added:'2026-11-23', version:'0.5', updated:'2026-12-28', isNew:true
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['バッティング','読み合い','対戦'], added:'2026-11-23', version:'0.5', updated:'2026-12-28', isNew:true
   },
   {
     id:'kakusu-dice', name:'画数ダイス', icon:'🎲', color:'#2f5d8a',
@@ -592,7 +592,7 @@ const GAMES=[
   {
     id:'bodoge-ichi', name:'ボドゲ市の争奪戦', icon:'🎪', color:'#d2452f',
     desc:'ボドゲの即売会で新作を取り合う。全員いっせいに行くブースを選び、在庫より人が多ければ行列で買えない人が出る。買えなかった人は整理券をもらって、次は先頭に並べる。ひみつのお目当てカード2枚を達成すると+3点ずつ、タイトルを一番に買えば初回特典で⭐+1。在庫1つの🔥話題作をめぐる読み合いと、4ジャンルそろえるコンプボーナス。15時は閉場前セール。6つの時間帯で勝負。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['同時出し','セットコレクション','読み合い'], added:'2026-11-20', version:'0.5', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['バッティング','セットコレクション','読み合い'], added:'2026-11-20', version:'0.5', updated:'2026-12-21', isNew:true
   },
   {
     id:'bpm-relay', name:'BPMリレー', icon:'🎧', color:'#7a2cff',
@@ -612,17 +612,17 @@ const GAMES=[
   {
     id:'okawari', name:'おかわり！給食じゃんけんバトル', icon:'🍛', color:'#e8743b',
     desc:'めくられた給食を、はらぺこカード（1〜10）の数字で取りあう。一番大きい数を出した人がゲット、同じ数ならじゃんけんで決着。ピーマンやこぼした牛乳などのにがてカードは一番小さい数の人が引き取るけれど、トレーのどの種類のかわりにもなる。次の3枚が見える献立表つき。主食・おかず・汁物・牛乳・デザートを3種類集めれば「バランスよし」、5種類そろえば「完食」ボーナス。',
-    players:'1人（CPU 2人）', time:'5分', genre:'こども', also:['たべもの'], mechanics:['同時出し','数字','セットコレクション'], added:'2026-11-20', version:'0.5', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 2人）', time:'5分', genre:'こども', also:['たべもの'], mechanics:['バッティング','数字','セットコレクション'], added:'2026-11-20', version:'0.5', updated:'2026-12-21', isNew:true
   },
   {
     id:'seeno-doubutsu', name:'アニマルえさとり', icon:'🐘', color:'#e0892f',
     desc:'全員で「せーの」と同時にどうぶつカードを出して、えさを取りあう。次の回のえさも見えているので、強いどうぶつの使いどころを読み合う。一番強いどうぶつがえさをゲット、どろだんごは一番弱いどうぶつが引き取る。ネズミが出るとゾウはこわくて最弱に。同じどうぶつ同士は「なかよし」で勝負からぬけて、えさは次の回にもちこし。9回勝負で、えさの合計点が一番高い人の勝ち。',
-    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', also:['こども'], mechanics:['同時出し','読み合い'], age:'4歳〜', added:'2026-11-20', version:'0.5', updated:'2026-12-30', isNew:true
+    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', also:['こども'], mechanics:['バッティング','読み合い'], age:'4歳〜', added:'2026-11-20', version:'0.5', updated:'2026-12-30', isNew:true
   },
   {
     id:'draft-kaigi', name:'ドラフト会議', icon:'🎫', color:'#1e3560',
     desc:'試合はなし、ドラフト会議だけを遊ぶ野球カードゲーム。全員が「せーの」で同時に指名し、重なったらくじ引き。外れたら交渉優先権をもらって外れ1位を再指名。選手の裏には大化け・伸び悩みの隠し能力、各球団には秘密の補強ポイントと、スカウト網・資金力・育成力・人気球団の個性。5巡で作った球団の評価点で勝負。',
-    players:'1人（CPU 3人）', time:'5分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['ドラフト','同時出し','運試し'], added:'2026-11-19', version:'0.6', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['ドラフト','バッティング','運試し'], added:'2026-11-19', version:'0.6', updated:'2026-12-21', isNew:true
   },
   {
     id:'stadium-keiei', name:'スタジアム経営', icon:'🏟️', color:'#0f3d2e',
@@ -663,12 +663,12 @@ const GAMES=[
   {
     id:'doubutsu-kabu', name:'アニマル株', icon:'🦦', color:'#3f8f5a',
     desc:'せーの株から生まれた、子ども向けの株入門版。舞台はどうぶつたちの取引所。カワウソ水産・クマのハチミツ製菓・ウサギのカブ農園の株を、チーター・カメ・ヒツジと「せーの」で かう・うる。言葉は子ども向け：ねだん（株価）はお天気カードで動き、まとめの日（決算）に実り（配当）がもらえる。持ち株は切り株、倒産すると伐採されて新芽から始まる。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'アニマル', also:['株'], mechanics:['同時出し','投資'], age:'7歳〜', added:'2026-11-19', version:'1.0', updated:'2026-12-30', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'アニマル', also:['株'], mechanics:['バッティング','投資'], age:'7歳〜', added:'2026-11-19', version:'1.0', updated:'2026-12-30', isNew:true
   },
   {
     id:'seeno-kabu', name:'せーの株', icon:'🫴', color:'#c8951e',
     desc:'全員が「せーの」で同時に注文。買いが多いほど値上がりし、動いた後の値段で成立する。需給で株価が動くしくみと、株価と本当の価値のズレが身につく。3期くり返して配当・倒産もある「じっくり」モードつき。期ごとの景気カードで毎回展開が変わる。終わった後も続けて遊べて、自動保存で途中から再開できる。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'株', mechanics:['同時出し','投資'], added:'2026-11-18', version:'1.2', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'株', mechanics:['バッティング','投資'], added:'2026-11-18', version:'1.2', updated:'2026-12-22', isNew:true
   },
   {
     id:'uwasa-kabu', name:'ウワサ株', icon:'📈', color:'#d1453b',
