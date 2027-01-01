@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おとそ まわり順</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="おとそ まわり順｜試作ゲームラボ">
+<meta property="og:description" content="元日のお屠蘇は若い順に回すもの。場の4枚からお客さんカードを1枚取り、自分の卓の6席に座らせていく席づくりゲーム。左から右へ年齢が上がる並びと、同じ好みのお隣で得点。全6巡、CPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/otoso-mawari/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#3d2b3f;--panel:#fffaf0;--line:#d8c9a3;--text:#3a2f1d;--sub:#8a7a5c;--accent:#9b2c4a;--accent2:#2e6b4f;--gold:#d9a521}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0;color:#fdf3d8}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .order{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:bold;margin-bottom:10px}
+  .order .chip{border:2px solid var(--line);border-radius:999px;padding:2px 10px;background:#fffdf4}
+  .order .chip.now{border-color:var(--accent);background:#fbe9ee;color:var(--accent)}
+  .order .chip.done{opacity:.45}
+  .offer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .ocard{flex:1;min-width:70px;max-width:118px;border:3px solid var(--gold);border-radius:14px;background:#fffdf4;padding:10px 4px 8px;text-align:center;font:inherit;cursor:pointer;color:var(--text)}
+  .ocard .em{font-size:30px;line-height:1.15;display:block}
+  .ocard .age{font-weight:bold;color:var(--accent);font-size:20px;display:block}
+  .ocard .taste{font-size:12px;font-weight:bold;display:block}
+  .ocard.sel{border-color:var(--accent);background:#fbe9ee;transform:translateY(-3px)}
+  .ocard:disabled{cursor:default;opacity:.75}
+  .ocard:not(:disabled):hover{border-color:var(--accent);background:#fff6e0}
+  .table{margin-bottom:10px}
+  .table:last-child{margin-bottom:0}
+  .who{font-weight:bold;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+  .who .score{color:var(--accent)}
+  .seats{display:flex;gap:5px;margin-top:5px}
+  .seat{flex:1;min-width:0;border:2px dashed var(--line);border-radius:10px;background:#fffdf4;padding:6px 1px;text-align:center;font:inherit;color:var(--text);min-height:74px}
+  .seat .em{font-size:21px;line-height:1.15;display:block}
+  .seat .age{font-weight:bold;font-size:14px;display:block}
+  .seat .taste{font-size:10px;font-weight:bold;display:block;white-space:nowrap}
+  .seat .empty{color:var(--sub);font-size:11px;display:block;padding-top:14px}
+  .seat .gain{font-size:11px;font-weight:bold;color:var(--accent2);display:block;min-height:1.2em}
+  .seat.filled{border-style:solid}
+  button.seat:not(:disabled){cursor:pointer;border-color:var(--accent2);background:#eef7f1}
+  button.seat:not(:disabled):hover{background:#dff0e5}
+  .arrow{text-align:center;color:var(--sub);font-size:12px;margin-top:3px}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px}
+  .rules ul{margin:0;padding-left:1.2em}
+  .rules li{margin-bottom:4px}
+  .warn{font-weight:bold;color:var(--accent)}
+  .back{text-align:center;color:#e6d9ec;font-size:13px}
+  .back a{color:#f2d98c;font-weight:bold}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "おとそ まわり順", "item": "https://kuma-music.onrender.com/lab/otoso-mawari/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍶 おとそ まわり順</h1>
+    <span class="turn" id="turn">1 / 6巡目</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">場のお客さんを1人選んで、席に座らせよう</p>
+    <p class="sub" id="sub">お屠蘇は若い順に回します。左から右へ年齢が上がる並びを目指そう</p>
+  </div>
+
+  <div class="panel">
+    <div class="order" id="order"></div>
+    <div class="offer" id="offer"></div>
+    <div id="result"></div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn" id="again" hidden>もういちどあそぶ</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="tables"></div>
+  </div>
+
+  <div class="panel rules">
+    <h2>遊び方</h2>
+    <ul>
+      <li>元日の朝、あなたとCPU2人（わかば・つる）が、それぞれ自分の卓に6人のお客さんを座らせます。お屠蘇は若い順に回すので、左の席から右の席へ年齢が上がっていく並びが理想です。</li>
+      <li>お客さんカードは40枚（21歳〜79歳。好みは辛口・甘口・燗・冷酒の4種類）。場に4枚出ていて、順番に1枚取って自分の空いた席に座らせます。1巡終わると場は4枚に補充され、全6巡で全員の卓が埋まります。取る順番は巡ごとに先頭が交代し、最初の巡の先頭はランダムです。</li>
+      <li>得点は隣同士ごと：右のお客さんの方が年上なら「まわり順」+2点、好みが同じなら「話が合う」+1点（両方なら+3点）。</li>
+      <li>6人全員が左から右へきれいに年齢順に並んだら「見事なまわり順」+3点。29歳以下と60歳以上の両方がいれば「三世代の卓」+2点。</li>
+      <li>あなたの番では、場のカードを選ぶと、空いた席に座らせたときの得点（いま決まる分）が席の下に出ます。若い人は左へ、年上の人は右へ。真ん中の席は両隣と関わるので大事です。</li>
+      <li>6巡終わったときの合計点が一番高い人の勝ち。同点のときは「まわり順」の数が多い方、それも同じなら一番若い人と一番年上の人の年齢差が大きい方の勝ちです。</li>
+      <li class="warn">お酒のゲームです。20歳以上の方を対象としています。飲みすぎに注意しましょう。</li>
+    </ul>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ROUNDS=6, SEATS=6, FIELD=4;
+  var TASTES=[
+    {name:'辛口',emoji:'🍶'},
+    {name:'甘口',emoji:'🍬'},
+    {name:'燗',emoji:'🔥'},
+    {name:'冷酒',emoji:'🧊'}
+  ];
+
+  var players,deck,round,order,turnIdx,field,finished,busy,startOffset,selected;
+
+  function $(id){return document.getElementById(id);}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function face(age){
+    if(age<30)return '🌱';
+    if(age<40)return '🌿';
+    if(age<50)return '🌳';
+    if(age<60)return '🍁';
+    if(age<70)return '🎍';
+    return '🌸';
+  }
+  function edge(a,b){ /* a=左, b=右 */
+    return (b.age>a.age?2:0)+(a.taste===b.taste?1:0);
+  }
+  function placedScore(seats){ /* 埋まっている隣同士だけの得点 */
+    var s=0;
+    for(var i=0;i<SEATS-1;i++){
+      if(seats[i]&&seats[i+1])s+=edge(seats[i],seats[i+1]);
+    }
+    return s;
+  }
+  function finalScore(seats){
+    var s=placedScore(seats), asc=0, i;
+    for(i=0;i<SEATS-1;i++){ if(seats[i+1].age>seats[i].age)asc++; }
+    var ages=seats.map(function(c){return c.age;});
+    var mn=Math.min.apply(null,ages), mx=Math.max.apply(null,ages);
+    var bonus=[];
+    if(asc===SEATS-1){ s+=3; bonus.push('見事なまわり順+3'); }
+    if(mn<=29&&mx>=60){ s+=2; bonus.push('三世代の卓+2'); }
+    return {total:s, asc:asc, span:mx-mn, bonus:bonus};
+  }
+  function gainAt(seats,card,seat){
+    var g=0;
+    if(seat>0&&seats[seat-1])g+=edge(seats[seat-1],card);
+    if(seat<SEATS-1&&seats[seat+1])g+=edge(card,seats[seat+1]);
+    return g;
+  }
+  function cpuChoice(p){
+    var seats=players[p].seats, best=null;
+    field.forEach(function(card,fi){
+      for(var seat=0;seat<SEATS;seat++){
+        if(seats[seat])continue;
+        var v=gainAt(seats,card,seat);
+        var emptyNb=0;
+        if(seat>0&&!seats[seat-1])emptyNb++;
+        if(seat<SEATS-1&&!seats[seat+1])emptyNb++;
+        v+=emptyNb*0.35;
+        v-=Math.abs(card.age-(25+seat*9))/28;
+        var placed=seats.filter(function(c){return c;});
+        if(card.age<=29&&!placed.some(function(c){return c.age<=29;}))v+=0.35;
+        if(card.age>=60&&!placed.some(function(c){return c.age>=60;}))v+=0.35;
+        v+=Math.random()*players[p].noise;
+        if(!best||v>best.v)best={v:v,fi:fi,seat:seat};
+      }
+    });
+    return best;
+  }
+
+  function setMsg(m,s){ $('msg').textContent=m; if(s!==undefined)$('sub').textContent=s; }
+  function cardHTML(c){
+    return '<span class="em">'+face(c.age)+'</span>'+
+      '<span class="age">'+c.age+'歳</span>'+
+      '<span class="taste">'+TASTES[c.taste].emoji+' '+TASTES[c.taste].name+'好き</span>';
+  }
+  function render(){
+    $('turn').textContent=Math.min(round+1,ROUNDS)+' / '+ROUNDS+'巡目';
+    var now=finished?-1:order[turnIdx];
+    $('order').innerHTML=order.map(function(p,i){
+      var cls='chip'+(finished||i<turnIdx?' done':(i===turnIdx?' now':''));
+      return '<span class="'+cls+'">'+players[p].name+'</span>';
+    }).join('<span>→</span>');
+    var myTurn=!finished&&!busy&&now===0;
+    $('offer').innerHTML=field.map(function(c,fi){
+      return '<button class="ocard'+(selected===fi?' sel':'')+'" data-fi="'+fi+'"'+(myTurn?'':' disabled')+'>'+cardHTML(c)+'</button>';
+    }).join('');
+    Array.prototype.forEach.call($('offer').querySelectorAll('.ocard'),function(btn){
+      btn.addEventListener('click',function(){
+        var fi=Number(btn.getAttribute('data-fi'));
+        selected=(selected===fi?null:fi);
+        if(selected===null){
+          setMsg('場のお客さんを1人選んで、席に座らせよう');
+        }else{
+          setMsg(field[fi].age+'歳（'+TASTES[field[fi].taste].name+'好き）を、どの席に座らせる？','席の下の数字は、いま決まる得点です');
+        }
+        render();
+      });
+    });
+    $('tables').innerHTML=players.map(function(pl,p){
+      var scoreText;
+      if(finished){
+        var fs=finalScore(pl.seats);
+        scoreText=fs.total+'点'+(fs.bonus.length?'（'+fs.bonus.join('・')+'）':'');
+      }else{
+        scoreText='いま '+placedScore(pl.seats)+'点';
+      }
+      var seats=pl.seats.map(function(c,seat){
+        if(c){
+          return '<div class="seat filled"><span class="em">'+face(c.age)+'</span>'+
+            '<span class="age">'+c.age+'歳</span>'+
+            '<span class="taste">'+TASTES[c.taste].emoji+TASTES[c.taste].name+'</span></div>';
+        }
+        if(p===0&&myTurn&&selected!==null){
+          var g=gainAt(pl.seats,field[selected],seat);
+          return '<button class="seat" data-seat="'+seat+'"><span class="empty">空席</span>'+
+            '<span class="gain">+'+g+'点</span></button>';
+        }
+        return '<div class="seat"><span class="empty">空席</span><span class="gain"></span></div>';
+      }).join('');
+      return '<div class="table"><div class="who"><span>'+pl.name+(p===now&&!finished?'（考え中…）':'')+'</span>'+
+        '<span class="score">'+scoreText+'</span></div>'+
+        '<div class="seats">'+seats+'</div>'+
+        (p===0?'<div class="arrow">← 若い順にお屠蘇が回ります →</div>':'')+'</div>';
+    }).join('');
+    Array.prototype.forEach.call($('tables').querySelectorAll('button.seat'),function(btn){
+      btn.addEventListener('click',function(){
+        place(0,selected,Number(btn.getAttribute('data-seat')));
+      });
+    });
+  }
+
+  function place(p,fi,seat){
+    var card=field.splice(fi,1)[0];
+    players[p].seats[seat]=card;
+    selected=null;
+    turnIdx++;
+    if(turnIdx>=order.length){
+      round++;
+      if(round>=ROUNDS){ finish(); return; }
+      while(field.length<FIELD&&deck.length)field.push(deck.pop());
+      order=[0,1,2].map(function(i){return (startOffset+round+i)%3;});
+      turnIdx=0;
+    }
+    render();
+    nextTurn();
+  }
+  function nextTurn(){
+    if(finished)return;
+    var p=order[turnIdx];
+    if(p===0){
+      busy=false;
+      setMsg('あなたの番です。場のお客さんを1人選んで、席に座らせよう','左から右へ年齢が上がる並びと、同じ好みのお隣で得点');
+      render();
+      return;
+    }
+    busy=true;
+    setMsg(players[p].name+'が席を考えています…','');
+    render();
+    setTimeout(function(){
+      var choice=cpuChoice(p);
+      busy=false;
+      place(p,choice.fi,choice.seat);
+    },700);
+  }
+  function finish(){
+    finished=true;
+    render();
+    var finals=players.map(function(pl){return finalScore(pl.seats);});
+    var ranked=[0,1,2].sort(function(a,b){
+      if(finals[b].total!==finals[a].total)return finals[b].total-finals[a].total;
+      if(finals[b].asc!==finals[a].asc)return finals[b].asc-finals[a].asc;
+      return finals[b].span-finals[a].span;
+    });
+    var top=ranked[0];
+    var tied=ranked.filter(function(i){
+      return finals[i].total===finals[top].total&&finals[i].asc===finals[top].asc&&finals[i].span===finals[top].span;
+    });
+    var text;
+    if(tied.length>1){
+      text='🎍 引き分け！ '+tied.map(function(i){return players[i].name;}).join('と')+'が '+finals[top].total+'点でした';
+    }else if(top===0){
+      text='🎍 あなたの勝ち！ '+finals[0].total+'点の見事な席づくりです';
+    }else{
+      text='🎍 '+players[top].name+'の勝ち（'+finals[top].total+'点）。もう一度挑戦しよう';
+    }
+    setMsg('全員の席が決まりました！','あけましておめでとうございます。よい一年になりますように');
+    $('result').innerHTML='<p class="result">'+text+'</p>'+
+      '<p class="sub">'+players.map(function(pl,i){
+        return pl.name+' '+finals[i].total+'点（まわり順'+finals[i].asc+'か所）';
+      }).join('／')+'</p>';
+    $('again').hidden=false;
+    if(window.labShare&&labShare.setResult)labShare.setResult('おとそ まわり順で'+finals[0].total+'点でした！');
+    window.labShare&&labShare.finish();
+  }
+  function start(){
+    deck=[];
+    for(var copy=0;copy<2;copy++){
+      for(var k=0;k<20;k++){
+        deck.push({age:21+k*3+copy,taste:(k+copy*2)%4});
+      }
+    }
+    shuffle(deck);
+    players=[
+      {name:'あなた',seats:[null,null,null,null,null,null],noise:0},
+      {name:'わかば',seats:[null,null,null,null,null,null],noise:0.9},
+      {name:'つる',seats:[null,null,null,null,null,null],noise:0.5}
+    ];
+    field=[];
+    while(field.length<FIELD)field.push(deck.pop());
+    round=0; turnIdx=0; finished=false; busy=false; selected=null;
+    startOffset=Math.floor(Math.random()*3);
+    order=[0,1,2].map(function(i){return (startOffset+i)%3;});
+    $('result').innerHTML='';
+    $('again').hidden=true;
+    setMsg('元日の朝です。お客さんの席を決めていきましょう','お屠蘇は若い順に回します。左から右へ年齢が上がる並びを目指そう');
+    render();
+    nextTurn();
+  }
+
+  $('again').addEventListener('click',start);
+  start();
+})();
+</script>
+</body>
+</html>
