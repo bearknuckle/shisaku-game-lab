@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フェスの屋台通り</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="フェスの屋台通り｜試作ゲームラボ">
+<meta property="og:description" content="場の屋台カードを取って、自分の3×3の通りに並べるゲーム。隣や列の組み合わせで得点が変わります。全9巡、CPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/fes-yatai-dori/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#2b1d3a;--panel:#fffaf0;--line:#e3cf9f;--text:#3a2a1d;--sub:#8a755c;--accent:#c0392b;--accent2:#1e7a5a;--gold:#d9a521;--food:#e07b2a;--play:#2a6fe0;--sweet:#e04a8a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:680px;margin:0 auto;padding:14px 10px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0;color:#ffe9b8}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .order{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:bold;margin-bottom:10px}
+  .order .chip{border:2px solid var(--line);border-radius:999px;padding:2px 10px;background:#fffdf4}
+  .order .chip.now{border-color:var(--accent);background:#fdeceb;color:var(--accent)}
+  .order .chip.done{opacity:.45}
+  .field{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .fcard{border:3px solid var(--gold);border-radius:12px;background:#fffdf4;padding:7px 2px 6px;text-align:center;font:inherit;cursor:pointer;color:var(--text);min-width:0}
+  .fcard .em{font-size:26px;line-height:1.15;display:block}
+  .fcard .nm{font-weight:bold;font-size:12px;display:block;line-height:1.25}
+  .fcard .tp{font-size:10px;font-weight:bold;display:block}
+  .fcard .fx{font-size:10px;color:var(--sub);display:block;line-height:1.3;margin-top:2px}
+  .fcard.sel{border-color:var(--accent);background:#fdeceb;transform:translateY(-3px)}
+  .fcard:disabled{cursor:default;opacity:.55}
+  .fcard:not(:disabled):hover{border-color:var(--accent);background:#fff6e0}
+  .tp-food{color:var(--food)} .tp-play{color:var(--play)} .tp-sweet{color:var(--sweet)}
+  .who{font-weight:bold;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .who .score{color:var(--accent)}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+  .cell{border:2px dashed var(--line);border-radius:10px;background:#fffdf4;padding:6px 2px;text-align:center;font:inherit;color:var(--text);min-height:82px;min-width:0}
+  .cell .em{font-size:24px;line-height:1.15;display:block}
+  .cell .nm{font-weight:bold;font-size:11px;display:block;line-height:1.25}
+  .cell .tp{font-size:10px;font-weight:bold;display:block}
+  .cell .empty{color:var(--sub);font-size:11px;display:block;padding-top:10px}
+  .cell .gain{font-size:11px;font-weight:bold;color:var(--accent2);display:block;line-height:1.3}
+  .cell.filled{border-style:solid}
+  .cell.f-food{border-color:var(--food);background:#fff4e8}
+  .cell.f-play{border-color:var(--play);background:#eaf2ff}
+  .cell.f-sweet{border-color:var(--sweet);background:#ffeef6}
+  button.cell:not(:disabled){cursor:pointer;border-color:var(--accent2);background:#eef7f1}
+  button.cell:not(:disabled):hover{background:#dff0e5}
+  .cpus{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cpus .cell{min-height:64px;padding:4px 1px}
+  .cpus .cell .em{font-size:18px}
+  .cpus .cell .nm{font-size:9px}
+  .cpus .cell .tp{display:none}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px}
+  .rank{font-size:14px;text-align:center;margin:2px 0}
+  details.rules summary{font-weight:bold;color:var(--accent);cursor:pointer;font-size:16px}
+  details.rules ul{margin:8px 0 0;padding-left:1.2em}
+  details.rules li{margin-bottom:4px}
+  .back{text-align:center;color:#e6d9ec;font-size:13px}
+  .back a{color:#f2d98c;font-weight:bold}
+  .foot{text-align:center;color:#b9a8c9;font-size:12px}
+  @media (max-width:420px){
+    .field{gap:4px}
+    .fcard .em{font-size:21px}
+    .fcard .nm{font-size:10px}
+    .fcard .fx{font-size:9px}
+    .cell{min-height:76px}
+    h1{font-size:19px}
+  }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "フェスの屋台通り", "item": "https://kuma-music.onrender.com/lab/fes-yatai-dori/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏮 フェスの屋台通り</h1>
+    <span class="turn" id="turn">1 / 9巡目</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">場の屋台を1つ選んで、自分の通りに置こう</p>
+    <p class="sub" id="sub">隣や列の組み合わせを考えて並べよう</p>
+  </div>
+
+  <div class="panel">
+    <div class="order" id="order"></div>
+    <div class="field" id="field"></div>
+    <div id="result"></div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn" id="again" hidden>もういちどあそぶ</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="mine"></div>
+  </div>
+
+  <div class="panel">
+    <div class="cpus" id="cpus"></div>
+  </div>
+
+  <div class="panel">
+    <details class="rules">
+      <summary>？ あそびかた</summary>
+      <ul>
+        <li>あなたとCPU2人が、それぞれ自分の3×3の通りに屋台を並べます。全9巡、毎巡1枚ずつ取って空きマスに置き、通りを9枚でいっぱいにします。取る順番は巡ごとに先頭が交代し、最初の巡の先頭はランダムです。</li>
+        <li>屋台カードは36枚（12種類×3枚）。種類は飲食・遊び・甘いものの3つです。場には常に5枚出ていて、取ると補充されます。</li>
+        <li>屋台には基本点と、置き場所や組み合わせで増える点があります（例：たこ焼き屋は隣の飲食屋台ごとに+1、射的は同じ行に遊び屋台があると+2、かき氷屋は角に置くと+3）。カードに書いてあります。</li>
+        <li>あなたの番では、場のカードを選ぶと、空きマスに「ここに置くと合計○点（+○）」が出ます。これは今の通りでの合計で、あとから隣に屋台が増えるとさらに増えることがあります。</li>
+        <li>9巡終わったら通りの合計点を比べます。一番高い人の勝ちで、同点は同点です。</li>
+      </ul>
+    </details>
+  </div>
+
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+  <p class="foot">フェスの屋台通り v0.1</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ROUNDS=9, FIELD=5;
+  var TYPES={food:'飲食',play:'遊び',sweet:'甘いもの'};
+  /* id, 名前, 絵文字, 種類, 基本点, 効果文 */
+  var DEFS=[
+    {id:'takoyaki', name:'たこ焼き屋', em:'🐙', type:'food',  base:1, fx:'隣の飲食ごとに+1'},
+    {id:'yakisoba', name:'焼きそば屋', em:'🍜', type:'food',  base:2, fx:'隣の遊びごとに+1'},
+    {id:'karaage',  name:'からあげ屋', em:'🍗', type:'food',  base:2, fx:'隣の甘いものごとに+1'},
+    {id:'kanban',   name:'看板カフェ', em:'☕', type:'food',  base:2, fx:'隣の種類ごとに+1'},
+    {id:'shateki',  name:'射的',       em:'🎯', type:'play',  base:1, fx:'同じ行に遊びがあると+2'},
+    {id:'wanage',   name:'輪投げ',     em:'⭕', type:'play',  base:2, fx:'角に置くと+2'},
+    {id:'kingyo',   name:'金魚すくい', em:'🐠', type:'play',  base:1, fx:'隣の遊びごとに+1'},
+    {id:'chochin',  name:'提灯屋',     em:'🏮', type:'play',  base:0, fx:'隣の屋台ごとに+1'},
+    {id:'kakigori', name:'かき氷屋',   em:'🍧', type:'sweet', base:0, fx:'角に置くと+3'},
+    {id:'wataame',  name:'わたあめ屋', em:'🍭', type:'sweet', base:1, fx:'真ん中の列で+3'},
+    {id:'ringoame', name:'りんご飴屋', em:'🍎', type:'sweet', base:2, fx:'隣の甘いものごとに+1'},
+    {id:'taiko',    name:'太鼓屋台',   em:'🥁', type:'play',  base:1, fx:'同じ列が全部そろうと+2'}
+  ];
+  var DEFMAP={}; DEFS.forEach(function(d){DEFMAP[d.id]=d;});
+
+  var players,deck,round,order,turnIdx,field,finished,busy,startOffset,selected;
+
+  function $(id){return document.getElementById(id);}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function neighbors(i){
+    var r=Math.floor(i/3),c=i%3,out=[];
+    if(r>0)out.push(i-3); if(r<2)out.push(i+3);
+    if(c>0)out.push(i-1); if(c<2)out.push(i+1);
+    return out;
+  }
+  function isCorner(i){return i===0||i===2||i===6||i===8;}
+
+  /* 盤面(9マス、nullかカードid)の得点内訳 */
+  function scoreBoard(board){
+    var base=0,effect=0,i,d;
+    for(i=0;i<9;i++){
+      if(!board[i])continue;
+      d=DEFMAP[board[i]]; base+=d.base;
+      var nb=neighbors(i).filter(function(j){return board[j];});
+      function nbType(t){return nb.filter(function(j){return DEFMAP[board[j]].type===t;}).length;}
+      switch(d.id){
+        case 'takoyaki': effect+=nbType('food'); break;
+        case 'yakisoba': effect+=nbType('play'); break;
+        case 'karaage':  effect+=nbType('sweet'); break;
+        case 'kingyo':   effect+=nbType('play'); break;
+        case 'ringoame': effect+=nbType('sweet'); break;
+        case 'chochin':  effect+=nb.length; break;
+        case 'kanban': {
+          var seen={};
+          nb.forEach(function(j){seen[DEFMAP[board[j]].type]=1;});
+          effect+=Object.keys(seen).length; break;
+        }
+        case 'shateki': {
+          var r=Math.floor(i/3),found=false;
+          for(var c=0;c<3;c++){var j=r*3+c; if(j!==i&&board[j]&&DEFMAP[board[j]].type==='play')found=true;}
+          if(found)effect+=2; break;
+        }
+        case 'wanage':   if(isCorner(i))effect+=2; break;
+        case 'kakigori': if(isCorner(i))effect+=3; break;
+        case 'wataame':  if(i%3===1)effect+=3; break;
+        case 'taiko': {
+          var col=i%3;
+          if(board[col]&&board[col+3]&&board[col+6])effect+=2;
+          break;
+        }
+      }
+    }
+    return {base:base,effect:effect,total:base+effect};
+  }
+  function finalScore(p){
+    var sc=scoreBoard(p.board);
+    return {base:sc.base,effect:sc.effect,total:sc.total};
+  }
+
+  /* CPUの評価: 得点の増え + 置き場所の伸びしろ */
+  function cpuPick(board,fieldCards,noise){
+    var cur=scoreBoard(board).total;
+    var best=null;
+    fieldCards.forEach(function(id,fi){
+      var d=DEFMAP[id];
+      for(var cell=0;cell<9;cell++){
+        if(board[cell])continue;
+        var nb2=board.slice(); nb2[cell]=id;
+        var gain=scoreBoard(nb2).total-cur;
+        var v=gain;
+        /* 空きの隣が多いほど、あとから組み合わせが伸びる */
+        var emptyNb=neighbors(cell).filter(function(j){return !board[j];}).length;
+        if(['takoyaki','yakisoba','karaage','kingyo','ringoame','chochin','kanban'].indexOf(id)>=0)v+=emptyNb*0.22;
+        if(id==='shateki')v+=0.4;
+        if(id==='taiko')v+=0.5;
+        v+=Math.random()*(noise===undefined?0.7:noise);
+        if(!best||v>best.v)best={v:v,fi:fi,cell:cell};
+      }
+    });
+    return best;
+  }
+
+  function setMsg(m,s){ $('msg').textContent=m; if(s!==undefined)$('sub').textContent=s; }
+
+  function cardInner(id){
+    var d=DEFMAP[id];
+    return '<span class="em">'+d.em+'</span>'+
+      '<span class="nm">'+d.name+'</span>'+
+      '<span class="tp tp-'+d.type+'">'+TYPES[d.type]+'・'+d.base+'点</span>'+
+'';
+  }
+
+  function boardHTML(p,interactive){
+    var sc=scoreBoard(p.board);
+    var html='<div class="who"><span>'+p.name+'</span>'+
+      '<span class="score">いま '+sc.total+'点</span></div>';
+    html+='<div class="board">';
+    for(var i=0;i<9;i++){
+      var id=p.board[i];
+      if(id){
+        html+='<div class="cell filled f-'+DEFMAP[id].type+'">'+cardInner(id)+'</div>';
+      }else if(interactive&&selected!==null&&!finished){
+        var nb2=p.board.slice(); nb2[i]=field[selected];
+        var after=scoreBoard(nb2).total;
+        html+='<button class="cell" data-cell="'+i+'"><span class="empty">ここに置く</span>'+
+          '<span class="gain">合計'+after+'点（+'+(after-sc.total)+'）</span></button>';
+      }else{
+        html+='<div class="cell"><span class="empty">空き</span></div>';
+      }
+    }
+    html+='</div>';
+    return html;
+  }
+
+  function render(){
+    $('turn').textContent=Math.min(round+1,ROUNDS)+' / '+ROUNDS+'巡目';
+    var now=finished?-1:order[turnIdx];
+    $('order').innerHTML=order.map(function(p,i){
+      var cls='chip'+(p===now?' now':(i<turnIdx||finished?' done':''));
+      return '<span class="'+cls+'">'+players[p].name+'</span>';
+    }).join('<span>→</span>');
+    var myTurn=!finished&&!busy&&now===0;
+    $('field').innerHTML=field.map(function(id,fi){
+      var d=DEFMAP[id];
+      var dis=!myTurn?' disabled':'';
+      return '<button class="fcard'+(selected===fi?' sel':'')+'" data-fi="'+fi+'"'+dis+'>'+
+        '<span class="em">'+d.em+'</span><span class="nm">'+d.name+'</span>'+
+        '<span class="tp tp-'+d.type+'">'+TYPES[d.type]+'・'+d.base+'点'+'</span>'+
+        '<span class="fx">'+d.fx+'</span>'+
+'</button>';
+    }).join('');
+    Array.prototype.forEach.call($('field').querySelectorAll('.fcard'),function(btn){
+      btn.addEventListener('click',function(){
+        selected=parseInt(btn.getAttribute('data-fi'),10);
+        setMsg(DEFMAP[field[selected]].name+'を、置くマスを選んでね','空きマスの「合計○点」が、今の通りでの合計です');
+        render();
+      });
+    });
+    $('mine').innerHTML=boardHTML(players[0],myTurn);
+    Array.prototype.forEach.call($('mine').querySelectorAll('button.cell'),function(btn){
+      btn.addEventListener('click',function(){
+        place(0,selected,parseInt(btn.getAttribute('data-cell'),10));
+      });
+    });
+    $('cpus').innerHTML='<div>'+boardHTML(players[1],false)+'</div><div>'+boardHTML(players[2],false)+'</div>';
+  }
+
+  function refill(){
+    while(field.length<FIELD&&deck.length)field.push(deck.pop());
+  }
+
+  function place(p,fi,cell){
+    var id=field.splice(fi,1)[0];
+    players[p].board[cell]=id;
+    selected=null;
+    refill();
+    turnIdx++;
+    if(turnIdx>=3){
+      round++;
+      if(round>=ROUNDS){ finish(); return; }
+      turnIdx=0;
+      order=[0,1,2].map(function(k){return (startOffset+round+k)%3;});
+      setMsg((round+1)+'巡目です','隣や列の組み合わせを考えて並べよう');
+    }
+    render();
+    maybeCpu();
+  }
+
+  function maybeCpu(){
+    if(finished)return;
+    var now=order[turnIdx];
+    if(now===0){
+      busy=false;
+      setMsg('あなたの番です。場の屋台を1つ選んでね','カードを選ぶと、置くマスごとの合計点が出ます');
+      render();
+      return;
+    }
+    busy=true;
+    setMsg(players[now].name+'が考えています…','');
+    render();
+    setTimeout(function(){
+      var pick=cpuPick(players[now].board,field,players[now].noise);
+      busy=false;
+      if(pick)place(now,pick.fi,pick.cell);
+    },650);
+  }
+
+  function finish(){
+    finished=true;
+    var finals=players.map(function(p,i){
+      var f=finalScore(p); f.name=p.name; f.idx=i; return f;
+    });
+    var ranked=finals.slice().sort(function(a,b){return b.total-a.total;});
+    var top=ranked[0].total;
+    var winners=ranked.filter(function(f){return f.total===top;});
+    var msg;
+    if(winners.length>1)msg='同点です！（'+winners.map(function(f){return f.name;}).join('・')+' '+top+'点）';
+    else msg=winners[0].name+'の勝ち！（'+top+'点）';
+    setMsg('フェスが終わりました','');
+    $('result').innerHTML='<p class="result">'+msg+'</p>'+
+      ranked.map(function(f){
+        return '<p class="rank">'+f.name+'：'+f.total+'点（基本'+f.base+'＋組み合わせ'+f.effect+'）</p>';
+      }).join('');
+    $('again').hidden=false;
+    render();
+    if(window.labShare){
+      if(labShare.setResult)labShare.setResult('フェスの屋台通りで'+players[0].board.filter(function(x){return x;}).length+'軒並べて'+finals[0].total+'点でした！');
+      if(labShare.finish)labShare.finish();
+    }
+  }
+
+  function start(){
+    deck=[];
+    DEFS.forEach(function(d){ for(var k=0;k<3;k++)deck.push(d.id); });
+    shuffle(deck);
+    players=[
+      {name:'あなた',board:[null,null,null,null,null,null,null,null,null],noise:0},
+      {name:'CPUあかり',board:[null,null,null,null,null,null,null,null,null],noise:0.7},
+      {name:'CPUそら',board:[null,null,null,null,null,null,null,null,null],noise:0.7}
+    ];
+    round=0; turnIdx=0; finished=false; busy=false; selected=null;
+    startOffset=Math.floor(Math.random()*3);
+    order=[0,1,2].map(function(k){return (startOffset+k)%3;});
+    field=[]; refill();
+    $('result').innerHTML='';
+    $('again').hidden=true;
+    setMsg('場の屋台を1つ選んで、自分の通りに置こう','隣や列の組み合わせを考えて並べよう');
+    render();
+    maybeCpu();
+  }
+
+  $('again').addEventListener('click',start);
+  start();
+
+  /* テスト・シミュレーション用 */
+  window.FesYatai={DEFS:DEFS,scoreBoard:scoreBoard,cpuPick:cpuPick,finalScore:finalScore,ROUNDS:ROUNDS,FIELD:FIELD};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* 公開アドレスは KUMA MUSIC 公式サイトの中（https://kuma-music.onrender.com/lab/）。旧アドレスで開いたら新アドレスへ移動し、/lab（末尾の「/」なし）は「/」を付け直す */(function(){if(typeof location==="undefined")return;var L=location;if(L.hostname==="game-lab-oj9t.onrender.com"){L.replace("https://kuma-music.onrender.com/lab/"+L.pathname.replace(/^\/+/,"")+L.search+L.hash);return}if(L.pathname==="/lab"){L.replace("/lab/"+L.search+L.hash)}})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>くまのパン工房</title>
+<!-- 試作ゲームラボ: 下のOGタグ・アイコン・「試作ゲームラボに戻る」リンクは消さないこと（作業ルールはリポジトリ直下の CLAUDE.md） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="試作ゲームラボ">
+<meta property="og:title" content="くまのパン工房｜試作ゲームラボ">
+<meta property="og:description" content="設備を買って工房に並べると、毎巡自動で働いて小麦が小麦粉に、小麦粉がパンになっていくゲーム。序盤は生産を増やし、終盤は得点に切り替える判断が勝負。全10巡、CPU2人と競います。">
+<meta property="og:url" content="https://kuma-music.onrender.com/lab/kuma-pan-kobo/">
+<meta property="og:image" content="https://kuma-music.onrender.com/lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root{--bg:#4a3421;--panel:#fffaf0;--line:#e0cda3;--text:#3a2a18;--sub:#8a7554;--accent:#b85c1e;--accent2:#2e6b4f;--gold:#d9a521}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:0;color:#fdf3d8}
+  .turn{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+  .msg{font-size:16px;font-weight:bold;text-align:center;margin:0 0 4px;min-height:1.5em}
+  .sub{font-size:13px;color:var(--sub);text-align:center;margin:0}
+  .order{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:bold;margin-bottom:10px}
+  .order .chip{border:2px solid var(--line);border-radius:999px;padding:2px 10px;background:#fffdf4}
+  .order .chip.now{border-color:var(--accent);background:#fdeeda;color:var(--accent)}
+  .order .chip.done{opacity:.45}
+  .offer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .ocard{flex:1;min-width:118px;max-width:150px;border:3px solid var(--gold);border-radius:14px;background:#fffdf4;padding:10px 6px 8px;text-align:center;font:inherit;cursor:pointer;color:var(--text)}
+  .ocard .em{font-size:30px;line-height:1.15;display:block}
+  .ocard .nm{font-weight:bold;color:var(--accent);font-size:15px;display:block}
+  .ocard .cost{font-weight:bold;font-size:14px;display:block}
+  .ocard .eff{font-size:12px;display:block;min-height:2.6em}
+  .ocard .prev{font-size:11px;font-weight:bold;color:var(--accent2);display:block;min-height:1.4em}
+  .ocard:disabled{cursor:default;opacity:.55}
+  .ocard:not(:disabled):hover{border-color:var(--accent);background:#fff6e0}
+  .player{margin-bottom:10px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fffdf4}
+  .player:last-child{margin-bottom:0}
+  .player.me{border-color:var(--accent)}
+  .who{font-weight:bold;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .who .score{color:var(--accent)}
+  .res{font-size:14px;font-weight:bold;margin-top:2px}
+  .forecast{font-size:12px;color:var(--accent2);font-weight:bold;margin-top:2px}
+  .equip{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .echip{font-size:12px;border:1.5px solid var(--line);border-radius:999px;padding:1px 8px;background:#fff}
+  .log{font-size:13px;color:var(--sub);max-height:7.5em;overflow:auto}
+  .log div{margin-bottom:2px}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .btn.sub2{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px}
+  .rank{font-size:15px;text-align:center;margin:2px 0}
+  details.rules summary{font-weight:bold;color:var(--accent);cursor:pointer;font-size:16px}
+  .rules ul{margin:8px 0 0;padding-left:1.2em}
+  .rules li{margin-bottom:4px}
+  .foot{text-align:center;color:#e8d9bd;font-size:12px}
+  .back{text-align:center;color:#e8d9bd;font-size:13px}
+  .back a{color:#f2d98c;font-weight:bold}
+  @media (max-width:420px){.ocard{min-width:calc(50% - 8px);max-width:none}h1{font-size:19px}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "KUMA MUSIC", "item": "https://kuma-music.onrender.com/"}, {"@type": "ListItem", "position": 2, "name": "試作ゲームラボ", "item": "https://kuma-music.onrender.com/lab/"}, {"@type": "ListItem", "position": 3, "name": "くまのパン工房", "item": "https://kuma-music.onrender.com/lab/kuma-pan-kobo/"}]}</script>
+<script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
+<script src="../share.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐻🍞 くまのパン工房</h1>
+    <span class="turn" id="turn">1 / 10巡目</span>
+  </header>
+
+  <div class="panel">
+    <p class="msg" id="msg">設備を買って、工房を育てよう</p>
+    <p class="sub" id="sub">置いた設備は毎巡自動で働きます。序盤は生産を増やし、終盤は得点に切り替えよう</p>
+  </div>
+
+  <div class="panel">
+    <h2>🏪 設備のお店</h2>
+    <div class="order" id="order"></div>
+    <div class="offer" id="offer"></div>
+    <div id="result"></div>
+    <div class="btns">
+      <button class="btn sub2" id="pass" hidden>買わずに終える</button>
+      <button class="btn" id="again" hidden>もういちどあそぶ</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🏭 みんなの工房</h2>
+    <div id="players"></div>
+  </div>
+
+  <div class="panel">
+    <h2>📝 記録</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="panel">
+    <details class="rules">
+      <summary>？ あそびかた</summary>
+      <ul>
+        <li>あなたとCPU2人（ねこ店長・うさぎ店長）が、それぞれパン工房を育てます。全10巡です。</li>
+        <li>最初は「小麦畑」1つと、お金6・小麦1を持っています。毎巡、順番に設備のお店（場に4枚）から設備を1つ買えます。買わないこともできます。買う順番は巡ごとに先頭が交代し、最初の巡の先頭はランダムです。</li>
+        <li>全員が買い終わると「生産」です。置いた設備が自動で働きます：畑は小麦を生み、製粉所は小麦を小麦粉に、オーブンは小麦粉をパン（1個3点）に、バター工房は小麦粉を高級パン（1個5点）にします。店先は焼けたパンを売ってお金に、配達自転車はお金を運び、看板は毎巡1点入ります。お店の売上として毎巡お金+3も入ります。</li>
+        <li>設備は一度置けば、残りの巡ずっと働きます。序盤に生産の仕組みを大きくするほど後で効きますが、終盤は残り巡数が少ないので、看板のようなすぐ点になる設備が強くなります。</li>
+        <li>あなたの工房の下には「次の生産の見込み」が出ます。お店のカードにも「買うと次の生産で何点・お金いくら増えるか」が出るので、目安にしてください。</li>
+        <li>10巡目の生産が終わったら終了です。残ったお金は6ごとに1点になります。小麦と小麦粉は点にならないので、終盤は焼き切る工夫が大事です。</li>
+      </ul>
+    </details>
+  </div>
+
+  <p class="foot">くまのパン工房 v0.1</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ROUNDS=10, FIELD=4, BASE_INCOME=3;
+  var TYPES={
+    field:   {name:'小麦畑',       em:'🌾', cost:2, wheat:1, eff:'毎巡 🌾小麦+1'},
+    bigfield:{name:'大きな畑',     em:'🌻', cost:4, wheat:2, eff:'毎巡 🌾小麦+2'},
+    mill:    {name:'製粉所',       em:'⚙️', cost:3, mill:1,  eff:'毎巡 🌾小麦1→小麦粉1'},
+    bigmill: {name:'大きな製粉所', em:'🏭', cost:5, mill:2,  eff:'毎巡 🌾小麦2→小麦粉2'},
+    oven:    {name:'オーブン',     em:'🔥', cost:3, oven:1,  eff:'毎巡 小麦粉1→🍞パン3点'},
+    bigoven: {name:'大きなオーブン',em:'🍞', cost:5, oven:2,  eff:'毎巡 小麦粉2→🍞パン6点'},
+    shop:    {name:'店先',         em:'🏪', cost:3, shop:1,  eff:'焼けたパン1個を売って 💰+4'},
+    bigshop: {name:'大きな店先',   em:'🎪', cost:5, shop:2,  eff:'焼けたパン2個を売って 💰+8'},
+    bike:    {name:'配達自転車',   em:'🚲', cost:4, money:2, eff:'毎巡 💰+2'},
+    sign:    {name:'看板',         em:'🪧', cost:7, points:1,eff:'毎巡 ⭐+1点'},
+    butter:  {name:'バター工房',   em:'🧈', cost:6, butter:1,eff:'毎巡 小麦粉1→🥐高級パン5点'}
+  };
+  var DECK_COUNTS={field:8,bigfield:4,mill:8,bigmill:4,oven:8,bigoven:4,shop:6,bigshop:3,bike:5,sign:5,butter:4};
+  var NAMES=['あなた','ねこ店長','うさぎ店長'];
+  var EMOJIS=['🐻','🐱','🐰'];
+
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function makeDeck(){var d=[];for(var k in DECK_COUNTS){for(var i=0;i<DECK_COUNTS[k];i++)d.push(k);}return shuffle(d);}
+  function newPlayer(i){return {idx:i,name:NAMES[i],em:EMOJIS[i],money:6,wheat:1,flour:0,score:0,equip:['field'],bought:{}};}
+  function clonePlayer(p){return {idx:p.idx,name:p.name,em:p.em,money:p.money,wheat:p.wheat,flour:p.flour,score:p.score,equip:p.equip.slice(),bought:Object.assign({},p.bought)};}
+  function caps(p){var c={wheat:0,mill:0,oven:0,shop:0,money:0,points:0,butter:0};p.equip.forEach(function(e){var t=TYPES[e];for(var k in c){if(t[k])c[k]+=t[k];}});return c;}
+  function produce(p){
+    var c=caps(p), before={money:p.money,wheat:p.wheat,flour:p.flour,score:p.score};
+    p.wheat+=c.wheat; p.money+=BASE_INCOME+c.money; p.score+=c.points;
+    var m=Math.min(p.wheat,c.mill); p.wheat-=m; p.flour+=m;
+    var b=Math.min(p.flour,c.butter); p.flour-=b; p.score+=5*b;
+    var o=Math.min(p.flour,c.oven); p.flour-=o; p.score+=3*o;
+    var bread=b+o;
+    var s=Math.min(bread,c.shop); p.money+=4*s;
+    return {bread:bread,score:p.score-before.score,money:p.money-before.money,
+            wheatFrom:before.wheat,wheatTo:p.wheat,flourFrom:before.flour,flourTo:p.flour};
+  }
+  function finalScore(p){return p.score+Math.floor(p.money/6);}
+  function forecast(p){var q=clonePlayer(p);return produce(q);}
+  function stateValue(p,roundsLeft){
+    var q=clonePlayer(p);
+    for(var i=0;i<roundsLeft;i++)produce(q);
+    var c=caps(q);
+    var wcap=c.mill*2+2, fcap=(c.oven+c.butter)*2+2;
+    var wv=Math.min(q.wheat,wcap)*0.7+Math.max(0,q.wheat-wcap)*0.05;
+    var fv=Math.min(q.flour,fcap)*1.6+Math.max(0,q.flour-fcap)*0.1;
+    var moneyW=0.17+0.02*roundsLeft;
+    return q.score+q.money*moneyW+wv+fv;
+  }
+  function cpuChoose(p,field,round){
+    var roundsLeft=ROUNDS-round+1, base=stateValue(p,roundsLeft);
+    var best=-1,bestGain=-1.0;
+    field.forEach(function(e,i){
+      if(p.money<TYPES[e].cost)return;
+      var q=clonePlayer(p);q.money-=TYPES[e].cost;q.equip.push(e);
+      var gain=stateValue(q,roundsLeft)-base+Math.random()*0.5;
+      if(gain>bestGain){bestGain=gain;best=i;}
+    });
+    return best;
+  }
+
+  var S=null;
+  function newGame(){
+    S={round:1,deck:makeDeck(),field:[],players:[newPlayer(0),newPlayer(1),newPlayer(2)],
+       start:Math.floor(Math.random()*3),order:[],turnPos:0,phase:'buy',logs:[]};
+    for(var i=0;i<FIELD;i++)S.field.push(S.deck.pop());
+    beginRound();
+  }
+  function beginRound(){
+    S.order=[0,1,2].map(function(i){return (S.start+S.round-1+i)%3;});
+    S.turnPos=0;S.phase='buy';
+    render();
+    maybeCpu();
+  }
+  function current(){return S.players[S.order[S.turnPos]];}
+  function log(t){S.logs.unshift(t);if(S.logs.length>30)S.logs.pop();}
+  function buy(p,fieldIdx){
+    var e=S.field.splice(fieldIdx,1)[0];
+    p.money-=TYPES[e].cost;p.equip.push(e);p.bought[e]=(p.bought[e]||0)+1;
+    if(S.deck.length)S.field.push(S.deck.pop());
+    log(p.em+p.name+'は「'+TYPES[e].name+'」を買った（💰-'+TYPES[e].cost+'）');
+    return e;
+  }
+  function nextTurn(){
+    S.turnPos++;
+    if(S.turnPos>=3){doProduce();return;}
+    render();maybeCpu();
+  }
+  function maybeCpu(){
+    if(S.phase!=='buy')return;
+    var p=current();
+    if(p.idx===0)return;
+    setTimeout(function(){
+      if(!S||S.phase!=='buy'||current()!==p)return;
+      var bi=cpuChoose(p,S.field,S.round);
+      if(bi>=0)buy(p,bi);else log(p.em+p.name+'は買わなかった');
+      nextTurn();
+    },650);
+  }
+  function doProduce(){
+    S.phase='produce';
+    var lines=S.players.map(function(p){
+      var r=produce(p);
+      return p.em+p.name+'：🍞'+r.bread+'個で⭐+'+r.score+'点、💰+'+r.money;
+    });
+    log(S.round+'巡目の生産　'+lines.join('／'));
+    if(S.round>=ROUNDS){finish();return;}
+    S.round++;
+    render();
+    setTimeout(function(){beginRound();},900);
+  }
+  function finish(){
+    S.phase='end';
+    var ranked=S.players.slice().sort(function(a,b){return finalScore(b)-finalScore(a)||b.score-a.score||b.money-a.money;});
+    S.ranked=ranked;
+    var top=finalScore(ranked[0]);
+    var winners=ranked.filter(function(p){return finalScore(p)===top;});
+    log('終了！優勝は'+winners.map(function(p){return p.em+p.name;}).join('・'));
+    if(window.labShare&&labShare.setResult){
+      labShare.setResult('くまのパン工房で'+finalScore(S.players[0])+'点'+(winners.indexOf(S.players[0])>=0?'、優勝！':'でした'));
+    }
+    if(window.labShare&&labShare.finish)labShare.finish();
+    render();
+  }
+
+  var el=function(id){return document.getElementById(id);};
+  function equipChips(p){
+    var counts={};p.equip.forEach(function(e){counts[e]=(counts[e]||0)+1;});
+    return Object.keys(counts).map(function(e){
+      return '<span class="echip">'+TYPES[e].em+TYPES[e].name+(counts[e]>1?'×'+counts[e]:'')+'</span>';
+    }).join('');
+  }
+  function render(){
+    el('turn').textContent=Math.min(S.round,ROUNDS)+' / '+ROUNDS+'巡目';
+    var p=current();
+    if(S.phase==='buy'){
+      el('msg').textContent=p.idx===0?'あなたの番です。設備を1つ買えます':p.em+p.name+'が考えています…';
+      el('sub').textContent='残り'+(ROUNDS-S.round+1)+'巡。置いた設備は残りの巡ずっと働きます';
+    }else if(S.phase==='produce'){
+      el('msg').textContent='生産中…設備が自動で働いています';
+      el('sub').textContent='小麦→小麦粉→パン、と自動で進みます';
+    }else{
+      el('msg').textContent='おつかれさまでした！';
+      el('sub').textContent='残ったお金は6ごとに1点に換算しました';
+    }
+    el('order').innerHTML=S.order.map(function(pi,i){
+      var pl=S.players[pi];
+      var cls='chip'+(S.phase==='buy'&&i===S.turnPos?' now':(S.phase!=='buy'||i<S.turnPos?' done':''));
+      return '<span class="'+cls+'">'+pl.em+pl.name+'</span>';
+    }).join('<span>→</span>');
+    var me=S.players[0], myTurn=S.phase==='buy'&&p.idx===0;
+    var baseF=forecast(me);
+    el('offer').innerHTML='';
+    S.field.forEach(function(e,i){
+      var t=TYPES[e];
+      var btn=document.createElement('button');
+      btn.className='ocard';btn.type='button';
+      var prev='';
+      if(S.phase!=='end'){
+        var q=clonePlayer(me);q.equip.push(e);var f=forecast(q);
+        var ds=f.score-baseF.score, dm=f.money-baseF.money;
+        prev='買うと次の生産 '+(ds>0?'⭐+'+ds+'点 ':'')+(dm>0?'💰+'+dm:'')+((ds<=0&&dm<=0)?'変化なし（後で効く）':'');
+      }
+      btn.innerHTML='<span class="em">'+t.em+'</span><span class="nm">'+t.name+'</span>'+
+        '<span class="cost">💰'+t.cost+'</span><span class="eff">'+t.eff+'</span>'+
+        '<span class="prev">'+prev+'</span>';
+      btn.disabled=!(myTurn&&me.money>=t.cost);
+      btn.addEventListener('click',function(){
+        if(S.phase!=='buy'||current().idx!==0)return;
+        buy(me,i);nextTurn();
+      });
+      el('offer').appendChild(btn);
+    });
+    el('pass').hidden=!myTurn;
+    el('again').hidden=S.phase!=='end';
+    if(S.phase==='end'&&S.ranked){
+      var top=finalScore(S.ranked[0]);
+      var winners=S.ranked.filter(function(x){return finalScore(x)===top;});
+      el('result').innerHTML='<p class="result">🏆 優勝：'+winners.map(function(x){return x.em+x.name;}).join('・')+'（'+top+'点）</p>'+
+        S.ranked.map(function(x,i){
+          return '<p class="rank">'+(i+1)+'位 '+x.em+x.name+'　'+finalScore(x)+'点（パン⭐'+x.score+'点＋お金💰'+x.money+'）</p>';
+        }).join('');
+    }else{
+      el('result').innerHTML='';
+    }
+    el('players').innerHTML=S.players.map(function(pl){
+      var f=forecast(pl);
+      return '<div class="player'+(pl.idx===0?' me':'')+'">'+
+        '<div class="who"><span>'+pl.em+pl.name+'</span><span class="score">⭐'+pl.score+'点</span></div>'+
+        '<div class="res">💰お金'+pl.money+'　🌾小麦'+pl.wheat+'　小麦粉'+pl.flour+'</div>'+
+        (S.phase!=='end'?'<div class="forecast">次の生産の見込み：🍞'+f.bread+'個で⭐+'+f.score+'点、💰+'+f.money+'（🌾'+f.wheatFrom+'→'+f.wheatTo+'、小麦粉'+f.flourFrom+'→'+f.flourTo+'）</div>':'')+
+        '<div class="equip">'+equipChips(pl)+'</div></div>';
+    }).join('');
+    el('log').innerHTML=S.logs.map(function(t){return '<div>'+t+'</div>';}).join('');
+  }
+  el('pass').addEventListener('click',function(){
+    if(S.phase!=='buy'||current().idx!==0)return;
+    log('🐻あなたは買わなかった');nextTurn();
+  });
+  el('again').addEventListener('click',function(){newGame();});
+
+  // テスト・バランス確認用（画面には出ない）
+  window.__panTest={
+    types:TYPES,
+    simulate:function(games){
+      var wins=[0,0,0],ties=0,total=[0,0,0],bought={},buys=0;
+      for(var g=0;g<games;g++){
+        var deck=makeDeck(),field=[];
+        for(var i=0;i<FIELD;i++)field.push(deck.pop());
+        var ps=[newPlayer(0),newPlayer(1),newPlayer(2)];
+        var start=Math.floor(Math.random()*3);
+        for(var round=1;round<=ROUNDS;round++){
+          var order=[0,1,2].map(function(k){return (start+round-1+k)%3;});
+          order.forEach(function(pi){
+            var p=ps[pi],bi=cpuChoose(p,field,round);
+            if(bi>=0){
+              var e=field.splice(bi,1)[0];
+              p.money-=TYPES[e].cost;p.equip.push(e);p.bought[e]=(p.bought[e]||0)+1;
+              if(deck.length)field.push(deck.pop());
+            }
+          });
+          ps.forEach(function(p){produce(p);});
+        }
+        var scores=ps.map(finalScore),mx=Math.max.apply(null,scores);
+        var nw=scores.filter(function(s){return s===mx;}).length;
+        if(nw>1)ties++;
+        scores.forEach(function(s,i){total[i]+=s;if(s===mx)wins[i]+=1/nw;});
+        ps.forEach(function(p){for(var e in p.bought){bought[e]=(bought[e]||0)+p.bought[e];buys+=p.bought[e];}});
+      }
+      return {games:games,winRate:wins.map(function(w){return w/games;}),tieRate:ties/games,
+              avgScore:total.map(function(t){return t/games;}),buysPerPlayer:buys/games/3,bought:bought};
+    },
+    state:function(){return S;}
+  };
+
+  newGame();
+})();
+</script>
+</body>
+</html>
