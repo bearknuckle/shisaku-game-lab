@@ -215,7 +215,7 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
   <div id="stamps"></div>
   <div class="filters" id="filters"></div>
   <div class="timefilter" id="timefilter" role="group" aria-label="遊べる時間で絞り込む"></div>
-  <div class="mechfilter" id="mechfilter" role="group" aria-label="メカニクスで絞り込む"></div>
+  <div class="mechfilter" id="mechfilter" role="group" aria-label="あそびの種類で絞り込む"></div>
   <div class="grid" id="grid"></div>
   <footer>ゲームは随時追加予定<br><button id="reset">遊んだ記録をリセット</button></footer>
   <section class="theme">
@@ -1206,7 +1206,7 @@ function renderTimeFilter(){
 function mechOk(g){return curMech==='すべて'||(g.mechanics||[]).includes(curMech);}
 function renderMechFilter(){
   const box=document.getElementById('mechfilter');if(!box)return;box.innerHTML='';
-  const label=document.createElement('span');label.className='mechlabel';label.textContent='⚙️ メカニクス';box.appendChild(label);
+  const label=document.createElement('span');label.className='mechlabel';label.textContent='🎲 あそびの種類';box.appendChild(label);
   const counts={};GAMES.forEach(g=>(g.mechanics||[]).forEach(m=>counts[m]=(counts[m]||0)+1));
   const mechs=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b,'ja'));
   ['すべて',...mechs].forEach(m=>{const b=document.createElement('button');b.type='button';
