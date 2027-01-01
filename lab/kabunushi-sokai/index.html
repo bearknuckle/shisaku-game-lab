@@ -101,7 +101,7 @@
     <summary>？ あそびかた</summary>
     <ol>
       <li>あなたとライバル投資家（🐢カメ・🐆チーター・🐑ヒツジ）は3社（さくら電機・ももパン・かもめ航空）の株主です。はじめの資金は<b>¥1,000</b>、株価は3社とも<b>¥100</b>から始まります。</li>
-      <li>全部で<b id="propTotal">6つの議案</b>を審議します。議案が出たら、まず<b>その会社の株を買う・売る（最大2株）・パスのどれか</b>を選びます。</li>
+      <li>全部で<b id="propTotal">6つの議案</b>を審議します。議案が出たら（次の議案の会社だけ予告されます）、まず<b>その会社の株を買う・売る（最大2株）・パスのどれか</b>を選びます。</li>
       <li>次に<b>投票</b>です。持ち株数がそのまま議決権（1株＝1票）。賛成票が反対票より多ければ<b>可決</b>、同数か少なければ<b>否決</b>です。売買の前に、各CPUの<b>投票意向（賛成寄り／反対寄り／読めない）</b>が表示されます。意向どおりとは限らないので読み合いです。</li>
       <li>可決か否決かで株価が動いたり、株主全員に<b>配当</b>や<b>株主優待</b>が出たりします。配当・優待は1株あたりでもらえます。<b>株式分割</b>が可決されると株価が半分になり、持ち株が2倍になります（議決権も2倍）。</li>
       <li><span id="propTotal2">6議案</span>が終わったら決算。会社ごとに一番株を持っている<b>大株主👑</b>には、決算で1社につき<b>ボーナス¥50</b>が入ります（同数なら誰ももらえません）。現金＋持ち株を最終株価で換金した合計が一番多い人の勝ち。同点のときは持ち株が多い人、さらに同数なら現金が多い人の勝ち。決算のあとは<b>「次の期へ」</b>で、現金・持ち株・株価をそのまま引き継いで続けて遊べます。期ごとの資産推移と優勝回数は<b>通算記録</b>に残ります。</li>
@@ -153,7 +153,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v0.9</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ 株主総会 v1.0</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -370,8 +370,20 @@ function render(){
     const st=p.style?`（${{calm:'堅実',bold:'積極',wild:'気まぐれ'}[p.style]}）`:'';
     return `<div class="box${p.cpu?'':' me'}"><div class="nm"><span>${p.icon||(p.cpu?'🤖':'🧑')} ${p.name}${st}</span><span class="sc">${fmt(assets(p))}</span></div><div class="det">現金 ${fmt(p.cash)}${sh?' ／ 持ち株 '+sh:''}</div></div>`;
   }).join('');
-  $('cosBox').innerHTML=COS.map((c,i)=>`<div class="co${i===ci?' hot':''}"><div class="em">${c.icon}</div><div class="nm">${c.name}</div><div class="pr">${fmt(S.prices[i])}</div><div class="sh">あなたの持ち株：${me.shares[i]}株</div><div class="sh">${majors[i]>=0?`大株主：👑${S.players[majors[i]].name}`:'大株主：なし'}</div></div>`).join('');
-  $('propBox').innerHTML=`<div class="t">第${S.round}号議案：${COS[ci].name}「${pr.title}」</div><div class="e">🟢 ${pr.yesText}<br>🔴 ${pr.noText}</div>`;
+  $('cosBox').innerHTML=COS.map((c,i)=>{
+    const my=me.shares[i];
+    const maxOther=Math.max(0,...S.players.slice(1).map(p=>p.shares[i]));
+    let majorLine,gapLine;
+    if(majors[i]===0){majorLine='大株主：👑あなた';gapLine=maxOther>0?`ボーナス¥50（2位と${my-maxOther}株差）`:'ボーナス¥50';}
+    else if(majors[i]>0){majorLine=`大株主：👑${S.players[majors[i]].name}`;gapLine=`大株主まであと${maxOther-my+1}株`;}
+    else if(my>0&&my===maxOther){majorLine='大株主：同数・ボーナスなし';gapLine='あと1株で大株主';}
+    else if(maxOther>0){majorLine='大株主：同数・ボーナスなし';gapLine=`大株主まであと${maxOther-my+1}株`;}
+    else{majorLine='大株主：なし';gapLine='1株で大株主';}
+    return `<div class="co${i===ci?' hot':''}"><div class="em">${c.icon}</div><div class="nm">${c.name}</div><div class="pr">${fmt(S.prices[i])}</div><div class="sh">あなたの持ち株：${my}株</div><div class="sh">${majorLine}</div><div class="sh">${gapLine}</div></div>`;
+  }).join('');
+  const nextPr=S.round<S.total?S.props[S.round]:null;
+  const nextLine=nextPr?`<div class="e" style="color:var(--sub)">次は ${COS[nextPr.co].icon}${COS[nextPr.co].name}の議案</div>`:'<div class="e" style="color:var(--sub)">次は決算です</div>';
+  $('propBox').innerHTML=`<div class="t">第${S.round}号議案：${COS[ci].name}「${pr.title}」</div><div class="e">🟢 ${pr.yesText}<br>🔴 ${pr.noText}</div>${nextLine}`;
   if(phase==='result'){
     $('intentBox').innerHTML='';
   }else{
@@ -430,6 +442,8 @@ function doVote(yes){
   $('votesBox').innerHTML=votes.map(v=>`<div>${v.p.icon||(v.p.cpu?'🤖':'🧑')} ${v.p.name}：${v.yes?'🟢 賛成':'🔴 反対'}（${v.p.shares[ci]}票）</div>`).join('')+
     `<div><b>賛成 ${y}票 ／ 反対 ${n}票</b></div>`;
   const passed=y>n;
+  const myVotes=S.players[0].shares[ci];
+  const decisive=myVotes>0&&((yes&&passed&&(y-myVotes)<=n)||(!yes&&!passed&&y>(n-myVotes)));
   const eff=passed?pr.yes:pr.no;
   const priceBefore=S.prices[ci];
   if(eff.split){
@@ -450,7 +464,7 @@ function doVote(yes){
     S.players.forEach(p=>{if(p.shares[ci]>0)p.shares[ci]+=eff.bonus});
     divMsg+='株主全員に1株追加 ';
   }
-  S.minutes.push({round:S.round,co:ci,title:pr.title,passed,y,n,before:priceBefore,after:S.prices[ci],div:eff.div||0,yutai:eff.yutai||0,split:eff.split||0,bonus:eff.bonus||0});
+  S.minutes.push({round:S.round,co:ci,title:pr.title,passed,y,n,before:priceBefore,after:S.prices[ci],div:eff.div||0,yutai:eff.yutai||0,split:eff.split||0,bonus:eff.bonus||0,decisive});
   log(`第${S.term||1}期・第${S.round}号議案「${pr.title}」は${passed?'可決':'否決'}（賛成${y}：反対${n}）。${COS[ci].name}の株価は${fmt(S.prices[ci])}に。${divMsg}`);
   $('msg').textContent=`${passed?'可決！':'否決！'} ${COS[ci].name}の株価は${fmt(S.prices[ci])}に`;
   phase='result'; render();
@@ -520,6 +534,7 @@ function finish(fromSave){if(!fromSave)window.labShare&&labShare.finish();
       if(m.div)extra+=` ／ 配当 1株あたり${fmt(m.div)}`;
       if(m.yutai)extra+=` ／ 優待 1株あたり${fmt(m.yutai)}`;
       if(m.split)extra+=` ／ 株式分割（持ち株${m.split}倍）`;
+      if(m.decisive)extra+=' ／ <b>⭐あなたの票で決まった！</b>';
       if(m.bonus)extra+=` ／ 株主に${m.bonus}株追加`;
       return `<div>第${m.round}号議案 ${COS[m.co].icon}${COS[m.co].name}「${m.title}」→ <b>${m.passed?'🟢 可決':'🔴 否決'}</b>（賛成${m.y}票：反対${m.n}票）<br>株価 ${fmt(m.before)} → ${fmt(m.after)}（${dTxt}）${extra}</div>`;
     }).join('');
