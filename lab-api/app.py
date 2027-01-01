@@ -5,6 +5,8 @@ GET  /api/plays            全ゲームの回数を返す
 POST /api/intro-votes/<game_id>?mechanic=<仕組み名>  入門投票を1票増やす
 GET  /api/intro-votes      入門投票の票数を返す
 GET/POST /api/setori-rank  セトリ職人 KUMA MUSIC版「今日の公演」のランキング
+POST /api/kuma-questions    「教えてくま店長！」の質問を匿名で集計（質問文・タブ・回答可否・日付・チップ/自由入力のみ）
+GET  /api/kuma-questions    質問集計の読み出し（日別・コンテンツ別・上位のみ）
 GET  /api/kuma-subs        KUMA MUSIC（トピックチャンネル）のサブスク曲の動画ID・再生リストIDを返す（ジュークボックス用）
 
 REDIS_URL があれば Render Key Value に保存、なければプロセス内メモリ。
@@ -491,6 +493,207 @@ def setori_rank_post():
     rank = next((i + 1 for i, e in enumerate(entries) if e["cid"] == cid), None)
     best = next((e["score"] for e in entries if e["cid"] == cid), score)
     return jsonify({"ok": True, "rank": rank, "count": len(entries), "best": best})
+
+
+
+# ===== 教えてくま店長！：質問の匿名集計 =====
+# 集めるのは質問文（マスク済み）・選んでいたコンテンツ・答えられたか・日付・チップ/自由入力だけ。
+# 名前・IPアドレス・端末識別子は保存しない。日別ハッシュで数え、90日で自動的に消える。
+QUESTION_GAMES = {"setori", "sugoroku", "cafe", "lab", "bgp", "playable"}
+QUESTION_TTL = 90 * 24 * 60 * 60
+QUESTION_MAX_FIELDS_PER_DAY = 2000
+QUESTION_MAX_COUNT_PER_FIELD = 1000
+QUESTION_MAX_LEN = 120
+_questions = {}
+
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+_URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.I)
+_PHONE_RE = re.compile(r"(?<!\d)\+?\d[\d\- ]{5,}\d(?!\d)")
+
+
+def mask_question(text):
+    """個人情報らしい文字列を保存前に伏せる。空になったら空文字を返す。"""
+    text = unicodedata.normalize("NFKC", str(text or ""))
+    text = "".join(ch for ch in text if unicodedata.category(ch)[0] not in "C")
+    text = re.sub(r"\s+", " ", text).strip()
+    text = _EMAIL_RE.sub("[マスク]", text)
+    text = _URL_RE.sub("[マスク]", text)
+
+    def _phone(m):
+        return "[マスク]" if sum(ch.isdigit() for ch in m.group(0)) >= 7 else m.group(0)
+
+    text = _PHONE_RE.sub(_phone, text)
+    text = re.sub(r"\d{7,}", "[マスク]", text)
+    text = text.replace("|", "｜").strip()
+    return text[:QUESTION_MAX_LEN].strip()
+
+
+def _question_today():
+    return datetime.datetime.now(JST).date()
+
+
+def _prune_questions(today):
+    keep = {(today - datetime.timedelta(days=i)).isoformat() for i in range(90)}
+    for d in list(_questions):
+        if d not in keep:
+            _questions.pop(d, None)
+
+
+@app.post("/api/kuma-questions")
+def kuma_questions_post():
+    if request.headers.get("Origin", "") not in LAB_ORIGINS:
+        abort(403)
+    try:
+        body = json.loads(request.get_data(as_text=True) or "{}")
+    except Exception:
+        abort(400)
+    if not isinstance(body, dict):
+        abort(400)
+    q_raw = body.get("q")
+    game = body.get("game")
+    answered = body.get("answered")
+    other = body.get("other", False)
+    source = body.get("source")
+    if (not isinstance(q_raw, str) or not 0 < len(q_raw) <= 500
+            or game not in QUESTION_GAMES
+            or not isinstance(answered, bool) or not isinstance(other, bool)
+            or source not in ("chip", "free")):
+        abort(400)
+    q = mask_question(q_raw)
+    if not q or q == "[マスク]":
+        abort(400)
+    date = _question_today().isoformat()
+    field = "|".join([game, "1" if answered else "0", "1" if other else "0", source, q])
+    key = "kuma:questions:" + date
+    try:
+        s = store()
+        if s is not None:
+            cur = s.hget(key, field)
+            if cur is None and s.hlen(key) >= QUESTION_MAX_FIELDS_PER_DAY:
+                return make_response("", 204)
+            if cur is None or int(cur) < QUESTION_MAX_COUNT_PER_FIELD:
+                s.hincrby(key, field, 1)
+            s.expire(key, QUESTION_TTL)
+        else:
+            with _lock:
+                _prune_questions(_question_today())
+                day = _questions.setdefault(date, {})
+                if field not in day and len(day) >= QUESTION_MAX_FIELDS_PER_DAY:
+                    return make_response("", 204)
+                if day.get(field, 0) < QUESTION_MAX_COUNT_PER_FIELD:
+                    day[field] = day.get(field, 0) + 1
+    except Exception:
+        app.logger.exception("questions write failed")
+    return make_response("", 204)
+
+
+@app.get("/api/kuma-questions")
+def kuma_questions_get():
+    """集計済みの上位だけを返す（全質問文の丸ごと読み出しはしない）。
+
+    days: 何日分を集計するか（1〜90、既定7）。
+    since: YYYY-MM-DD を付けると、その日以降に初めて出た質問（new_questions）も返す。
+           初出の判定は保持期間90日分の記録で行う。
+    daily には日ごとの内訳（その日の上位30件。いつ・どのコンテンツで・
+    答えられたか・チップ/自由入力・件数）が入る。
+    """
+    try:
+        days = int(request.args.get("days", "7"))
+    except Exception:
+        abort(400)
+    if not 1 <= days <= 90:
+        abort(400)
+    today = _question_today()
+    since = request.args.get("since", "")
+    since_date = None
+    if since:
+        try:
+            since_date = datetime.date.fromisoformat(since)
+        except Exception:
+            abort(400)
+        if not today - datetime.timedelta(days=89) <= since_date <= today:
+            abort(400)
+    dates = [(today - datetime.timedelta(days=i)).isoformat() for i in range(days)]
+    # since 判定には保持期間いっぱい（90日）を読む
+    scan_days = 90 if since_date else days
+    scan_dates = [(today - datetime.timedelta(days=i)).isoformat() for i in range(scan_days)]
+    by_game, by_day, daily, top, unanswered = {}, {}, {}, {}, {}
+    first_seen, new_agg = {}, {}
+    total = 0
+    try:
+        s = store()
+        for date in reversed(scan_dates):
+            if s is not None:
+                raw = s.hgetall("kuma:questions:" + date)
+            else:
+                with _lock:
+                    raw = dict(_questions.get(date, {}))
+            in_range = date in dates
+            day_total = day_unanswered = 0
+            day_q = {}
+            for field, v in raw.items():
+                parts = field.split("|", 4)
+                if len(parts) != 5:
+                    continue
+                game, ans, oth, source, q = parts
+                if game not in QUESTION_GAMES or source not in ("chip", "free"):
+                    continue
+                try:
+                    n = int(v)
+                except Exception:
+                    continue
+                key = (game, q)
+                if key not in first_seen:
+                    first_seen[key] = date
+                if since_date and date >= since:
+                    na = new_agg.setdefault(key, {"q": q, "game": game, "count": 0,
+                                                  "answered": 0, "unanswered": 0})
+                    na["count"] += n
+                    na["answered" if ans == "1" else "unanswered"] += n
+                if not in_range:
+                    continue
+                total += n
+                day_total += n
+                g = by_game.setdefault(game, {"total": 0, "answered": 0, "unanswered": 0,
+                                               "other": 0, "chip": 0, "free": 0})
+                g["total"] += n
+                g["answered" if ans == "1" else "unanswered"] += n
+                if oth == "1":
+                    g["other"] += n
+                g[source] += n
+                t = top.setdefault(key, {"q": q, "game": game, "count": 0, "answered": 0})
+                t["count"] += n
+                dq = day_q.setdefault(key, {"q": q, "game": game, "count": 0, "answered": 0,
+                                            "unanswered": 0, "other": 0, "chip": 0, "free": 0})
+                dq["count"] += n
+                dq["answered" if ans == "1" else "unanswered"] += n
+                if oth == "1":
+                    dq["other"] += n
+                dq[source] += n
+                if ans == "1":
+                    t["answered"] += n
+                else:
+                    day_unanswered += n
+                    u = unanswered.setdefault(key, {"q": q, "game": game, "count": 0})
+                    u["count"] += n
+            if in_range:
+                by_day[date] = {"total": day_total, "unanswered": day_unanswered}
+                daily[date] = sorted(day_q.values(),
+                                      key=lambda e: (-e["count"], e["game"], e["q"]))[:30]
+    except Exception:
+        app.logger.exception("questions read failed")
+        return jsonify({"ok": False})
+    sort_top = lambda d: sorted(d.values(), key=lambda e: (-e["count"], e["game"], e["q"]))[:30]
+    out = {"ok": True, "days": days, "from": dates[-1], "to": dates[0],
+           "total": total, "by_game": by_game, "by_day": by_day, "daily": daily,
+           "top": sort_top(top), "unanswered": sort_top(unanswered)}
+    if since_date:
+        news = [dict(v, first_seen=first_seen[k]) for k, v in new_agg.items()
+                if first_seen.get(k, "") >= since]
+        news.sort(key=lambda e: (e["first_seen"], e["count"], e["game"], e["q"]), reverse=True)
+        out["since"] = since
+        out["new_questions"] = news[:100]
+    return jsonify(out)
 
 
 @app.get("/healthz")
