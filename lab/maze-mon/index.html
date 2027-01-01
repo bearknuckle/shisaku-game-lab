@@ -106,6 +106,7 @@
       <li>属性相性：ほのお→くさ→でんき→みず→ほのお の順に有利で、有利な相手へのダメージ+2。</li>
       <li>バトルは勝ち抜き戦。自分のモンスターが倒れたら、次に出す1体を自分で選ぶ。相手の控えモンスターも見えるので、次に出す1体を考えて選べる。バトル中は<b>交代</b>もできるが、交代したターンは相手の攻撃を受ける。相手の8体を全部倒せば勝ち。</li>
       <li>バトルに勝つと、<b>倒した相手の中から1体を吸収して合成（まぜる）</b>ができる：育て方は<b>攻撃特化（攻撃+4・HP+2）</b>か<b>HP特化（攻撃+1・HP+10）</b>を選べる。ベースと相手の特殊能力が違うと、能力同士が<b>合体</b>して1つの合体能力になる（組み合わせは6通り）。味方は減らない。2回目の合成からは<b>名前も混ざって</b>新種らしくなる。</li>
+      <li>好きな1体を<b>★エース指名</b>できる。エースは<b>きずなチップ</b>で、倒れる攻撃を1回だけHP1で耐える（実物版は★チップ1枚）。合成したモンスターには吸収した相手の<b>系譜</b>が残る。</li>
       <li>デッキは<b>おすすめ編成</b>（バランス型／攻撃型／育成型）からワンタップでも組める。<b>難易度</b>（やさしい／ふつう／つよい）で相手デッキのコスト上限が前後する。</li>
       <li>トレーナー3人に全勝すればクリア。その後も<b>連勝チャレンジ</b>で、相手が少しずつ強くなりながら戦い続けられる（吸収・合成も続けられる）。弱いモンスターでも、合成で育てれば一線級になれる。</li>
       <li>合成で生まれた<b>合体能力は図鑑に記録</b>されます。発見した合体能力から、名前と効果が見えるようになります（全6種）。</li>
@@ -212,7 +213,7 @@
     </div>
   </div>
 
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.10</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ まぜモン v0.11</p>
 </div>
 
 <script>
@@ -304,6 +305,10 @@ let fuseBase=null, fuseMate=null, fuseMode=null;
 let wins=0;                   // 今回の連勝数
 let clearedThisRun=false;     // 今回クリア済みか（連勝チャレンジ中）
 let switchMode=false;         // 交代先を選んでいる途中か
+const ACE_KEY='maze-mon-ace';
+let aceName=null;             // ★エース指名したモンスター名（きずなチップ）
+try{ aceName=localStorage.getItem(ACE_KEY)||null; }catch(e){}
+function saveAce(){ try{ if(aceName) localStorage.setItem(ACE_KEY,aceName); else localStorage.removeItem(ACE_KEY); }catch(e){} }
 
 const $=id=>document.getElementById(id);
 
@@ -313,7 +318,7 @@ function makeMon(card){
     name:card.name, icon:card.icon, attr:card.attr,
     maxHp:card.hp, hp:card.hp, atk:card.atk, cost:card.cost,
     abs: card.ab ? [card.ab] : [],
-    firstUsed:false, fusions:0
+    firstUsed:false, fusions:0, ace:false, bondUsed:false, lineage:[]
   };
 }
 function abText(m){
@@ -324,7 +329,8 @@ function monCardHTML(m, opts){
   const pct=Math.max(0, Math.round(m.hp/m.maxHp*100));
   const low = m.hp/m.maxHp<=0.3 ? " low":"";
   return `<div class="ic">${m.icon}</div>
-    <div class="nm">${m.name}${m.fusions?` <span class="sub">合成×${m.fusions}</span>`:""}</div>
+    <div class="nm">${m.ace?"★":""}${m.name}${m.fusions?` <span class="sub">合成×${m.fusions}</span>`:""}</div>
+    ${m.lineage&&m.lineage.length?`<div class="st">系譜 ${m.lineage.join("→")}</div>`:""}
     <div class="st"><span class="attr ${m.attr}">${m.attr}</span></div>
     <div class="st">HP ${m.hp}/${m.maxHp} ・ 攻撃 ${m.atk}</div>
     ${opts.bench?"":`<div class="hpbar"><div class="hpfill${low}" style="width:${pct}%"></div></div>`}
@@ -379,11 +385,11 @@ function recordGattai(id){
 // ===== 途中自動保存（続きからあそぶ） =====
 const RUN_KEY='maze-mon-run-save';
 function serializeTeam(team){
-  return team.map(m=>({name:m.name,icon:m.icon,attr:m.attr,maxHp:m.maxHp,hp:m.hp,atk:m.atk,cost:m.cost,abs:[...m.abs],fusions:m.fusions}));
+  return team.map(m=>({name:m.name,icon:m.icon,attr:m.attr,maxHp:m.maxHp,hp:m.hp,atk:m.atk,cost:m.cost,abs:[...m.abs],fusions:m.fusions,ace:!!m.ace,bondUsed:!!m.bondUsed,lineage:[...(m.lineage||[])]}));
 }
 function restoreTeam(arr){
   if(!Array.isArray(arr)) return null;
-  return arr.map(m=>({name:m.name,icon:m.icon,attr:m.attr,maxHp:m.maxHp,hp:m.hp,atk:m.atk,cost:m.cost,abs:Array.isArray(m.abs)?m.abs:[],fusions:m.fusions|0,firstUsed:false}));
+  return arr.map(m=>({name:m.name,icon:m.icon,attr:m.attr,maxHp:m.maxHp,hp:m.hp,atk:m.atk,cost:m.cost,abs:Array.isArray(m.abs)?m.abs:[],fusions:m.fusions|0,ace:!!m.ace,bondUsed:!!m.bondUsed,lineage:Array.isArray(m.lineage)?m.lineage:[],firstUsed:false}));
 }
 function saveRun(phase){
   try{
@@ -461,6 +467,21 @@ function renderBuild(){
     const d=document.createElement("div");
     d.className="mon"+(selected.has(i)?" sel":"");
     d.innerHTML=monCardHTML(makeMon(c),{cost:true});
+    const star=document.createElement("button");
+    star.className="sec"; star.style.cssText="font-size:11px;padding:1px 7px;margin-top:4px";
+    star.textContent = aceName===c.name ? "★エース" : "☆エース指名";
+    star.onclick=(ev)=>{ if(ev&&ev.stopPropagation) ev.stopPropagation();
+      if(aceName===c.name){ aceName=null; }
+      else{
+        aceName=c.name;
+        if(!selected.has(i)){
+          if(selected.size>=DECK_SIZE){ flashDeckInfo("8体までしか選べません"); aceName=null; saveAce(); return; }
+          selected.add(i);
+        }
+      }
+      saveAce(); saveDeck(); renderBuild();
+    };
+    d.appendChild(star);
     d.onclick=()=>{
       if(selected.has(i)) selected.delete(i);
       else{
@@ -478,7 +499,11 @@ function totalCost(){ let s=0; selected.forEach(i=>s+=POOL[i].cost); return s; }
 function updateDeckInfo(){
   const n=selected.size, c=totalCost();
   const over=c>COST_CAP;
-  $("deckInfo").innerHTML=`選んだ数：${n} / ${DECK_SIZE}体　合計コスト：<span class="${over?"over":""}">${c}</span> / ${COST_CAP}${over?"（オーバー！）":""}`;
+  const attrs=["ほのお","みず","くさ","でんき"];
+  const counts=attrs.map(a=>[...selected].filter(i=>POOL[i].attr===a).length);
+  const skewed = n===DECK_SIZE && (counts.some(x=>x===0)||counts.some(x=>x>=5));
+  const aceNote = aceName && [...selected].some(i=>POOL[i].name===aceName) ? `　★エース：${aceName}` : "";
+  $("deckInfo").innerHTML=`選んだ数：${n} / ${DECK_SIZE}体　合計コスト：<span class="${over?"over":""}">${c}</span> / ${COST_CAP}${over?"（オーバー！）":""}${aceNote}<br><span class="sub">属性バランス：${attrs.map((a,k)=>a+counts[k]).join("・")}${skewed?"（偏ってるかも）":""}</span>`;
   $("startBtn").disabled = !(n===DECK_SIZE && !over);
 }
 function flashDeckInfo(t){ $("deckInfo").innerHTML=t; setTimeout(updateDeckInfo,900); }
@@ -576,6 +601,7 @@ $("startBtn").onclick=()=>{
   saveDeck();
   const s=loadStats(); s.plays++; saveStats(s);
   myTeam=[...selected].map(i=>makeMon(POOL[i]));
+  myTeam.forEach(m=>{ m.ace = (m.name===aceName); });
   trainerIdx=0; wins=0; clearedThisRun=false;
   $("buildPanel").classList.add("hidden");
   $("rulesPanel").classList.add("hidden");
@@ -692,8 +718,14 @@ function doAttack(attacker, defender, isFoe){
   const {dmg, adv}=calcDamage(attacker, defender);
   const wasFirst = hasTrait(attacker,"first") && !attacker.firstUsed;
   attacker.firstUsed=true;
+  const lethal = defender.hp-dmg<=0;
   defender.hp=Math.max(0, defender.hp-dmg);
   log(`${attacker.name} のこうげき！ ${defender.name} に ${dmg} ダメージ${adv?"（属性有利 +2）":""}${wasFirst?"（最初の攻撃 +2）":""}`);
+  if(lethal && defender.ace && !defender.bondUsed){
+    defender.bondUsed=true; defender.hp=1;
+    log(`★きずなチップ！ ${defender.name} はHP1で耐えた！`);
+    return false;
+  }
   if(defender.hp<=0){
     log(`${defender.name} は倒れた！`);
     if(hasTrait(attacker,"heal") && attacker.hp>0){
@@ -831,6 +863,8 @@ $("fuseBtn").onclick=()=>{
     });
   }
   fuseBase.fusions+=1;
+  if(!fuseBase.lineage) fuseBase.lineage=[];
+  fuseBase.lineage.push(fuseMate.icon);
   if(fuseBase.fusions>=2){
     const newName=mixName(fuseBase,fuseMate);
     if(newName!==fuseBase.name) fuseBase.name=newName;
