@@ -174,6 +174,14 @@ h2.cat{scroll-margin-top:70px}
 .ny-banner .ny-sub{font-size:13px;color:#cfe3d2;margin-top:4px;line-height:1.6}
 .ny-banner .ny-sub a{color:#ffd94d;font-weight:800}
 body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,#fdf6ec 28px 56px)}
+
+.mechfilter{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-6px 0 14px;padding:2px 0;align-items:center}
+.mechfilter::-webkit-scrollbar{display:none}
+.mechfilter .mechlabel{flex:none;font-size:12px;color:var(--dim);font-weight:800}
+.mechfilter button{flex:none;min-height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--dim);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mechfilter button.on{color:#fff;border-color:#ff8a3d;background:rgba(255,138,61,.18)}
+.mech-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.mech-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,138,61,.45);color:#ffae73;background:rgba(255,138,61,.08)}
 </style>
 <script src="https://kuma-music.onrender.com/kmbar.js" defer></script>
 </head>
@@ -207,6 +215,7 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
   <div id="stamps"></div>
   <div class="filters" id="filters"></div>
   <div class="timefilter" id="timefilter" role="group" aria-label="遊べる時間で絞り込む"></div>
+  <div class="mechfilter" id="mechfilter" role="group" aria-label="メカニクスで絞り込む"></div>
   <div class="grid" id="grid"></div>
   <footer>ゲームは随時追加予定<br><button id="reset">遊んだ記録をリセット</button></footer>
   <section class="theme">
@@ -230,434 +239,434 @@ const GAMES=[
   {
     id:'otoso-mawari', name:'おとそ まわり順', icon:'🍶', color:'#9b2c4a',
     desc:'元日のお屠蘇は若い順に回すもの。場の4枚からお客さんカード（21歳〜79歳、好みは辛口・甘口・燗・冷酒）を1枚取り、自分の卓の6席に座らせていく席づくりゲーム。左から右へ年齢が上がる並びで+2点、同じ好みのお隣で+1点。全6巡、CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'お酒',
+    players:'1人（CPU 2人）', time:'5分', genre:'お酒', mechanics:['オープンドラフト','パターン構築'],
     added:'2027-01-01', version:'0.3', updated:'2027-01-02', isNew:true
   },
   {
     id:'joya-no-kane', name:'除夜の鐘 108つき', icon:'🔔', color:'#b8860b',
     desc:'大みそかの夜、鐘つきカードを選んで自分の鐘を108回ぴったりに近づけるゲーム。場の5枚から順番に1枚ずつ取り、全12回。低い鐘・中の鐘・高い鐘をそろえると和音ボーナス、108回を超えると減点です。CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'音楽',
+    players:'1人（CPU 2人）', time:'5分', genre:'音楽', mechanics:['オープンドラフト','セットコレクション','数字'],
     added:'2026-12-31', version:'0.3', updated:'2027-01-02', isNew:true
   },
   {
     id:'osechi-jubako', name:'おせち じゅうばこつめっこ', icon:'🍱', color:'#c0392b',
     desc:'お正月のおせちを重箱に詰めるゲーム。場の3枚から1枚選んで、自分の3×3の重箱を9枚でいっぱいにします。同じおかずをそろえても、いろんな種類を集めてもボーナス。全9回、CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'こども',
+    players:'1人（CPU 2人）', time:'5分', genre:'こども', mechanics:['オープンドラフト','セットコレクション','パターン構築'],
     added:'2026-12-30', version:'0.4', updated:'2027-01-02', isNew:true
   },
   {
     id:'chart-yama', name:'チャート山づくり', icon:'⛰️', color:'#0f766e',
     desc:'場の5枚から株価タイル（−3〜＋3）を1枚選んで、自分の株価チャートをのばしていくゲーム。上がったあとに下がると「山の頂上」（頂上が8以上なら+3点）、−3で下り切ると追加+1点、下がったあとに上がると「谷底」で+2点、自己最高を更新しても+1点。登り続けるか、山と谷をくり返すか。全9ラウンド、CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'株',
+    players:'1人（CPU 2人）', time:'5分', genre:'株', mechanics:['オープンドラフト','パターン構築'],
     added:'2026-12-29', version:'0.4', updated:'2026-12-30', isNew:true
   },
   {
     id:'animal-okurimono-hiroba', name:'アニマル おくりものひろば', icon:'🎁', color:'#c25e7a',
     desc:'はる・なつ・あき・ふゆの4つのひろばに、大きさ1〜3のどうぶつカードをいっせいにおいていくゲーム。ひろばごとに合計が一番大きい人がおくりもの（3〜6点）をもらい、2番目も+1点。4つのひろば全部におくと「おくりものめぐり」+2点。大きなカードをいつ使うか、空いているひろばをとるか。CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', age:'7歳〜',
+    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', mechanics:['同時出し','エリアマジョリティ','手札管理'], age:'7歳〜',
     added:'2026-12-28', version:'0.4', updated:'2026-12-30', isNew:true
   },
   {
     id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
     desc:'氷の状態（−2〜＋2）を見て、力カード1〜8から1枚を選んでストーンを投げるカーリング。「力＋氷」が中心の6に近いほど高得点で、一番近いのが1人だけならハウス賞+1点。投げたあとストーンが少し流れることもあり、使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。全6エンド、CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'スポーツ',
+    players:'1人（CPU 2人）', time:'5分', genre:'スポーツ', mechanics:['手札管理','数字'],
     added:'2026-12-27', version:'0.5', updated:'2027-01-02', isNew:true
   },
   {
     id:'kurabito-trick', name:'蔵人トリック', icon:'🌾', color:'#7a4a21',
     desc:'米・水・麹のカード（各1〜8）で仕込みを競うトリックテイキング。先手と同じ種類があれば必ず出し、一番強いカードがその回を取ります。切り札は仕込みごとに米→水→麹と変わり、切り札の8が入った回を取ると「蔵開き」で+2点。3仕込み、CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'お酒',
+    players:'1人（CPU 2人）', time:'5分', genre:'お酒', mechanics:['トリックテイキング'],
     added:'2026-12-26', version:'0.4', updated:'2026-12-30', isNew:true
   },
   {
     id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
     desc:'クリスマスの夜、12軒の家を回ってリクエストの歌を届けるキャロル隊。家ごとに「ひとりで聴きたい」「みんなで歌いたい」が違い、歌カードをCPU2人とせーので出して読み合います。歌カードは10枚しか合わないので、どの家で歌って休むかが大事です。',
-    players:'1人（CPU 2人）', time:'5分', genre:'音楽',
+    players:'1人（CPU 2人）', time:'5分', genre:'音楽', mechanics:['同時出し','手札管理'],
     added:'2026-12-25', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
     id:'hatsumode-omikuji', name:'はつもうで おみくじ', icon:'⛩️', color:'#c0392b',
     desc:'初詣のおみくじを引いて点数をためる、引き際が大事なゲーム。大吉は5点、でも凶を引くとその回の点数は0に。山に残った凶の枚数を見て、もう1枚引くか木に結んで確定するか。全5回のお参りでCPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'こども',
+    players:'1人（CPU 2人）', time:'5分', genre:'こども', mechanics:['チキンレース','運試し'],
     added:'2026-12-25', version:'0.5', updated:'2026-12-30', isNew:true
   },
   {
     id:'portfolio-draft', name:'ポートフォリオ・ドラフト', icon:'📊', color:'#2563a8',
     desc:'手札から株カードを1枚とって、残りを隣へ回すドラフト。同じ会社を集めると集中ボーナス（2枚+2・3枚+7）、いろいろな会社をそろえると分散ボーナス（4種+2〜8種+13）。配当と合わせて、8枚のポートフォリオでCPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'株',
+    players:'1人（CPU 2人）', time:'5分', genre:'株', mechanics:['ドラフト','セットコレクション'],
     added:'2026-12-24', version:'0.3', updated:'2026-12-25', isNew:true
   },
   {
     id:'present-santa', name:'プレゼント配達サンタ', icon:'🎅', color:'#c0392b',
     desc:'クリスマスイブの町（7×7）を、サイコロ2個の出目でソリ移動。出目の数だけまっすぐ進んで、光る家で止まるとプレゼント配達成功。配るほど1回の点数が増えます（2点→3点→4点…）。全10ターン、CPU2人と配達を競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'ボドゲ',
+    players:'1人（CPU 2人）', time:'5分', genre:'ボドゲ', mechanics:['ダイス','レース'],
     added:'2026-12-24', version:'0.2', updated:'2026-12-30', isNew:true
   },
   {
     id:'animal-ouchi', name:'アニマルおうちづくり', icon:'🏠', color:'#c47b2d',
     desc:'まんなかの4まいから材料タイルを1まいとって、自分の設計図（3×3）においていくおうちづくり。設計図とおなじ材料なら2点、ちがっても1点。横1列ぜんぶ設計図どおりにそろうと+3点。ほしい材料をCPUにとられる前にとるか、自分の設計図を優先するか。9まいで完成、一番点の高い人の勝ち。',
-    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', age:'6歳〜',
+    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', mechanics:['オープンドラフト','タイル配置','パターン構築'], age:'6歳〜',
     added:'2026-12-23', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
     id:'nijiiro-crayon', name:'にじいろクレヨン あつめっこ', icon:'🖍️', color:'#e05299',
     desc:'まんなかの3本からクレヨンを1本ずつとって、8回あつめる色あつめ。おなじ色がふえるほど点がふえて（2本3点・3本6点・4本10点）、6色ぜんぶそろうと「にじボーナス」+6点。集めるか、そろえるか、えらぶのが楽しい。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'こども',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'こども', mechanics:['オープンドラフト','セットコレクション'],
     added:'2026-12-22', version:'0.4', updated:'2026-12-29', isNew:true
   },
   {
     id:'ekiden-order', name:'駅伝オーダー', icon:'🎽', color:'#c2410c',
     desc:'選手7人から5人を選んで、1区から5区までのオーダーを組む駅伝。平坦はスピード、のぼり坂はのぼり、長い直線はスタミナ、アンカーはラストスパートが活きる。各区間は基本＋得意＋サイコロのボーナスで得点、5区間の合計でCPUチームと競う。',
-    players:'1人（CPU 1〜3チーム）', time:'5分', genre:'スポーツ',
+    players:'1人（CPU 1〜3チーム）', time:'5分', genre:'スポーツ', mechanics:['チーム編成','ダイス'],
     added:'2026-12-21', version:'0.2', updated:'2026-12-28', isNew:true
   },
   {
     id:'ochoko-tower', name:'おちょこタワー', icon:'🍶', color:'#9c3d2e',
     desc:'おちょこととっくりを順番に積んでいくタワーゲーム。小さなおちょこは2点でぐらつき+1、大きなとっくりは3点でぐらつき+2。積んだあとサイコロを振り、ぐらつきより小さい目が出たら倒れて4点減点。5段ごとに「見事！」で+2点、そっと支えてぐらつきを減らすこともできる。1人6回ずつ積んで一番点の高い人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'お酒',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'お酒', mechanics:['チキンレース','ダイス'],
     added:'2026-12-20', version:'0.3', updated:'2026-12-28', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'shosetsu-pittari', name:'小節ぴったり', icon:'🎵', color:'#8a5a1e',
     desc:'1〜4拍の音符カードを手札から1枚ずつ入れて、4拍の小節をぴったり作る音楽カードゲーム。完成で10点、小節ごとのお題（1拍を2枚以上、2枚で完成など）を満たすとボーナス。入るカードがないときは、すてて引き直しもできる。全12ターンで一番点の高い人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽', mechanics:['手札管理','数字'],
     added:'2026-12-19', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
     id:'haitou-share', name:'配当シェア大作戦', icon:'💰', color:'#1e7a52',
     desc:'投資チップ6枚を4つの会社に分けて置く配当ゲーム。会社ごとのサイコロで配当の山が決まり、置いたチップの割合で山分け。みんなが集まる会社は1枚あたりが薄くなるので、空いている会社を読むのがカギ。毎ラウンド1社が注目で山+6。全6ラウンドで一番コインを集めた人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'株',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'株', mechanics:['エリアマジョリティ','ダイス','投資'],
     added:'2026-12-18', version:'0.5', updated:'2026-12-28', isNew:true
   },
   {
     id:'animal-hashigo', name:'アニマルはしごのぼり', icon:'🐿️', color:'#6b8e3d',
     desc:'てふだ6まい。場のどうぶつより大きいどうぶつを1まいずつ出して、木をのぼっていく。出せない・出したくないときはパス、全員パスしたら場が流れて最後に出した人が次を出す。1のねずみは10のぞうにだけ勝てる。先にてふだをなくした人が★8こ、ほかの人は出した枚数ぶんの★。3回戦の合計で勝負。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'アニマル', age:'6歳〜',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'アニマル', mechanics:['手札管理','数字'], age:'6歳〜',
     added:'2026-12-17', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
     id:'hoshizora-snap', name:'星空スナップ', icon:'🌌', color:'#28345f',
     desc:'数秒間だけ光る星の位置を覚えて、消えた夜空に再現する記憶パズル。全5ラウンドで星の数が少しずつ増えていく。正解で加点、選び間違いは減点。全部当ててパーフェクトボーナスをねらおう。',
-    players:'1〜2人（それぞれ別の星空で対戦）', time:'3〜5分', genre:'ボドゲ', added:'2026-12-16', version:'0.4', updated:'2026-12-28', isNew:true
+    players:'1〜2人（それぞれ別の星空で対戦）', time:'3〜5分', genre:'ボドゲ', mechanics:['記憶','パズル'], added:'2026-12-16', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
     id:'kazu-ressha', name:'かずのれっしゃ つなげっこ', icon:'🚃', color:'#1f9d84',
     desc:'てふだは3まい。れっしゃの ひだりには ちいさい かず、みぎには おおきい かずだけ つなげられる。つなげない カードは すてて ひきなおし、7りょう つなげたら かち！ かずの 大きさを くらべる れっしゃゲーム。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'こども',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'こども', mechanics:['手札管理','数字'],
     added:'2026-12-15', version:'0.4', updated:'2026-12-21', isNew:true
   },
   {
     id:'bowling-strike', name:'ボウリング・ストライク', icon:'🎳', color:'#2563a8',
     desc:'投げ方を選んでサイコロを振る、6フレームのボウリング。まっすぐは安定、カーブは高得点、パワーはストライク狙い。残りピンを全部倒すスペアも大事。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'スポーツ',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'スポーツ', mechanics:['ダイス','運試し'],
     added:'2026-12-14', version:'0.2', updated:'2026-12-28', isNew:true
   },
   {
     id:'kanzuke-meijin', name:'燗つけ名人', icon:'🍶', color:'#b8322a',
     desc:'みんなで1本のとっくりを温める。手札から火加減カードを1枚ずつ出して温度を足していき、55℃を超えさせた人はおちょこを1つ失う。「水で冷ます」「ぴったり熱燗」などの切り札をいつ使うかが勝負。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'お酒',
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'お酒', mechanics:['手札管理','チキンレース','数字'],
     added:'2026-12-14', version:'0.3', updated:'2026-12-21', isNew:true
   },
   {
     id:'melody-draft', name:'メロディ・ドラフト', icon:'🎼', color:'#7a4fd0',
     desc:'場の音符カードから1枚ずつ選んで、12音のメロディを作るドラフト。なめらかなつながり、くりかえしのモチーフ、終盤のもりあがり、最後のドで得点。完成したメロディは音でも聴ける。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽', mechanics:['オープンドラフト','パターン構築'],
     added:'2026-12-13', version:'0.3', updated:'2026-12-29', isNew:true
   },
   {
     id:'animal-naisho', name:'アニマル ないしょ便', icon:'📦', color:'#3f8f5a',
     desc:'伏せたカードを「これはイヌだよ」と言って相手に渡す。受け取った人は「ほんとう」か「うそ」かを当てる。外したほうがそのカードを引き取り、同じ動物が4枚たまったら負け。はったりと見やぶりの読み合い。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'アニマル', age:'6歳〜',
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'アニマル', mechanics:['ブラフ','推理'], age:'6歳〜',
     added:'2026-12-13', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
     id:'omocha-soroekko', name:'おもちゃばこ そろえっこ', icon:'🧸', color:'#4a7fd6',
     desc:'てふだは4まい。じゅんばんに やまふだか すてふだから 1まい とって 1まい すて、おなじ おもちゃを 4まい そろえたら かち。みんなが すてふだから なにを とったか よく見て、あいての ほしい おもちゃは すてないように。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5分', genre:'こども',
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5分', genre:'こども', mechanics:['セットコレクション','手札管理'],
     added:'2026-12-13', version:'0.2', updated:'2026-12-21', isNew:true
   },
   {
     id:'nice-shot-golf', name:'ナイスショット・ゴルフ', icon:'⛳', color:'#2e7d32',
     desc:'クラブを選んでサイコロをふる6ホールのゴルフ。ドライバーは遠くへ、アプローチは短く正確に。風も見ながら、行き過ぎに気をつけて少ない打数でカップインを目指そう。',
-    players:'1人（CPU対戦）', time:'5分', genre:'スポーツ',
+    players:'1人（CPU対戦）', time:'5分', genre:'スポーツ', mechanics:['ダイス','数字'],
     added:'2026-12-12', version:'0.2', updated:'2026-12-13', isNew:true
   },
   {
     id:'animal-mori-trick', name:'アニマルもりトリック', icon:'🦊', color:'#4c8c3f',
     desc:'4つのすみか×大きさ1〜8のどうぶつカード32枚で遊ぶトリックテイキング。先手と同じすみかを出し、季節のすみかが切り札。取る回数を予想してぴったり当てると+3点、大きさ7・8を取ると追加点。取りすぎても予想が外れるので、わざと負ける判断も大事。',
-    players:'1人（CPU対戦）', time:'5〜10分', genre:'アニマル', age:'7歳〜',
+    players:'1人（CPU対戦）', time:'5〜10分', genre:'アニマル', mechanics:['トリックテイキング'], age:'7歳〜',
     added:'2026-12-11', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
     id:'fukuro-pon', name:'ふくろからポン！', icon:'🧺', color:'#e07b24',
     desc:'袋の中はくだもの12個とむし2匹。1個ずつ引いて続けられるけど、むしを引いたらその回は全部なし。かごのくだもの1個1点、同じくだもの3個そろうと+2点。どこで止めるか考える押し引きゲーム。',
-    players:'1人（CPU対戦）', time:'5分', genre:'こども',
+    players:'1人（CPU対戦）', time:'5分', genre:'こども', mechanics:['チキンレース','セットコレクション','運試し'],
     added:'2026-12-10', version:'0.2', updated:'2026-12-28', isNew:true
   },
   {
     id:'pace-marathon', name:'ペース配分マラソン', icon:'🏃', color:'#d35400',
     desc:'5区間／8区間のコースを、4枚のペースカード（ゆっくり・ふつう・はやい・スパート）を内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。上り・下りも見ながら、8区間後に一番前にいる人の勝ち。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ',
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ', mechanics:['同時出し','手札管理','レース'],
     added:'2026-12-08', version:'0.3', updated:'2026-12-21', isNew:true
   },
   {
     id:'animal-parade', name:'アニマルパレード', icon:'🐾', color:'#4c8c3f',
     desc:'場の3枚から1枚選んで、自分の行列の右はしに並べるドラフトゲーム。同じどうぶつを隣り合わせると+3点、大きさの階段で+2点、5種類そろうと+5点。先に取る人は交代、並べ直しはできない。',
-    players:'1人（CPU対戦）', time:'5分', genre:'アニマル', age:'5歳〜',
+    players:'1人（CPU対戦）', time:'5分', genre:'アニマル', mechanics:['オープンドラフト','セットコレクション','パターン構築'], age:'5歳〜',
     added:'2026-12-06', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
     id:'kabunushi-sokai', name:'株主総会', icon:'🗳️', color:'#455a64',
     desc:'3社の株主になって議案に投票するゲーム。持ち株数がそのまま議決権。CPUの投票意向を読み、大株主ボーナスをねらう読み合い。決算後も資産を引き継いで次の期へ続けられ、途中は自動保存して続きから再開できます。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株',
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株', mechanics:['投票','読み合い'],
     added:'2026-12-05', version:'0.8', updated:'2026-12-22', isNew:true
   },
   {
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
     desc:'毎ラウンド出るお酒に合うおつまみを出して、味の相性で得点を競うペアリングゲーム。誰かと同じおつまみを出すと品切れで0点。ベストペアなら+3点。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒',
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', mechanics:['同時出し','読み合い'],
     added:'2026-12-04', version:'0.4', updated:'2026-12-28', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'aisho-king', name:'あいしょうキング', icon:'👑', color:'#c9a227',
     desc:'カードに数値もレアもない、5属性の相性だけで王様を取り合うカードゲーム。王様に勝てる相性のカードを出せば王様交代で、倒した王様が得点になる。得点山に全5属性をそろえるとボーナス+3点。どのカードも絶対的には強くなく、強いのは「いまの王様に合うカード」だけ。',
-    players:'1人（CPU対戦）', time:'5分', genre:'ボドゲ',
+    players:'1人（CPU対戦）', time:'5分', genre:'ボドゲ', mechanics:['手札管理','セットコレクション'],
     added:'2026-12-04', version:'0.3', updated:'2026-12-20', isNew:true
   },
   {
     id:'maze-mon', name:'まぜモン', icon:'🧬', color:'#7a4fd0',
     desc:'モンスター28種から8体を選び、合計コスト17以下で自分のデッキを組んで戦うカードバトル。属性相性と特殊能力を活かしてトレーナー3人に挑む。バトルに勝つと倒した相手を吸収して合成（まぜる）ができ、育て方は攻撃特化かHP特化を選べる。ベースと相手の能力が違うと、能力同士が合体して合体能力になる。味方は減らない。弱いモンスターでも育てれば一線級になれる。クリア後は連勝チャレンジで育て続けられ、2回目の合成からは名前も混ざる。バトル中の交代と途中自動保存にも対応。おすすめ編成3種と難易度選択（やさしい／ふつう／つよい）もあります。',
-    players:'1人（CPU対戦）', time:'5〜10分', genre:'ボドゲ',
+    players:'1人（CPU対戦）', time:'5〜10分', genre:'ボドゲ', mechanics:['デッキ構築','対戦'],
     added:'2026-12-04', version:'0.10', updated:'2026-12-30', isNew:true
   },
-{     id:'otsukai-race', name:'おつかいレース', icon:'🛒', color:'#d94f70',     desc:'サイコロをふって20マスの道をすすむ、おつかいすごろく。パン屋さん・牛乳屋さん・たまご屋さんに止まるとお買い物ゲットで+2点。犬に会うと1回休み、近道で+3、水たまりで−1。ゴール順位点とお買い物点の合計で勝負。ダッシュチケットは1回だけ、サイコロ2個ふれる。',     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども',     added:'2026-12-03', version:'0.4', updated:'2026-12-14', isNew:true   },
+{     id:'otsukai-race', name:'おつかいレース', icon:'🛒', color:'#d94f70',     desc:'サイコロをふって20マスの道をすすむ、おつかいすごろく。パン屋さん・牛乳屋さん・たまご屋さんに止まるとお買い物ゲットで+2点。犬に会うと1回休み、近道で+3、水たまりで−1。ゴール順位点とお買い物点の合計で勝負。ダッシュチケットは1回だけ、サイコロ2個ふれる。',     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども', mechanics:['すごろく','ダイス','レース'],     added:'2026-12-03', version:'0.4', updated:'2026-12-14', isNew:true   },
   {
     id:'pittari-truck', name:'ピッタリトラック', icon:'🚚', color:'#d98a1f',
     desc:'荷物カード3枚に全員がトラックカードを同時に出す運送ゲーム。数字が一番近い人が荷物をゲット。ぴったり一致でボーナス+2点。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'ボドゲ',
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'ボドゲ', mechanics:['同時出し','数字','読み合い'],
     added:'2026-12-02', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
     id:'saikoro-ryochi', name:'サイコロ領地', icon:'🏰', color:'#795548',
     desc:'サイコロ2個を振って、出た合計と同じ数字の領地を取っていく陣取りゲーム。タテ・ヨコ・ナナメで3つそろえたら勝ち。ゾロ目なら好きな領地が取れる。',
-    players:'1人（CPU 1人）', time:'5分', genre:'ボドゲ',
+    players:'1人（CPU 1人）', time:'5分', genre:'ボドゲ', mechanics:['ダイス','陣取り'],
     added:'2026-12-02', version:'0.4', updated:'2026-12-20', isNew:true
   },
   {
     id:'fes-booking', name:'フェス・ブッキング', icon:'🎸', color:'#c2185b',
     desc:'3つのステージ×3つの時間帯のタイムテーブルを作る音楽フェス運営ゲーム。アーティストカードをドラフトして配置し、ファンを集めよう。夜のヘッドライナーはファン2倍、同じステージで同じジャンルが続くとボーナス、同じ時間に同じジャンルがかぶると減点。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'音楽',
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'音楽', mechanics:['ドラフト','タイル配置','セットコレクション'],
     added:'2026-12-01', version:'0.4', updated:'2026-12-13', isNew:true
   },
   {
     id:'tsuri-awase', name:'つりあわせフィッシング', icon:'🎣', color:'#1b86b8',
     desc:'ルアー・釣り竿・えさの3枚の合計を魚カードの数字にぴったり合わせる釣りゲーム。合わなければ1枚交換。魚を一番多く釣った人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'スポーツ',
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'スポーツ', mechanics:['手札管理','数字'],
     added:'2026-11-30', version:'0.6', updated:'2026-12-26', isNew:true
   },
   {
     id:'kikizake-challenge', name:'利き酒チャレンジ', icon:'🍶', color:'#7c5a2e',
     desc:'12本の日本酒から、お題の1本を当てきる利き酒推理ゲーム。酒を「きき酒」して甘さ・香り・キレがお題より高いか低いかを聞き出し、候補をしぼって当てよう。少ないきき酒で当てた人の勝ち。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'お酒',
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'お酒', mechanics:['推理'],
     added:'2026-11-30', version:'0.3', updated:'2026-12-28', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'area-kabu', name:'エリア株バトル', icon:'📈', color:'#2f6fb2',
     desc:'4つの地区の株を売買するゲーム。株を買った地区に増資すると株価が上がり、株が2株もらえる。地区がにぎわうと株主に配当が出る。「買ってから増資」が一番おいしい読み合い。大株主ボーナスとにぎわい予告つき。',
-    players:'1人（CPU 2〜4人）', time:'5〜10分', genre:'株',
+    players:'1人（CPU 2〜4人）', time:'5〜10分', genre:'株', mechanics:['エリアマジョリティ','投資'],
     added:'2026-11-29', version:'1.0', updated:'2026-12-30', isNew:true
   },
   {
     id:'obake-memory', name:'おばけメモリー', icon:'👻', color:'#7b4bc9',
     desc:'おかしカード12組＋おばけ1まいをならべて、2まいめくっておそろいをさがすメモリーゲーム。おそろいをとるともう1回、おばけをめくるとおかしを1こ食べられて番がかわる。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'こども',
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'こども', mechanics:['神経衰弱','記憶'],
     added:'2026-11-29', version:'0.3', updated:'2026-12-22', isNew:true
   },
   {
     id:'animal-dodgeball', name:'アニマルドッジボール', icon:'🏐', color:'#359e57',
     desc:'どうぶつ7匹ずつ（内野4・外野3）のドッジボール対決。投げる役と当てる相手を選んでサイコロで勝負。試合開始はサイコロのジャンプボールで先攻決定。守備はキャッチ／よけるの選択制。外野から当てれば内野に戻れる。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'アニマル', age:'6歳〜',
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'アニマル', mechanics:['ダイス','対戦'], age:'6歳〜',
     added:'2026-11-28', version:'1.8', updated:'2026-12-30', isNew:true
   },
   {
     id:'haizen-robot', name:'配膳ロボットを誘導せよ', icon:'🤖', color:'#dd7a2e',
     desc:'コマンドカードでプログラムを組んで、配膳ロボットを目的のテーブルまで誘導するレース。ぶつかると停止、お客さんに当たると料理を落としてしまう。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'ボドゲ',
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'ボドゲ', mechanics:['プログラミング','レース','パズル'],
     added:'2026-11-28', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
     id:'cocktail-shaker', name:'カクテル・シェイカー', icon:'🍸', color:'#0e7490',
     desc:'バーテンダーになってカクテルを作るドラフトゲーム。場の材料カードを1枚ずつ取って、レシピに必要な材料をそろえよう。レシピがそろったら「提供」で得点。12ラウンドで一番たくさん作った人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', added:'2026-11-28', version:'0.5', updated:'2026-12-28', isNew:true,
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', mechanics:['オープンドラフト','セットコレクション'], added:'2026-11-28', version:'0.5', updated:'2026-12-28', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'obentou-dukuri', name:'おべんとうづくり', icon:'🍱', color:'#e85d3d',
     desc:'3×3のおべんとう箱に、おかずカードを1まいずつつめていく。タテ・ヨコ・ナナメで同じ色や同じおかずをそろえると得点。6しゅるい全部そろえばボーナス。9まいめくって、てんすう勝負。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'こども', added:'2026-11-27', version:'0.5', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'こども', mechanics:['タイル配置','セットコレクション','パターン構築'], added:'2026-11-27', version:'0.5', updated:'2026-12-21', isNew:true
   },
   {
     id:'rikaku-chicken', name:'利確チキンレース', icon:'🐔', color:'#d9822b',
     desc:'株価カードを1枚ずつめくり、めくるたびに全員で「せーの」で持つか売るかを決める。粘るほど値上がりするけれど、同じ悪材料（決算ミス・不祥事・増資）が2枚出たら暴落して0円。同時に売る人が多いほど値下がりするので、一歩早く売るか粘るかの読み合い。5社で一番お金を持っている人の勝ち。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-27', version:'0.6', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['チキンレース','同時出し'], added:'2026-11-27', version:'0.6', updated:'2026-12-22', isNew:true
   },
 {
     id:'kabuka-bingo', name:'株価ビンゴ', icon:'📊', color:'#7b1fa2',
     desc:'9つの会社が並んだ3×3のボードで株のビンゴ。市場カードを1枚ずつめくって、タテ・ヨコ・ナナメをそろえよう。配当でコツコツ、暴落でガタガタ。作戦カードでねらいを変えて、3ラウンドの合計点で勝負。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-26', version:'0.6', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['ビンゴ','セットコレクション','運試し'], added:'2026-11-26', version:'0.6', updated:'2026-12-22', isNew:true
   },
   {
     id:'animal-baseball', name:'アニマルベースボール', icon:'🐻', color:'#1b4a30',
     desc:'動物チームのカード野球。選手カードを裏向きで出し合い、攻撃力−守備力の差で打者ごとのバッティング表を引いて結果が決まる。強打・好投・盗塁の作戦カードでCPUと1試合。',
-    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', age:'8歳〜', added:'2026-11-25', version:'1.3', updated:'2026-12-28', isNew:true
+    players:'1人（CPU 1人）', time:'10〜20分', genre:'アニマル', mechanics:['同時出し','ダイス','対戦'], age:'8歳〜', added:'2026-11-25', version:'1.3', updated:'2026-12-28', isNew:true
   },
   {
     id:'michi-tsunagi', name:'みちつなぎ', icon:'🛤️', color:'#2e7d6b',
     desc:'タイルを1枚ずつ置いて道をつなぐ。交差点や行き止まりで区切られた道が完成するたび、道の中の自分の色のタイルが1枚1点、ふさいだ人には+2点のボーナス。盤がうまるまでCPUと道の取り合い。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'ボドゲ', added:'2026-11-25', version:'0.9', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'ボドゲ', mechanics:['タイル配置','陣取り'], added:'2026-11-25', version:'0.9', updated:'2026-12-21', isNew:true
   },
   {
     id:'horoyoi-call', name:'ほろよいコール', icon:'🥂', color:'#5a418f',
     desc:'グラスカードを1枚ずつおでこに当てて、自分のだけ見えない。みんなのグラスの「ほろよい度」の合計を「○以上！」と順番に上げてコールし、怪しいと思ったら「ダウト！」、ちょうどだと思ったら「ピッタリ乾杯！」。チェイサー・おかわりの特殊グラスや、全部ちがうお酒の「ちゃんぽん」ボーナスも。外した人はお冷を1杯失い、だれかのお冷がなくなったら終了、残りが一番多い人の勝ち。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'お酒', added:'2026-11-25', version:'0.8', updated:'2026-12-21', isNew:true,
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'お酒', mechanics:['ブラフ','推理','数字'], added:'2026-11-25', version:'0.8', updated:'2026-12-21', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'yutai-collection', name:'株主優待コレクション', icon:'🎁', color:'#2e7d32',
     desc:'同じ会社の株を3枚集めて、その会社の優待カードをゲット。株の少ない会社ほど優待の点数が高い。権利確定日のあとは権利落ちで1枚手放すけれど、残った株は長期保有になって良い優待を選べる。いろいろな会社の優待を集めるとボーナス。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株', added:'2026-11-24', version:'1.0', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株', mechanics:['セットコレクション','手札管理'], added:'2026-11-24', version:'1.0', updated:'2026-12-22', isNew:true
   },
   {
     id:'oyatsu-wakekko', name:'おやつわけっこ', icon:'🍪', color:'#e8743b',
     desc:'ひとりがおやつカード4まいを2つのおさらにわけて、もうひとりがすきなほうをえらぶ。のこったおさらはわけた人のもの。わける番とえらぶ番をこうたいして6かい。★の数に加えて、しゅるいごとにまい数がおおいと「はかせ」で+3点。「どっちをとられてもいいわけ方」を考えるのがカギ。',
-    players:'1人（CPU 1人）', time:'5分', genre:'こども', added:'2026-11-24', version:'0.5', updated:'2026-12-11', isNew:true
+    players:'1人（CPU 1人）', time:'5分', genre:'こども', mechanics:['分け合い','セットコレクション'], added:'2026-11-24', version:'0.5', updated:'2026-12-11', isNew:true
   },
   {
     id:'pk-shootout', name:'PKシュート対決', icon:'⚽', color:'#1a6b2e',
     desc:'5本ずつ蹴り合うPK戦。蹴るコースとGKの飛ぶコースを同時に選ぶ読み合い。コース重視は枠を外さない代わりに読まれると止められ、パワーシュートは枠を外す危険と引き換えにGKの手を弾く。CPUキッカーの「クセ」を読んで守ろう。同点ならサドンデス。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ', added:'2026-11-23', version:'0.5', updated:'2026-12-28', isNew:true
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ', mechanics:['同時出し','読み合い','対戦'], added:'2026-11-23', version:'0.5', updated:'2026-12-28', isNew:true
   },
   {
     id:'kakusu-dice', name:'画数ダイス', icon:'🎲', color:'#2f5d8a',
     desc:'漢字カードを選んで「この字は○画！」と宣言し、6面ダイス4個を1個ずつ振って合計をぴったり合わせる。超えたら失敗、宣言が本当の画数と合えば獲得。外れたカードは画数が見えたまま残り、次の人のチャンスに。',
     pitch:'「この字は○画！」と宣言して、サイコロを1個ずつ振ってぴったり合わせる漢字ゲーム。数えられるかどうかも勝負のうち。',
-    players:'1人（CPU 1〜5人）', time:'5〜15分', genre:'ボドゲ', added:'2026-11-23', version:'2.7', updated:'2026-12-21', isNew:true, featured:true
+    players:'1人（CPU 1〜5人）', time:'5〜15分', genre:'ボドゲ', mechanics:['ダイス','数字','言葉'], added:'2026-11-23', version:'2.7', updated:'2026-12-21', isNew:true, featured:true
   },
   {
     id:'sakagura-sugoroku', name:'銘柄サイコロ', icon:'🍶', color:'#1c2b4a',
     desc:'漢字だけのサイコロ4つを振って、実在の変わった名前の日本酒銘柄をそろえるゲーム。残すサイコロを選んで振り直し、「死神」「川口納豆」「国士無双」などを完成させよう。銘柄は全員で早い者勝ち。全10銘柄に、蔵元や名前の由来の説明つき。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'お酒', added:'2026-11-23', version:'0.8', updated:'2026-12-21', isNew:true,
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'お酒', mechanics:['ダイス','セットコレクション','言葉'], added:'2026-11-23', version:'0.8', updated:'2026-12-21', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'ipo-rush', name:'IPOラッシュ', icon:'🚀', color:'#1565c0',
     desc:'新規上場（IPO）株を申し込むゲーム。業績カード3枚のうち1枚だけこっそり見て、何株申し込むか決める。人気が集まると初値が上がり、すぐ売るのもアリ。赤字や上場廃止のカードもある。選んだ社数（3社／5社）が上場したら決算、いちばんお金を持っている人の勝ち。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-22', version:'0.9', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['推理','投資','運試し'], added:'2026-11-22', version:'0.9', updated:'2026-12-22', isNew:true
   },
   {
     id:'bodoge-shop-story', name:'ボドゲショップ物語', icon:'🏪', color:'#1e6b41',
     desc:'みんなで1つのボドゲショップを経営する協力デッキ構築。接客・店長・仕入れで役割ごとにデッキが違い、共通の市場デッキがお金と残り時間を兼ねる。買うたび山札が減り、尽きたら閉店。イベントを処理して評判を目標まで上げれば勝ち。試作は役割を1つ選んで、残りはCPU仲間が担当。',
-    players:'1人（CPU仲間2人）', time:'10〜15分', genre:'ボドゲ', added:'2026-11-22', version:'1.0', updated:'2026-12-30', isNew:true
+    players:'1人（CPU仲間2人）', time:'10〜15分', genre:'ボドゲ', mechanics:['協力','デッキ構築'], added:'2026-11-22', version:'1.0', updated:'2026-12-30', isNew:true
   },
   {
     id:'izakaya-seri', name:'居酒屋せり市', icon:'🔨', color:'#8a6d3b',
     desc:'居酒屋のせり市でおつまみを競り落とす。みんな同時に金額を出して、一番高い人がゲット。同点なら流札で、次の回に持ち越し（落札者がまとめてもらえる）。CPUには入札の個性（強気・堅実・様子見）がある。同じ種類を3つ集めればセットボーナス、5種類そろえばさらにボーナス。4ラウンド目はハッピーアワーで落札額が半額、最終ラウンドは点数2倍。8ラウンドで一番点が高い人の勝ち。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'お酒', added:'2026-11-21', version:'0.5', updated:'2026-12-14', isNew:true,
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'お酒', mechanics:['競り','セットコレクション'], added:'2026-11-21', version:'0.5', updated:'2026-12-14', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'bodoge-ichi', name:'ボドゲ市の争奪戦', icon:'🎪', color:'#d2452f',
     desc:'ボドゲの即売会で新作を取り合う。全員いっせいに行くブースを選び、在庫より人が多ければ行列で買えない人が出る。買えなかった人は整理券をもらって、次は先頭に並べる。ひみつのお目当てカード2枚を達成すると+3点ずつ、タイトルを一番に買えば初回特典で⭐+1。在庫1つの🔥話題作をめぐる読み合いと、4ジャンルそろえるコンプボーナス。15時は閉場前セール。6つの時間帯で勝負。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'ボドゲ', added:'2026-11-20', version:'0.5', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'ボドゲ', mechanics:['同時出し','セットコレクション','読み合い'], added:'2026-11-20', version:'0.5', updated:'2026-12-21', isNew:true
   },
   {
     id:'bpm-relay', name:'BPMリレー', icon:'🎧', color:'#7a2cff',
     desc:'DJになって曲をつなぐカードゲーム。BPMが近い曲なら出せる（同じジャンルなら±20、ちがうジャンルなら±10）。ちがうジャンルにつなぐとチップ、キーまで合えば「ハーモニックミックス」でもう1枚。ビルドアップ・ジャンルツアーなどフロアのお題を取り合いながら、手札を先に出し切ったら勝ち。',
-    players:'1人（CPU 2人）', time:'10分', genre:'音楽', added:'2026-11-20', version:'0.7', updated:'2026-12-28', isNew:true
+    players:'1人（CPU 2人）', time:'10分', genre:'音楽', mechanics:['手札管理','パターン構築'], added:'2026-11-20', version:'0.7', updated:'2026-12-28', isNew:true
   },
   {
     id:'hit-chart', name:'ヒットチャート・ジェネレーター', icon:'🎧', color:'#6a3fd8',
     desc:'素材カード（ジャンル・ムード・楽器・ボーカル）を組み合わせてAIで曲を作り、毎月のチャートでファンを集める。流行のジャンルは点が伸びるけれど、同じジャンルがかぶると飽和して共倒れ。来月の流行を読みながら、乗るか裏をかくか。取ったジャンルカードは表向きなので、誰が何を狙っているかも読みどころ。初めて出すジャンルならファン＋1。出した曲はロングテールでしばらくファンを運んでくる。全6か月勝負。最初の1か月だけ遊べる「おためしモード」も選べる。',
-    players:'1人（CPU 3人）', time:'10分', genre:'音楽', added:'2026-11-20', version:'0.7', updated:'2026-12-26', isNew:true
+    players:'1人（CPU 3人）', time:'10分', genre:'音楽', mechanics:['セットコレクション','読み合い'], added:'2026-11-20', version:'0.7', updated:'2026-12-26', isNew:true
   },
   {
     id:'tana-puzzle', name:'ボドゲカフェの棚パズル', icon:'🗄️', color:'#8a5a34',
     desc:'ボドゲカフェの店長になって、大きさバラバラのゲームの箱を棚に詰めていく。お客さんの「ジャンル」と「人数」に合うゲームを貸し出して星を稼ぐが、奥にしまった箱ほど上の箱をどかす手間がかかる。目線の高さの「おすすめ棚」から貸すと星がもう1つ。床置きと積みゲーは減点。6日間でサクッと遊べる「5分モード」も選べる。',
-    players:'1人', time:'5分／10〜15分', genre:'ボドゲ', added:'2026-11-20', version:'0.4', updated:'2026-12-25', isNew:true
+    players:'1人', time:'5分／10〜15分', genre:'ボドゲ', mechanics:['パズル','タイル配置'], added:'2026-11-20', version:'0.4', updated:'2026-12-25', isNew:true
   },
   {
     id:'okawari', name:'おかわり！給食じゃんけんバトル', icon:'🍛', color:'#e8743b',
     desc:'めくられた給食を、はらぺこカード（1〜10）の数字で取りあう。一番大きい数を出した人がゲット、同じ数ならじゃんけんで決着。ピーマンやこぼした牛乳などのにがてカードは一番小さい数の人が引き取るけれど、トレーのどの種類のかわりにもなる。次の3枚が見える献立表つき。主食・おかず・汁物・牛乳・デザートを3種類集めれば「バランスよし」、5種類そろえば「完食」ボーナス。',
-    players:'1人（CPU 2人）', time:'5分', genre:'こども', added:'2026-11-20', version:'0.5', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 2人）', time:'5分', genre:'こども', mechanics:['同時出し','数字','セットコレクション'], added:'2026-11-20', version:'0.5', updated:'2026-12-21', isNew:true
   },
   {
     id:'seeno-doubutsu', name:'アニマルえさとり', icon:'🐘', color:'#e0892f',
     desc:'全員で「せーの」と同時にどうぶつカードを出して、えさを取りあう。次の回のえさも見えているので、強いどうぶつの使いどころを読み合う。一番強いどうぶつがえさをゲット、どろだんごは一番弱いどうぶつが引き取る。ネズミが出るとゾウはこわくて最弱に。同じどうぶつ同士は「なかよし」で勝負からぬけて、えさは次の回にもちこし。9回勝負で、えさの合計点が一番高い人の勝ち。',
-    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', age:'4歳〜', added:'2026-11-20', version:'0.5', updated:'2026-12-30', isNew:true
+    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', mechanics:['同時出し','読み合い'], age:'4歳〜', added:'2026-11-20', version:'0.5', updated:'2026-12-30', isNew:true
   },
   {
     id:'draft-kaigi', name:'ドラフト会議', icon:'🎫', color:'#1e3560',
     desc:'試合はなし、ドラフト会議だけを遊ぶ野球カードゲーム。全員が「せーの」で同時に指名し、重なったらくじ引き。外れたら交渉優先権をもらって外れ1位を再指名。選手の裏には大化け・伸び悩みの隠し能力、各球団には秘密の補強ポイントと、スカウト網・資金力・育成力・人気球団の個性。5巡で作った球団の評価点で勝負。',
-    players:'1人（CPU 3人）', time:'5分', genre:'スポーツ', added:'2026-11-19', version:'0.6', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5分', genre:'スポーツ', mechanics:['ドラフト','同時出し','運試し'], added:'2026-11-19', version:'0.6', updated:'2026-12-21', isNew:true
   },
   {
     id:'stadium-keiei', name:'スタジアム経営', icon:'🏟️', color:'#0f3d2e',
     desc:'球場のオーナーになって、屋台・ビール売り子・グッズショップなどの施設を建てて稼ぐ経営ゲーム。試合はほかの球場とのサイコロ直接対決で、勝てば相手のファンを奪える。売れ残った施設はだんだん値下がり。区画は5つだけで、施設のセットがそろうとボーナス。毎回のイベント（雨天中止・週末デーゲーム・猛暑日…）で稼ぎどころが変わる。9試合でいちばん稼いだオーナーの勝ち。5試合の短縮モードも選べる。',
-    players:'1人（CPU 2人）', time:'5〜20分', genre:'スポーツ', added:'2026-11-19', version:'0.7', updated:'2027-01-02', isNew:true
+    players:'1人（CPU 2人）', time:'5〜20分', genre:'スポーツ', mechanics:['経営','セットコレクション','ダイス'], added:'2026-11-19', version:'0.7', updated:'2027-01-02', isNew:true
   },
   {
     id:'pennant-owners', name:'ペナント・オーナーズ', icon:'⚾', color:'#1d5a37',
     desc:'選手を取り合って、打者3人と投手1人で3試合のシリーズ。サイコロ＋打力が投手の数字以上ならヒット。最終回は「直球か変化球か」の読み合い。ルールは5行だけ。',
-    players:'1人（CPU 3人）', time:'10分', genre:'スポーツ', added:'2026-11-19', version:'0.8', updated:'2027-01-02', isNew:true
+    players:'1人（CPU 3人）', time:'10分', genre:'スポーツ', mechanics:['ドラフト','ダイス','対戦'], added:'2026-11-19', version:'0.8', updated:'2027-01-02', isNew:true
   },
   {
     id:'kanpai', name:'カンパイ！', icon:'🍻', color:'#b8322a',
     desc:'おつまみと味マークが1つでも合うお酒を、誰より早く出して「カンパイ！」。唐揚げにはビール、塩辛には日本酒。早出しで手札を空にしたら勝ち。カンパイ後2秒は続けて出せる「はしご酒」で連鎖も。選んだラウンド数（1・3・5回）の合計点で総合優勝。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'お酒', added:'2026-11-19', version:'1.1', updated:'2026-12-14', isNew:true,
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'お酒', mechanics:['反射神経'], added:'2026-11-19', version:'1.1', updated:'2026-12-14', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'onpu-karuta', name:'音符カルタ', icon:'🎼', color:'#b8322a',
     desc:'楽譜が読めなくてもOK。れんしゅうモードあり。流れてくる音を聞いて、同じ音の札を取るカルタ。音符の読み方早見表つき。',
-    players:'1人（CPU 1〜3人）', time:'2〜3分', genre:'音楽', added:'2026-11-18', version:'1.2', updated:'2026-12-28', isNew:true
+    players:'1人（CPU 1〜3人）', time:'2〜3分', genre:'音楽', mechanics:['カルタ','反射神経','記憶'], added:'2026-11-18', version:'1.2', updated:'2026-12-28', isNew:true
   },
   {
     id:'shinko-shiritori', name:'コード進行しりとり', icon:'🎹', color:'#2f8f5f',
     desc:'コード進行の最後のコードから、次のコード進行へつないでいくしりとり型カードゲーム。はったりとダウトあり。遊びながらコード進行の流れが身につく。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'音楽', added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'音楽', mechanics:['言葉','手札管理','ブラフ'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
   },
   {
     id:'onechord', name:'ワンコード', icon:'🎵', color:'#4f8cff',
     desc:'コード進行のルールに沿ってカードを出し合う。出すたびにコードが鳴る、音楽系カードゲーム。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'音楽', added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'音楽', mechanics:['手札管理','パターン構築'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
   },
   {
     id:'setori-shokunin', name:'セトリ職人', icon:'🎤', color:'#e07b39',
     desc:'ライブのセットリストを組むカードゲーム。取った曲はすぐ1〜8曲目の枠に置き、あとからは動かせない。中盤で一度落とす聴かせどころから、アンコールまで上げきって点数を競う。',
-    players:'1人（CPU 1人）', time:'5分', genre:'音楽', added:'2026-11-18', version:'1.4', updated:'2026-12-23', isNew:true
+    players:'1人（CPU 1人）', time:'5分', genre:'音楽', mechanics:['ドラフト','パターン構築'], added:'2026-11-18', version:'1.4', updated:'2026-12-23', isNew:true
   },
   {
     id:'doubutsu-kabu', name:'アニマル株', icon:'🦦', color:'#3f8f5a',
     desc:'せーの株から生まれた、子ども向けの株入門版。舞台はどうぶつたちの取引所。カワウソ水産・クマのハチミツ製菓・ウサギのカブ農園の株を、チーター・カメ・ヒツジと「せーの」で かう・うる。言葉は子ども向け：ねだん（株価）はお天気カードで動き、まとめの日（決算）に実り（配当）がもらえる。持ち株は切り株、倒産すると伐採されて新芽から始まる。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'アニマル', age:'7歳〜', added:'2026-11-19', version:'1.0', updated:'2026-12-30', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'アニマル', mechanics:['同時出し','投資'], age:'7歳〜', added:'2026-11-19', version:'1.0', updated:'2026-12-30', isNew:true
   },
   {
     id:'seeno-kabu', name:'せーの株', icon:'🫴', color:'#c8951e',
     desc:'全員が「せーの」で同時に注文。買いが多いほど値上がりし、動いた後の値段で成立する。需給で株価が動くしくみと、株価と本当の価値のズレが身につく。3期くり返して配当・倒産もある「じっくり」モードつき。期ごとの景気カードで毎回展開が変わる。終わった後も続けて遊べて、自動保存で途中から再開できる。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'株', added:'2026-11-18', version:'1.2', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'株', mechanics:['同時出し','投資'], added:'2026-11-18', version:'1.2', updated:'2026-12-22', isNew:true
   },
   {
     id:'uwasa-kabu', name:'ウワサ株', icon:'📈', color:'#d1453b',
     desc:'ニュースのウワサを見て株を売り買い。裏返して答え合わせ。遊びながら株取引のキホンが身につく。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', added:'2026-11-18', version:'1.3', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['推理','投資','運試し'], added:'2026-11-18', version:'1.3', updated:'2026-12-22', isNew:true
   },
   {
     id:'monster-battle-royale', name:'モンスター・バトルロイヤル', icon:'🐲', color:'#6c3fd4',
     desc:'モンスターにエネルギーをつけて、時計回りの次の相手を攻撃。弱点を突いて相手を倒し、サイドを3枚先に取った人の勝ち。4〜5人のバトルロイヤル。',
-    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'ボドゲ', added:'2026-12-13', version:'0.4', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'ボドゲ', mechanics:['対戦','手札管理'], added:'2026-12-13', version:'0.4', updated:'2026-12-21', isNew:true
   },
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
@@ -1147,7 +1156,7 @@ const CATS=[
   {id:'アニマル',label:'アニマルのゲーム',icon:'🐾',note:'はじめては年齢順がおすすめ：えさとり（4歳〜）→ パレード（5歳〜）→ ないしょ便・ドッジボール・はしごのぼり・おうちづくり（6歳〜）→ もりトリック・アニマル株・おくりものひろば（7歳〜）→ ベースボール（8歳〜）'},
 ];
 let cur='すべて';
-let curTime='all';const openCats={};
+let curTime='all';let curMech='すべて';const openCats={};
 // 遊んだ記録（この端末のブラウザだけに保存）
 const PKEY='lab-plays';
 function loadPlays(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{};}catch(e){return {};}}
@@ -1194,6 +1203,17 @@ function renderTimeFilter(){
     b.setAttribute('aria-pressed',curTime===t.id);if(curTime===t.id)b.className='on';
     b.onclick=()=>{curTime=t.id;render();};box.appendChild(b);});
 }
+function mechOk(g){return curMech==='すべて'||(g.mechanics||[]).includes(curMech);}
+function renderMechFilter(){
+  const box=document.getElementById('mechfilter');if(!box)return;box.innerHTML='';
+  const label=document.createElement('span');label.className='mechlabel';label.textContent='⚙️ メカニクス';box.appendChild(label);
+  const counts={};GAMES.forEach(g=>(g.mechanics||[]).forEach(m=>counts[m]=(counts[m]||0)+1));
+  const mechs=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b,'ja'));
+  ['すべて',...mechs].forEach(m=>{const b=document.createElement('button');b.type='button';
+    b.textContent=m==='すべて'?'すべて':m+' '+counts[m];
+    b.setAttribute('aria-pressed',curMech===m);if(curMech===m)b.className='on';
+    b.onclick=()=>{curMech=m;render();};box.appendChild(b);});
+}
 // 最近遊んだゲーム（小さなチップで横に並べる）
 function chip(g){
   const a=document.createElement('a');a.className='chip';a.href=g.url||(g.id+'/');
@@ -1208,7 +1228,7 @@ function card(g){
   a.innerHTML=`<div class="icon" style="background:${g.color}">${g.icon}</div>
     <div class="body"><div class="name">${g.name}${g.badge?`<span class="tag" style="background:#3a3550">${g.badge}</span>`:''}${badgeFor(g)}</div>
     <div class="desc">${g.desc}</div><button class="desc-more" type="button" aria-expanded="false">続きを読む</button>
-    <div class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span>${g.age?`<span>🎂 ${g.age}</span>`:''}${g.version?`<span>🧪 v${g.version}・${md(g.updated)}更新</span>`:''}</div>${GLOBAL[g.id]?`<div class="meta hot">🔥 みんなで ${GLOBAL[g.id]}回</div>`:''}${pl?`<div class="meta played">🕘 ${ago(pl.last)}に遊んだ · ${pl.n}回</div>`:''}${g.note?`<div class="meta" style="margin-top:4px">ℹ️ ${g.note}</div>`:''}</div>`;
+    <div class="meta"><span>👥 ${g.players}</span><span>⏱ ${g.time}</span>${g.age?`<span>🎂 ${g.age}</span>`:''}${g.version?`<span>🧪 v${g.version}・${md(g.updated)}更新</span>`:''}</div>${(g.mechanics||[]).length?`<div class="mech-tags">${g.mechanics.map(m=>`<span class="mech-tag">${m}</span>`).join('')}</div>`:''}${GLOBAL[g.id]?`<div class="meta hot">🔥 みんなで ${GLOBAL[g.id]}回</div>`:''}${pl?`<div class="meta played">🕘 ${ago(pl.last)}に遊んだ · ${pl.n}回</div>`:''}${g.note?`<div class="meta" style="margin-top:4px">ℹ️ ${g.note}</div>`:''}</div>`;
   const more=a.querySelector('.desc-more');
   more.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
     const open=a.classList.toggle('open');more.textContent=open?'閉じる':'続きを読む';more.setAttribute('aria-expanded',open);});
@@ -1285,15 +1305,16 @@ function render(){
     b.onclick=()=>{cur=c.id;render();const top=document.getElementById('grid').getBoundingClientRect().top+scrollY-f.offsetHeight-8;if(scrollY>top)scrollTo({top,behavior:'smooth'});};f.appendChild(b);
   });
   renderTimeFilter();
+  renderMechFilter();
   const root=document.getElementById('grid');root.innerHTML='';root.className='';
   const recent=GAMES.filter(g=>PLAYS[g.id]).sort(byPlay).slice(0,8);
-  if(cur==='すべて'&&recent.length){
+  if(cur==='すべて'&&curMech==='すべて'&&recent.length){
     const h=document.createElement('h2');h.className='cat';h.textContent='🕘 最近遊んだゲーム';root.appendChild(h);
     const row=document.createElement('div');row.className='chips';
     recent.forEach(g=>row.appendChild(chip(g)));root.appendChild(row);
   }
   const hot=GAMES.filter(g=>GLOBAL[g.id]).sort(byPop).slice(0,3);
-  if(cur==='すべて'&&hot.length){
+  if(cur==='すべて'&&curMech==='すべて'&&hot.length){
     const h=document.createElement('h2');h.className='cat';h.textContent='🔥 最近の人気';root.appendChild(h);
     const n=document.createElement('p');n.className='catnote';n.textContent='みんなが遊んだ回数の多い順（回数はときどきリセットされます）';root.appendChild(n);
     const grid=document.createElement('div');grid.className='grid';
@@ -1301,13 +1322,13 @@ function render(){
   }
   let shown=0;
   cats.filter(c=>cur==='すべて'||c.id===cur).forEach(c=>{
-    const list=GAMES.filter(g=>g.genre===c.id&&timeOk(g)).sort(byPop);
+    const list=GAMES.filter(g=>g.genre===c.id&&timeOk(g)&&mechOk(g)).sort(byPop);
     if(!list.length)return;shown+=list.length;
     const h=document.createElement('h2');h.className='cat';h.id='cat-'+c.id;h.textContent=c.icon+' '+c.label;root.appendChild(h);
     if(c.note){const n=document.createElement('p');n.className='catnote';n.textContent=c.note;root.appendChild(n);}
     const grid=document.createElement('div');grid.className='grid';
     // 「すべて」では各カテゴリ4本まで。残りは「もっと見る」で開く
-    const limit=(cur==='すべて'&&!openCats[c.id])?4:list.length;
+    const limit=(cur==='すべて'&&curMech==='すべて'&&!openCats[c.id])?4:list.length;
     list.slice(0,limit).forEach(g=>grid.appendChild(card(g)));
     root.appendChild(grid);
     if(list.length>limit){
@@ -1316,7 +1337,7 @@ function render(){
       m.onclick=()=>{openCats[c.id]=true;render();};root.appendChild(m);
     }
   });
-  if(!shown){const e=document.createElement('p');e.className='empty-note';e.textContent='この時間で遊べるゲームはありません。ほかの時間を選んでください';root.appendChild(e);}
+  if(!shown){const e=document.createElement('p');e.className='empty-note';e.textContent='この条件で遊べるゲームはありません。ほかの条件を選んでください';root.appendChild(e);}
   if(cur==='すべて'){
     const grid=document.createElement('div');grid.className='grid';grid.style.marginTop='24px';
     const s=document.createElement('div');s.className='game soon';
