@@ -3,6 +3,7 @@ import app as m
 
 def c():
     m._plays.clear()
+    m._votes.clear()
     return m.app.test_client()
 
 
@@ -72,3 +73,28 @@ def test_setori_rank():
     assert post({"date": d, "cid": "x", "score": 1}).status_code == 400
     assert post({"date": d, "cid": "abcdefgh12", "score": 999}).status_code == 400
     assert post({"date": d, "cid": "abcdefgh12", "score": 1}, {"Origin": "https://x.example"}).status_code == 403
+
+
+def test_intro_votes():
+    t = c()
+    assert t.post("/api/intro-votes/kurabito-trick?mechanic=トリックテイキング").status_code == 204
+    t.post("/api/intro-votes/kurabito-trick?mechanic=トリックテイキング")
+    t.post("/api/intro-votes/animal-mori-trick?mechanic=トリックテイキング")
+    t.post("/api/intro-votes/pittari-truck?mechanic=バッティング")
+    assert t.get("/api/intro-votes").get_json() == {
+        "ok": True,
+        "votes": {
+            "トリックテイキング": {"kurabito-trick": 2, "animal-mori-trick": 1},
+            "バッティング": {"pittari-truck": 1},
+        },
+    }
+
+
+def test_intro_votes_bad():
+    t = c()
+    assert t.post("/api/intro-votes/Bad_ID!?mechanic=バッティング").status_code == 400
+    assert t.post("/api/intro-votes/onechord").status_code == 400
+    assert t.post("/api/intro-votes/onechord?mechanic=").status_code == 400
+    assert t.post("/api/intro-votes/onechord?mechanic=a|b").status_code == 400
+    assert t.post("/api/intro-votes/onechord?mechanic=" + "あ" * 31).status_code == 400
+    assert t.get("/api/intro-votes").get_json() == {"ok": True, "votes": {}}

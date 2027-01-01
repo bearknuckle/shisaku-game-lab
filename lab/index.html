@@ -133,6 +133,36 @@ a.hero:hover{border-color:var(--accent)}
 .ask p{font-size:14px;color:#d9d4e6;line-height:1.7;margin:0 0 14px}
 .ask-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:12px;background:linear-gradient(90deg,#ff8a3d,#d9a521);color:#fff;font-weight:800;font-size:15px;text-decoration:none}
 .ask-btn:hover{opacity:.9}
+.ask.chat{border-color:#d9a521}
+.ask.chat::before{background:linear-gradient(180deg,#d9a521,#ff8a3d)}
+.ask.chat details{margin:0 0 14px}
+.ask.chat summary{cursor:pointer;font-weight:800;font-size:15px;min-height:44px;display:flex;align-items:center;color:#ffd98a}
+.ask.chat details p{margin:0 0 10px}
+.today-mech{margin:0 0 22px;padding:20px;border-radius:22px;position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),var(--panel);border:2px solid #4f7dd9}
+.today-mech::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#4f7dd9,#7c5cd6)}
+.tm-label{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:linear-gradient(90deg,#4f7dd9,#7c5cd6);color:#fff}
+.tm-label small{font-weight:500;opacity:.9;margin-left:6px}
+.tm-name{font-family:var(--display);font-size:clamp(22px,6vw,30px);line-height:1.2;margin:12px 0 4px}
+.tm-intro{display:flex;gap:14px;align-items:center;margin:12px 0;text-decoration:none;color:inherit}
+.tm-intro .icon{width:64px;height:64px;border-radius:18px;font-size:34px;flex:none}
+.tm-intro .gname{font-weight:800;font-size:17px}
+.tm-intro .gsub{color:var(--dim);font-size:12px;margin-top:2px}
+.tm-others{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tm-others a{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--text);text-decoration:none}
+.tm-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:12px;border:0;background:linear-gradient(90deg,#4f7dd9,#7c5cd6);color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+.ask.vote{border-color:#7c5cd6}
+.ask.vote::before{background:linear-gradient(180deg,#7c5cd6,#4f7dd9)}
+.vote details{margin:0}
+.vote summary{cursor:pointer;font-weight:800;font-size:15px;min-height:44px;display:flex;align-items:center;color:#cdbffa}
+.vote-row{padding:10px 0;border-top:1px solid var(--line)}
+.vote-mech{font-weight:800;font-size:14px;margin:0 0 8px}
+.vote-mech .done{color:#9fe8b0;font-size:12px;margin-left:8px}
+.vote-cands{display:flex;flex-wrap:wrap;gap:8px}
+.vote-cands button{min-height:40px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.vote-cands button:hover:not(:disabled){border-color:#7c5cd6}
+.vote-cands button:disabled{opacity:.55;cursor:default}
+.vote-cands button.mine{border-color:#9fe8b0;color:#9fe8b0;opacity:1;font-weight:700}
+.vote-cands .n{color:var(--dim);font-size:12px;margin-left:6px}
 .filters{position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -16px 14px;padding:10px 16px;
   background:rgba(20,18,28,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
 .filters::-webkit-scrollbar{display:none}
@@ -204,10 +234,28 @@ body.ny header::after{background:repeating-linear-gradient(90deg,#c0392b 0 28px,
     </div>
     </header>
   <div id="today"></div>
+  <div id="today-mech"></div>
   <section class="ask" id="ask">
     <h2>📦 アナログ化するなら、どれを育ててほしい？</h2>
     <p>ここのゲームは、実際に手で遊べるアナログゲームにするための試作です。順位を決めたいわけではなく、「これを育ててほしい」という期待を聞かせてください。育ててほしい1本と、その理由を教えてもらえるとうれしいです。</p>
     <a class="ask-btn" href="https://x.com/intent/post?text=%E8%A9%A6%E4%BD%9C%E3%82%B2%E3%83%BC%E3%83%A0%E3%83%A9%E3%83%9C%E3%81%A7%E3%82%A2%E3%83%8A%E3%83%AD%E3%82%B0%E5%8C%96%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%81%AE%E3%81%AF%E3%80%8E%EF%BC%88%E3%82%B2%E3%83%BC%E3%83%A0%E5%90%8D%EF%BC%89%E3%80%8F%E3%80%82%E7%90%86%E7%94%B1%E3%81%AF%E2%80%A6%20%23%E8%A9%A6%E4%BD%9C%E3%82%B2%E3%83%BC%E3%83%A0%E3%83%A9%E3%83%9C%20https%3A%2F%2Fkuma-music.onrender.com%2Flab%2F" target="_blank" rel="noopener">Xで答える</a>
+  </section>
+  <section class="ask vote" id="intro-vote">
+    <h2>🧩 メカニクス入門投票</h2>
+    <p>仕組みごとに、入門として分かりやすかったゲームに投票してください。結果は今後の選出の参考にします。</p>
+    <details>
+      <summary>仕組みごとに投票する</summary>
+      <div id="vote-rows"></div>
+    </details>
+  </section>
+  <section class="ask chat" id="kuma-chat">
+    <h2>🐻 くま店長に質問</h2>
+    <details>
+      <summary>メカニクスとは？</summary>
+      <p>メカニクスは、ゲームの核になる仕組みのことです。たとえばバッティングは、全員が同時に選んで一斉に公開する仕組み。トリックテイキングは、1枚ずつ出して一番強いカードの人が取る仕組みです。</p>
+      <p>このラボでは「あそびの種類」タグと「メカニクス入門」ジャンルで、仕組みごとにゲームを探せます。くわしくは、くま店長に聞いてみてください。</p>
+    </details>
+    <a class="ask-btn" href="https://kuma-music.onrender.com/chat/">くま店長に質問する</a>
   </section>
   <div id="feature"></div>
   <div id="hero"></div>
@@ -263,7 +311,7 @@ const GAMES=[
   {
     id:'osechi-jubako', name:'おせち じゅうばこつめっこ', icon:'🍱', color:'#c0392b',
     desc:'お正月のおせちを重箱に詰めるゲーム。場の3枚から1枚選んで、自分の3×3の重箱を9枚でいっぱいにします。同じおかずをそろえても、いろんな種類を集めてもボーナス。全9回、CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'こども', also:['季節','たべもの'], mechanics:['オープンドラフト','セットコレクション','パターン構築'],
+    players:'1人（CPU 2人）', time:'5分', genre:'こども', also:['季節','たべもの','メカニクス入門'], mechanics:['オープンドラフト','セットコレクション','パターン構築'],
     added:'2026-12-30', version:'0.4', updated:'2027-01-02', isNew:true
   },
   {
@@ -323,13 +371,13 @@ const GAMES=[
   {
     id:'nijiiro-crayon', name:'にじいろクレヨン あつめっこ', icon:'🖍️', color:'#e05299',
     desc:'まんなかの3本からクレヨンを1本ずつとって、8回あつめる色あつめ。おなじ色がふえるほど点がふえて（2本3点・3本6点・4本10点）、6色ぜんぶそろうと「にじボーナス」+6点。集めるか、そろえるか、えらぶのが楽しい。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'こども', mechanics:['オープンドラフト','セットコレクション'],
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'こども', also:['メカニクス入門'], mechanics:['オープンドラフト','セットコレクション'],
     added:'2026-12-22', version:'0.4', updated:'2026-12-29', isNew:true
   },
   {
     id:'ekiden-order', name:'駅伝オーダー', icon:'🎽', color:'#c2410c',
     desc:'選手7人から5人を選んで、1区から5区までのオーダーを組む駅伝。平坦はスピード、のぼり坂はのぼり、長い直線はスタミナ、アンカーはラストスパートが活きる。各区間は基本＋得意＋サイコロのボーナスで得点、5区間の合計でCPUチームと競う。',
-    players:'1人（CPU 1〜3チーム）', time:'5分', genre:'スポーツ', mechanics:['チーム編成','ダイス'],
+    players:'1人（CPU 1〜3チーム）', time:'5分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['チーム編成','ダイス'],
     added:'2026-12-21', version:'0.2', updated:'2026-12-28', isNew:true
   },
   {
@@ -360,7 +408,7 @@ const GAMES=[
   {
     id:'hoshizora-snap', name:'星空スナップ', icon:'🌌', color:'#28345f',
     desc:'数秒間だけ光る星の位置を覚えて、消えた夜空に再現する記憶パズル。全5ラウンドで星の数が少しずつ増えていく。正解で加点、選び間違いは減点。全部当ててパーフェクトボーナスをねらおう。',
-    players:'1〜2人（それぞれ別の星空で対戦）', time:'3〜5分', genre:'こども', mechanics:['記憶','パズル'], added:'2026-12-16', version:'0.4', updated:'2026-12-28', isNew:true
+    players:'1〜2人（それぞれ別の星空で対戦）', time:'3〜5分', genre:'こども', also:['メカニクス入門'], mechanics:['記憶','パズル'], added:'2026-12-16', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
     id:'kazu-ressha', name:'かずのれっしゃ つなげっこ', icon:'🚃', color:'#1f9d84',
@@ -371,7 +419,7 @@ const GAMES=[
   {
     id:'bowling-strike', name:'ボウリング・ストライク', icon:'🎳', color:'#2563a8',
     desc:'投げ方を選んでサイコロを振る、6フレームのボウリング。まっすぐは安定、カーブは高得点、パワーはストライク狙い。残りピンを全部倒すスペアも大事。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'スポーツ', mechanics:['ダイス','運試し'],
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['ダイス','運試し'],
     added:'2026-12-14', version:'0.2', updated:'2026-12-28', isNew:true
   },
   {
@@ -407,19 +455,19 @@ const GAMES=[
   {
     id:'animal-mori-trick', name:'アニマルもりトリック', icon:'🦊', color:'#4c8c3f',
     desc:'4つのすみか×大きさ1〜8のどうぶつカード32枚で遊ぶトリックテイキング。先手と同じすみかを出し、季節のすみかが切り札。取る回数を予想してぴったり当てると+3点、大きさ7・8を取ると追加点。取りすぎても予想が外れるので、わざと負ける判断も大事。',
-    players:'1人（CPU対戦）', time:'5〜10分', genre:'アニマル', also:['メカニクス入門'], mechanics:['トリックテイキング'], age:'7歳〜',
+    players:'1人（CPU対戦）', time:'5〜10分', genre:'アニマル', mechanics:['トリックテイキング'], age:'7歳〜',
     added:'2026-12-11', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
     id:'fukuro-pon', name:'ふくろからポン！', icon:'🧺', color:'#e07b24',
     desc:'袋の中はくだもの12個とむし2匹。1個ずつ引いて続けられるけど、むしを引いたらその回は全部なし。かごのくだもの1個1点、同じくだもの3個そろうと+2点。どこで止めるか考える押し引きゲーム。',
-    players:'1人（CPU対戦）', time:'5分', genre:'こども', mechanics:['チキンレース','セットコレクション','運試し'],
+    players:'1人（CPU対戦）', time:'5分', genre:'こども', also:['メカニクス入門'], mechanics:['チキンレース','セットコレクション','運試し'],
     added:'2026-12-10', version:'0.2', updated:'2026-12-28', isNew:true
   },
   {
     id:'pace-marathon', name:'ペース配分マラソン', icon:'🏃', color:'#d35400',
     desc:'5区間／8区間のコースを、4枚のペースカード（ゆっくり・ふつう・はやい・スパート）を内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。上り・下りも見ながら、8区間後に一番前にいる人の勝ち。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ', mechanics:['バッティング','ハンドマネージメント','レース'],
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['バッティング','ハンドマネージメント','レース'],
     added:'2026-12-08', version:'0.3', updated:'2026-12-21', isNew:true
   },
   {
@@ -437,14 +485,14 @@ const GAMES=[
   {
     id:'pairing-sakaba', name:'ペアリング酒場', icon:'🍺', color:'#a85b1a',
     desc:'毎ラウンド出るお酒に合うおつまみを出して、味の相性で得点を競うペアリングゲーム。誰かと同じおつまみを出すと品切れで0点。ベストペアなら+3点。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', mechanics:['バッティング','読み合い'],
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'お酒', also:['メカニクス入門'], mechanics:['バッティング','読み合い'],
     added:'2026-12-04', version:'0.4', updated:'2026-12-28', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
     id:'aisho-king', name:'あいしょうキング', icon:'👑', color:'#c9a227',
     desc:'カードに数値もレアもない、5属性の相性だけで王様を取り合うカードゲーム。王様に勝てる相性のカードを出せば王様交代で、倒した王様が得点になる。得点山に全5属性をそろえるとボーナス+3点。どのカードも絶対的には強くなく、強いのは「いまの王様に合うカード」だけ。',
-    players:'1人（CPU対戦）', time:'5分', genre:'メカニクス入門', mechanics:['ハンドマネージメント','セットコレクション'],
+    players:'1人（CPU対戦）', time:'5分', genre:'こども', mechanics:['ハンドマネージメント','セットコレクション'],
     added:'2026-12-04', version:'0.3', updated:'2026-12-20', isNew:true
   },
   {
@@ -453,11 +501,11 @@ const GAMES=[
     players:'1人（CPU対戦）', time:'5〜10分', genre:'こども', also:['メカニクス入門'], mechanics:['デッキビルディング','対戦'],
     added:'2026-12-04', version:'0.10', updated:'2026-12-30', isNew:true
   },
-{     id:'otsukai-race', name:'おつかいレース', icon:'🛒', color:'#d94f70',     desc:'サイコロをふって20マスの道をすすむ、おつかいすごろく。パン屋さん・牛乳屋さん・たまご屋さんに止まるとお買い物ゲットで+2点。犬に会うと1回休み、近道で+3、水たまりで−1。ゴール順位点とお買い物点の合計で勝負。ダッシュチケットは1回だけ、サイコロ2個ふれる。',     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども', mechanics:['すごろく','ダイス','レース'],     added:'2026-12-03', version:'0.4', updated:'2026-12-14', isNew:true   },
+{     id:'otsukai-race', name:'おつかいレース', icon:'🛒', color:'#d94f70',     desc:'サイコロをふって20マスの道をすすむ、おつかいすごろく。パン屋さん・牛乳屋さん・たまご屋さんに止まるとお買い物ゲットで+2点。犬に会うと1回休み、近道で+3、水たまりで−1。ゴール順位点とお買い物点の合計で勝負。ダッシュチケットは1回だけ、サイコロ2個ふれる。',     players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども', also:['メカニクス入門'], mechanics:['すごろく','ダイス','レース'],     added:'2026-12-03', version:'0.4', updated:'2026-12-14', isNew:true   },
   {
     id:'pittari-truck', name:'ピッタリトラック', icon:'🚚', color:'#d98a1f',
     desc:'荷物カード3枚に全員がトラックカードを同時に出す運送ゲーム。数字が一番近い人が荷物をゲット。ぴったり一致でボーナス+2点。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども', mechanics:['バッティング','数字','読み合い'],
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'こども', also:['メカニクス入門'], mechanics:['バッティング','数字','読み合い'],
     added:'2026-12-02', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
@@ -475,13 +523,13 @@ const GAMES=[
   {
     id:'tsuri-awase', name:'つりあわせフィッシング', icon:'🎣', color:'#1b86b8',
     desc:'ルアー・釣り竿・えさの3枚の合計を魚カードの数字にぴったり合わせる釣りゲーム。合わなければ1枚交換。魚を一番多く釣った人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'スポーツ', also:['たべもの'], mechanics:['ハンドマネージメント','数字'],
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'スポーツ', also:['たべもの','メカニクス入門'], mechanics:['ハンドマネージメント','数字'],
     added:'2026-11-30', version:'0.6', updated:'2026-12-26', isNew:true
   },
   {
     id:'kikizake-challenge', name:'利き酒チャレンジ', icon:'🍶', color:'#7c5a2e',
     desc:'12本の日本酒から、お題の1本を当てきる利き酒推理ゲーム。酒を「きき酒」して甘さ・香り・キレがお題より高いか低いかを聞き出し、候補をしぼって当てよう。少ないきき酒で当てた人の勝ち。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'お酒', mechanics:['推理'],
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'お酒', also:['メカニクス入門'], mechanics:['推理'],
     added:'2026-11-30', version:'0.3', updated:'2026-12-28', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
@@ -518,7 +566,7 @@ const GAMES=[
   {
     id:'obentou-dukuri', name:'おべんとうづくり', icon:'🍱', color:'#e85d3d',
     desc:'3×3のおべんとう箱に、おかずカードを1まいずつつめていく。タテ・ヨコ・ナナメで同じ色や同じおかずをそろえると得点。6しゅるい全部そろえばボーナス。9まいめくって、てんすう勝負。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'こども', also:['たべもの'], mechanics:['タイル配置','セットコレクション','パターン構築'], added:'2026-11-27', version:'0.5', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'こども', also:['たべもの','メカニクス入門'], mechanics:['タイル配置','セットコレクション','パターン構築'], added:'2026-11-27', version:'0.5', updated:'2026-12-21', isNew:true
   },
   {
     id:'rikaku-chicken', name:'利確チキンレース', icon:'🐔', color:'#d9822b',
@@ -528,7 +576,7 @@ const GAMES=[
 {
     id:'kabuka-bingo', name:'株価ビンゴ', icon:'📊', color:'#7b1fa2',
     desc:'9つの会社が並んだ3×3のボードで株のビンゴ。市場カードを1枚ずつめくって、タテ・ヨコ・ナナメをそろえよう。配当でコツコツ、暴落でガタガタ。作戦カードでねらいを変えて、3ラウンドの合計点で勝負。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', mechanics:['ビンゴ','セットコレクション','運試し'], added:'2026-11-26', version:'0.6', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'株', also:['メカニクス入門'], mechanics:['ビンゴ','セットコレクション','運試し'], added:'2026-11-26', version:'0.6', updated:'2026-12-22', isNew:true
   },
   {
     id:'animal-baseball', name:'アニマルベースボール', icon:'🐻', color:'#1b4a30',
@@ -554,12 +602,12 @@ const GAMES=[
   {
     id:'oyatsu-wakekko', name:'おやつわけっこ', icon:'🍪', color:'#e8743b',
     desc:'ひとりがおやつカード4まいを2つのおさらにわけて、もうひとりがすきなほうをえらぶ。のこったおさらはわけた人のもの。わける番とえらぶ番をこうたいして6かい。★の数に加えて、しゅるいごとにまい数がおおいと「はかせ」で+3点。「どっちをとられてもいいわけ方」を考えるのがカギ。',
-    players:'1人（CPU 1人）', time:'5分', genre:'こども', also:['たべもの'], mechanics:['分け合い','セットコレクション'], added:'2026-11-24', version:'0.5', updated:'2026-12-11', isNew:true
+    players:'1人（CPU 1人）', time:'5分', genre:'こども', also:['たべもの','メカニクス入門'], mechanics:['分け合い','セットコレクション'], added:'2026-11-24', version:'0.5', updated:'2026-12-11', isNew:true
   },
   {
     id:'pk-shootout', name:'PKシュート対決', icon:'⚽', color:'#1a6b2e',
     desc:'5本ずつ蹴り合うPK戦。蹴るコースとGKの飛ぶコースを同時に選ぶ読み合い。コース重視は枠を外さない代わりに読まれると止められ、パワーシュートは枠を外す危険と引き換えにGKの手を弾く。CPUキッカーの「クセ」を読んで守ろう。同点ならサドンデス。',
-    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['バッティング','読み合い','対戦'], added:'2026-11-23', version:'0.5', updated:'2026-12-28', isNew:true
+    players:'1人（CPU 1人）', time:'5〜10分', genre:'スポーツ', mechanics:['バッティング','読み合い','対戦'], added:'2026-11-23', version:'0.5', updated:'2026-12-28', isNew:true
   },
   {
     id:'kakusu-dice', name:'画数ダイス', icon:'🎲', color:'#2f5d8a',
@@ -581,7 +629,7 @@ const GAMES=[
   {
     id:'bodoge-shop-story', name:'ボドゲショップ物語', icon:'🏪', color:'#1e6b41',
     desc:'みんなで1つのボドゲショップを経営する協力デッキ構築。接客・店長・仕入れで役割ごとにデッキが違い、共通の市場デッキがお金と残り時間を兼ねる。買うたび山札が減り、尽きたら閉店。イベントを処理して評判を目標まで上げれば勝ち。試作は役割を1つ選んで、残りはCPU仲間が担当。',
-    players:'1人（CPU仲間2人）', time:'10〜15分', genre:'株', mechanics:['協力','デッキビルディング'], added:'2026-11-22', version:'1.0', updated:'2026-12-30', isNew:true
+    players:'1人（CPU仲間2人）', time:'10〜15分', genre:'株', also:['メカニクス入門'], mechanics:['協力','デッキビルディング'], added:'2026-11-22', version:'1.0', updated:'2026-12-30', isNew:true
   },
   {
     id:'izakaya-seri', name:'居酒屋せり市', icon:'🔨', color:'#8a6d3b',
@@ -607,7 +655,7 @@ const GAMES=[
   {
     id:'tana-puzzle', name:'ボドゲカフェの棚パズル', icon:'🗄️', color:'#8a5a34',
     desc:'ボドゲカフェの店長になって、大きさバラバラのゲームの箱を棚に詰めていく。お客さんの「ジャンル」と「人数」に合うゲームを貸し出して星を稼ぐが、奥にしまった箱ほど上の箱をどかす手間がかかる。目線の高さの「おすすめ棚」から貸すと星がもう1つ。床置きと積みゲーは減点。6日間でサクッと遊べる「5分モード」も選べる。',
-    players:'1人', time:'5分／10〜15分', genre:'こども', mechanics:['パズル','タイル配置'], added:'2026-11-20', version:'0.4', updated:'2026-12-25', isNew:true
+    players:'1人', time:'5分／10〜15分', genre:'こども', also:['メカニクス入門'], mechanics:['パズル','タイル配置'], added:'2026-11-20', version:'0.4', updated:'2026-12-25', isNew:true
   },
   {
     id:'okawari', name:'おかわり！給食じゃんけんバトル', icon:'🍛', color:'#e8743b',
@@ -622,12 +670,12 @@ const GAMES=[
   {
     id:'draft-kaigi', name:'ドラフト会議', icon:'🎫', color:'#1e3560',
     desc:'試合はなし、ドラフト会議だけを遊ぶ野球カードゲーム。全員が「せーの」で同時に指名し、重なったらくじ引き。外れたら交渉優先権をもらって外れ1位を再指名。選手の裏には大化け・伸び悩みの隠し能力、各球団には秘密の補強ポイントと、スカウト網・資金力・育成力・人気球団の個性。5巡で作った球団の評価点で勝負。',
-    players:'1人（CPU 3人）', time:'5分', genre:'スポーツ', also:['メカニクス入門'], mechanics:['ドラフト','バッティング','運試し'], added:'2026-11-19', version:'0.6', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5分', genre:'スポーツ', mechanics:['ドラフト','バッティング','運試し'], added:'2026-11-19', version:'0.6', updated:'2026-12-21', isNew:true
   },
   {
     id:'stadium-keiei', name:'スタジアム経営', icon:'🏟️', color:'#0f3d2e',
     desc:'球場のオーナーになって、屋台・ビール売り子・グッズショップなどの施設を建てて稼ぐ経営ゲーム。試合はほかの球場とのサイコロ直接対決で、勝てば相手のファンを奪える。売れ残った施設はだんだん値下がり。区画は5つだけで、施設のセットがそろうとボーナス。毎回のイベント（雨天中止・週末デーゲーム・猛暑日…）で稼ぎどころが変わる。9試合でいちばん稼いだオーナーの勝ち。5試合の短縮モードも選べる。',
-    players:'1人（CPU 2人）', time:'5〜20分', genre:'スポーツ', also:['株'], mechanics:['経営','セットコレクション','ダイス'], added:'2026-11-19', version:'0.7', updated:'2027-01-02', isNew:true
+    players:'1人（CPU 2人）', time:'5〜20分', genre:'スポーツ', also:['株','メカニクス入門'], mechanics:['経営','セットコレクション','ダイス'], added:'2026-11-19', version:'0.7', updated:'2027-01-02', isNew:true
   },
   {
     id:'pennant-owners', name:'ペナント・オーナーズ', icon:'⚾', color:'#1d5a37',
@@ -637,7 +685,7 @@ const GAMES=[
   {
     id:'kanpai', name:'カンパイ！', icon:'🍻', color:'#b8322a',
     desc:'おつまみと味マークが1つでも合うお酒を、誰より早く出して「カンパイ！」。唐揚げにはビール、塩辛には日本酒。早出しで手札を空にしたら勝ち。カンパイ後2秒は続けて出せる「はしご酒」で連鎖も。選んだラウンド数（1・3・5回）の合計点で総合優勝。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'お酒', mechanics:['反射神経'], added:'2026-11-19', version:'1.1', updated:'2026-12-14', isNew:true,
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'お酒', also:['メカニクス入門'], mechanics:['反射神経'], added:'2026-11-19', version:'1.1', updated:'2026-12-14', isNew:true,
     note:'お酒を飲まなくても遊べます。飲むときは20歳以上で、ほどほどに'
   },
   {
@@ -648,12 +696,12 @@ const GAMES=[
   {
     id:'shinko-shiritori', name:'コード進行しりとり', icon:'🎹', color:'#2f8f5f',
     desc:'コード進行の最後のコードから、次のコード進行へつないでいくしりとり型カードゲーム。はったりとダウトあり。遊びながらコード進行の流れが身につく。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'音楽', mechanics:['言葉','ハンドマネージメント','ブラフ'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'音楽', also:['メカニクス入門'], mechanics:['言葉','ハンドマネージメント','ブラフ'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
   },
   {
     id:'onechord', name:'ワンコード', icon:'🎵', color:'#4f8cff',
     desc:'コード進行のルールに沿ってカードを出し合う。出すたびにコードが鳴る、音楽系カードゲーム。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'音楽', mechanics:['ハンドマネージメント','パターン構築'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'音楽', also:['メカニクス入門'], mechanics:['ハンドマネージメント','パターン構築'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
   },
   {
     id:'setori-shokunin', name:'セトリ職人', icon:'🎤', color:'#e07b39',
@@ -668,7 +716,7 @@ const GAMES=[
   {
     id:'seeno-kabu', name:'せーの株', icon:'🫴', color:'#c8951e',
     desc:'全員が「せーの」で同時に注文。買いが多いほど値上がりし、動いた後の値段で成立する。需給で株価が動くしくみと、株価と本当の価値のズレが身につく。3期くり返して配当・倒産もある「じっくり」モードつき。期ごとの景気カードで毎回展開が変わる。終わった後も続けて遊べて、自動保存で途中から再開できる。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'株', mechanics:['バッティング','投資'], added:'2026-11-18', version:'1.2', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'株', also:['メカニクス入門'], mechanics:['バッティング','投資'], added:'2026-11-18', version:'1.2', updated:'2026-12-22', isNew:true
   },
   {
     id:'uwasa-kabu', name:'ウワサ株', icon:'📈', color:'#d1453b',
@@ -678,7 +726,7 @@ const GAMES=[
   {
     id:'monster-battle-royale', name:'モンスター・バトルロイヤル', icon:'🐲', color:'#6c3fd4',
     desc:'モンスターにエネルギーをつけて、時計回りの次の相手を攻撃。弱点を突いて相手を倒し、サイドを3枚先に取った人の勝ち。4〜5人のバトルロイヤル。',
-    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'こども', mechanics:['対戦','ハンドマネージメント'], added:'2026-12-13', version:'0.4', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'こども', also:['メカニクス入門'], mechanics:['対戦','ハンドマネージメント'], added:'2026-12-13', version:'0.4', updated:'2026-12-21', isNew:true
   },
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
@@ -1366,8 +1414,50 @@ function render(){
 }
 document.getElementById('reset').onclick=()=>{savePlays({});PLAYS={};render();};
 window.addEventListener('pageshow',()=>{PLAYS=loadPlays();render();});
+
+const MECH_ROTATION=["バッティング", "オープンドラフト", "セットコレクション", "推理", "反射神経", "記憶", "パズル", "すごろく", "ビンゴ", "分け合い", "協力", "経営", "投資", "ハンドマネージメント", "パターン構築", "ダイス", "数字", "言葉", "チーム編成", "運試し", "レース", "対戦", "読み合い", "エンジンビルド", "タブロービルディング", "トリックテイキング", "チキンレース", "ブラフ", "マジョリティ", "デッキビルディング", "陣取り", "エリアマジョリティ", "神経衰弱", "プログラミング", "タイル配置", "競り", "カルタ", "ドラフト"];
+const MECH_INTRO={"エンジンビルド": "kuma-pan-kobo", "タブロービルディング": "fes-yatai-dori", "トリックテイキング": "kurabito-trick", "チキンレース": "hatsumode-omikuji", "ブラフ": "animal-naisho", "マジョリティ": "kabunushi-sokai", "デッキビルディング": "maze-mon", "陣取り": "saikoro-ryochi", "エリアマジョリティ": "area-kabu", "神経衰弱": "obake-memory", "プログラミング": "haizen-robot", "タイル配置": "michi-tsunagi", "競り": "izakaya-seri", "カルタ": "onpu-karuta", "ドラフト": "setori-shokunin", "バッティング": "pittari-truck", "オープンドラフト": "osechi-jubako", "セットコレクション": "nijiiro-crayon", "推理": "kikizake-challenge", "反射神経": "kanpai", "記憶": "hoshizora-snap", "パズル": "tana-puzzle", "すごろく": "otsukai-race", "ビンゴ": "kabuka-bingo", "分け合い": "oyatsu-wakekko", "協力": "bodoge-shop-story", "経営": "stadium-keiei", "投資": "seeno-kabu", "ハンドマネージメント": "onechord", "パターン構築": "obentou-dukuri", "ダイス": "bowling-strike", "数字": "tsuri-awase", "言葉": "shinko-shiritori", "チーム編成": "ekiden-order", "運試し": "fukuro-pon", "レース": "pace-marathon", "対戦": "monster-battle-royale", "読み合い": "pairing-sakaba"};
+function mechOfDay(dateStr){
+  const d=dateStr.split('-').map(Number);
+  const dayNo=Math.floor(Date.UTC(d[0],d[1]-1,d[2])/86400000);
+  const start=Math.floor(Date.UTC(2027,0,2)/86400000);
+  const i=((dayNo-start)%MECH_ROTATION.length+MECH_ROTATION.length)%MECH_ROTATION.length;
+  return MECH_ROTATION[i];
+}
+function renderTodayMech(){
+  const box=document.getElementById('today-mech');if(!box||!GAMES.length)return;
+  const dateStr=todayJST();const d=dateStr.split('-').map(Number);
+  const mech=mechOfDay(dateStr);
+  const games=GAMES.filter(g=>(g.mechanics||[]).includes(mech));
+  const intro=GAMES.find(g=>g.id===MECH_INTRO[mech])||games[0];
+  const others=games.filter(g=>intro&&g.id!==intro.id);
+  box.innerHTML='';
+  const sec=document.createElement('section');sec.className='today-mech';
+  const label=document.createElement('span');label.className='tm-label';
+  label.innerHTML='🎲 今日のメカニクス<small>'+d[1]+'月'+d[2]+'日の仕組み</small>';sec.appendChild(label);
+  const name=document.createElement('p');name.className='tm-name';name.textContent=mech;sec.appendChild(name);
+  if(intro){
+    const a=document.createElement('a');a.className='tm-intro';a.href=intro.url||(intro.id+'/');
+    a.addEventListener('click',()=>recordPlay(intro.id));
+    a.innerHTML='<div class="icon" style="background:'+intro.color+'">'+intro.icon+'</div><div><div class="gname">'+intro.name+'</div><div class="gsub">入門におすすめ ・ 👥 '+intro.players+' ・ ⏱ '+intro.time+'</div></div>';
+    sec.appendChild(a);
+  }
+  if(others.length){
+    const wrap=document.createElement('div');wrap.className='tm-others';
+    others.forEach(g=>{const a=document.createElement('a');a.href=g.url||(g.id+'/');a.textContent=g.icon+' '+g.name;
+      a.addEventListener('click',()=>recordPlay(g.id));wrap.appendChild(a);});
+    sec.appendChild(wrap);
+  }
+  const btn=document.createElement('button');btn.type='button';btn.className='tm-btn';
+  btn.textContent='「'+mech+'」のゲームを見る';
+  btn.onclick=()=>{curMech=mech;render();const f=document.getElementById('mechfilter');
+    if(f)f.scrollIntoView({behavior:'smooth',block:'start'});};
+  sec.appendChild(btn);
+  box.appendChild(sec);
+}
 render();
 renderToday();
+renderTodayMech();
 renderFeature();
 renderHero();
 renderUpdates();
@@ -1375,6 +1465,49 @@ loadGlobal();
 (function(){const f=document.getElementById('filters');if(!('IntersectionObserver' in window))return;
   const s=document.createElement('div');s.style.height='1px';f.parentNode.insertBefore(s,f);
   new IntersectionObserver(([e])=>f.classList.toggle('stuck',!e.isIntersecting)).observe(s);})();
+</script>
+<script>
+// メカニクス入門投票：仕組みごとに1票（この端末から）。票数は lab-api に保存
+(function(){
+  const box=document.getElementById('vote-rows');if(!box||typeof GAMES==='undefined')return;
+  const API='https://game-lab-api.onrender.com/api/intro-votes';
+  const KEY='labIntroVotes';
+  let mine={};try{mine=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){mine={};}
+  let votes={};
+  const byMech={};
+  GAMES.forEach(g=>(g.mechanics||[]).forEach(m=>{(byMech[m]=byMech[m]||[]).push(g);}));
+  const mechs=Object.keys(byMech).sort((a,b)=>byMech[b].length-byMech[a].length||a.localeCompare(b,'ja'));
+  function draw(){
+    box.innerHTML='';
+    mechs.forEach(m=>{
+      const row=document.createElement('div');row.className='vote-row';row.dataset.mech=m;
+      const h=document.createElement('p');h.className='vote-mech';h.textContent=m;
+      if(mine[m]){const d=document.createElement('span');d.className='done';d.textContent='投票済み';h.appendChild(d);}
+      row.appendChild(h);
+      const cands=document.createElement('div');cands.className='vote-cands';
+      byMech[m].forEach(g=>{
+        const b=document.createElement('button');b.type='button';b.dataset.game=g.id;
+        const n=(votes[m]&&votes[m][g.id])||0;
+        b.textContent=g.icon+' '+g.name;
+        const ns=document.createElement('span');ns.className='n';ns.textContent=n?n+'票':'';
+        b.appendChild(ns);
+        if(mine[m]){b.disabled=true;if(mine[m]===g.id)b.className='mine';}
+        b.onclick=()=>vote(m,g.id);
+        cands.appendChild(b);
+      });
+      row.appendChild(cands);box.appendChild(row);
+    });
+  }
+  function vote(m,id){
+    if(mine[m])return;
+    mine[m]=id;try{localStorage.setItem(KEY,JSON.stringify(mine));}catch(e){}
+    votes[m]=votes[m]||{};votes[m][id]=(votes[m][id]||0)+1;
+    draw();
+    fetch(API+'/'+encodeURIComponent(id)+'?mechanic='+encodeURIComponent(m),{method:'POST'}).catch(()=>{});
+  }
+  draw();
+  fetch(API).then(r=>r.json()).then(d=>{if(d&&d.votes){votes=d.votes;draw();}}).catch(()=>{});
+})();
 </script>
 <script>
 // スタンプカード：ゲームを最後まで遊ぶと押される（../share.js が localStorage の labStamps に保存）

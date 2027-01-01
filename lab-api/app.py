@@ -2,6 +2,8 @@
 
 POST /api/plays/<game_id>  回数を1増やす
 GET  /api/plays            全ゲームの回数を返す
+POST /api/intro-votes/<game_id>?mechanic=<仕組み名>  入門投票を1票増やす
+GET  /api/intro-votes      入門投票の票数を返す
 GET/POST /api/setori-rank  セトリ職人 KUMA MUSIC版「今日の公演」のランキング
 GET  /api/kuma-subs        KUMA MUSIC（トピックチャンネル）のサブスク曲の動画ID・再生リストIDを返す（ジュークボックス用）
 
@@ -90,6 +92,61 @@ def add_play(game_id):
                     _plays[game_id] = _plays.get(game_id, 0) + 1
     except Exception:
         app.logger.exception("write failed")
+    return make_response("", 204)
+
+
+# ===== メカニクス入門投票 =====
+VOTE_HASH_KEY = "lab:intro-votes"
+MAX_VOTE_FIELDS = 2000
+_votes = {}
+MECHANIC_RE = re.compile(r"^[^\s|<>\"\'&\x00-\x1f\x7f]{1,30}$")
+
+
+def valid_mechanic(mechanic):
+    return bool(MECHANIC_RE.match(mechanic or ""))
+
+
+@app.get("/api/intro-votes")
+def get_intro_votes():
+    try:
+        s = store()
+        if s is not None:
+            raw = s.hgetall(VOTE_HASH_KEY)
+        else:
+            with _lock:
+                raw = dict(_votes)
+    except Exception:
+        app.logger.exception("votes read failed")
+        return jsonify({"votes": {}, "ok": False})
+    votes = {}
+    for field, v in raw.items():
+        mechanic, sep, game_id = field.partition("|")
+        if not sep or not mechanic or not game_id:
+            continue
+        try:
+            votes.setdefault(mechanic, {})[game_id] = int(v)
+        except Exception:
+            continue
+    return jsonify({"votes": votes, "ok": True})
+
+
+@app.post("/api/intro-votes/<game_id>")
+def add_intro_vote(game_id):
+    mechanic = request.args.get("mechanic", "")
+    if not valid_id(game_id) or not valid_mechanic(mechanic):
+        abort(400)
+    field = mechanic + "|" + game_id
+    try:
+        s = store()
+        if s is not None:
+            if s.hexists(VOTE_HASH_KEY, field) or s.hlen(VOTE_HASH_KEY) < MAX_VOTE_FIELDS:
+                s.hincrby(VOTE_HASH_KEY, field, 1)
+        else:
+            with _lock:
+                if field in _votes or len(_votes) < MAX_VOTE_FIELDS:
+                    _votes[field] = _votes.get(field, 0) + 1
+    except Exception:
+        app.logger.exception("votes write failed")
     return make_response("", 204)
 
 
