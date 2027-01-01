@@ -168,7 +168,7 @@
         if(seat>0&&!seats[seat-1])emptyNb++;
         if(seat<SEATS-1&&!seats[seat+1])emptyNb++;
         v+=emptyNb*0.35;
-        v-=Math.abs(card.age-(25+seat*9))/28;
+        v-=Math.abs(card.age-(25+seat*9))/6;
         var placed=seats.filter(function(c){return c;});
         if(card.age<=29&&!placed.some(function(c){return c.age<=29;}))v+=0.35;
         if(card.age>=60&&!placed.some(function(c){return c.age>=60;}))v+=0.35;
