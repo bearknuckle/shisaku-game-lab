@@ -48,6 +48,7 @@
   .box .who{font-weight:bold;font-size:14px}
   .box .score{font-size:20px;font-weight:bold;color:var(--accent)}
   .box .kinds{font-size:12px;color:var(--sub)}
+  .box .goal{font-size:11px;font-weight:bold;color:var(--accent2);margin-top:6px;line-height:1.4}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px}
   .cell{aspect-ratio:1;border:2px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffdf4;font-size:20px;line-height:1.1}
   .cell .cpt{font-size:11px;font-weight:bold;color:var(--accent)}
@@ -98,6 +99,7 @@
       <li>得点はカードの点数の合計＋ボーナス。同じおかずが2枚で+2点、3枚で+4点、4枚で+7点、5枚で+10点、6枚で+13点。</li>
       <li>種類の数でもボーナス：4種類で+3点、5種類で+7点、6種類全部そろうと+12点。</li>
       <li>あなたの番では、カードの下に「詰めると合計○点」と、その内訳（カードの点・同じおかずのボーナス・種類のボーナス）が出ます。高い点のカードを取るか、そろえるか、種類を増やすか考えましょう。</li>
+      <li>重箱の下には「あと○回／6種類まであと○種」が出ます。6種類に届かなくなったら、次の目標（5種類・4種類や同じおかずそろえ）も出るので、狙いを切り替える目安にしてください。</li>
       <li>9回終わったときの合計点が一番高い人の勝ち。同点のときは引き分けです。</li>
     </ul>
   </div>
@@ -137,6 +139,35 @@
     var set={};
     hand.forEach(function(c){set[c.type]=true;});
     return Object.keys(set).length;
+  }
+  // 重箱の下の目標表示。あと何回詰められて、6種類まであと何種か。
+  // 6種類に届かなくなったら、届く次の目標（種類ボーナス／同じおかずそろえ）を出す
+  function goalText(hand){
+    var remain=ROUNDS-hand.length;
+    var k=kinds(hand);
+    var base='あと'+remain+'回／';
+    if(k>=6)return base+'6種類そろった！（種類+'+KIND_BONUS[6]+'点）';
+    var need6=6-k;
+    base+='6種類まであと'+need6+'種';
+    if(need6<=remain)return base;
+    if(remain<=0)return base+'（届かなかった）';
+    base+='（届かない）→ 次の目標：';
+    var targets=[5,4];
+    for(var i=0;i<targets.length;i++){
+      var t=targets[i];
+      if(t>k&&t-k<=remain)return base+t+'種類（+'+KIND_BONUS[t]+'点）まであと'+(t-k)+'種';
+    }
+    var counts={};
+    hand.forEach(function(c){counts[c.type]=(counts[c.type]||0)+1;});
+    var bestType=-1,bestCount=0;
+    Object.keys(counts).forEach(function(key){
+      if(counts[key]>bestCount){bestCount=counts[key];bestType=parseInt(key,10);}
+    });
+    if(bestType>=0&&bestCount<6){
+      var nextCount=bestCount+1;
+      return base+TYPES[bestType].emoji+TYPES[bestType].name+nextCount+'枚そろえ（同じおかず+'+(SAME_BONUS[nextCount]||0)+'点）まであと1枚';
+    }
+    return base+'高い点のカード';
   }
   // 詰めたときに増える点の内訳（カード／同じおかず／種類）。score() の差分と一致する
   function gainParts(hand,c){
@@ -233,7 +264,8 @@
         '<div class="who">'+p.name+'</div>'+
         '<div class="score">'+score(p.hand)+'点</div>'+
         '<div class="kinds">'+kinds(p.hand)+'種類／'+p.hand.length+'枚</div>'+
-        '<div class="grid">'+cells+'</div></div>';
+        '<div class="grid">'+cells+'</div>'+
+        '<div class="goal">'+goalText(p.hand)+'</div></div>';
     }).join('');
   }
 

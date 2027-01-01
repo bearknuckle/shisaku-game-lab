@@ -54,6 +54,7 @@
   .hand button{font-size:20px;padding:14px 4px;background:#fff8ec;border:2px solid #d9b96a}
   .hand button:not(:disabled):hover{transform:translateY(-3px)}
   .hand button small{display:block;font-size:11px;color:var(--sub);font-weight:normal}
+  .hand button small.keep.hot{color:var(--accent);font-weight:bold}
   .msg{font-size:15px;min-height:1.5em;margin:0 0 4px;font-weight:bold}
   .log{margin:0;padding-left:18px;font-size:13px;color:var(--sub);max-height:150px;overflow:auto}
   .back{font-size:13px;color:var(--sub)}
@@ -76,7 +77,7 @@
 
   <div class="panel" id="setup">
     <h2>氷を読んで、中心にぴったり止めよう</h2>
-    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、選んだエンド数（3エンド／6エンド）で競います。短い3エンドでも、じっくり6エンドでも遊べます。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPUも残りの氷と手札を見て、後のエンドまで考えて選びます。今の氷の下には「残りの氷」の内訳（−2〜＋2があと何枚ずつか）も出るので、ぴったりのカードを温存するか今使うかの目安にしてください。</p>
+    <p class="small" style="margin:0">力カード1〜8を1枚ずつ持って、選んだエンド数（3エンド／6エンド）で競います。短い3エンドでも、じっくり6エンドでも遊べます。エンドごとに氷の状態（−2〜＋2）が分かります。「力カード＋氷」が中心の6に近いほど高得点（ぴったり3点・1ずれ2点・2ずれ1点）。一番近いのが1人だけなら「ハウス賞」で＋1点。投げたあと、ストーンはサイコロの目で少し流れることがあります（1で−1、6で＋1）。使ったカードは戻らないので、ぴったりのカードを今使うか、後のエンドに残すかが勝負です。CPUも残りの氷と手札を見て、後のエンドまで考えて選びます。今の氷の下には「残りの氷」の内訳（−2〜＋2があと何枚ずつか）も出るので、ぴったりのカードを温存するか今使うかの目安にしてください。手札カードには「残りの氷でぴったり×○回」も出るので、後のエンドでぴったりになるカードを温存する目安にしてください。</p>
     <div class="ends">
       <button id="ends3Btn">3エンド（短縮）</button>
       <button id="ends6Btn">6エンド（通常）</button>
@@ -197,12 +198,17 @@ function nextEnd(){
 function renderHand(){
   var hand = $("hand");
   hand.innerHTML = "";
+  var futureIce = state.iceDeck.slice(state.end); // 今のエンドより後の氷
   [1,2,3,4,5,6,7,8].forEach(function(card){
     var b = document.createElement("button");
     var total = card + state.ice;
     var dist = Math.abs(total - CENTER);
-    b.innerHTML = card + "<small>→ " + total + "（" + (dist===0?"ぴったり":dist+"ずれ") + "）</small>";
-    b.disabled = state.hands[0].indexOf(card) < 0 || state.phase !== "choose";
+    var inHand = state.hands[0].indexOf(card) >= 0;
+    // 残りの氷でこのカードが中心ぴったりになる回数（温存の目安）
+    var perfect = futureIce.filter(function(ice){ return card + ice === CENTER; }).length;
+    b.innerHTML = card + "<small>→ " + total + "（" + (dist===0?"ぴったり":dist+"ずれ") + "）</small>" +
+      (inHand ? '<small class="keep' + (perfect > 0 ? " hot" : "") + '">残りの氷でぴったり×' + perfect + "回</small>" : "");
+    b.disabled = !inHand || state.phase !== "choose";
     b.onclick = function(){ throwStone(card); };
     hand.appendChild(b);
   });

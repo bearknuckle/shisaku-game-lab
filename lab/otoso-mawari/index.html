@@ -55,6 +55,7 @@
   button.seat:not(:disabled){cursor:pointer;border-color:var(--accent2);background:#eef7f1}
   button.seat:not(:disabled):hover{background:#dff0e5}
   .arrow{text-align:center;color:var(--sub);font-size:12px;margin-top:3px}
+  .bonus-progress{font-size:12px;color:var(--sub);text-align:center;margin-top:3px}
   .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer}
   .result{font-size:18px;font-weight:bold;text-align:center;margin:12px 0 4px}
@@ -100,6 +101,7 @@
       <li>お客さんカードは40枚（21歳〜79歳。好みは辛口・甘口・燗・冷酒の4種類）。場に4枚出ていて、順番に1枚取って自分の空いた席に座らせます。1巡終わると場は4枚に補充され、全6巡で全員の卓が埋まります。取る順番は巡ごとに先頭が交代し、最初の巡の先頭はランダムです。</li>
       <li>得点は隣同士ごと：右のお客さんの方が年上なら「まわり順」+2点、好みが同じなら「話が合う」+1点（両方なら+3点）。</li>
       <li>6人全員が左から右へきれいに年齢順に並んだら「見事なまわり順」+3点。29歳以下と60歳以上の両方がいれば「三世代の卓」+2点。</li>
+      <li>あなたの卓の下には「ボーナスの進み具合」が出ます。「見事なまわり順」は年齢順の隣があと何か所か、「三世代の卓」は29歳以下と60歳以上がそれぞれ何人いるかが分かり、届かなくなったボーナスも表示されます。</li>
       <li>あなたの番では、場のカードを選ぶと、空いた席に座らせたときの得点（いま決まる分）が席の下に出ます。若い人は左へ、年上の人は右へ。真ん中の席は両隣と関わるので大事です。</li>
       <li>6巡終わったときの合計点が一番高い人の勝ち。同点のときは「まわり順」の数が多い方、それも同じなら一番若い人と一番年上の人の年齢差が大きい方の勝ちです。</li>
       <li class="warn">お酒のゲームです。20歳以上の方を対象としています。飲みすぎに注意しましょう。</li>
@@ -131,6 +133,33 @@
     if(age<60)return '🍁';
     if(age<70)return '🎍';
     return '🌸';
+  }
+  function bonusProgress(seats){
+    var asc=0,broken=0,young=0,old=0,empty=0,i;
+    for(i=0;i<SEATS;i++){
+      if(!seats[i])empty++;
+      else{
+        if(seats[i].age<=29)young++;
+        if(seats[i].age>=60)old++;
+      }
+    }
+    for(i=0;i<SEATS-1;i++){
+      if(seats[i]&&seats[i+1]){
+        if(seats[i+1].age>seats[i].age)asc++;
+        else broken++;
+      }
+    }
+    var mawari;
+    if(asc===SEATS-1)mawari='見事なまわり順（+3）'+(finished?'達成！':'達成確定');
+    else if(broken>0)mawari='見事なまわり順（+3）届かない（年齢順でない隣'+broken+'か所）';
+    else mawari='見事なまわり順（+3）あと'+(SEATS-1-asc)+'か所';
+    var missing=(young?0:1)+(old?0:1);
+    var counts='29歳以下'+young+'・60歳以上'+old;
+    var sansedai;
+    if(missing===0)sansedai='三世代の卓（+2）'+(finished?'達成！':'達成確定')+'（'+counts+'）';
+    else if(missing>empty)sansedai='三世代の卓（+2）届かない（'+counts+'）';
+    else sansedai='三世代の卓（+2）'+counts+'（あと'+missing+'種）';
+    return 'ボーナスの進み具合：'+mawari+'／'+sansedai;
   }
   function edge(a,b){ /* a=左, b=右 */
     return (b.age>a.age?2:0)+(a.taste===b.taste?1:0);
@@ -232,7 +261,7 @@
       return '<div class="table"><div class="who"><span>'+pl.name+(p===now&&!finished?'（考え中…）':'')+'</span>'+
         '<span class="score">'+scoreText+'</span></div>'+
         '<div class="seats">'+seats+'</div>'+
-        (p===0?'<div class="arrow">← 若い順にお屠蘇が回ります →</div>':'')+'</div>';
+        (p===0?'<div class="arrow">← 若い順にお屠蘇が回ります →</div>'+'<div class="bonus-progress">'+bonusProgress(pl.seats)+'</div>':'')+'</div>';
     }).join('');
     Array.prototype.forEach.call($('tables').querySelectorAll('button.seat'),function(btn){
       btn.addEventListener('click',function(){

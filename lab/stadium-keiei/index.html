@@ -54,6 +54,9 @@ button.sub{background:#5b6b63;box-shadow:0 3px 0 #38443e}
 .card .cost s{opacity:.55;font-weight:normal;margin-right:3px}
 .card.sale{border-color:var(--gold)}
 .chips{font-size:11px;color:#b07d00}
+.forecast{font-size:12px;font-weight:bold;color:var(--win)}
+.forecast.minus{color:var(--lose)}
+.forecast .setdone{display:block;color:#b07d00}
 .match{margin-top:8px;font-size:13px;line-height:1.7}
 .combo{font-size:11px;margin-top:4px;line-height:1.6}
 .combo .ok{color:var(--win);font-weight:bold}
@@ -88,7 +91,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:center}
 </head>
 <body>
 <div class="wrap">
-<p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ スタジアム経営 v0.6</p>
+<p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ スタジアム経営 v0.7</p>
 <header>
   <h1>⚾ スタジアム経営</h1>
   <p>球場の売店とイベントで、<span id="subRounds">9</span>試合でいちばん稼いだオーナーの勝ち</p>
@@ -107,6 +110,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:center}
     <li>収入＝<b>チケット代（ファンの数）</b>＋施設の収入。</li>
     <li>球場の区画は<b>5つ</b>。6つ目を建てるときは、先に1つ<b>取り壊します</b>（お金は戻りません）。</li>
     <li>決まった施設がそろうと<b>セットボーナス</b>（例：焼きそば屋台＋ビール売り子で「グルメ球場」+8）。最後にコインに足します。</li>
+    <li>施設カードには<b>「買うと見込み○コイン」</b>（残り試合の収入見込みから代金を引いたもの）と、買うと完成するセットボーナスが出ます。勝敗やイベントで前後する目安です。</li>
     <li><span id="ruleRounds">9</span>試合を終えて、<b>コイン＋セットボーナスの合計がいちばん多い人の勝ち</b>。同点ならファンが多い人の勝ち。</li>
   </ul>
   <p class="muted">アナログ版で使うもの：施設カード18枚（9種類×2枚）、イベントカード10枚、サイコロ、コイン、値引きチップ、ファン数のトラック。</p>
@@ -283,6 +287,12 @@ function value(p,k){
   }
   return v;
 }
+// 表示用の見込み：CPUと同じ value() で残り試合の収入を見積もり、代金を引く
+function buyForecast(p,m){
+  const net=Math.round(value(p,m.k)-price(m));
+  const combos=COMBOS.filter(c=>comboHave(p.fac,c)<c.need.length&&comboHave(p.fac.concat(m.k),c)===c.need.length);
+  return {net,left:ROUNDS-S.round,combos};
+}
 function cpuAct(p){
   let best=null,bv=0.5;
   const pot0=comboPot(p.fac);
@@ -421,8 +431,11 @@ function render(){
   const me=S.phase==="buy"&&cur>=0?S.players[cur]:S.players[0],myTurn=S.phase==="buy"&&cur>=0&&!S.players[cur].cpu;
   $("market").innerHTML=S.market.map((m,i)=>{const k=m.k,f=FAC[k],pr=price(m);
     const ok=myTurn&&me.coins>=pr&&!(k==="ouen"&&cnt(me,"ouen")>=2);
+    let fc="";
+    if(myTurn){const b=buyForecast(me,m),sign=b.net>0?"+"+b.net:b.net<0?"−"+(-b.net):"±0";
+      fc=`<div class="forecast${b.net<0?" minus":""}">買うと見込み ${sign}コイン（残り${b.left}試合・代金込み）${me.fac.length>=SLOTS?'<span class="muted" style="font-weight:normal">取り壊す施設の分は除く</span>':""}${b.combos.map(c=>`<span class="setdone">★ ${c.n} +${c.pts} 完成！</span>`).join("")}</div>`;}
     return `<div class="card ${m.disc?"sale":""}"><div class="top"><span class="em">${f.e}</span><span class="cost">${m.disc?`<s>${f.c}</s>`:""}🪙${pr}</span></div>${m.disc?`<div class="chips">🏷️ 値引きチップ×${m.disc}</div>`:""}
-    <div class="n">${f.n}</div><div class="d">${f.d}</div>
+    <div class="n">${f.n}</div><div class="d">${f.d}</div>${fc}
     <button ${ok?"":"disabled"} onclick="humanBuy(${i})">${me.fac.length>=SLOTS?"取り壊して建てる":"建てる"}</button></div>`}).join("")||'<p class="muted">山札が尽きました</p>';
   if(myTurn&&S.pending!=null&&S.market[S.pending]){const f=FAC[S.market[S.pending].k];
     $("demolish").innerHTML=`<div class="demolish">区画がいっぱいです。${f.e}<b>${f.n}</b>を建てるために、取り壊す施設を選んでください。<br>${me.fac.map((k,j)=>`<button class="sub" onclick="humanDemolish(${j})">${FAC[k].e}${FAC[k].n}</button>`).join("")}<button onclick="S.pending=null;render()">やめる</button></div>`;}

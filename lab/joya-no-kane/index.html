@@ -38,6 +38,9 @@
   .ocard .nm{font-weight:bold;font-size:13px;display:block}
   .ocard .pt{font-weight:bold;color:var(--accent);font-size:20px;display:block}
   .ocard .gain{font-size:11px;font-weight:bold;color:var(--accent2);display:block;min-height:2.6em}
+  .ocard .pace{font-size:11px;font-weight:bold;color:var(--sub);display:block;min-height:1.3em}
+  .ocard .pace.tight{color:#d35400}
+  .ocard .pace.hard{color:#c0392b}
   .ocard:disabled{cursor:default;opacity:.75}
   .ocard:not(:disabled):hover{border-color:var(--accent);background:#fff6e0}
   .boxes{display:flex;gap:10px;flex-wrap:wrap}
@@ -94,6 +97,7 @@
       <li>得点は、合計が108回以下ならその回数そのまま。108回を超えた分は1回につき2点ずつ減ります。108回ぴったりなら+5点。</li>
       <li>低い鐘・中の鐘・高い鐘が1枚ずつそろうごとに「和音ボーナス」+2点です（そろった組の数だけ）。</li>
       <li>あなたの番では、カードの下に「とると合計○回（あと○回）」と出ます。大きな回数を取るか、音のバランスを整えるか、最後にぴったり合わせるか考えましょう。</li>
+      <li>その下の「残り○回で平均○回ペース」は、108回に届くために残りの回で平均何回のカードが要るかの目安です。届きにくいペースは色が変わります。</li>
       <li>12回終わったときの合計点が一番高い人の勝ち。同点のときは108回に近い方、それも同じなら和音の組が多い方の勝ちです。</li>
     </ul>
   </div>
@@ -198,17 +202,32 @@
     $('offer').innerHTML=offer.map(function(c,i){
       if(!c)return '<div class="ocard" style="visibility:hidden"></div>';
       var t=PITCHES[c.pitch];
-      var gain='';
+      var gain='',pace='',paceCls='';
       if(myTurn){
         var nt=total(players[0].hand)+c.pt;
         gain=(nt<=TARGET)? 'とると合計 '+nt+'回（あと '+(TARGET-nt)+'回）'
                          : 'とると合計 '+nt+'回（'+(nt-TARGET)+'回オーバー）';
+        var left=ROUNDS-round; // このカードを取ったあと、あなたが選べる残り回数
+        if(nt>TARGET){
+          pace='残り'+left+'回・すでに'+(nt-TARGET)+'回オーバー';
+          paceCls=' hard';
+        }else if(left===0){
+          pace=(nt===TARGET)? '残り0回・ぴったり！' : '残り0回（これが最後）';
+          if(nt<TARGET)paceCls=' hard';
+        }else{
+          var avg=(TARGET-nt)/left;
+          pace='残り'+left+'回で平均'+avg.toFixed(1)+'回ペース';
+          // カードは3〜15回。平均15超・3未満は届かず、12以上・5以下は届きにくい
+          if(avg>15||avg<3)paceCls=' hard';
+          else if(avg>=12||avg<=5)paceCls=' tight';
+        }
       }
       return '<button class="ocard" data-i="'+i+'"'+(myTurn?'':' disabled')+' style="border-color:'+t.color+'">'+
         '<span class="em">'+t.emoji+'</span>'+
         '<span class="nm" style="color:'+t.color+'">'+t.name+'</span>'+
         '<span class="pt">'+c.pt+'回</span>'+
-        '<span class="gain">'+gain+'</span></button>';
+        '<span class="gain">'+gain+'</span>'+
+        '<span class="pace'+paceCls+'">'+pace+'</span></button>';
     }).join('');
     Array.prototype.forEach.call($('offer').querySelectorAll('.ocard[data-i]'),function(btn){
       btn.addEventListener('click',function(){pick(parseInt(btn.getAttribute('data-i'),10));});

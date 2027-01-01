@@ -237,6 +237,12 @@ function finish(w){
   render();
 }
 const seriesOver=()=>wins(0)>=2||wins(1)>=2||S.gameNo>=GAMES;
+// ===== 同じチームで再戦：ドラフトなしで同じ選手のままもう1シリーズ =====
+function rematch(){
+  if(!S||S.phase!=='end')return;
+  S.results=[]; S.gameNo=0; S.log=[]; S.handover=null; S.G=null;
+  startGame();
+}
 
 // ===== 描画 =====
 function card(p,o={}){
@@ -252,7 +258,7 @@ function board(){
     return `<td class="${now?'now':''}">${v===undefined?(skip?'x':''):v}</td>`;}).join('')}<td class="tot">${tot(i)}</td></tr>`;
   return `<div class="board"><table><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>計</th></tr>${row(G.away)}${row(G.home)}</table></div>`;
 }
-const BACK='<p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペナント・オーナーズ v0.7</p>';
+const BACK='<p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ ペナント・オーナーズ v0.8</p>';
 function rules(open){
   return `<details class="panel" ${open?'open':''}><summary>ルール</summary><div class="rules">
   <ul>
@@ -262,6 +268,7 @@ function rules(open){
   <li>同点なら延長（読み合いつき）。後攻が逆転したらその場でサヨナラ。</li>
   <li><b>ヒット率</b>：対決中は各打者のヒット率（％）を表示。最終回の読み合いでは、読みが当たった場合の率もあわせて表示。</li>
   <li><b>3試合して2勝した方の優勝</b>。</li>
+  <li><b>同じチームで再戦</b>：シリーズ終了画面のボタンで、ドラフトなしで同じ選手のままもう1シリーズ遊べる。</li>
   </ul>
   <p class="mute">アナログ版の内容物：選手カード10枚、直球・変化球カード2枚×2人、サイコロ1個、スコア表。</p>
   </div></details>`;
@@ -348,7 +355,8 @@ function render(){
     h+=`<div class="title"><span class="badge">シリーズ終了</span><h1 style="margin-top:12px">${duo?(a===b?'引き分け':`🏆 ${sname(a>b?0:1)}の優勝！`):(a>b?'🏆 優勝！':a<b?'準優勝':'引き分け')}</h1>
     <div class="sub">${T(0).name} ${a}勝 − ${b}勝 ${T(1).name}</div></div>
     <div class="panel"><div class="mute">${S.results.map((r,i)=>`第${i+1}戦：${r===null?'引き分け':duo?`${sname(r)}の勝ち`:(r===0?'○ 勝ち':'● 負け')}`).join('<br>')}</div>
-    <div style="margin-top:12px"><button class="btn wide" onclick="newGame()">もう一度ドラフトから</button>
+    <div style="margin-top:12px"><button class="btn wide" onclick="rematch()">同じチームで再戦</button>
+    <button class="btn blue wide" style="margin-top:8px" onclick="newGame()">もう一度ドラフトから</button>
     <button class="btn blue wide" style="margin-top:8px" onclick="S=null;render()">タイトルに戻る</button></div></div>`;
     $app.innerHTML=h+BACK;window.scrollTo(0,0);return;
   }

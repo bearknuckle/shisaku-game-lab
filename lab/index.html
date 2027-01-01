@@ -231,19 +231,19 @@ const GAMES=[
     id:'otoso-mawari', name:'おとそ まわり順', icon:'🍶', color:'#9b2c4a',
     desc:'元日のお屠蘇は若い順に回すもの。場の4枚からお客さんカード（21歳〜79歳、好みは辛口・甘口・燗・冷酒）を1枚取り、自分の卓の6席に座らせていく席づくりゲーム。左から右へ年齢が上がる並びで+2点、同じ好みのお隣で+1点。全6巡、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'お酒',
-    added:'2027-01-01', version:'0.2', updated:'2027-01-01', isNew:true
+    added:'2027-01-01', version:'0.3', updated:'2027-01-02', isNew:true
   },
   {
     id:'joya-no-kane', name:'除夜の鐘 108つき', icon:'🔔', color:'#b8860b',
     desc:'大みそかの夜、鐘つきカードを選んで自分の鐘を108回ぴったりに近づけるゲーム。場の5枚から順番に1枚ずつ取り、全12回。低い鐘・中の鐘・高い鐘をそろえると和音ボーナス、108回を超えると減点です。CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'音楽',
-    added:'2026-12-31', version:'0.2', updated:'2026-12-31', isNew:true
+    added:'2026-12-31', version:'0.3', updated:'2027-01-02', isNew:true
   },
   {
     id:'osechi-jubako', name:'おせち じゅうばこつめっこ', icon:'🍱', color:'#c0392b',
     desc:'お正月のおせちを重箱に詰めるゲーム。場の3枚から1枚選んで、自分の3×3の重箱を9枚でいっぱいにします。同じおかずをそろえても、いろんな種類を集めてもボーナス。全9回、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'こども',
-    added:'2026-12-30', version:'0.3', updated:'2026-12-30', isNew:true
+    added:'2026-12-30', version:'0.4', updated:'2027-01-02', isNew:true
   },
   {
     id:'chart-yama', name:'チャート山づくり', icon:'⛰️', color:'#0f766e',
@@ -261,7 +261,7 @@ const GAMES=[
     id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
     desc:'氷の状態（−2〜＋2）を見て、力カード1〜8から1枚を選んでストーンを投げるカーリング。「力＋氷」が中心の6に近いほど高得点で、一番近いのが1人だけならハウス賞+1点。投げたあとストーンが少し流れることもあり、使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。全6エンド、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'スポーツ',
-    added:'2026-12-27', version:'0.4', updated:'2026-12-28', isNew:true
+    added:'2026-12-27', version:'0.5', updated:'2027-01-02', isNew:true
   },
   {
     id:'kurabito-trick', name:'蔵人トリック', icon:'🌾', color:'#7a4a21',
@@ -606,12 +606,12 @@ const GAMES=[
   {
     id:'stadium-keiei', name:'スタジアム経営', icon:'🏟️', color:'#0f3d2e',
     desc:'球場のオーナーになって、屋台・ビール売り子・グッズショップなどの施設を建てて稼ぐ経営ゲーム。試合はほかの球場とのサイコロ直接対決で、勝てば相手のファンを奪える。売れ残った施設はだんだん値下がり。区画は5つだけで、施設のセットがそろうとボーナス。毎回のイベント（雨天中止・週末デーゲーム・猛暑日…）で稼ぎどころが変わる。9試合でいちばん稼いだオーナーの勝ち。5試合の短縮モードも選べる。',
-    players:'1人（CPU 2人）', time:'5〜20分', genre:'スポーツ', added:'2026-11-19', version:'0.6', updated:'2026-12-11', isNew:true
+    players:'1人（CPU 2人）', time:'5〜20分', genre:'スポーツ', added:'2026-11-19', version:'0.7', updated:'2027-01-02', isNew:true
   },
   {
     id:'pennant-owners', name:'ペナント・オーナーズ', icon:'⚾', color:'#1d5a37',
     desc:'選手を取り合って、打者3人と投手1人で3試合のシリーズ。サイコロ＋打力が投手の数字以上ならヒット。最終回は「直球か変化球か」の読み合い。ルールは5行だけ。',
-    players:'1人（CPU 3人）', time:'10分', genre:'スポーツ', added:'2026-11-19', version:'0.7', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'10分', genre:'スポーツ', added:'2026-11-19', version:'0.8', updated:'2027-01-02', isNew:true
   },
   {
     id:'kanpai', name:'カンパイ！', icon:'🍻', color:'#b8322a',
@@ -662,6 +662,12 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+ {date:'2027-01-02', id:'otoso-mawari', version:'0.3', text:'「ボーナスの進み具合」表示'},
+ {date:'2027-01-02', id:'curling-house', version:'0.5', text:'「温存の目安」表示'},
+ {date:'2027-01-02', id:'pennant-owners', version:'0.8', text:'「同じチームで再戦」ボタン'},
+ {date:'2027-01-02', id:'joya-no-kane', version:'0.3', text:'「残りペース」表示'},
+ {date:'2027-01-02', id:'osechi-jubako', version:'0.4', text:'「6種類まであと○種」表示'},
+ {date:'2027-01-02', id:'stadium-keiei', version:'0.7', text:'「買うと見込み○コイン」表示'},
  {date:'2027-01-01', id:'otoso-mawari', version:'0.2', text:'CPUが年齢の並びをしっかり見るようになりました（バランス調整）'},
  {date:'2027-01-01', id:'otoso-mawari', version:'0.1', text:'新しく登場：元日のお屠蘇を若い順に回すため、お客さんの席を年齢順に並べる、おとそ まわり順です'},
  {date:'2026-12-31', id:'joya-no-kane', version:'0.2', text:'CPUが音のバランスも見るようになりました（バランス調整）'},
