@@ -275,13 +275,13 @@ const GAMES=[
   {
     id:'animal-okurimono-hiroba', name:'アニマル おくりものひろば', icon:'🎁', color:'#c25e7a',
     desc:'はる・なつ・あき・ふゆの4つのひろばに、大きさ1〜3のどうぶつカードをいっせいにおいていくゲーム。ひろばごとに合計が一番大きい人がおくりもの（3〜6点）をもらい、2番目も+1点。4つのひろば全部におくと「おくりものめぐり」+2点。大きなカードをいつ使うか、空いているひろばをとるか。CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', also:['こども'], mechanics:['バッティング','エリアマジョリティ','手札管理'], age:'7歳〜',
+    players:'1人（CPU 2人）', time:'5分', genre:'アニマル', also:['こども'], mechanics:['バッティング','エリアマジョリティ','ハンドマネージメント'], age:'7歳〜',
     added:'2026-12-28', version:'0.4', updated:'2026-12-30', isNew:true
   },
   {
     id:'curling-house', name:'カーリング・ハウス', icon:'🥌', color:'#1f6f9f',
     desc:'氷の状態（−2〜＋2）を見て、力カード1〜8から1枚を選んでストーンを投げるカーリング。「力＋氷」が中心の6に近いほど高得点で、一番近いのが1人だけならハウス賞+1点。投げたあとストーンが少し流れることもあり、使ったカードは戻らないので、ぴったりのカードをいつ使うかが勝負。全6エンド、CPU2人と競います。',
-    players:'1人（CPU 2人）', time:'5分', genre:'スポーツ', mechanics:['手札管理','数字'],
+    players:'1人（CPU 2人）', time:'5分', genre:'スポーツ', mechanics:['ハンドマネージメント','数字'],
     added:'2026-12-27', version:'0.5', updated:'2027-01-02', isNew:true
   },
   {
@@ -293,7 +293,7 @@ const GAMES=[
   {
     id:'christmas-carol-tai', name:'クリスマス・キャロル隊', icon:'🎄', color:'#1e7a46',
     desc:'クリスマスの夜、12軒の家を回ってリクエストの歌を届けるキャロル隊。家ごとに「ひとりで聴きたい」「みんなで歌いたい」が違い、歌カードをCPU2人とせーので出して読み合います。歌カードは10枚しか合わないので、どの家で歌って休むかが大事です。',
-    players:'1人（CPU 2人）', time:'5分', genre:'音楽', also:['季節'], mechanics:['バッティング','手札管理'],
+    players:'1人（CPU 2人）', time:'5分', genre:'音楽', also:['季節'], mechanics:['バッティング','ハンドマネージメント'],
     added:'2026-12-25', version:'0.4', updated:'2026-12-28', isNew:true
   },
   {
@@ -342,7 +342,7 @@ const GAMES=[
   {
     id:'shosetsu-pittari', name:'小節ぴったり', icon:'🎵', color:'#8a5a1e',
     desc:'1〜4拍の音符カードを手札から1枚ずつ入れて、4拍の小節をぴったり作る音楽カードゲーム。完成で10点、小節ごとのお題（1拍を2枚以上、2枚で完成など）を満たすとボーナス。入るカードがないときは、すてて引き直しもできる。全12ターンで一番点の高い人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽', mechanics:['手札管理','数字'],
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'音楽', mechanics:['ハンドマネージメント','数字'],
     added:'2026-12-19', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
@@ -354,7 +354,7 @@ const GAMES=[
   {
     id:'animal-hashigo', name:'アニマルはしごのぼり', icon:'🐿️', color:'#6b8e3d',
     desc:'てふだ6まい。場のどうぶつより大きいどうぶつを1まいずつ出して、木をのぼっていく。出せない・出したくないときはパス、全員パスしたら場が流れて最後に出した人が次を出す。1のねずみは10のぞうにだけ勝てる。先にてふだをなくした人が★8こ、ほかの人は出した枚数ぶんの★。3回戦の合計で勝負。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'アニマル', also:['こども'], mechanics:['手札管理','数字'], age:'6歳〜',
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'アニマル', also:['こども'], mechanics:['ハンドマネージメント','数字'], age:'6歳〜',
     added:'2026-12-17', version:'0.3', updated:'2026-12-30', isNew:true
   },
   {
@@ -365,7 +365,7 @@ const GAMES=[
   {
     id:'kazu-ressha', name:'かずのれっしゃ つなげっこ', icon:'🚃', color:'#1f9d84',
     desc:'てふだは3まい。れっしゃの ひだりには ちいさい かず、みぎには おおきい かずだけ つなげられる。つなげない カードは すてて ひきなおし、7りょう つなげたら かち！ かずの 大きさを くらべる れっしゃゲーム。',
-    players:'1人（CPU 1〜3人）', time:'5分', genre:'こども', mechanics:['手札管理','数字'],
+    players:'1人（CPU 1〜3人）', time:'5分', genre:'こども', mechanics:['ハンドマネージメント','数字'],
     added:'2026-12-15', version:'0.4', updated:'2026-12-21', isNew:true
   },
   {
@@ -377,7 +377,7 @@ const GAMES=[
   {
     id:'kanzuke-meijin', name:'燗つけ名人', icon:'🍶', color:'#b8322a',
     desc:'みんなで1本のとっくりを温める。手札から火加減カードを1枚ずつ出して温度を足していき、55℃を超えさせた人はおちょこを1つ失う。「水で冷ます」「ぴったり熱燗」などの切り札をいつ使うかが勝負。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'お酒', mechanics:['手札管理','チキンレース','数字'],
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'お酒', mechanics:['ハンドマネージメント','チキンレース','数字'],
     added:'2026-12-14', version:'0.3', updated:'2026-12-21', isNew:true
   },
   {
@@ -395,7 +395,7 @@ const GAMES=[
   {
     id:'omocha-soroekko', name:'おもちゃばこ そろえっこ', icon:'🧸', color:'#4a7fd6',
     desc:'てふだは4まい。じゅんばんに やまふだか すてふだから 1まい とって 1まい すて、おなじ おもちゃを 4まい そろえたら かち。みんなが すてふだから なにを とったか よく見て、あいての ほしい おもちゃは すてないように。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5分', genre:'こども', mechanics:['セットコレクション','手札管理'],
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5分', genre:'こども', mechanics:['セットコレクション','ハンドマネージメント'],
     added:'2026-12-13', version:'0.2', updated:'2026-12-21', isNew:true
   },
   {
@@ -419,7 +419,7 @@ const GAMES=[
   {
     id:'pace-marathon', name:'ペース配分マラソン', icon:'🏃', color:'#d35400',
     desc:'5区間／8区間のコースを、4枚のペースカード（ゆっくり・ふつう・はやい・スパート）を内緒で出し合って走るマラソン。速く走るほど体力が減る。前に誰かいれば風よけで楽に走れる。上り・下りも見ながら、8区間後に一番前にいる人の勝ち。',
-    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ', mechanics:['バッティング','手札管理','レース'],
+    players:'1人（CPU 1〜3人）／2〜4人（回して遊ぶ）', time:'5〜10分', genre:'スポーツ', mechanics:['バッティング','ハンドマネージメント','レース'],
     added:'2026-12-08', version:'0.3', updated:'2026-12-21', isNew:true
   },
   {
@@ -444,7 +444,7 @@ const GAMES=[
   {
     id:'aisho-king', name:'あいしょうキング', icon:'👑', color:'#c9a227',
     desc:'カードに数値もレアもない、5属性の相性だけで王様を取り合うカードゲーム。王様に勝てる相性のカードを出せば王様交代で、倒した王様が得点になる。得点山に全5属性をそろえるとボーナス+3点。どのカードも絶対的には強くなく、強いのは「いまの王様に合うカード」だけ。',
-    players:'1人（CPU対戦）', time:'5分', genre:'メカニクス入門', mechanics:['手札管理','セットコレクション'],
+    players:'1人（CPU対戦）', time:'5分', genre:'メカニクス入門', mechanics:['ハンドマネージメント','セットコレクション'],
     added:'2026-12-04', version:'0.3', updated:'2026-12-20', isNew:true
   },
   {
@@ -475,7 +475,7 @@ const GAMES=[
   {
     id:'tsuri-awase', name:'つりあわせフィッシング', icon:'🎣', color:'#1b86b8',
     desc:'ルアー・釣り竿・えさの3枚の合計を魚カードの数字にぴったり合わせる釣りゲーム。合わなければ1枚交換。魚を一番多く釣った人の勝ち。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'スポーツ', also:['たべもの'], mechanics:['手札管理','数字'],
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'スポーツ', also:['たべもの'], mechanics:['ハンドマネージメント','数字'],
     added:'2026-11-30', version:'0.6', updated:'2026-12-26', isNew:true
   },
   {
@@ -549,7 +549,7 @@ const GAMES=[
   {
     id:'yutai-collection', name:'株主優待コレクション', icon:'🎁', color:'#2e7d32',
     desc:'同じ会社の株を3枚集めて、その会社の優待カードをゲット。株の少ない会社ほど優待の点数が高い。権利確定日のあとは権利落ちで1枚手放すけれど、残った株は長期保有になって良い優待を選べる。いろいろな会社の優待を集めるとボーナス。',
-    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株', mechanics:['セットコレクション','手札管理'], added:'2026-11-24', version:'1.0', updated:'2026-12-22', isNew:true
+    players:'1人（CPU 1〜3人）', time:'5〜10分', genre:'株', mechanics:['セットコレクション','ハンドマネージメント'], added:'2026-11-24', version:'1.0', updated:'2026-12-22', isNew:true
   },
   {
     id:'oyatsu-wakekko', name:'おやつわけっこ', icon:'🍪', color:'#e8743b',
@@ -597,7 +597,7 @@ const GAMES=[
   {
     id:'bpm-relay', name:'BPMリレー', icon:'🎧', color:'#7a2cff',
     desc:'DJになって曲をつなぐカードゲーム。BPMが近い曲なら出せる（同じジャンルなら±20、ちがうジャンルなら±10）。ちがうジャンルにつなぐとチップ、キーまで合えば「ハーモニックミックス」でもう1枚。ビルドアップ・ジャンルツアーなどフロアのお題を取り合いながら、手札を先に出し切ったら勝ち。',
-    players:'1人（CPU 2人）', time:'10分', genre:'音楽', mechanics:['手札管理','パターン構築'], added:'2026-11-20', version:'0.7', updated:'2026-12-28', isNew:true
+    players:'1人（CPU 2人）', time:'10分', genre:'音楽', mechanics:['ハンドマネージメント','パターン構築'], added:'2026-11-20', version:'0.7', updated:'2026-12-28', isNew:true
   },
   {
     id:'hit-chart', name:'ヒットチャート・ジェネレーター', icon:'🎧', color:'#6a3fd8',
@@ -648,12 +648,12 @@ const GAMES=[
   {
     id:'shinko-shiritori', name:'コード進行しりとり', icon:'🎹', color:'#2f8f5f',
     desc:'コード進行の最後のコードから、次のコード進行へつないでいくしりとり型カードゲーム。はったりとダウトあり。遊びながらコード進行の流れが身につく。',
-    players:'1人（CPU 3人）', time:'5〜10分', genre:'音楽', mechanics:['言葉','手札管理','ブラフ'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜10分', genre:'音楽', mechanics:['言葉','ハンドマネージメント','ブラフ'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
   },
   {
     id:'onechord', name:'ワンコード', icon:'🎵', color:'#4f8cff',
     desc:'コード進行のルールに沿ってカードを出し合う。出すたびにコードが鳴る、音楽系カードゲーム。',
-    players:'1人（CPU 3人）', time:'5〜15分', genre:'音楽', mechanics:['手札管理','パターン構築'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3人）', time:'5〜15分', genre:'音楽', mechanics:['ハンドマネージメント','パターン構築'], added:'2026-11-18', version:'0.9', updated:'2026-12-21', isNew:true
   },
   {
     id:'setori-shokunin', name:'セトリ職人', icon:'🎤', color:'#e07b39',
@@ -678,7 +678,7 @@ const GAMES=[
   {
     id:'monster-battle-royale', name:'モンスター・バトルロイヤル', icon:'🐲', color:'#6c3fd4',
     desc:'モンスターにエネルギーをつけて、時計回りの次の相手を攻撃。弱点を突いて相手を倒し、サイドを3枚先に取った人の勝ち。4〜5人のバトルロイヤル。',
-    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'こども', mechanics:['対戦','手札管理'], added:'2026-12-13', version:'0.4', updated:'2026-12-21', isNew:true
+    players:'1人（CPU 3〜4人）', time:'5〜10分', genre:'こども', mechanics:['対戦','ハンドマネージメント'], added:'2026-12-13', version:'0.4', updated:'2026-12-21', isNew:true
   },
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
