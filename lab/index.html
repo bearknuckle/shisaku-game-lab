@@ -288,7 +288,7 @@ const GAMES=[
     id:'yukiakari-komichi', name:'ゆきあかりの小道', icon:'🏮', color:'#2e6fb7',
     desc:'冬の夜の小道に並ぶ16個の雪あかりを点けていくゲーム。毎巡サイコロ3個を振り、1個を選んで同じ数字のあかりを1つ点けます。大きいあかりほど高得点、横一列・縦一列をそろえるとボーナス。全10巡、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'5分', genre:'季節', mechanics:['ロール＆ライト','ダイス'],
-    added:'2027-01-02', version:'0.1', updated:'2027-01-02', isNew:true
+    added:'2027-01-02', version:'0.2', updated:'2027-01-02', isNew:true
   },
   {
     id:'kuma-pan-kobo', name:'くまのパン工房', icon:'🍞', color:'#b7791f',
@@ -737,6 +737,7 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
+  {date:'2027-01-02', id:'yukiakari-komichi', version:'0.2', text:'CPUが横一列をもう少し意識してあかりを点けるようになりました'},
  {date:'2027-01-02', id:'yukiakari-komichi', version:'0.1', text:'新しく登場：冬の夜の小道で、サイコロの目と同じ数字の雪あかりを点けていく、ゆきあかりの小道です'},
  {date:'2027-01-02', id:'area-kabu', version:'1.1', text:'増資の見込み表示（自分の資産とライバルの増え方）、公開ミッションカード（達成で+150円）、CPUの宣言セリフを追加'},
  {date:'2027-01-02', id:'maze-mon', version:'0.11', text:'★エース指名ときずなチップ（倒れる攻撃を1回だけHP1で耐える）、デッキの属性バランス表示、合成の系譜表示を追加しました'},

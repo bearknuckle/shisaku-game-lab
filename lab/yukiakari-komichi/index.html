@@ -128,7 +128,7 @@ function cpuChoose(p,dice){
       var r=Math.floor(i/COLS),c=i%COLS,rp=0,cp=0,k;
       for(k=0;k<COLS;k++) if(p.lit[r*COLS+k]) rp++;
       for(k=0;k<ROWS;k++) if(p.lit[k*COLS+c]) cp++;
-      var v=p.vals[i]+(rp===COLS-1?4:rp*0.6)+(cp===ROWS-1?3:cp*0.5)+Math.random()*p.noise;
+      var v=p.vals[i]+(rp===COLS-1?4:rp*1.0)+(cp===ROWS-1?3:cp*0.2)+Math.random()*p.noise;
       if(!best||v>best.v) best={v:v,cell:i,die:d};
     });
   });
