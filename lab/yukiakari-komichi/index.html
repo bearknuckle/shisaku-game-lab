@@ -32,6 +32,9 @@
   .die{width:64px;height:64px;font-size:34px;border:3px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font:inherit;line-height:1}
   .die.sel{border-color:var(--warm);background:var(--warmbg)}
   .die:disabled{cursor:default;opacity:.6}
+  .diebox{display:flex;flex-direction:column;align-items:center;gap:4px;width:96px}
+  .diehint{font-size:11px;color:var(--sub);text-align:center;line-height:1.35;min-height:2.7em}
+  .diehint b{color:var(--accent)}
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:0 auto}
   .cell{aspect-ratio:1;border:2px solid var(--line);border-radius:12px;background:#e8eff9;font:inherit;cursor:default;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px}
   .cell .num{font-size:20px;font-weight:bold;line-height:1.1}
@@ -88,7 +91,7 @@
       <summary>あそびかた</summary>
       <p>冬の夜の小道に並ぶ16個の雪あかりを点けていきます。全10巡、CPU2人と競います。</p>
       <p>毎巡、サイコロ3個を振ります（3人とも同じ目を使います）。1個を選んで、自分の小道で同じ数字のあかりを1つ点けます。数字の下の点数がそのあかりの得点です（大3点・中2点・小1点）。</p>
-      <p>横一列（4個）をそろえると+4点、縦一列（4個）をそろえると+3点。選んだ目で点けられるあかりがないときは雪玉になり、2個で1点です。</p>
+      <p>横一列（4個）をそろえると+4点、縦一列（4個）をそろえると+3点。選んだ目で点けられるあかりがないときは雪玉になり、2個で1点です。サイコロの下には、点けられるあかりの数と、列完成ボーナス込みの最高得点が出ます。</p>
       <p>10巡終わって一番得点が高い人の勝ち。同点のときは雪玉が少ない人、それでも同じなら横一列が多い人の勝ちです。</p>
     </details>
   </div>
@@ -128,7 +131,7 @@ function cpuChoose(p,dice){
       var r=Math.floor(i/COLS),c=i%COLS,rp=0,cp=0,k;
       for(k=0;k<COLS;k++) if(p.lit[r*COLS+k]) rp++;
       for(k=0;k<ROWS;k++) if(p.lit[k*COLS+c]) cp++;
-      var v=p.vals[i]+(rp===COLS-1?4:rp*1.0)+(cp===ROWS-1?3:cp*0.2)+Math.random()*p.noise;
+      var v=p.vals[i]+(rp===COLS-1?4:rp*0.6)+(cp===ROWS-1?3:cp*0.5)+Math.random()*p.noise;
       if(!best||v>best.v) best={v:v,cell:i,die:d};
     });
   });
@@ -150,18 +153,39 @@ function canCells(die){
   for(var i=0;i<16;i++) if(p.nums[i]===die&&!p.lit[i]) out.push(i);
   return out;
 }
+function diePreview(die){
+  var p=S.players[0],cells=canCells(die);
+  if(!cells.length) return null;
+  var base=score(p).total,best=0;
+  cells.forEach(function(i){
+    p.lit[i]=true;
+    var gain=score(p).total-base;
+    p.lit[i]=false;
+    if(gain>best)best=gain;
+  });
+  return {count:cells.length,best:best};
+}
 function render(msg,log){
   document.getElementById("round").textContent=Math.min(S.round,ROUNDS)+" / "+ROUNDS+"巡";
   document.getElementById("msg").textContent=msg;
   if(log!==undefined) document.getElementById("log").textContent=log;
   var diceEl=document.getElementById("dice"); diceEl.innerHTML="";
   S.dice.forEach(function(d,idx){
+    var box=document.createElement("div"); box.className="diebox";
     var b=document.createElement("button");
     b.className="die"+(S.sel===idx?" sel":""); b.textContent=FACES[d];
     b.setAttribute("aria-label","サイコロ "+d);
     b.disabled=S.over;
     b.onclick=function(){S.sel=idx;render(canCells(d).length?"点けるあかりを選んでください":"その目では点けられません。別の目か雪玉を選んでください");};
-    diceEl.appendChild(b);
+    box.appendChild(b);
+    var hint=document.createElement("div"); hint.className="diehint";
+    if(S.over){hint.textContent="";}
+    else{
+      var pv=diePreview(d);
+      hint.innerHTML=pv?("点けられるあかり"+pv.count+"個<br>最高 <b>+"+pv.best+"点</b>"):"雪玉";
+    }
+    box.appendChild(hint);
+    diceEl.appendChild(box);
   });
   var missBtn=document.getElementById("missBtn");
   missBtn.style.display=(!S.over&&S.sel>=0&&canCells(S.dice[S.sel]).length===0)?"block":"none";

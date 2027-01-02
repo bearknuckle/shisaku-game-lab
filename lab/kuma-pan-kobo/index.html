@@ -110,13 +110,13 @@
         <li>最初は「小麦畑」1つと、お金6・小麦1を持っています。毎巡、順番に設備のお店（場に4枚）から設備を1つ買えます。買わないこともできます。買う順番は巡ごとに先頭が交代し、最初の巡の先頭はランダムです。</li>
         <li>全員が買い終わると「生産」です。置いた設備が自動で働きます：畑は小麦を生み、製粉所は小麦を小麦粉に、オーブンは小麦粉をパン（1個3点）に、バター工房は小麦粉を高級パン（1個5点）にします。店先は焼けたパンを売ってお金に、配達自転車はお金を運び、看板は毎巡1点入ります。お店の売上として毎巡お金+3も入ります。</li>
         <li>設備は一度置けば、残りの巡ずっと働きます。序盤に生産の仕組みを大きくするほど後で効きますが、終盤は残り巡数が少ないので、看板のようなすぐ点になる設備が強くなります。</li>
-        <li>あなたの工房の下には「次の生産の見込み」が出ます。お店のカードにも「買うと次の生産で何点・お金いくら増えるか」が出るので、目安にしてください。</li>
+        <li>あなたの工房の下には「次の生産の見込み」が出ます。お店のカードにも「買うと次の生産で何点・お金いくら増えるか」と「残りの巡ぜんぶで約何点・お金いくら増えるか」が出るので、目安にしてください。</li>
         <li>10巡目の生産が終わったら終了です。残ったお金は6ごとに1点になります。小麦と小麦粉は点にならないので、終盤は焼き切る工夫が大事です。</li>
       </ul>
     </details>
   </div>
 
-  <p class="foot">くまのパン工房 v0.1</p>
+  <p class="foot">くまのパン工房 v0.2</p>
   <p class="back"><a href="../">← 試作ゲームラボに戻る</a></p>
 </div>
 
@@ -159,6 +159,7 @@
   }
   function finalScore(p){return p.score+Math.floor(p.money/6);}
   function forecast(p){var q=clonePlayer(p);return produce(q);}
+  function totalForecast(p,rounds){var q=clonePlayer(p),ts=0,tm=0;for(var i=0;i<rounds;i++){var r=produce(q);ts+=r.score;tm+=r.money;}return {score:ts,money:tm};}
   function stateValue(p,roundsLeft){
     var q=clonePlayer(p);
     for(var i=0;i<roundsLeft;i++)produce(q);
@@ -272,6 +273,8 @@
     }).join('<span>→</span>');
     var me=S.players[0], myTurn=S.phase==='buy'&&p.idx===0;
     var baseF=forecast(me);
+    var roundsLeft=Math.max(0,ROUNDS-S.round+1);
+    var baseT=totalForecast(me,roundsLeft);
     el('offer').innerHTML='';
     S.field.forEach(function(e,i){
       var t=TYPES[e];
@@ -281,7 +284,10 @@
       if(S.phase!=='end'){
         var q=clonePlayer(me);q.equip.push(e);var f=forecast(q);
         var ds=f.score-baseF.score, dm=f.money-baseF.money;
-        prev='買うと次の生産 '+(ds>0?'⭐+'+ds+'点 ':'')+(dm>0?'💰+'+dm:'')+((ds<=0&&dm<=0)?'変化なし（後で効く）':'');
+        var tt=totalForecast(q,roundsLeft);
+        var ts=tt.score-baseT.score, tm=tt.money-baseT.money;
+        prev='買うと次の生産 '+(ds>0?'⭐+'+ds+'点 ':'')+(dm>0?'💰+'+dm:'')+((ds<=0&&dm<=0)?'変化なし（後で効く）':'')+
+          '<br>残り'+roundsLeft+'巡で⭐約'+ts+'点・💰約'+tm;
       }
       btn.innerHTML='<span class="em">'+t.em+'</span><span class="nm">'+t.name+'</span>'+
         '<span class="cost">💰'+t.cost+'</span><span class="eff">'+t.eff+'</span>'+

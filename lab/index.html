@@ -294,7 +294,7 @@ const GAMES=[
     id:'kuma-pan-kobo', name:'くまのパン工房', icon:'🍞', color:'#b7791f',
     desc:'設備を買って自分のパン工房を大きくしていくゲーム。畑で小麦を育て、製粉所で小麦粉に、オーブンでパンに焼く。置いた設備は毎巡自動で働くので、序盤は生産を増やし、終盤は焼き切って得点に変える判断が大事。全10巡、CPU2人と競います。',
     players:'1人（CPU 2人）', time:'10分', genre:'メカニクス入門', also:['たべもの'], mechanics:['エンジンビルド','経営'],
-    added:'2027-01-02', version:'0.1', updated:'2027-01-02', isNew:true
+    added:'2027-01-02', version:'0.2', updated:'2027-01-02', isNew:true
   },
   {
     id:'fes-yatai-dori', name:'フェスの屋台通り', icon:'🎪', color:'#c2410c',
@@ -608,7 +608,7 @@ const GAMES=[
   {
     id:'oyatsu-wakekko', name:'おやつわけっこ', icon:'🍪', color:'#e8743b',
     desc:'ひとりがおやつカード4まいを2つのおさらにわけて、もうひとりがすきなほうをえらぶ。のこったおさらはわけた人のもの。わける番とえらぶ番をこうたいして6かい。★の数に加えて、しゅるいごとにまい数がおおいと「はかせ」で+3点。「どっちをとられてもいいわけ方」を考えるのがカギ。',
-    players:'1人（CPU 1人）', time:'5分', genre:'こども', also:['たべもの','メカニクス入門'], mechanics:['分け合い','セットコレクション'], added:'2026-11-24', version:'0.5', updated:'2026-12-11', isNew:true
+    players:'1人（CPU 1人）', time:'5分', genre:'こども', also:['たべもの','メカニクス入門'], mechanics:['分け合い','セットコレクション'], added:'2026-11-24', version:'0.6', updated:'2027-01-02', isNew:true
   },
   {
     id:'pk-shootout', name:'PKシュート対決', icon:'⚽', color:'#1a6b2e',
@@ -737,7 +737,9 @@ const GAMES=[
 ];
 // 最近の更新（新しい順）。ゲームを更新したら先頭に1件足し、GAMES の version / updated も上げる
 const UPDATES=[
-  {date:'2027-01-02', id:'yukiakari-komichi', version:'0.2', text:'CPUが横一列をもう少し意識してあかりを点けるようになりました'},
+ {date:'2027-01-02', id:'yukiakari-komichi', version:'0.2', text:'サイコロごとの見込み表示を追加'},
+ {date:'2027-01-02', id:'kuma-pan-kobo', version:'0.2', text:'設備の残り巡の合計見込み表示を追加'},
+ {date:'2027-01-02', id:'oyatsu-wakekko', version:'0.6', text:'おさらの★合計表示を追加'},
  {date:'2027-01-02', id:'yukiakari-komichi', version:'0.1', text:'新しく登場：冬の夜の小道で、サイコロの目と同じ数字の雪あかりを点けていく、ゆきあかりの小道です'},
  {date:'2027-01-02', id:'area-kabu', version:'1.1', text:'増資の見込み表示（自分の資産とライバルの増え方）、公開ミッションカード（達成で+150円）、CPUの宣言セリフを追加'},
  {date:'2027-01-02', id:'maze-mon', version:'0.11', text:'★エース指名ときずなチップ（倒れる攻撃を1回だけHP1で耐える）、デッキの属性バランス表示、合成の系譜表示を追加しました'},

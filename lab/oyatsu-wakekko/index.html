@@ -97,7 +97,7 @@
     <div class="kinds">🍫チョコ　🍪クッキー　🍬あめ　🍩ドーナツ</div>
     <p><b>てんすう</b></p>
     <ul>
-      <li>カードの <span style="color:#d99a00">★</span> の数が、そのまま点になります。</li>
+      <li>カードの <span style="color:#d99a00">★</span> の数が、そのまま点になります。おさらの見出しに「★合計」が出るので、どっちをとられてもいい分け方を作りやすくなります。</li>
       <li>おやつの<b>しゅるいごと</b>に、まい数がおおいほうが「<b>○○はかせ</b>」で <b>+3点</b>。同じまい数ならどちらももらえません。</li>
     </ul>
     <p class="sub">コツ：じぶんがわけるときは「どっちをとられても、まあいいか」と思えるようにわけよう。</p>
@@ -151,7 +151,7 @@
   </div>
 
   <div class="foot">紙のカード24まい（4しゅるい×★1・1・2・2・3・3）で、2人でそのままあそべます</div>
-  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おやつわけっこ v0.5</p>
+  <p class="back"><a href="../">← 試作ゲームラボに戻る</a> ・ おやつわけっこ v0.6</p>
 </div>
 <script>
 const KINDS=[
@@ -311,8 +311,8 @@ function render(){
     const b=document.createElement('button');b.id='nextBtn';
     b.textContent=S.round>=ROUNDS?'けっかを見る':'つぎへ';b.onclick=nextRound;btns.appendChild(b);
   }
-  $('plateA').querySelector('.pl').textContent='おさらA'+(S.takenA?`（${S.takenA}）`:'');
-  $('plateB').querySelector('.pl').textContent='おさらB'+(S.takenB?`（${S.takenB}）`:'');
+  $('plateA').querySelector('.pl').textContent='おさらA ★合計'+stars(S.A)+(S.takenA?`（${S.takenA}）`:'');
+  $('plateB').querySelector('.pl').textContent='おさらB ★合計'+stars(S.B)+(S.takenB?`（${S.takenB}）`:'');
   pool.style.display=pool.children.length?'':'none';
   // のこり
   $('deckLeft').textContent=`（あと${S.deck.length}まい）`;
